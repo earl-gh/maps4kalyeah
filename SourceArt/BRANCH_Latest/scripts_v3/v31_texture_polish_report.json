@@ -1,0 +1,110 @@
+{
+  "decal_ladrillo": {
+    "mean_luma": 0.4176,
+    "p10_luma": 0.387,
+    "p90_luma": 0.4446,
+    "mean_sat": 0.2693
+  },
+  "vista_dual_era": {
+    "mean_luma": 0.4561,
+    "p10_luma": 0.2306,
+    "p90_luma": 0.7014,
+    "mean_sat": 0.3084
+  },
+  "weapon_rifle": {
+    "gunmetal": {
+      "mean_luma": 0.4204,
+      "p10_luma": 0.3295,
+      "p90_luma": 0.5614,
+      "mean_sat": 0.213
+    },
+    "polymer": {
+      "mean_luma": 0.2477,
+      "p10_luma": 0.1763,
+      "p90_luma": 0.3384,
+      "mean_sat": 0.2578
+    }
+  },
+  "asphalt_p1": {
+    "mean_luma": 0.392,
+    "p10_luma": 0.3727,
+    "p90_luma": 0.4114,
+    "mean_sat": 0.0912,
+    "seam_x": 0.00582,
+    "seam_y": 0.00585,
+    "col_std": 0.00198,
+    "row_std": 0.00222
+  },
+  "integrity": [
+    {
+      "file": "T_BRANCH_Weathering_Decals_V3_BC.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "bytes": 490207,
+      "meta_ok": true
+    },
+    {
+      "file": "T_Vista_DualEra_Manila_V3_BC.png",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 128284,
+      "meta_ok": true
+    },
+    {
+      "file": "T_BRANCH_Weapon_Rifle_V3_BC.png",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 137077,
+      "meta_ok": true
+    },
+    {
+      "file": "T_BRANCH_Weapon_Rifle_V3_ORM.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGB",
+      "bytes": 1055,
+      "meta_ok": true
+    },
+    {
+      "file": "T_Tile_2026_Asphalt_V3_BC.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 942254,
+      "meta_ok": true
+    },
+    {
+      "file": "T_Tile_2026_Asphalt_V3_N.png",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 561354,
+      "meta_ok": true
+    },
+    {
+      "file": "T_Tile_2026_Asphalt_V3_ORM.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGB",
+      "bytes": 92055,
+      "meta_ok": true
+    }
+  ]
+}

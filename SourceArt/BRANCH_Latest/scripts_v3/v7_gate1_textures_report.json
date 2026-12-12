@@ -1,0 +1,1018 @@
+{
+  "gate1_textures": {
+    "T_Tile_1896_Stucco_V3": {
+      "L": 0.6826,
+      "dL": 0.0621,
+      "q": 0.035,
+      "seamX": 0.0,
+      "seamY": 0.0,
+      "HF": 0.01277
+    },
+    "T_Tile_1896_StuccoSage_V4": {
+      "L": 0.6241,
+      "dL": 0.0565,
+      "q": 0.0325,
+      "seamX": 0.003,
+      "seamY": 0.0024,
+      "HF": 0.01169
+    },
+    "T_Tile_1896_ManilaSoilDirt_V4": {
+      "L": 0.4717,
+      "dL": 0.0768,
+      "q": 0.0289,
+      "seamX": 0.0,
+      "seamY": 0.0,
+      "HF": 0.01368
+    },
+    "T_Tile_1896_PiedraChina_V3": {
+      "L": 0.4681,
+      "dL": 0.0988,
+      "q": 0.0307,
+      "seamX": 0.0034,
+      "seamY": 0.0067,
+      "HF": 0.01894,
+      "alpha_min_max_mean": [
+        0.0,
+        0.999,
+        0.717
+      ]
+    },
+    "T_Tile_Roof_Teja_V3": {
+      "L": 0.436,
+      "dL": 0.2247,
+      "q": 0.0276,
+      "seamX": 0.0032,
+      "seamY": 0.0187,
+      "HF": 0.03732
+    },
+    "T_Tile_Roof_TejaMossy_V4": {
+      "L": 0.4175,
+      "dL": 0.1994,
+      "q": 0.025,
+      "seamX": 0.0029,
+      "seamY": 0.0139,
+      "HF": 0.03062
+    },
+    "T_Tile_2026_RawConcrete_V3": {
+      "L": 0.634,
+      "dL": 0.0368,
+      "q": 0.0169,
+      "seamX": 0.0,
+      "seamY": 0.0,
+      "HF": 0.01015
+    },
+    "T_Tile_2026_ConcretePlaster_V4": {
+      "L": 0.6743,
+      "dL": 0.0594,
+      "q": 0.0332,
+      "seamX": 0.0032,
+      "seamY": 0.0025,
+      "HF": 0.01239
+    },
+    "T_Tile_2026_Asphalt_V3": {
+      "L": 0.3734,
+      "dL": 0.0757,
+      "q": 0.0238,
+      "seamX": 0.0,
+      "seamY": 0.0,
+      "HF": 0.02143
+    },
+    "T_Tile_2026_AsphaltPatched_V4": {
+      "L": 0.3187,
+      "dL": 0.0643,
+      "q": 0.0207,
+      "seamX": 0.0038,
+      "seamY": 0.0042,
+      "HF": 0.02077
+    }
+  },
+  "trim_1896": {
+    "L": 0.4993,
+    "HF": 0.01872,
+    "inv_pct": 0.0
+  },
+  "vram": {
+    "total_maps": 65,
+    "meta_preserved": 47,
+    "core_63_mb": 15.933,
+    "foliage_v6_add_mb": 0.301,
+    "grand_total_65_mb": 16.234,
+    "strict_5x5_soil_mb": 16.299,
+    "headroom_mb": 0.266,
+    "items": [
+      {
+        "file": "T_BRANCH_MacroPainterlyWash_V4.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGBA",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_Trim_1896_Colonial_V3_BC.png",
+        "disk_size": [
+          1024,
+          1024
+        ],
+        "mode": "RGB",
+        "android_size": [
+          1024,
+          1024
+        ],
+        "astc": "6x6",
+        "mb": 0.5949
+      },
+      {
+        "file": "T_Trim_1896_Colonial_V3_N.png",
+        "disk_size": [
+          1024,
+          1024
+        ],
+        "mode": "RGB",
+        "android_size": [
+          1024,
+          1024
+        ],
+        "astc": "5x5",
+        "mb": 0.855
+      },
+      {
+        "file": "T_Trim_1896_Colonial_V3_ORM.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "8x8",
+        "mb": 0.0833
+      },
+      {
+        "file": "T_Trim_2026_Manila_V3_BC.png",
+        "disk_size": [
+          1024,
+          1024
+        ],
+        "mode": "RGB",
+        "android_size": [
+          1024,
+          1024
+        ],
+        "astc": "6x6",
+        "mb": 0.5949
+      },
+      {
+        "file": "T_Trim_2026_Manila_V3_N.png",
+        "disk_size": [
+          1024,
+          1024
+        ],
+        "mode": "RGB",
+        "android_size": [
+          1024,
+          1024
+        ],
+        "astc": "5x5",
+        "mb": 0.855
+      },
+      {
+        "file": "T_Trim_2026_Manila_V3_ORM.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "8x8",
+        "mb": 0.0833
+      },
+      {
+        "file": "T_Tile_Roof_Teja_V3_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_Tile_Roof_Teja_V3_N.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "5x5",
+        "mb": 0.2158
+      },
+      {
+        "file": "T_Tile_Roof_Teja_V3_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_Tile_Roof_TejaMossy_V4_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_Tile_Roof_TejaMossy_V4_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_Tile_Roof_Yero_V3_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_Tile_Roof_Yero_V3_N.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "5x5",
+        "mb": 0.055
+      },
+      {
+        "file": "T_Tile_Roof_Yero_V3_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_Tile_Roof_YeroPaintedRust_V4_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_Tile_Roof_YeroPaintedRust_V4_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_Tile_Roof_ConcreteTar_V4_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_Tile_Roof_ConcreteTar_V4_N.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "5x5",
+        "mb": 0.055
+      },
+      {
+        "file": "T_Tile_Roof_ConcreteTar_V4_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_Tile_1896_Stucco_V3_BC.png",
+        "disk_size": [
+          1024,
+          1024
+        ],
+        "mode": "RGB",
+        "android_size": [
+          1024,
+          1024
+        ],
+        "astc": "6x6",
+        "mb": 0.5949
+      },
+      {
+        "file": "T_Tile_1896_Stucco_V3_N.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "5x5",
+        "mb": 0.055
+      },
+      {
+        "file": "T_Tile_1896_Stucco_V3_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_Tile_1896_StuccoSage_V4_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_Tile_1896_AdobeBrickPeel_V4_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_Tile_1896_AdobeBrickPeel_V4_N.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "5x5",
+        "mb": 0.055
+      },
+      {
+        "file": "T_Tile_2026_RawConcrete_V3_BC.png",
+        "disk_size": [
+          1024,
+          1024
+        ],
+        "mode": "RGB",
+        "android_size": [
+          1024,
+          1024
+        ],
+        "astc": "6x6",
+        "mb": 0.5949
+      },
+      {
+        "file": "T_Tile_2026_RawConcrete_V3_N.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "5x5",
+        "mb": 0.2158
+      },
+      {
+        "file": "T_Tile_2026_RawConcrete_V3_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_Tile_2026_ConcretePlaster_V4_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_Tile_2026_CHB_Unfinished_V3_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_Tile_2026_CHB_Unfinished_V3_N.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "5x5",
+        "mb": 0.2158
+      },
+      {
+        "file": "T_Tile_2026_CHB_Unfinished_V3_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_Tile_2026_SubwayTile_V3_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_Tile_2026_SubwayTile_V3_N.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "5x5",
+        "mb": 0.2158
+      },
+      {
+        "file": "T_Tile_2026_SubwayTile_V3_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_Tile_1896_ManilaSoilDirt_V4_BC.png",
+        "disk_size": [
+          1024,
+          1024
+        ],
+        "mode": "RGB",
+        "android_size": [
+          1024,
+          1024
+        ],
+        "astc": "6x6",
+        "mb": 0.5949
+      },
+      {
+        "file": "T_Tile_1896_ManilaSoilDirt_V4_N.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_Tile_1896_ManilaSoilDirt_V4_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_Tile_1896_PiedraChina_V3_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGBA",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_Tile_1896_PiedraChina_V3_N.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "5x5",
+        "mb": 0.2158
+      },
+      {
+        "file": "T_Tile_2026_Asphalt_V3_BC.png",
+        "disk_size": [
+          1024,
+          1024
+        ],
+        "mode": "RGB",
+        "android_size": [
+          1024,
+          1024
+        ],
+        "astc": "6x6",
+        "mb": 0.5949
+      },
+      {
+        "file": "T_Tile_2026_Asphalt_V3_N.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "5x5",
+        "mb": 0.055
+      },
+      {
+        "file": "T_Tile_2026_Asphalt_V3_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_Tile_2026_AsphaltPatched_V4_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_BRANCH_Signage_Master_V3_BC.png",
+        "disk_size": [
+          2048,
+          2048
+        ],
+        "mode": "RGB",
+        "android_size": [
+          1024,
+          1024
+        ],
+        "astc": "4x4",
+        "mb": 1.3333
+      },
+      {
+        "file": "T_BRANCH_Signage_Master_V3_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_BRANCH_ManilaDecals_V3_BC.png",
+        "disk_size": [
+          2048,
+          2048
+        ],
+        "mode": "RGBA",
+        "android_size": [
+          1024,
+          1024
+        ],
+        "astc": "5x5",
+        "mb": 0.855
+      },
+      {
+        "file": "T_BRANCH_Weathering_Decals_V3_BC.png",
+        "disk_size": [
+          1024,
+          1024
+        ],
+        "mode": "RGBA",
+        "android_size": [
+          1024,
+          1024
+        ],
+        "astc": "5x5",
+        "mb": 0.855
+      },
+      {
+        "file": "T_BRANCH_MicroProps_V3_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_BRANCH_MicroProps_V3_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_Foliage_Manila_V3_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGBA",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "4x4",
+        "mb": 0.3333
+      },
+      {
+        "file": "T_Vista_DualEra_Manila_V3_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_BRANCH_Weapon_Rifle_V3_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505
+      },
+      {
+        "file": "T_BRANCH_Weapon_Rifle_V3_ORM.png",
+        "disk_size": [
+          256,
+          256
+        ],
+        "mode": "RGB",
+        "android_size": [
+          256,
+          256
+        ],
+        "astc": "8x8",
+        "mb": 0.0208
+      },
+      {
+        "file": "T_BRANCH_Hero_Jeepney_V3_BC.png",
+        "disk_size": [
+          1024,
+          1024
+        ],
+        "mode": "RGB",
+        "android_size": [
+          1024,
+          1024
+        ],
+        "astc": "6x6",
+        "mb": 0.5949
+      },
+      {
+        "file": "T_BRANCH_Hero_Jeepney_V3_N.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "5x5",
+        "mb": 0.2158
+      },
+      {
+        "file": "T_BRANCH_Hero_Jeepney_V3_ORM.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "8x8",
+        "mb": 0.0833
+      },
+      {
+        "file": "T_BRANCH_Hero_Tranvia_V3_BC.png",
+        "disk_size": [
+          1024,
+          1024
+        ],
+        "mode": "RGB",
+        "android_size": [
+          1024,
+          1024
+        ],
+        "astc": "6x6",
+        "mb": 0.5949
+      },
+      {
+        "file": "T_BRANCH_Hero_Tranvia_V3_N.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "5x5",
+        "mb": 0.2158
+      },
+      {
+        "file": "T_BRANCH_Hero_Tranvia_V3_ORM.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "8x8",
+        "mb": 0.0833
+      },
+      {
+        "file": "T_Sky_ManilaDusk_Painted.png",
+        "disk_size": [
+          2048,
+          1024
+        ],
+        "mode": "RGB",
+        "android_size": [
+          2048,
+          1024
+        ],
+        "astc": "6x6",
+        "mb": 0.8924
+      },
+      {
+        "file": "T_Cubemap_ManilaSunset_HDR.exr",
+        "disk_size": [
+          512,
+          256
+        ],
+        "mode": "HDR",
+        "android_size": [
+          256,
+          256,
+          6
+        ],
+        "astc": "HDR_6x6",
+        "mb": 0.2257
+      },
+      {
+        "file": "T_Foliage_ManilaSmallLeaves_V6_BC.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGBA",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505,
+        "staged": false
+      },
+      {
+        "file": "T_Foliage_ManilaSmallLeaves_V6_N.png",
+        "disk_size": [
+          512,
+          512
+        ],
+        "mode": "RGB",
+        "android_size": [
+          512,
+          512
+        ],
+        "astc": "6x6",
+        "mb": 0.1505,
+        "staged": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "tiles": {
+    "T_Tile_1896_Stucco_V3": {
+      "luma_mean": 63.0,
+      "luma_p10": 59.8,
+      "luma_p90": 66.4,
+      "delta_l": 6.6,
+      "sat_mean": 20.1
+    },
+    "T_Tile_1896_PiedraChina_V3": {
+      "luma_mean": 46.0,
+      "luma_p10": 40.0,
+      "luma_p90": 49.5,
+      "delta_l": 9.5,
+      "sat_mean": 5.9
+    },
+    "T_Tile_2026_Asphalt_V3": {
+      "luma_mean": 38.0,
+      "luma_p10": 34.7,
+      "luma_p90": 41.6,
+      "delta_l": 6.8,
+      "sat_mean": 9.6
+    },
+    "T_Tile_2026_RawConcrete_V3": {
+      "luma_mean": 60.0,
+      "luma_p10": 56.5,
+      "luma_p90": 63.8,
+      "delta_l": 7.3,
+      "sat_mean": 7.2
+    },
+    "T_Tile_2026_SubwayTile_V3": {
+      "luma_mean": 57.2,
+      "luma_p10": 44.7,
+      "luma_p90": 61.6,
+      "delta_l": 16.9,
+      "sat_mean": 7.4
+    },
+    "T_Tile_2026_CHB_Unfinished_V3": {
+      "luma_mean": 52.0,
+      "luma_p10": 46.6,
+      "luma_p90": 60.4,
+      "delta_l": 13.8,
+      "sat_mean": 5.1
+    },
+    "T_Tile_Roof_Yero_V3": {
+      "luma_mean": 48.0,
+      "luma_p10": 41.4,
+      "luma_p90": 55.3,
+      "delta_l": 13.9,
+      "sat_mean": 10.2
+    },
+    "T_Tile_Roof_Teja_V3": {
+      "luma_mean": 49.0,
+      "luma_p10": 40.1,
+      "luma_p90": 55.9,
+      "delta_l": 15.8,
+      "sat_mean": 52.6
+    }
+  },
+  "trims": {
+    "T_Trim_1896_Colonial_V3": {
+      "luma_mean": 49.7,
+      "luma_p10": 25.6,
+      "luma_p90": 75.0,
+      "delta_l": 49.4,
+      "sat_mean": 37.5
+    },
+    "T_Trim_2026_Manila_V3": {
+      "luma_mean": 50.2,
+      "luma_p10": 26.8,
+      "luma_p90": 70.1,
+      "delta_l": 43.4,
+      "sat_mean": 24.0
+    }
+  },
+  "vram": {
+    "subtotal_ours_mb": 12.503,
+    "vehicles_mb": 1.922,
+    "vista_mb": 0.15,
+    "grand_total_mb": 14.576
+  },
+  "elapsed_s": 140.4
+}

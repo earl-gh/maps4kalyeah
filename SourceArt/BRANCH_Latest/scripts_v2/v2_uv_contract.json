@@ -1,0 +1,156 @@
+{
+  "version": "BRANCH_V2_CANONICAL_UV_CONTRACT",
+  "convention": "Standard Blender/Unity UV (U: 0=left..1=right, V: 0=bottom..1=top). ORM strictly R=BakedMicroAO, G=PerceptualRoughness, B=Metallic. Normals strictly OpenGL Y+.",
+  "output_dir": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Textures_V2",
+  "T_Trim_1896_Colonial": {
+    "files": ["T_Trim_1896_Colonial_BC.png", "T_Trim_1896_Colonial_N.png", "T_Trim_1896_Colonial_ORM.png"],
+    "res": {"BC": 1024, "N": 1024, "ORM": 512},
+    "seamless_u": true,
+    "v_bands": {
+      "stone": [0.00, 0.16],
+      "stucco_peel": [0.16, 0.32],
+      "moldura_zocalo": [0.32, 0.44],
+      "narra": [0.44, 0.58],
+      "capiz_ventanilla": [0.58, 0.74],
+      "terracotta_teja": [0.74, 0.88],
+      "iron_alulod": [0.88, 0.96],
+      "brass_bevel": [0.96, 1.00]
+    },
+    "sub_bands": {
+      "moldura_zocalo_drip": [0.32, 0.37],
+      "moldura_cornice_dentils": [0.37, 0.44],
+      "ventanilla_persianas": [0.58, 0.65],
+      "capiz_lattice_9cm": [0.65, 0.74],
+      "wrought_iron_rejas": [0.88, 0.93],
+      "galv_alulod_gutter": [0.93, 0.96]
+    }
+  },
+  "T_Trim_2026_Manila": {
+    "files": ["T_Trim_2026_Manila_BC.png", "T_Trim_2026_Manila_N.png", "T_Trim_2026_Manila_ORM.png"],
+    "res": {"BC": 1024, "N": 1024, "ORM": 512},
+    "seamless_u": true,
+    "v_bands": {
+      "curb_yb": [0.00, 0.09],
+      "curb_rw": [0.09, 0.16],
+      "concrete_rc": [0.16, 0.34],
+      "chb_raw": [0.34, 0.46],
+      "rolap_steel": [0.46, 0.60],
+      "yero_3sheet": [0.60, 0.74],
+      "lrt_fascia": [0.74, 0.85],
+      "truss_steel": [0.85, 0.94],
+      "neoprene_dark": [0.94, 1.00]
+    },
+    "sub_bands": {
+      "yero_clean_zinc_u": [0.00, 0.333],
+      "yero_nail_streaked_u": [0.333, 0.667],
+      "yero_sienna_rusted_u": [0.667, 1.00],
+      "lrt_navy_v": [0.74, 0.81],
+      "lrt_yellow_v": [0.81, 0.85],
+      "neoprene_pad_u": [0.00, 0.50],
+      "stainless_handrail_u": [0.50, 1.00]
+    }
+  },
+  "T_Tile_1896_PiedraChina": {
+    "files": ["T_Tile_1896_PiedraChina_BC.png", "T_Tile_1896_PiedraChina_N.png", "T_Tile_1896_PiedraChina_ORM.png"],
+    "res": {"BC": 1024, "N": 1024, "ORM": 512},
+    "seamless_uv": true
+  },
+  "T_Tile_1896_Stucco": {
+    "files": ["T_Tile_1896_Stucco_BC.png", "T_Tile_1896_Stucco_N.png", "T_Tile_1896_Stucco_ORM.png"],
+    "res": {"BC": 1024, "N": 512, "ORM": 512},
+    "seamless_uv": true
+  },
+  "T_Tile_2026_Asphalt": {
+    "files": ["T_Tile_2026_Asphalt_BC.png", "T_Tile_2026_Asphalt_N.png", "T_Tile_2026_Asphalt_ORM.png"],
+    "res": {"BC": 1024, "N": 512, "ORM": 512},
+    "seamless_uv": true
+  },
+  "T_Tile_2026_ConcreteAndTile": {
+    "files": ["T_Tile_2026_ConcreteAndTile_BC.png", "T_Tile_2026_ConcreteAndTile_N.png", "T_Tile_2026_ConcreteAndTile_ORM.png"],
+    "res": {"BC": 1024, "N": 512, "ORM": 512},
+    "seamless_u": true,
+    "v_bands": {
+      "subway_tile": [0.00, 0.50],
+      "formwork_concrete": [0.50, 1.00]
+    }
+  },
+  "T_BRANCH_MicroProps_1896_2026": {
+    "files": ["T_BRANCH_MicroProps_1896_2026_BC.png", "T_BRANCH_MicroProps_1896_2026_ORM.png"],
+    "res": {"BC": 1024, "ORM": 512},
+    "grid_4x4_uv_rects": {
+      "meralco_concrete": [0.00, 0.00, 0.25, 0.25],
+      "galvanized_steel": [0.25, 0.00, 0.50, 0.25],
+      "porcelain_transformer": [0.50, 0.00, 0.75, 0.25],
+      "cast_iron_cable": [0.75, 0.00, 1.00, 0.25],
+      "brushed_stainless": [0.00, 0.25, 0.25, 0.50],
+      "amber_capiz_glass": [0.25, 0.25, 0.50, 0.50],
+      "aged_brass": [0.50, 0.25, 0.75, 0.50],
+      "window_ac_housing": [0.75, 0.25, 1.00, 0.50],
+      "plastic_crimson": [0.00, 0.50, 0.25, 0.75],
+      "plastic_royal_blue": [0.25, 0.50, 0.50, 0.75],
+      "plastic_golden_yellow": [0.50, 0.50, 0.75, 0.75],
+      "trapal_blue_tarp": [0.75, 0.50, 1.00, 0.75],
+      "oak_barrel_staves": [0.00, 0.75, 0.25, 1.00],
+      "crate_wood_1896": [0.25, 0.75, 0.50, 1.00],
+      "terracotta_paso": [0.50, 0.75, 0.75, 1.00],
+      "newsprint_offwhite": [0.75, 0.75, 1.00, 1.00]
+    }
+  },
+  "T_BRANCH_Weathering_Decals": {
+    "files": ["T_BRANCH_Weathering_Decals_BC.png", "T_BRANCH_Weathering_Decals_N.png"],
+    "res": {"BC": 1024, "N": 512},
+    "uv_rects_u0_v0_u1_v1": {
+      "rain_streak_1": [0.00, 0.72, 0.20, 1.00],
+      "rain_streak_2": [0.20, 0.72, 0.40, 1.00],
+      "rain_streak_3": [0.40, 0.72, 0.60, 1.00],
+      "rain_streak_4": [0.60, 0.72, 0.80, 1.00],
+      "rain_streak_5": [0.80, 0.72, 1.00, 1.00],
+      "peel_1896_ladrillo": [0.00, 0.44, 0.25, 0.72],
+      "peel_1896_adobe": [0.25, 0.44, 0.50, 0.72],
+      "peel_2026_chb_a": [0.50, 0.44, 0.75, 0.72],
+      "peel_2026_chb_b": [0.75, 0.44, 1.00, 0.72],
+      "asphalt_patch_a": [0.00, 0.20, 0.25, 0.44],
+      "asphalt_patch_b": [0.25, 0.20, 0.50, 0.44],
+      "oil_drip_puddle": [0.50, 0.20, 0.75, 0.44],
+      "kanal_drain_grate": [0.75, 0.20, 1.00, 0.44],
+      "crosswalk_bars": [0.00, 0.00, 0.40, 0.20],
+      "site_a_stencil": [0.40, 0.00, 0.70, 0.20],
+      "site_b_stencil": [0.70, 0.00, 1.00, 0.20]
+    }
+  },
+  "T_BRANCH_Signage_Master": {
+    "files": ["T_BRANCH_Signage_Master_BC.png", "T_BRANCH_Signage_Master_ORM.png"],
+    "res": {"BC": 1024, "ORM": 512},
+    "uv_rects_u0_v0_u1_v1": {
+      "LRT1_CARRIEDO": [0.00, 0.80, 0.62, 1.00],
+      "QUIAPO_UNDERPASS": [0.62, 0.80, 1.00, 1.00],
+      "IMPRENTA": [0.00, 0.60, 0.50, 0.80],
+      "KARINDERYA": [0.50, 0.60, 1.00, 0.80],
+      "BOTICA": [0.00, 0.40, 0.34, 0.60],
+      "SASTRERIA": [0.34, 0.40, 0.68, 0.60],
+      "BAWAL_TUMAWID": [0.68, 0.40, 1.00, 0.60],
+      "CALLE_ESCOLTA": [0.00, 0.20, 0.50, 0.40],
+      "PLAZA_STA_CRUZ": [0.50, 0.20, 1.00, 0.40],
+      "A_SITE_PLAQUE": [0.00, 0.00, 0.34, 0.20],
+      "B_SITE_PLAQUE": [0.34, 0.00, 0.68, 0.20],
+      "PANADERIA": [0.68, 0.10, 1.00, 0.20],
+      "CARRIEDO_ST": [0.68, 0.00, 1.00, 0.10]
+    }
+  },
+  "T_Foliage_Manila": {
+    "files": ["T_Foliage_Manila_BC.png"],
+    "res": {"BC": 512},
+    "uv_rects_u0_v0_u1_v1": {
+      "manila_mango": [0.00, 0.50, 0.50, 1.00],
+      "tropical_palm": [0.50, 0.50, 1.00, 1.00],
+      "bougainvillea": [0.00, 0.00, 0.50, 0.50],
+      "tropical_ivy": [0.50, 0.00, 1.00, 0.50]
+    }
+  },
+  "Sky_And_Cubemap": {
+    "skybox": "T_Sky_ManilaDusk_Painted.png",
+    "skybox_res": [2048, 1024],
+    "cubemap": "T_Cubemap_ManilaSunset_HDR.exr",
+    "cubemap_res": [512, 256]
+  }
+}

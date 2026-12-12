@@ -1,0 +1,80 @@
+[
+  {
+    "name": "SM_BridgeA_MetalRiftPlate_V7",
+    "tris": 1689,
+    "materials": [
+      "M_BRANCH_BridgeSteelPlate_V7",
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_BridgeRiftSeal_V7",
+      "M_BRANCH_BridgeUnderGlow_V7"
+    ],
+    "dims_xyz": [
+      10.64,
+      10.44,
+      0.129
+    ],
+    "z_min_max": [
+      0.007,
+      0.136
+    ],
+    "ao_min_max": [
+      0.667,
+      0.906
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.051,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_BridgeA_MetalRiftPlate_V7: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_BridgeA_MetalRiftPlate_V7: duplicate verts=9 loose verts=0"
+    ],
+    "fbx_kb": 280.7,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_BridgeA_MetalRiftPlate_V7.fbx"
+  },
+  {
+    "name": "SM_BridgeB_MetalRiftPlate_V7",
+    "tris": 1645,
+    "materials": [
+      "M_BRANCH_BridgeSteelPlate_V7",
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_BridgeRiftSeal_V7",
+      "M_BRANCH_BridgeUnderGlow_V7"
+    ],
+    "dims_xyz": [
+      11.04,
+      10.84,
+      0.129
+    ],
+    "z_min_max": [
+      0.007,
+      0.136
+    ],
+    "ao_min_max": [
+      0.608,
+      0.906
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.051,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_BridgeB_MetalRiftPlate_V7 (2 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_BridgeB_MetalRiftPlate_V7: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_BridgeB_MetalRiftPlate_V7: duplicate verts=9 loose verts=0"
+    ],
+    "fbx_kb": 273.5,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_BridgeB_MetalRiftPlate_V7.fbx"
+  }
+]

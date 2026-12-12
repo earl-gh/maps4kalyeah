@@ -1,0 +1,127 @@
+{
+  "total_vista_tris": 10144,
+  "assets": [
+    {
+      "name": "SM_Vista_Water_EsteroAndBay_V3",
+      "tris": 270,
+      "materials": [
+        "M_BRANCH_Water_V3"
+      ],
+      "unity_x_range": [
+        -400.0,
+        42.0
+      ],
+      "unity_z_range": [
+        -400.0,
+        400.0
+      ],
+      "fbx_kb": 25.2,
+      "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Vista_Water_EsteroAndBay_V3.fbx"
+    },
+    {
+      "name": "SM_Vista_1896_CascoBarge_V3",
+      "tris": 852,
+      "materials": [
+        "M_BRANCH_Vista_DualEra_V3"
+      ],
+      "dims_xyz": [
+        2.2479,
+        7.5455,
+        1.7
+      ],
+      "z_min_max": [
+        -0.22,
+        1.48
+      ],
+      "ao_min_max": [
+        0.6,
+        0.988
+      ],
+      "curv_b_min_max": [
+        0.503,
+        0.503
+      ],
+      "cross_band_uv_faces": 0,
+      "max_face_ao_delta": 0.082,
+      "non_manifold": 0,
+      "qa_errors": [],
+      "qa_warnings": [
+        "SM_Vista_1896_CascoBarge_V3: ~71.53% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "asset lowest point z=-0.22 (not resting on ground plane z=0)"
+      ],
+      "fbx_kb": 116.6,
+      "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Vista_1896_CascoBarge_V3.fbx"
+    },
+    {
+      "name": "SM_Vista_2026_LRT1_Train_2Car_V3",
+      "tris": 268,
+      "materials": [
+        "M_BRANCH_Vista_DualEra_V3"
+      ],
+      "dims_xyz": [
+        2.65,
+        23.9,
+        4.22
+      ],
+      "z_min_max": [
+        0.0,
+        4.22
+      ],
+      "ao_min_max": [
+        0.6,
+        1.0
+      ],
+      "curv_b_min_max": [
+        0.503,
+        0.503
+      ],
+      "cross_band_uv_faces": 0,
+      "max_face_ao_delta": 0.122,
+      "non_manifold": 0,
+      "qa_errors": [],
+      "qa_warnings": [
+        "SM_Vista_2026_LRT1_Train_2Car_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+      ],
+      "fbx_kb": 45.1,
+      "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Vista_2026_LRT1_Train_2Car_V3.fbx"
+    },
+    {
+      "name": "SM_Vista_360_DualEra_Skyline_V3",
+      "tris": 8754,
+      "materials": [
+        "M_BRANCH_Vista_DualEra_V3"
+      ],
+      "dims_xyz": [
+        394.4508,
+        355.7577,
+        118.0
+      ],
+      "z_min_max": [
+        -2.2,
+        115.8
+      ],
+      "ao_min_max": [
+        0.847,
+        1.0
+      ],
+      "curv_b_min_max": [
+        0.0,
+        1.0
+      ],
+      "cross_band_uv_faces": 0,
+      "max_face_ao_delta": 0.153,
+      "non_manifold": 0,
+      "qa_errors": [
+        "z-fighting: SM_Vista_360_DualEra_Skyline_V3 (231 overlapping coplanar tri pairs)"
+      ],
+      "qa_warnings": [
+        "SM_Vista_360_DualEra_Skyline_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+        "SM_Vista_360_DualEra_Skyline_V3: duplicate verts=4 loose verts=0",
+        "hidden back-to-back faces: SM_Vista_360_DualEra_Skyline_V3 (104 pairs) - delete to save tris",
+        "asset lowest point z=-2.2 (not resting on ground plane z=0)"
+      ],
+      "fbx_kb": 1163.4,
+      "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Vista_360_DualEra_Skyline_V3.fbx"
+    }
+  ]
+}

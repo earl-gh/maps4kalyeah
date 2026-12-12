@@ -1,0 +1,342 @@
+[
+  {
+    "name": "SM_Foliage_BougainvilleaCascade_A_V3",
+    "tris": 660,
+    "materials": [
+      "M_BRANCH_Foliage_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      2.9426,
+      1.4797,
+      1.924
+    ],
+    "z_min_max": [
+      -1.2195,
+      0.7045
+    ],
+    "ao_min_max": [
+      0.686,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.381,
+      1.0
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Foliage_BougainvilleaCascade_A_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Foliage_BougainvilleaCascade_A_V3: duplicate verts=120 loose verts=0",
+      "hidden back-to-back faces: SM_Foliage_BougainvilleaCascade_A_V3 (341 pairs) - delete to save tris",
+      "asset lowest point z=-1.2195 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 163.8,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_BougainvilleaCascade_A_V3.fbx"
+  },
+  {
+    "name": "SM_Foliage_BougainvilleaCascade_B_V3",
+    "tris": 420,
+    "materials": [
+      "M_BRANCH_Foliage_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      2.1535,
+      1.7968,
+      1.8783
+    ],
+    "z_min_max": [
+      -1.2193,
+      0.659
+    ],
+    "ao_min_max": [
+      0.71,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.381,
+      1.0
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Foliage_BougainvilleaCascade_B_V3: ~95.36% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Foliage_BougainvilleaCascade_B_V3: duplicate verts=90 loose verts=0",
+      "hidden back-to-back faces: SM_Foliage_BougainvilleaCascade_B_V3 (240 pairs) - delete to save tris",
+      "asset lowest point z=-1.2193 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 114.5,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_BougainvilleaCascade_B_V3.fbx"
+  },
+  {
+    "name": "SM_Foliage_CreepingFig_WallMat_V3",
+    "tris": 416,
+    "materials": [
+      "M_BRANCH_Foliage_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      2.4346,
+      0.3616,
+      2.759
+    ],
+    "z_min_max": [
+      -1.415,
+      1.344
+    ],
+    "ao_min_max": [
+      0.667,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.381,
+      1.0
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Foliage_CreepingFig_WallMat_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Foliage_CreepingFig_WallMat_V3: duplicate verts=72 loose verts=0",
+      "hidden back-to-back faces: SM_Foliage_CreepingFig_WallMat_V3 (204 pairs) - delete to save tris",
+      "asset lowest point z=-1.415 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 109.8,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_CreepingFig_WallMat_V3.fbx"
+  },
+  {
+    "name": "SM_Foliage_CrackFern_Tuft_V3",
+    "tris": 348,
+    "materials": [
+      "M_BRANCH_Foliage_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      1.0854,
+      0.8702,
+      0.8885
+    ],
+    "z_min_max": [
+      -0.4419,
+      0.4465
+    ],
+    "ao_min_max": [
+      0.659,
+      0.996
+    ],
+    "curv_b_min_max": [
+      0.381,
+      1.0
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Foliage_CrackFern_Tuft_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Foliage_CrackFern_Tuft_V3: duplicate verts=18 loose verts=0",
+      "hidden back-to-back faces: SM_Foliage_CrackFern_Tuft_V3 (56 pairs) - delete to save tris",
+      "asset lowest point z=-0.4419 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 83.3,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_CrackFern_Tuft_V3.fbx"
+  },
+  {
+    "name": "SM_Foliage_ManilaMango_V3",
+    "tris": 1940,
+    "materials": [
+      "M_BRANCH_Foliage_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      7.0574,
+      6.7851,
+      8.0238
+    ],
+    "z_min_max": [
+      -0.0663,
+      7.9575
+    ],
+    "ao_min_max": [
+      0.659,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.381,
+      1.0
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.173,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Foliage_ManilaMango_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Foliage_ManilaMango_V3: duplicate verts=256 loose verts=0",
+      "hidden back-to-back faces: SM_Foliage_ManilaMango_V3 (687 pairs) - delete to save tris",
+      "asset lowest point z=-0.0663 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 433.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_ManilaMango_V3.fbx"
+  },
+  {
+    "name": "SM_Foliage_PalmCluster_V3",
+    "tris": 1148,
+    "materials": [
+      "M_BRANCH_Foliage_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      8.2429,
+      7.1209,
+      9.111
+    ],
+    "z_min_max": [
+      -0.0746,
+      9.0364
+    ],
+    "ao_min_max": [
+      0.659,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.381,
+      1.0
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.094,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Foliage_PalmCluster_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Foliage_PalmCluster_V3: duplicate verts=54 loose verts=0",
+      "hidden back-to-back faces: SM_Foliage_PalmCluster_V3 (186 pairs) - delete to save tris",
+      "asset lowest point z=-0.0746 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 244.4,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_PalmCluster_V3.fbx"
+  },
+  {
+    "name": "SM_Foliage_CaballeroBanana_Accent_V3",
+    "tris": 340,
+    "materials": [
+      "M_BRANCH_Foliage_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      4.161,
+      3.6378,
+      3.5761
+    ],
+    "z_min_max": [
+      -0.0075,
+      3.5686
+    ],
+    "ao_min_max": [
+      0.659,
+      0.973
+    ],
+    "curv_b_min_max": [
+      0.381,
+      1.0
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.122,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Foliage_CaballeroBanana_Accent_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Foliage_CaballeroBanana_Accent_V3: duplicate verts=52 loose verts=0",
+      "hidden back-to-back faces: SM_Foliage_CaballeroBanana_Accent_V3 (139 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 92.0,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_CaballeroBanana_Accent_V3.fbx"
+  },
+  {
+    "name": "SM_Foliage_BougainvilleaPaso_V3",
+    "tris": 636,
+    "materials": [
+      "M_BRANCH_Foliage_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      1.4527,
+      1.3776,
+      1.5436
+    ],
+    "z_min_max": [
+      0.0,
+      1.5436
+    ],
+    "ao_min_max": [
+      0.659,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.381,
+      1.0
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Foliage_BougainvilleaPaso_V3: ~92.32% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Foliage_BougainvilleaPaso_V3: duplicate verts=42 loose verts=0",
+      "hidden back-to-back faces: SM_Foliage_BougainvilleaPaso_V3 (127 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 138.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_BougainvilleaPaso_V3.fbx"
+  },
+  {
+    "name": "SM_Foliage_BaleteRoots_Organic_V4",
+    "tris": 1960,
+    "materials": [
+      "M_BRANCH_Foliage_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      2.5335,
+      1.738,
+      4.2178
+    ],
+    "z_min_max": [
+      -0.0302,
+      4.1875
+    ],
+    "ao_min_max": [
+      0.659,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.381,
+      1.0
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Foliage_BaleteRoots_Organic_V4: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Foliage_BaleteRoots_Organic_V4: duplicate verts=70 loose verts=0",
+      "hidden back-to-back faces: SM_Foliage_BaleteRoots_Organic_V4 (179 pairs) - delete to save tris",
+      "asset lowest point z=-0.0302 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 375.0,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_BaleteRoots_Organic_V4.fbx"
+  }
+]

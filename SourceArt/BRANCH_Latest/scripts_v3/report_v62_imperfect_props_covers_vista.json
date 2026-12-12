@@ -1,0 +1,1530 @@
+[
+  {
+    "name": "SM_Landmark_BinondoChurch_Facade_V3",
+    "tris": 21368,
+    "materials": [
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_Tile_Stucco1896_V3",
+      "M_BRANCH_Tile_Teja_V3",
+      "M_BRANCH_Tile_AdobeBrick_V4",
+      "M_BRANCH_FakeInterior_1896_V5"
+    ],
+    "dims_xyz": [
+      20.112,
+      12.69,
+      17.5
+    ],
+    "z_min_max": [
+      0.0,
+      17.5
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.196,
+    "non_manifold": 0,
+    "qa_errors": [
+      "SM_Landmark_BinondoChurch_Facade_V3: 280 zero-area UV faces",
+      "z-fighting: SM_Landmark_BinondoChurch_Facade_V3 (191 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Stucco1896_V3: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Teja_V3: T_Tile_Roof_Teja_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_AdobeBrick_V4: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Landmark_BinondoChurch_Facade_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Landmark_BinondoChurch_Facade_V3: duplicate verts=254 loose verts=0",
+      "hidden back-to-back faces: SM_Landmark_BinondoChurch_Facade_V3 (629 pairs) - delete to save tris"
+    ],
+    "max_arch_front_normal_dev_deg": 0.0,
+    "fbx_kb": 3475.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Landmark_BinondoChurch_Facade_V3.fbx"
+  },
+  {
+    "name": "SM_Cover_B_TicketKiosk_L_2p60m_V3",
+    "tris": 3010,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Trim2026_V3",
+      "M_BRANCH_LRT_BlueSteel_V3",
+      "M_BRANCH_Tile_Yero_V3",
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_FakeInterior_2026_V5"
+    ],
+    "dims_xyz": [
+      4.9367,
+      3.5657,
+      2.6
+    ],
+    "z_min_max": [
+      0.0,
+      2.6
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.129,
+    "non_manifold": 0,
+    "qa_errors": [
+      "SM_Cover_B_TicketKiosk_L_2p60m_V3: 11 zero-area UV faces",
+      "z-fighting: SM_Cover_B_TicketKiosk_L_2p60m_V3 (12 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_LRT_BlueSteel_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Yero_V3: T_Tile_Roof_Yero_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_B_TicketKiosk_L_2p60m_V3: ~77.51% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Cover_B_TicketKiosk_L_2p60m_V3: duplicate verts=8 loose verts=0",
+      "hidden back-to-back faces: SM_Cover_B_TicketKiosk_L_2p60m_V3 (20 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 539.4,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_B_TicketKiosk_L_2p60m_V3.fbx"
+  },
+  {
+    "name": "SM_Cover_Mid_OctagonalKiosk_3p2m_V3",
+    "tris": 2488,
+    "materials": [
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Tile_Yero_V3"
+    ],
+    "dims_xyz": [
+      3.18,
+      3.1645,
+      2.55
+    ],
+    "z_min_max": [
+      0.0,
+      2.55
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.055,
+    "non_manifold": 0,
+    "qa_errors": [
+      "SM_Cover_Mid_OctagonalKiosk_3p2m_V3: 4 zero-area UV faces",
+      "z-fighting: SM_Cover_Mid_OctagonalKiosk_3p2m_V3 (131 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Yero_V3: T_Tile_Roof_Yero_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_Mid_OctagonalKiosk_3p2m_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Cover_Mid_OctagonalKiosk_3p2m_V3: duplicate verts=9 loose verts=0",
+      "hidden back-to-back faces: SM_Cover_Mid_OctagonalKiosk_3p2m_V3 (8 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 425.6,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_Mid_OctagonalKiosk_3p2m_V3.fbx"
+  },
+  {
+    "name": "SM_Cover_A_CargoStack_2p45m_V3",
+    "tris": 5440,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Trim1896_V3"
+    ],
+    "dims_xyz": [
+      2.4747,
+      2.4268,
+      2.446
+    ],
+    "z_min_max": [
+      0.0,
+      2.446
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "SM_Cover_A_CargoStack_2p45m_V3: 95 zero-area UV faces",
+      "z-fighting: SM_Cover_A_CargoStack_2p45m_V3 (6 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_A_CargoStack_2p45m_V3: ~81.17% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Cover_A_CargoStack_2p45m_V3 (8 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 957.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_A_CargoStack_2p45m_V3.fbx"
+  },
+  {
+    "name": "SM_Cover_A_ColonialKiosk_2p45m_V3",
+    "tris": 4272,
+    "materials": [
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_Tile_Stucco1896_V3",
+      "M_BRANCH_Tile_Teja_V3"
+    ],
+    "dims_xyz": [
+      3.5355,
+      2.4207,
+      2.45
+    ],
+    "z_min_max": [
+      0.0,
+      2.45
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.059,
+    "non_manifold": 0,
+    "qa_errors": [
+      "SM_Cover_A_ColonialKiosk_2p45m_V3: 22 zero-area UV faces",
+      "z-fighting: SM_Cover_A_ColonialKiosk_2p45m_V3 (6 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Stucco1896_V3: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Teja_V3: T_Tile_Roof_Teja_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_A_ColonialKiosk_2p45m_V3: ~98.6% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Cover_A_ColonialKiosk_2p45m_V3: duplicate verts=4 loose verts=0",
+      "hidden back-to-back faces: SM_Cover_A_ColonialKiosk_2p45m_V3 (5 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 681.8,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_A_ColonialKiosk_2p45m_V3.fbx"
+  },
+  {
+    "name": "SM_Cover_Crouch_Planter_0p85m_V3",
+    "tris": 356,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_TreePlanterSoil_V6",
+      "M_BRANCH_Foliage_SmallLeaf_V6"
+    ],
+    "dims_xyz": [
+      2.41,
+      0.93,
+      0.848
+    ],
+    "z_min_max": [
+      0.0,
+      0.848
+    ],
+    "ao_min_max": [
+      0.6,
+      0.973
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.078,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_TreePlanterSoil_V6: T_Tile_1896_ManilaSoilDirt_V4_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_Crouch_Planter_0p85m_V3: ~98.25% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 81.8,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_Crouch_Planter_0p85m_V3.fbx"
+  },
+  {
+    "name": "SM_Cover_Crouch_DPWHBarrier_0p85m_V3",
+    "tris": 1024,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Trim2026_V3"
+    ],
+    "dims_xyz": [
+      2.4,
+      0.64,
+      0.85
+    ],
+    "z_min_max": [
+      0.0,
+      0.85
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Cover_Crouch_DPWHBarrier_0p85m_V3 (8 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_Crouch_DPWHBarrier_0p85m_V3: ~90.54% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 182.3,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_Crouch_DPWHBarrier_0p85m_V3.fbx"
+  },
+  {
+    "name": "SM_2026_LRT1_UnfinishedTerminus_V6",
+    "tris": 2568,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Trim2026_V3",
+      "M_BRANCH_Signage_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      8.46,
+      13.35,
+      8.1682
+    ],
+    "z_min_max": [
+      -0.0582,
+      8.11
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.169,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_2026_LRT1_UnfinishedTerminus_V6 (1 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_2026_LRT1_UnfinishedTerminus_V6: ~99.67% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_2026_LRT1_UnfinishedTerminus_V6: duplicate verts=8 loose verts=0",
+      "hidden back-to-back faces: SM_2026_LRT1_UnfinishedTerminus_V6 (18 pairs) - delete to save tris",
+      "asset lowest point z=-0.0582 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 384.9,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_LRT1_UnfinishedTerminus_V6.fbx"
+  },
+  {
+    "name": "SM_2026_LRT1_RebarStarterPier_V6",
+    "tris": 1644,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Trim2026_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      3.5966,
+      3.559,
+      6.4363
+    ],
+    "z_min_max": [
+      -0.3,
+      6.1363
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.102,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_2026_LRT1_RebarStarterPier_V6 (36 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_2026_LRT1_RebarStarterPier_V6: ~80.07% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "asset lowest point z=-0.3 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 296.6,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_LRT1_RebarStarterPier_V6.fbx"
+  },
+  {
+    "name": "SM_1896_TranviaTrack_BuriedCurveEnd_V6",
+    "tris": 1456,
+    "materials": [
+      "M_BRANCH_Tile_PiedraChina_V3",
+      "M_BRANCH_TreePlanterSoil_V6",
+      "M_BRANCH_Trim2026_V3",
+      "M_BRANCH_Trim1896_V3"
+    ],
+    "dims_xyz": [
+      4.9062,
+      7.4342,
+      0.155
+    ],
+    "z_min_max": [
+      -0.095,
+      0.06
+    ],
+    "ao_min_max": [
+      0.6,
+      0.929
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.02,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_1896_TranviaTrack_BuriedCurveEnd_V6 (36 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_TreePlanterSoil_V6: T_Tile_1896_ManilaSoilDirt_V4_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_1896_TranviaTrack_BuriedCurveEnd_V6: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_1896_TranviaTrack_BuriedCurveEnd_V6 (2 pairs) - delete to save tris",
+      "asset lowest point z=-0.095 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 280.6,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_1896_TranviaTrack_BuriedCurveEnd_V6.fbx"
+  },
+  {
+    "name": "SM_1896_PuenteDeBinondo_VistaBridge_V6",
+    "tris": 2576,
+    "materials": [
+      "M_BRANCH_Tile_Stucco1896_V3",
+      "M_BRANCH_Tile_PiedraChina_V3",
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      4.64,
+      6.24,
+      4.0174
+    ],
+    "z_min_max": [
+      -1.28,
+      2.7374
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.169,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Tile_Stucco1896_V3: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_1896_PuenteDeBinondo_VistaBridge_V6: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_1896_PuenteDeBinondo_VistaBridge_V6: duplicate verts=4 loose verts=0",
+      "hidden back-to-back faces: SM_1896_PuenteDeBinondo_VistaBridge_V6 (27 pairs) - delete to save tris",
+      "asset lowest point z=-1.28 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 341.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_1896_PuenteDeBinondo_VistaBridge_V6.fbx"
+  },
+  {
+    "name": "SM_Cover_A_ColonialCisternAnchor_2p45m_V5",
+    "tris": 1548,
+    "materials": [
+      "M_BRANCH_Tile_Stucco1896_V3",
+      "M_BRANCH_Trim1896_V3"
+    ],
+    "dims_xyz": [
+      2.36,
+      1.432,
+      2.47
+    ],
+    "z_min_max": [
+      -0.02,
+      2.45
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.106,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Cover_A_ColonialCisternAnchor_2p45m_V5 (47 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Tile_Stucco1896_V3: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_A_ColonialCisternAnchor_2p45m_V5: ~95.25% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Cover_A_ColonialCisternAnchor_2p45m_V5: duplicate verts=16 loose verts=0",
+      "hidden back-to-back faces: SM_Cover_A_ColonialCisternAnchor_2p45m_V5 (78 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 257.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Foundations_V5\\SM_Cover_A_ColonialCisternAnchor_2p45m_V5.fbx"
+  },
+  {
+    "name": "SM_Prop_BambooScaffolding_4m_V3",
+    "tris": 1176,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      4.641,
+      1.263,
+      5.5216
+    ],
+    "z_min_max": [
+      -0.001,
+      5.5206
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_BambooScaffolding_4m_V3: ~94.86% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_BambooScaffolding_4m_V3 (5 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 194.7,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_BambooScaffolding_4m_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_MeralcoPole_10m_V3",
+    "tris": 1568,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Trim2026_V3"
+    ],
+    "dims_xyz": [
+      2.4653,
+      1.0069,
+      10.0
+    ],
+    "z_min_max": [
+      0.0,
+      10.0
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.2,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Prop_MeralcoPole_10m_V3 (9 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_MeralcoPole_10m_V3: ~78.29% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Prop_MeralcoPole_10m_V3: duplicate verts=4 loose verts=0"
+    ],
+    "fbx_kb": 272.1,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_MeralcoPole_10m_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_MeralcoCableSpan_12m_V3",
+    "tris": 816,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.971,
+      12.0088,
+      0.9618
+    ],
+    "z_min_max": [
+      -0.72,
+      0.2418
+    ],
+    "ao_min_max": [
+      0.6,
+      0.984
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "floating/detached part in SM_Prop_MeralcoCableSpan_12m_V3 (104 verts at [-0.45, 0.0, -0.07])",
+      "floating/detached part in SM_Prop_MeralcoCableSpan_12m_V3 (104 verts at [0.18, 0.0, -0.375])",
+      "floating/detached part in SM_Prop_MeralcoCableSpan_12m_V3 (104 verts at [0.48, 0.0, -0.11])"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_MeralcoCableSpan_12m_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "asset lowest point z=-0.72 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 128.5,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_MeralcoCableSpan_12m_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_HeritageLamp_1896_V3",
+    "tris": 492,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.4953,
+      1.1536,
+      3.8341
+    ],
+    "z_min_max": [
+      0.0,
+      3.8341
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_HeritageLamp_1896_V3: ~41.67% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 94.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_HeritageLamp_1896_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_CapizFarol_Hanging_V3",
+    "tris": 92,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.48,
+      0.48,
+      0.68
+    ],
+    "z_min_max": [
+      0.04,
+      0.72
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_CapizFarol_Hanging_V3: ~30.67% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "asset lowest point z=0.04 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 28.5,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_CapizFarol_Hanging_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_SodaCrateStack_V3",
+    "tris": 1196,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      1.0501,
+      0.4872,
+      0.9581
+    ],
+    "z_min_max": [
+      0.0,
+      0.9581
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Prop_SodaCrateStack_V3 (24 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_SodaCrateStack_V3: ~99.31% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_SodaCrateStack_V3 (39 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 212.0,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_SodaCrateStack_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_WindowAC_Caged_V3",
+    "tris": 356,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.79,
+      0.616,
+      0.496
+    ],
+    "z_min_max": [
+      0.0,
+      0.496
+    ],
+    "ao_min_max": [
+      0.6,
+      0.996
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_WindowAC_Caged_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 59.3,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_WindowAC_Caged_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_TrapalCanopy_Blue_V3",
+    "tris": 612,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      3.3657,
+      2.085,
+      3.1007
+    ],
+    "z_min_max": [
+      -0.0007,
+      3.1
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Prop_TrapalCanopy_Blue_V3 (47 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_TrapalCanopy_Blue_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Prop_TrapalCanopy_Blue_V3: duplicate verts=24 loose verts=0",
+      "hidden back-to-back faces: SM_Prop_TrapalCanopy_Blue_V3 (18 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 96.7,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_TrapalCanopy_Blue_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_MonoblocStack_V3",
+    "tris": 1184,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.44,
+      0.45,
+      1.26
+    ],
+    "z_min_max": [
+      0.0,
+      1.26
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Prop_MonoblocStack_V3 (539 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_MonoblocStack_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_MonoblocStack_V3 (2 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 168.7,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_MonoblocStack_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_SignBoard_3D_Kit_V3",
+    "tris": 958,
+    "sign_count": 14,
+    "max_ar_error_pct": 0.0,
+    "parts": [
+      {
+        "name": "Sign3D_LRT1_CARRIEDO_6p5m",
+        "tris": 62,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          6.5365,
+          0.128,
+          1.1136
+        ],
+        "z_min_max": [
+          -0.5568,
+          0.5568
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_LRT1_CARRIEDO_6p5m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_LRT1_CARRIEDO_6p5m: ~43.91% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "hidden back-to-back faces: Sign3D_LRT1_CARRIEDO_6p5m (6 pairs) - delete to save tris",
+          "asset lowest point z=-0.5568 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "LRT1_CARRIEDO"
+      },
+      {
+        "name": "Sign3D_LRT1_CARRIEDO_5p2m",
+        "tris": 72,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          5.2955,
+          0.126,
+          1.7312
+        ],
+        "z_min_max": [
+          -0.4806,
+          1.2506
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.129,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_LRT1_CARRIEDO_5p2m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_LRT1_CARRIEDO_5p2m: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.4806 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "LRT1_CARRIEDO"
+      },
+      {
+        "name": "Sign3D_LRT1_CARRIEDO_3p25m",
+        "tris": 72,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          3.3401,
+          0.106,
+          1.4125
+        ],
+        "z_min_max": [
+          -0.3119,
+          1.1006
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.11,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_LRT1_CARRIEDO_3p25m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_LRT1_CARRIEDO_3p25m: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "hidden back-to-back faces: Sign3D_LRT1_CARRIEDO_3p25m (3 pairs) - delete to save tris",
+          "asset lowest point z=-0.3119 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "LRT1_CARRIEDO"
+      },
+      {
+        "name": "Sign3D_QUIAPO_UNDERPASS_4p2m",
+        "tris": 14,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          4.283,
+          0.063,
+          0.765
+        ],
+        "z_min_max": [
+          -0.38,
+          0.385
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_QUIAPO_UNDERPASS_4p2m: unused material slot(s) ['M_BRANCH_MicroProps_V3', 'M_BRANCH_Trim1896_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_QUIAPO_UNDERPASS_4p2m: ~60.06% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.38 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "QUIAPO_UNDERPASS"
+      },
+      {
+        "name": "Sign3D_IMPRENTA_2p4m",
+        "tris": 26,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          2.5775,
+          0.102,
+          0.7569
+        ],
+        "z_min_max": [
+          -0.3646,
+          0.3922
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.188,
+        "non_manifold": 0,
+        "qa_errors": [
+          "z-fighting: Sign3D_IMPRENTA_2p4m (2 overlapping coplanar tri pairs)"
+        ],
+        "qa_warnings": [
+          "Sign3D_IMPRENTA_2p4m: unused material slot(s) ['M_BRANCH_MicroProps_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_IMPRENTA_2p4m: ~80.49% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.3646 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "IMPRENTA"
+      },
+      {
+        "name": "Sign3D_IMPRENTA_2p2m",
+        "tris": 26,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          2.3775,
+          0.102,
+          0.7037
+        ],
+        "z_min_max": [
+          -0.338,
+          0.3657
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.196,
+        "non_manifold": 0,
+        "qa_errors": [
+          "z-fighting: Sign3D_IMPRENTA_2p2m (2 overlapping coplanar tri pairs)"
+        ],
+        "qa_warnings": [
+          "Sign3D_IMPRENTA_2p2m: unused material slot(s) ['M_BRANCH_MicroProps_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_IMPRENTA_2p2m: ~80.49% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.338 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "IMPRENTA"
+      },
+      {
+        "name": "Sign3D_KARINDERYA_2p6m",
+        "tris": 62,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          2.6309,
+          0.058,
+          0.6956
+        ],
+        "z_min_max": [
+          -0.3478,
+          0.3478
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_KARINDERYA_2p6m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_KARINDERYA_2p6m: ~56.14% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "hidden back-to-back faces: Sign3D_KARINDERYA_2p6m (8 pairs) - delete to save tris",
+          "asset lowest point z=-0.3478 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "KARINDERYA"
+      },
+      {
+        "name": "Sign3D_BOTICA_2p1m",
+        "tris": 26,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          2.2775,
+          0.072,
+          0.7521
+        ],
+        "z_min_max": [
+          -0.3623,
+          0.3899
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.188,
+        "non_manifold": 0,
+        "qa_errors": [
+          "z-fighting: Sign3D_BOTICA_2p1m (2 overlapping coplanar tri pairs)"
+        ],
+        "qa_warnings": [
+          "Sign3D_BOTICA_2p1m: unused material slot(s) ['M_BRANCH_MicroProps_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_BOTICA_2p1m: ~81.34% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.3623 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "BOTICA"
+      },
+      {
+        "name": "Sign3D_SASTRERIA_Blade_1p2m",
+        "tris": 208,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          1.4652,
+          0.16,
+          1.1
+        ],
+        "z_min_max": [
+          -0.48,
+          0.62
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.11,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_SASTRERIA_Blade_1p2m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_SASTRERIA_Blade_1p2m: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.48 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "SASTRERIA"
+      },
+      {
+        "name": "Sign3D_CALLE_ESCOLTA_0p75m",
+        "tris": 62,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          0.7751,
+          0.032,
+          0.3134
+        ],
+        "z_min_max": [
+          -0.1567,
+          0.1567
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_CALLE_ESCOLTA_0p75m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_CALLE_ESCOLTA_0p75m: ~66.84% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.1567 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "CALLE_ESCOLTA"
+      },
+      {
+        "name": "Sign3D_PLAZA_STA_CRUZ_0p75m",
+        "tris": 62,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          0.7751,
+          0.032,
+          0.3134
+        ],
+        "z_min_max": [
+          -0.1567,
+          0.1567
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_PLAZA_STA_CRUZ_0p75m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_PLAZA_STA_CRUZ_0p75m: ~68.29% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.1567 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "PLAZA_STA_CRUZ"
+      },
+      {
+        "name": "Prop_BawalTumawid_StreetPole_V3",
+        "tris": 142,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          0.8583,
+          0.3,
+          2.501
+        ],
+        "z_min_max": [
+          0.0,
+          2.501
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Prop_BawalTumawid_StreetPole_V3: unused material slot(s) ['M_BRANCH_Trim1896_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Prop_BawalTumawid_StreetPole_V3: ~73.39% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "hidden back-to-back faces: Prop_BawalTumawid_StreetPole_V3 (4 pairs) - delete to save tris"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "BAWAL_TUMAWID"
+      },
+      {
+        "name": "Sign3D_MMDA_NO_LOADING_0p5m",
+        "tris": 62,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          0.5286,
+          0.032,
+          0.509
+        ],
+        "z_min_max": [
+          -0.2545,
+          0.2545
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_MMDA_NO_LOADING_0p5m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_MMDA_NO_LOADING_0p5m: ~96.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.2545 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "MMDA_NO_LOADING"
+      },
+      {
+        "name": "Sign3D_LRT_DIRECTIONAL_1p8m",
+        "tris": 62,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          1.8302,
+          0.048,
+          0.6317
+        ],
+        "z_min_max": [
+          -0.3158,
+          0.3158
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_LRT_DIRECTIONAL_1p8m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_LRT_DIRECTIONAL_1p8m: ~76.56% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.3158 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "LRT_DIRECTIONAL"
+      }
+    ],
+    "fbx_kb": 208.5,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_SignBoard_3D_Kit_V3.fbx"
+  },
+  {
+    "name": "SM_2026_Rooftop_ACRack_Laundry_V5",
+    "tris": 1836,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Tile_RawConcrete_V3"
+    ],
+    "dims_xyz": [
+      3.5724,
+      0.953,
+      2.6609
+    ],
+    "z_min_max": [
+      0.0,
+      2.6609
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_2026_Rooftop_ACRack_Laundry_V5: ~97.61% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_2026_Rooftop_ACRack_Laundry_V5 (28 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 318.4,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_Rooftop_ACRack_Laundry_V5.fbx"
+  },
+  {
+    "name": "SM_2026_Rooftop_TankCradle_V5",
+    "tris": 1272,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Tile_RawConcrete_V3"
+    ],
+    "dims_xyz": [
+      2.4095,
+      1.825,
+      2.9573
+    ],
+    "z_min_max": [
+      0.0,
+      2.9573
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_2026_Rooftop_TankCradle_V5: ~91.84% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 185.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_Rooftop_TankCradle_V5.fbx"
+  },
+  {
+    "name": "SM_Vista_360_DualEra_Skyline_V3",
+    "tris": 8542,
+    "materials": [
+      "M_BRANCH_Vista_DualEra_V3"
+    ],
+    "dims_xyz": [
+      394.4508,
+      355.7577,
+      118.5
+    ],
+    "z_min_max": [
+      -2.2,
+      116.3
+    ],
+    "ao_min_max": [
+      0.847,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.0,
+      1.0
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.153,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Vista_360_DualEra_Skyline_V3 (237 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "SM_Vista_360_DualEra_Skyline_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Vista_360_DualEra_Skyline_V3: duplicate verts=4 loose verts=0",
+      "hidden back-to-back faces: SM_Vista_360_DualEra_Skyline_V3 (84 pairs) - delete to save tris",
+      "asset lowest point z=-2.2 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 1075.1,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Vista_360_DualEra_Skyline_V3.fbx"
+  }
+]

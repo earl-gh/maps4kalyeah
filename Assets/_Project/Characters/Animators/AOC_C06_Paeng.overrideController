@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AOC_C06_Paeng
+  m_Controller: {fileID: 9100000, guid: 50860b780bf0c5f45bead760e6e25773, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 97f4a2819a0fedd4ea8d17796d68c4d0, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: bc13fdfac6f3fab418de8665ed475367, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 585ec1a589143b047af28e8795a0f849, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 64190f4148a639d4b818da1bc0d2828c, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 142f42ae09307b246810e025acbbb24b, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 25a5cd66948853641a8eb9da6b015f73, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 751ad0b7e839b614dabd9f15423e98ca, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 7689ab18b3a458445aa7de1c9541b7a4, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: ff7b67f988e441d428c494c83a926aaa, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: cefa952604dc9de47b3a9b8974a69f18, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 4c909e256711bdc4fbcbb0aa7b0c1cdf, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: a1ecd4b9d12b45340a5b2f8957d8da31, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 10e2cd7cdfdcdd245b05e63e81e59f80, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 9406d6031542475409526cddb3a901c9, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 554e8ddfc4515b140a8782bddbe77f3b, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 48332bde4cefd3d48aca7fe82e27e43d, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 648903b2e91787c468bd4e6c9c92ab01, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: df7b4007bda6e8e46a55a5047cd147a8, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: a414ee419f55ad3438335b6d1f9d8c39, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 5e5945c1a32250c4fb9cef94a2e85086, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 18bdb24d898c71d4087349504ad5c513, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 0ee7b727cb3eafc4abdacf5c86e97a55, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 1acb8ca7e1c315648870e25e5f05e3c0, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 48c6d6e6a27778344af233a4989465bc, type: 2}

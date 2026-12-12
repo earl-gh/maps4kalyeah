@@ -1,0 +1,29 @@
+{
+  "trims": {
+    "T_Trim_1896_Colonial_V3": {
+      "mean_luma": 0.5045,
+      "mean_sat": 0.2935,
+      "hf_lap": 0.01235
+    },
+    "T_Trim_2026_Manila_V3": {
+      "mean_luma": 0.5131,
+      "mean_sat": 0.237,
+      "hf_lap": 0.01003
+    }
+  },
+  "jeepney": {
+    "mean_luma": 0.59,
+    "mean_sat": 0.3083,
+    "hf_lap": 0.04587
+  },
+  "tranvia": {
+    "mean_luma": 0.4097,
+    "mean_sat": 0.4832,
+    "hf_lap": 0.03789
+  },
+  "vista": {
+    "mean_luma": 0.4828,
+    "mean_sat": 0.2781,
+    "hf_lap": 0.06057
+  }
+}

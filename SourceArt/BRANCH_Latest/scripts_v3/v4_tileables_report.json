@@ -1,0 +1,145 @@
+{
+  "macro": {
+    "R_mean": 0.5006,
+    "G_mean": 0.4992,
+    "B_p10_p90": [
+      0.127,
+      0.871
+    ],
+    "A_mean": 0.5002
+  },
+  "roofs": {
+    "T_Tile_Roof_Teja_V3": {
+      "mean_luma": 0.5,
+      "p90_p10": 0.145,
+      "mean_sat": 0.3386,
+      "quadrant_delta": 0.0155,
+      "seam_max": 0.001,
+      "hf_lap": 0.00105
+    },
+    "T_Tile_Roof_TejaMossy_V4": {
+      "mean_luma": 0.45,
+      "p90_p10": 0.1207,
+      "mean_sat": 0.2551,
+      "quadrant_delta": 0.0146,
+      "seam_max": 0.0012,
+      "hf_lap": 0.00095
+    },
+    "T_Tile_Roof_Yero_V3": {
+      "mean_luma": 0.55,
+      "p90_p10": 0.11,
+      "mean_sat": 0.1125,
+      "quadrant_delta": 0.0173,
+      "seam_max": 0.0087,
+      "hf_lap": 0.00082
+    },
+    "T_Tile_Roof_YeroPaintedRust_V4": {
+      "mean_luma": 0.47,
+      "p90_p10": 0.1149,
+      "mean_sat": 0.1628,
+      "quadrant_delta": 0.0189,
+      "seam_max": 0.0074,
+      "hf_lap": 0.001
+    },
+    "T_Tile_Roof_ConcreteTar_V4": {
+      "mean_luma": 0.49,
+      "p90_p10": 0.0603,
+      "mean_sat": 0.0997,
+      "quadrant_delta": 0.0043,
+      "seam_max": 0.0016,
+      "hf_lap": 0.00045
+    }
+  },
+  "walls": {
+    "T_Tile_1896_Stucco_V3": {
+      "mean_luma": 0.66,
+      "p90_p10": 0.062,
+      "mean_sat": 0.1689,
+      "quadrant_delta": 0.0047,
+      "seam_max": 0.001,
+      "hf_lap": 0.00014
+    },
+    "T_Tile_1896_StuccoSage_V4": {
+      "mean_luma": 0.61,
+      "p90_p10": 0.062,
+      "mean_sat": 0.0646,
+      "quadrant_delta": 0.0046,
+      "seam_max": 0.002,
+      "hf_lap": 0.00057
+    },
+    "T_Tile_1896_AdobeBrickPeel_V4": {
+      "mean_luma": 0.48,
+      "p90_p10": 0.1149,
+      "mean_sat": 0.2326,
+      "quadrant_delta": 0.0262,
+      "seam_max": 0.0012,
+      "hf_lap": 0.00312
+    },
+    "T_Tile_2026_RawConcrete_V3": {
+      "mean_luma": 0.6,
+      "p90_p10": 0.068,
+      "mean_sat": 0.0784,
+      "quadrant_delta": 0.0096,
+      "seam_max": 0.0015,
+      "hf_lap": 0.00039
+    },
+    "T_Tile_2026_ConcretePlaster_V4": {
+      "mean_luma": 0.69,
+      "p90_p10": 0.0539,
+      "mean_sat": 0.0319,
+      "quadrant_delta": 0.0034,
+      "seam_max": 0.0025,
+      "hf_lap": 0.00083
+    },
+    "T_Tile_2026_CHB_Unfinished_V3": {
+      "mean_luma": 0.54,
+      "p90_p10": 0.095,
+      "mean_sat": 0.05,
+      "quadrant_delta": 0.014,
+      "seam_max": 0.0007,
+      "hf_lap": 0.00122
+    },
+    "T_Tile_2026_SubwayTile_V3": {
+      "mean_luma": 0.64,
+      "p90_p10": 0.0849,
+      "mean_sat": 0.0231,
+      "quadrant_delta": 0.0098,
+      "seam_max": 0.0015,
+      "hf_lap": 0.00142
+    }
+  },
+  "floors": {
+    "T_Tile_1896_PiedraChina_V3": {
+      "mean_luma": 0.52,
+      "p90_p10": 0.088,
+      "mean_sat": 0.0258,
+      "quadrant_delta": 0.0104,
+      "seam_max": 0.0007,
+      "hf_lap": 0.0004
+    },
+    "T_Tile_1896_Limestone_V4": {
+      "mean_luma": 0.6,
+      "p90_p10": 0.0749,
+      "mean_sat": 0.0916,
+      "quadrant_delta": 0.0143,
+      "seam_max": 0.002,
+      "hf_lap": 0.00112
+    },
+    "T_Tile_2026_Asphalt_V3": {
+      "mean_luma": 0.41,
+      "p90_p10": 0.0412,
+      "mean_sat": 0.092,
+      "quadrant_delta": 0.0082,
+      "seam_max": 0.0007,
+      "hf_lap": 0.00032
+    },
+    "T_Tile_2026_AsphaltPatched_V4": {
+      "mean_luma": 0.49,
+      "p90_p10": 0.0442,
+      "mean_sat": 0.0583,
+      "quadrant_delta": 0.0088,
+      "seam_max": 0.0015,
+      "hf_lap": 0.00106
+    }
+  }
+}

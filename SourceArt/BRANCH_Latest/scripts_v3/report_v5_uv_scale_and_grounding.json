@@ -1,0 +1,459 @@
+[
+  {
+    "fbx": "SM_Landmark_BaroqueFountain_A_V3.fbx",
+    "mesh_count": 1,
+    "tris": 6048,
+    "z_min": 0.0,
+    "z_max": 2.6,
+    "uv_scale_by_mat": {
+      "M_BRANCH_Tile_Stucco1896_V3": {
+        "area_m2": 31.97,
+        "m_per_u": 2.211,
+        "m_per_v": 2.168
+      }
+    }
+  },
+  {
+    "fbx": "SM_Landmark_BinondoChurch_Facade_V3.fbx",
+    "mesh_count": 1,
+    "tris": 19836,
+    "z_min": 0.0,
+    "z_max": 17.5,
+    "uv_scale_by_mat": {
+      "M_BRANCH_Tile_Stucco1896_V3": {
+        "area_m2": 1539.83,
+        "m_per_u": 2.169,
+        "m_per_v": 2.17
+      },
+      "M_BRANCH_Trim1896_V3::moldura_zocalo": {
+        "area_m2": 557.94,
+        "m_per_u": 4.029,
+        "m_per_v": 14.484
+      },
+      "M_BRANCH_Trim1896_V3::narra": {
+        "area_m2": 101.95,
+        "m_per_u": 2.0,
+        "m_per_v": 5.25
+      },
+      "M_BRANCH_FakeInterior_1896_V5": {
+        "area_m2": 11.39,
+        "m_per_u": 2.72,
+        "m_per_v": 2.72
+      },
+      "M_BRANCH_Trim1896_V3::stone": {
+        "area_m2": 275.41,
+        "m_per_u": 3.965,
+        "m_per_v": 10.424
+      },
+      "M_BRANCH_Trim1896_V3::terracotta_teja": {
+        "area_m2": 12.34,
+        "m_per_u": 10.296,
+        "m_per_v": 8.968
+      },
+      "M_BRANCH_Trim1896_V3": {
+        "area_m2": 15.22,
+        "m_per_u": 0.194,
+        "m_per_v": 66.687
+      },
+      "M_BRANCH_Tile_AdobeBrick_V4": {
+        "area_m2": 225.85,
+        "m_per_u": 1.43,
+        "m_per_v": 1.44
+      },
+      "M_BRANCH_Tile_Teja_V3": {
+        "area_m2": 488.95,
+        "m_per_u": 2.139,
+        "m_per_v": 1.999
+      }
+    }
+  },
+  {
+    "fbx": "SM_Landmark_BinondoBellTower_26m_V3.fbx",
+    "mesh_count": 1,
+    "tris": 11612,
+    "z_min": 0.0,
+    "z_max": 26.0,
+    "uv_scale_by_mat": {
+      "M_BRANCH_Trim1896_V3::moldura_zocalo": {
+        "area_m2": 167.3,
+        "m_per_u": 11.679,
+        "m_per_v": 11.306
+      },
+      "M_BRANCH_Tile_Stucco1896_V3": {
+        "area_m2": 552.01,
+        "m_per_u": 3.159,
+        "m_per_v": 1.839
+      },
+      "M_BRANCH_Trim1896_V3": {
+        "area_m2": 126.19,
+        "m_per_u": 0.938,
+        "m_per_v": 39.995
+      },
+      "M_BRANCH_Tile_Teja_V3": {
+        "area_m2": 48.76,
+        "m_per_u": 2.025,
+        "m_per_v": 2.0
+      },
+      "M_BRANCH_Trim1896_V3::stone": {
+        "area_m2": 88.02,
+        "m_per_u": 21.542,
+        "m_per_v": 49.236
+      },
+      "M_BRANCH_Tile_AdobeBrick_V4": {
+        "area_m2": 181.96,
+        "m_per_u": 1.417,
+        "m_per_v": 1.438
+      },
+      "M_BRANCH_Trim1896_V3::narra": {
+        "area_m2": 28.52,
+        "m_per_u": 2.0,
+        "m_per_v": 5.058
+      }
+    }
+  },
+  {
+    "fbx": "SM_Cover_B_TicketKiosk_L_2p60m_V3.fbx",
+    "mesh_count": 1,
+    "tris": 5814,
+    "z_min": 0.0,
+    "z_max": 2.5995,
+    "uv_scale_by_mat": {
+      "M_BRANCH_MicroProps_V3": {
+        "area_m2": 35.43,
+        "m_per_u": 8.494,
+        "m_per_v": 3.413
+      },
+      "M_BRANCH_FakeInterior_2026_V5": {
+        "area_m2": 1.61,
+        "m_per_u": 2.52,
+        "m_per_v": 0.64
+      },
+      "M_BRANCH_Trim2026_V3::rolap_steel": {
+        "area_m2": 24.12,
+        "m_per_u": 2.0,
+        "m_per_v": 10.059
+      },
+      "M_BRANCH_Tile_RawConcrete_V3": {
+        "area_m2": 56.34,
+        "m_per_u": 2.4,
+        "m_per_v": 2.4
+      },
+      "M_BRANCH_Trim2026_V3::lrt_fascia": {
+        "area_m2": 3.88,
+        "m_per_u": 4.0,
+        "m_per_v": 8.687
+      },
+      "M_BRANCH_LRT_BlueSteel_V3::lrt_fascia": {
+        "area_m2": 10.5,
+        "m_per_u": 3.341,
+        "m_per_v": 15.535
+      },
+      "M_BRANCH_Tile_Yero_V3": {
+        "area_m2": 25.06,
+        "m_per_u": 2.4,
+        "m_per_v": 2.4
+      }
+    }
+  },
+  {
+    "fbx": "SM_Cover_Mid_OctagonalKiosk_3p2m_V3.fbx",
+    "mesh_count": 1,
+    "tris": 2104,
+    "z_min": 0.0,
+    "z_max": 2.55,
+    "uv_scale_by_mat": {
+      "M_BRANCH_Tile_RawConcrete_V3": {
+        "area_m2": 38.93,
+        "m_per_u": 2.251,
+        "m_per_v": 2.205
+      },
+      "M_BRANCH_Tile_Yero_V3": {
+        "area_m2": 7.93,
+        "m_per_u": 2.497,
+        "m_per_v": 2.4
+      },
+      "M_BRANCH_Trim1896_V3::narra": {
+        "area_m2": 24.12,
+        "m_per_u": 7.534,
+        "m_per_v": 21.696
+      },
+      "M_BRANCH_Trim1896_V3::moldura_zocalo": {
+        "area_m2": 12.18,
+        "m_per_u": 8.813,
+        "m_per_v": 25.521
+      }
+    }
+  },
+  {
+    "fbx": "SM_Cover_A_CargoStack_2p45m_V3.fbx",
+    "mesh_count": 1,
+    "tris": 4984,
+    "z_min": 0.0,
+    "z_max": 2.45,
+    "uv_scale_by_mat": {
+      "M_BRANCH_Trim1896_V3::narra": {
+        "area_m2": 8.86,
+        "m_per_u": 2.0,
+        "m_per_v": 6.302
+      },
+      "M_BRANCH_MicroProps_V3": {
+        "area_m2": 23.91,
+        "m_per_u": 2.873,
+        "m_per_v": 6.608
+      }
+    }
+  },
+  {
+    "fbx": "SM_Cover_A_ColonialKiosk_2p45m_V3.fbx",
+    "mesh_count": 1,
+    "tris": 3620,
+    "z_min": 0.0,
+    "z_max": 2.45,
+    "uv_scale_by_mat": {
+      "M_BRANCH_Tile_Teja_V3": {
+        "area_m2": 12.14,
+        "m_per_u": 2.023,
+        "m_per_v": 2.042
+      },
+      "M_BRANCH_Trim1896_V3::terracotta_teja": {
+        "area_m2": 0.55,
+        "m_per_u": 1.6,
+        "m_per_v": 2.628
+      },
+      "M_BRANCH_Trim1896_V3::stone": {
+        "area_m2": 10.29,
+        "m_per_u": 2.0,
+        "m_per_v": 9.089
+      },
+      "M_BRANCH_Tile_Stucco1896_V3": {
+        "area_m2": 14.95,
+        "m_per_u": 2.0,
+        "m_per_v": 2.0
+      },
+      "M_BRANCH_Trim1896_V3::moldura_zocalo": {
+        "area_m2": 17.93,
+        "m_per_u": 2.986,
+        "m_per_v": 14.104
+      },
+      "M_BRANCH_Trim1896_V3::narra": {
+        "area_m2": 19.12,
+        "m_per_u": 2.0,
+        "m_per_v": 7.876
+      }
+    }
+  },
+  {
+    "fbx": "SM_2026_ParkedDeliveryVan_L300_V4.fbx",
+    "mesh_count": 1,
+    "tris": 6538,
+    "z_min": 0.0,
+    "z_max": 2.38,
+    "uv_scale_by_mat": {
+      "M_BRANCH_MicroProps_V3": {
+        "area_m2": 85.51,
+        "m_per_u": 9.349,
+        "m_per_v": 12.961
+      },
+      "M_BRANCH_Trim2026_V3": {
+        "area_m2": 4.15,
+        "m_per_u": 0.779,
+        "m_per_v": 33.039
+      },
+      "M_BRANCH_Trim2026_V3::rolap_steel": {
+        "area_m2": 42.55,
+        "m_per_u": 2.0,
+        "m_per_v": 16.023
+      },
+      "M_BRANCH_Trim2026_V3::curb_yb": {
+        "area_m2": 0.8,
+        "m_per_u": 1.68,
+        "m_per_v": 1.782
+      }
+    }
+  },
+  {
+    "fbx": "SM_Prop_MeralcoPole_10m_V3.fbx",
+    "mesh_count": 1,
+    "tris": 1140,
+    "z_min": 0.0,
+    "z_max": 10.0,
+    "uv_scale_by_mat": {
+      "M_BRANCH_Trim2026_V3::curb_yb": {
+        "area_m2": 1.52,
+        "m_per_u": 1.225,
+        "m_per_v": 15.625
+      },
+      "M_BRANCH_MicroProps_V3": {
+        "area_m2": 14.59,
+        "m_per_u": 5.859,
+        "m_per_v": 32.383
+      }
+    }
+  },
+  {
+    "fbx": "SM_Prop_CrookedPVC_Downspout_V3.fbx",
+    "mesh_count": 1,
+    "tris": 728,
+    "z_min": 0.0,
+    "z_max": 5.4321,
+    "uv_scale_by_mat": {
+      "M_BRANCH_MicroProps_V3": {
+        "area_m2": 3.47,
+        "m_per_u": 17.866,
+        "m_per_v": 1.252
+      }
+    }
+  },
+  {
+    "fbx": "SM_Prop_TrapalCanopy_Blue_V3.fbx",
+    "mesh_count": 1,
+    "tris": 516,
+    "z_min": 0.0,
+    "z_max": 3.1,
+    "uv_scale_by_mat": {
+      "M_BRANCH_MicroProps_V3": {
+        "area_m2": 15.84,
+        "m_per_u": 9.835,
+        "m_per_v": 9.126
+      }
+    }
+  },
+  {
+    "fbx": "SM_1896_ShopfrontArchInsert_Lit_V5.fbx",
+    "mesh_count": 1,
+    "tris": 466,
+    "z_min": 0.0,
+    "z_max": 3.24,
+    "uv_scale_by_mat": {
+      "M_BRANCH_Trim1896_V3::stone": {
+        "area_m2": 2.4,
+        "m_per_u": 4.0,
+        "m_per_v": 2.373
+      },
+      "M_BRANCH_Trim1896_V3::narra": {
+        "area_m2": 22.11,
+        "m_per_u": 1.893,
+        "m_per_v": 12.245
+      },
+      "M_BRANCH_Trim1896_V3::moldura_zocalo": {
+        "area_m2": 7.35,
+        "m_per_u": 1.104,
+        "m_per_v": 2.763
+      },
+      "M_BRANCH_FakeInterior_1896_V5": {
+        "area_m2": 2.7,
+        "m_per_u": 1.52,
+        "m_per_v": 1.983
+      }
+    }
+  },
+  {
+    "fbx": "SM_1896_ColonialAwning_Canvas_V5.fbx",
+    "mesh_count": 1,
+    "tris": 448,
+    "z_min": 0.0,
+    "z_max": 0.88,
+    "uv_scale_by_mat": {
+      "M_BRANCH_Trim1896_V3": {
+        "area_m2": 1.19,
+        "m_per_u": 1.617,
+        "m_per_v": 5.043
+      },
+      "M_BRANCH_MicroProps_V3": {
+        "area_m2": 6.7,
+        "m_per_u": 5.038,
+        "m_per_v": 3.771
+      }
+    }
+  },
+  {
+    "fbx": "SM_2026_Rooftop_ACRack_Laundry_V5.fbx",
+    "mesh_count": 1,
+    "tris": 1188,
+    "z_min": 0.0,
+    "z_max": 2.62,
+    "uv_scale_by_mat": {
+      "M_BRANCH_MicroProps_V3": {
+        "area_m2": 5.58,
+        "m_per_u": 2.451,
+        "m_per_v": 2.698
+      },
+      "M_BRANCH_Tile_RawConcrete_V3": {
+        "area_m2": 3.7,
+        "m_per_u": 2.4,
+        "m_per_v": 2.4
+      }
+    }
+  },
+  {
+    "fbx": "SM_2026_Rooftop_TankCradle_V5.fbx",
+    "mesh_count": 1,
+    "tris": 1028,
+    "z_min": 0.0,
+    "z_max": 2.95,
+    "uv_scale_by_mat": {
+      "M_BRANCH_Tile_RawConcrete_V3": {
+        "area_m2": 2.82,
+        "m_per_u": 2.4,
+        "m_per_v": 2.4
+      },
+      "M_BRANCH_MicroProps_V3": {
+        "area_m2": 15.0,
+        "m_per_u": 10.363,
+        "m_per_v": 7.801
+      }
+    }
+  },
+  {
+    "fbx": "SM_2026_Underpass_DisplayNiche_Light_V5.fbx",
+    "mesh_count": 1,
+    "tris": 426,
+    "z_min": 0.0,
+    "z_max": 2.18,
+    "uv_scale_by_mat": {
+      "M_BRANCH_Tile_RawConcrete_V3": {
+        "area_m2": 9.87,
+        "m_per_u": 2.4,
+        "m_per_v": 2.4
+      },
+      "M_BRANCH_MicroProps_V3": {
+        "area_m2": 18.78,
+        "m_per_u": 12.583,
+        "m_per_v": 3.09
+      },
+      "M_BRANCH_FakeInterior_2026_V5": {
+        "area_m2": 3.47,
+        "m_per_u": 1.658,
+        "m_per_v": 0.995
+      }
+    }
+  },
+  {
+    "fbx": "SM_Foliage_BaleteRoots_Organic_V4.fbx",
+    "mesh_count": 1,
+    "tris": 1848,
+    "z_min": -0.0302,
+    "z_max": 3.9025,
+    "uv_scale_by_mat": {
+      "M_BRANCH_Foliage_V3": {
+        "area_m2": 15.5,
+        "m_per_u": 1.328,
+        "m_per_v": 1.242
+      }
+    }
+  },
+  {
+    "fbx": "SM_Vista_Water_EsteroAndBay_V3.fbx",
+    "mesh_count": 1,
+    "tris": 270,
+    "z_min": -1.1,
+    "z_max": -0.95,
+    "uv_scale_by_mat": {
+      "M_BRANCH_Water_V3": {
+        "area_m2": 318227.6,
+        "m_per_u": 17.953,
+        "m_per_v": 17.953
+      }
+    }
+  }
+]

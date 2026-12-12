@@ -1,0 +1,263 @@
+[
+  {
+    "name": "SM_Landmark_BaroqueFountain_A_V3",
+    "tris": 4048,
+    "materials": [
+      "M_BRANCH_Tile_Stucco1896_V3",
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_Water_V3",
+      "M_BRANCH_FountainJet_V4"
+    ],
+    "dims_xyz": [
+      4.4,
+      4.4,
+      2.6
+    ],
+    "z_min_max": [
+      0.0,
+      2.6
+    ],
+    "ao_min_max": [
+      0.6,
+      0.984
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Tile_Stucco1896_V3: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Landmark_BaroqueFountain_A_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 488.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Landmark_BaroqueFountain_A_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_MeralcoPole_10m_V3",
+    "tris": 1676,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Trim2026_V3",
+      "M_BRANCH_ManilaDecals_V3"
+    ],
+    "dims_xyz": [
+      2.4653,
+      1.0069,
+      10.0
+    ],
+    "z_min_max": [
+      0.0,
+      10.0
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.196,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_MeralcoPole_10m_V3: ~98.95% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Prop_MeralcoPole_10m_V3: duplicate verts=4 loose verts=0"
+    ],
+    "fbx_kb": 269.3,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_MeralcoPole_10m_V3.fbx"
+  },
+  {
+    "name": "SM_Vista_2026_LRT1_Train_2Car_V3",
+    "tris": 2648,
+    "materials": [
+      "M_BRANCH_Vista_DualEra_V3"
+    ],
+    "dims_xyz": [
+      2.736,
+      24.44,
+      4.2961
+    ],
+    "z_min_max": [
+      0.0166,
+      4.3127
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.125,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Vista_2026_LRT1_Train_2Car_V3 (2 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "SM_Vista_2026_LRT1_Train_2Car_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Vista_2026_LRT1_Train_2Car_V3 (48 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 223.9,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Vista_2026_LRT1_Train_2Car_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_1896_CargoCrateStack_0p85m_V8",
+    "tris": 2372,
+    "materials": [
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      1.3945,
+      1.1241,
+      0.842
+    ],
+    "z_min_max": [
+      0.0,
+      0.842
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.173,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_1896_CargoCrateStack_0p85m_V8: ~59.88% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_1896_CargoCrateStack_0p85m_V8 (42 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 347.6,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_1896_CargoCrateStack_0p85m_V8.fbx"
+  },
+  {
+    "name": "SM_Prop_2026_SwitchgearBox_0p85m_V8",
+    "tris": 1132,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Trim2026_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      1.16,
+      1.16,
+      0.85
+    ],
+    "z_min_max": [
+      0.0,
+      0.85
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.129,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_2026_SwitchgearBox_0p85m_V8: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_2026_SwitchgearBox_0p85m_V8 (71 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 155.4,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_2026_SwitchgearBox_0p85m_V8.fbx"
+  },
+  {
+    "name": "SM_2026_LRT1_RailBufferStop_V8",
+    "tris": 1156,
+    "materials": [
+      "M_BRANCH_Trim2026_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      3.44,
+      0.9,
+      1.2
+    ],
+    "z_min_max": [
+      0.0,
+      1.2
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.051,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_2026_LRT1_RailBufferStop_V8: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 170.9,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_LRT1_RailBufferStop_V8.fbx"
+  },
+  {
+    "name": "SM_Prop_1896_GraniteBollard_V8",
+    "tris": 744,
+    "materials": [
+      "M_BRANCH_Tile_PiedraChina_V3",
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.3231,
+      0.32,
+      0.88
+    ],
+    "z_min_max": [
+      0.0,
+      0.88
+    ],
+    "ao_min_max": [
+      0.6,
+      0.996
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_1896_GraniteBollard_V8: ~27.63% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 104.9,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_1896_GraniteBollard_V8.fbx"
+  }
+]

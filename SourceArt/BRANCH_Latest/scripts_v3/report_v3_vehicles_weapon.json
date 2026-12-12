@@ -1,0 +1,156 @@
+[
+  {
+    "name": "SM_Hero_Jeepney_Sarao_V3",
+    "tris": 13152,
+    "materials": [
+      "M_BRANCH_Hero_Jeepney_V3"
+    ],
+    "dims_xyz": [
+      1.8758,
+      6.113,
+      2.4
+    ],
+    "z_min_max": [
+      0.0,
+      2.4
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.118,
+    "non_manifold": 0,
+    "qa_errors": [
+      "SM_Hero_Jeepney_Sarao_V3: 18 zero-area UV faces",
+      "SM_Hero_Jeepney_Sarao_V3: degenerate faces=42 zero-len edges=39",
+      "z-fighting: SM_Hero_Jeepney_Sarao_V3 (74 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Hero_Jeepney_V3: T_BRANCH_Hero_Jeepney_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Hero_Jeepney_Sarao_V3: ~99.67% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Hero_Jeepney_Sarao_V3: duplicate verts=16 loose verts=0",
+      "hidden back-to-back faces: SM_Hero_Jeepney_Sarao_V3 (142 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 2065.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Hero_Jeepney_Sarao_V3.fbx"
+  },
+  {
+    "name": "SM_Hero_Tranvia_1896_V3",
+    "tris": 15300,
+    "materials": [
+      "M_BRANCH_Hero_Tranvia_V3"
+    ],
+    "dims_xyz": [
+      2.178,
+      6.406,
+      3.051
+    ],
+    "z_min_max": [
+      0.0,
+      3.051
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.071,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Hero_Tranvia_1896_V3 (60 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Hero_Tranvia_V3: T_BRANCH_Hero_Tranvia_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Hero_Tranvia_1896_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Hero_Tranvia_1896_V3: duplicate verts=4 loose verts=0",
+      "hidden back-to-back faces: SM_Hero_Tranvia_1896_V3 (220 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 2191.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Hero_Tranvia_1896_V3.fbx"
+  },
+  {
+    "name": "SM_2026_ParkedDeliveryVan_L300_V4",
+    "tris": 6770,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Trim2026_V3"
+    ],
+    "dims_xyz": [
+      1.74,
+      4.45,
+      2.38
+    ],
+    "z_min_max": [
+      0.0,
+      2.38
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.106,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_2026_ParkedDeliveryVan_L300_V4: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_2026_ParkedDeliveryVan_L300_V4: duplicate verts=8 loose verts=0",
+      "hidden back-to-back faces: SM_2026_ParkedDeliveryVan_L300_V4 (52 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 1017.0,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_ParkedDeliveryVan_L300_V4.fbx"
+  },
+  {
+    "name": "SM_Weapon_TacticalRifle_V3",
+    "tris": 1620,
+    "materials": [
+      "M_BRANCH_Weapon_Rifle_V3"
+    ],
+    "dims_xyz": [
+      0.074,
+      0.884,
+      0.348
+    ],
+    "z_min_max": [
+      -0.172,
+      0.176
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Weapon_TacticalRifle_V3 (13 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Weapon_Rifle_V3: T_BRANCH_Weapon_Rifle_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Weapon_TacticalRifle_V3: ~99.98% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Weapon_TacticalRifle_V3 (50 pairs) - delete to save tris",
+      "asset lowest point z=-0.172 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 279.4,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Weapon_TacticalRifle_V3.fbx"
+  }
+]

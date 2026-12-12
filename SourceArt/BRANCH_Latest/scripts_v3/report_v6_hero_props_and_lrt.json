@@ -1,0 +1,368 @@
+[
+  {
+    "name": "SM_Weapon_GuavaSlingshot_V6",
+    "tris": 1080,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Trim1896_V3"
+    ],
+    "dims_xyz": [
+      0.1242,
+      0.1358,
+      0.2399
+    ],
+    "z_min_max": [
+      -0.075,
+      0.1649
+    ],
+    "ao_min_max": [
+      0.6,
+      0.992
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Weapon_GuavaSlingshot_V6: ~82.1% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "asset lowest point z=-0.075 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 189.4,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Weapon_GuavaSlingshot_V6.fbx"
+  },
+  {
+    "name": "SM_2026_LRT1_UnfinishedTerminus_V6",
+    "tris": 2184,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Trim2026_V3",
+      "M_BRANCH_Signage_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      8.46,
+      13.35,
+      8.16
+    ],
+    "z_min_max": [
+      -0.05,
+      8.11
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.161,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_2026_LRT1_UnfinishedTerminus_V6: ~98.58% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_2026_LRT1_UnfinishedTerminus_V6: duplicate verts=8 loose verts=0",
+      "hidden back-to-back faces: SM_2026_LRT1_UnfinishedTerminus_V6 (8 pairs) - delete to save tris",
+      "asset lowest point z=-0.05 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 300.3,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_LRT1_UnfinishedTerminus_V6.fbx"
+  },
+  {
+    "name": "SM_2026_LRT1_ShoringTower_V6",
+    "tris": 1348,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Trim2026_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      6.8,
+      4.4,
+      6.85
+    ],
+    "z_min_max": [
+      -0.2,
+      6.65
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.071,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_2026_LRT1_ShoringTower_V6: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_2026_LRT1_ShoringTower_V6: duplicate verts=48 loose verts=0",
+      "asset lowest point z=-0.2 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 138.5,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_LRT1_ShoringTower_V6.fbx"
+  },
+  {
+    "name": "SM_2026_LRT1_RebarStarterPier_V6",
+    "tris": 1296,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Trim2026_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      3.5458,
+      3.5458,
+      6.2189
+    ],
+    "z_min_max": [
+      -0.3,
+      5.9189
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.098,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_2026_LRT1_RebarStarterPier_V6: ~74.41% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "asset lowest point z=-0.3 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 207.7,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_LRT1_RebarStarterPier_V6.fbx"
+  },
+  {
+    "name": "SM_Vista_2026_TowerCrane_V6",
+    "tris": 2036,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Trim2026_V3"
+    ],
+    "dims_xyz": [
+      5.7,
+      36.545,
+      43.32
+    ],
+    "z_min_max": [
+      -0.3,
+      43.02
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.114,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Vista_2026_TowerCrane_V6: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Vista_2026_TowerCrane_V6: duplicate verts=190 loose verts=0",
+      "hidden back-to-back faces: SM_Vista_2026_TowerCrane_V6 (9 pairs) - delete to save tris",
+      "asset lowest point z=-0.3 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 211.5,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Vista_2026_TowerCrane_V6.fbx"
+  },
+  {
+    "name": "SM_1896_TranviaTrack_BuriedCurveEnd_V6",
+    "tris": 1120,
+    "materials": [
+      "M_BRANCH_Tile_PiedraChina_V3",
+      "M_BRANCH_TreePlanterSoil_V6",
+      "M_BRANCH_Trim2026_V3",
+      "M_BRANCH_Trim1896_V3"
+    ],
+    "dims_xyz": [
+      5.0136,
+      7.5806,
+      0.171
+    ],
+    "z_min_max": [
+      -0.095,
+      0.076
+    ],
+    "ao_min_max": [
+      0.6,
+      0.941
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.031,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_1896_TranviaTrack_BuriedCurveEnd_V6 (43 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_TreePlanterSoil_V6: T_Tile_1896_ManilaSoilDirt_V4_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_1896_TranviaTrack_BuriedCurveEnd_V6: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_1896_TranviaTrack_BuriedCurveEnd_V6 (4 pairs) - delete to save tris",
+      "asset lowest point z=-0.095 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 217.8,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_1896_TranviaTrack_BuriedCurveEnd_V6.fbx"
+  },
+  {
+    "name": "SM_1896_Tranvia_EstacionBufferStop_V6",
+    "tris": 1768,
+    "materials": [
+      "M_BRANCH_Tile_PiedraChina_V3",
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_Trim2026_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      2.16,
+      2.4,
+      0.88
+    ],
+    "z_min_max": [
+      -0.1,
+      0.78
+    ],
+    "ao_min_max": [
+      0.6,
+      0.996
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_1896_Tranvia_EstacionBufferStop_V6: ~99.62% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_1896_Tranvia_EstacionBufferStop_V6 (8 pairs) - delete to save tris",
+      "asset lowest point z=-0.1 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 295.7,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_1896_Tranvia_EstacionBufferStop_V6.fbx"
+  },
+  {
+    "name": "SM_1896_PuenteDeBinondo_VistaBridge_V6",
+    "tris": 2008,
+    "materials": [
+      "M_BRANCH_Tile_Stucco1896_V3",
+      "M_BRANCH_Tile_PiedraChina_V3",
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      4.64,
+      6.24,
+      4.0174
+    ],
+    "z_min_max": [
+      -1.28,
+      2.7374
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.169,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Tile_Stucco1896_V3: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_1896_PuenteDeBinondo_VistaBridge_V6: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_1896_PuenteDeBinondo_VistaBridge_V6: duplicate verts=4 loose verts=0",
+      "hidden back-to-back faces: SM_1896_PuenteDeBinondo_VistaBridge_V6 (4 pairs) - delete to save tris",
+      "asset lowest point z=-1.28 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 262.1,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_1896_PuenteDeBinondo_VistaBridge_V6.fbx"
+  },
+  {
+    "name": "SM_Cover_A_ColonialCisternAnchor_2p45m_V5",
+    "tris": 1452,
+    "materials": [
+      "M_BRANCH_Tile_Stucco1896_V3",
+      "M_BRANCH_Trim1896_V3"
+    ],
+    "dims_xyz": [
+      2.36,
+      1.432,
+      2.47
+    ],
+    "z_min_max": [
+      -0.02,
+      2.45
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.106,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Cover_A_ColonialCisternAnchor_2p45m_V5 (48 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Tile_Stucco1896_V3: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_A_ColonialCisternAnchor_2p45m_V5: ~96.76% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Cover_A_ColonialCisternAnchor_2p45m_V5: duplicate verts=46 loose verts=0",
+      "hidden back-to-back faces: SM_Cover_A_ColonialCisternAnchor_2p45m_V5 (75 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 222.6,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Foundations_V5\\SM_Cover_A_ColonialCisternAnchor_2p45m_V5.fbx"
+  }
+]

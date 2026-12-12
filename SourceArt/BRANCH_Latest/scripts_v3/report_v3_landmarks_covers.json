@@ -1,0 +1,379 @@
+[
+  {
+    "name": "SM_Landmark_BaroqueFountain_A_V3",
+    "tris": 7264,
+    "materials": [
+      "M_BRANCH_Tile_Stucco1896_V3",
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_Water_V3",
+      "M_BRANCH_FountainJet_V4"
+    ],
+    "dims_xyz": [
+      4.4,
+      4.4,
+      2.6
+    ],
+    "z_min_max": [
+      0.0,
+      2.6
+    ],
+    "ao_min_max": [
+      0.6,
+      0.984
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Tile_Stucco1896_V3: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Landmark_BaroqueFountain_A_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "max_basin_normal_dev_deg": 15.63,
+    "fbx_kb": 1016.1,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Landmark_BaroqueFountain_A_V3.fbx"
+  },
+  {
+    "name": "SM_Landmark_BinondoChurch_Facade_V3",
+    "tris": 20276,
+    "materials": [
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_Tile_Stucco1896_V3",
+      "M_BRANCH_Tile_Teja_V3",
+      "M_BRANCH_Tile_AdobeBrick_V4",
+      "M_BRANCH_FakeInterior_1896_V5"
+    ],
+    "dims_xyz": [
+      20.112,
+      12.49,
+      17.5
+    ],
+    "z_min_max": [
+      0.0,
+      17.5
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.196,
+    "non_manifold": 0,
+    "qa_errors": [
+      "SM_Landmark_BinondoChurch_Facade_V3: 280 zero-area UV faces",
+      "z-fighting: SM_Landmark_BinondoChurch_Facade_V3 (144 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Stucco1896_V3: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Teja_V3: T_Tile_Roof_Teja_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_AdobeBrick_V4: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Landmark_BinondoChurch_Facade_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Landmark_BinondoChurch_Facade_V3: duplicate verts=326 loose verts=0",
+      "hidden back-to-back faces: SM_Landmark_BinondoChurch_Facade_V3 (614 pairs) - delete to save tris"
+    ],
+    "max_arch_front_normal_dev_deg": 0.0,
+    "fbx_kb": 3263.9,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Landmark_BinondoChurch_Facade_V3.fbx"
+  },
+  {
+    "name": "SM_Landmark_BinondoBellTower_26m_V3",
+    "tris": 11612,
+    "materials": [
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_Tile_Stucco1896_V3",
+      "M_BRANCH_Tile_Teja_V3",
+      "M_BRANCH_Tile_AdobeBrick_V4"
+    ],
+    "dims_xyz": [
+      6.888,
+      6.888,
+      26.0
+    ],
+    "z_min_max": [
+      0.0,
+      26.0
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.184,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Stucco1896_V3: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Teja_V3: T_Tile_Roof_Teja_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_AdobeBrick_V4: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Landmark_BinondoBellTower_26m_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Landmark_BinondoBellTower_26m_V3: duplicate verts=52 loose verts=0",
+      "hidden back-to-back faces: SM_Landmark_BinondoBellTower_26m_V3 (74 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 1936.7,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Landmark_BinondoBellTower_26m_V3.fbx"
+  },
+  {
+    "name": "SM_Cover_B_TicketKiosk_L_2p60m_V3",
+    "tris": 2874,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Trim2026_V3",
+      "M_BRANCH_LRT_BlueSteel_V3",
+      "M_BRANCH_Tile_Yero_V3",
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_FakeInterior_2026_V5"
+    ],
+    "dims_xyz": [
+      4.853,
+      3.5559,
+      2.6
+    ],
+    "z_min_max": [
+      0.0,
+      2.6
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.169,
+    "non_manifold": 0,
+    "qa_errors": [
+      "SM_Cover_B_TicketKiosk_L_2p60m_V3: 29 zero-area UV faces",
+      "z-fighting: SM_Cover_B_TicketKiosk_L_2p60m_V3 (12 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_LRT_BlueSteel_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Yero_V3: T_Tile_Roof_Yero_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_B_TicketKiosk_L_2p60m_V3: ~76.4% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Cover_B_TicketKiosk_L_2p60m_V3: duplicate verts=8 loose verts=0",
+      "hidden back-to-back faces: SM_Cover_B_TicketKiosk_L_2p60m_V3 (36 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 492.0,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_B_TicketKiosk_L_2p60m_V3.fbx"
+  },
+  {
+    "name": "SM_Cover_Mid_OctagonalKiosk_3p2m_V3",
+    "tris": 2104,
+    "materials": [
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Tile_Yero_V3"
+    ],
+    "dims_xyz": [
+      3.2,
+      3.2,
+      2.55
+    ],
+    "z_min_max": [
+      0.0,
+      2.55
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.063,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Cover_Mid_OctagonalKiosk_3p2m_V3 (116 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Yero_V3: T_Tile_Roof_Yero_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_Mid_OctagonalKiosk_3p2m_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Cover_Mid_OctagonalKiosk_3p2m_V3: duplicate verts=9 loose verts=0",
+      "hidden back-to-back faces: SM_Cover_Mid_OctagonalKiosk_3p2m_V3 (8 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 299.5,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_Mid_OctagonalKiosk_3p2m_V3.fbx"
+  },
+  {
+    "name": "SM_Cover_A_CargoStack_2p45m_V3",
+    "tris": 4984,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Trim1896_V3"
+    ],
+    "dims_xyz": [
+      2.4073,
+      2.408,
+      2.45
+    ],
+    "z_min_max": [
+      0.0,
+      2.45
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Cover_A_CargoStack_2p45m_V3 (20 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_A_CargoStack_2p45m_V3: ~82.69% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Cover_A_CargoStack_2p45m_V3 (86 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 802.1,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_A_CargoStack_2p45m_V3.fbx"
+  },
+  {
+    "name": "SM_Cover_A_ColonialKiosk_2p45m_V3",
+    "tris": 4200,
+    "materials": [
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_Tile_Stucco1896_V3",
+      "M_BRANCH_Tile_Teja_V3"
+    ],
+    "dims_xyz": [
+      3.4503,
+      2.3303,
+      2.45
+    ],
+    "z_min_max": [
+      0.0,
+      2.45
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.059,
+    "non_manifold": 0,
+    "qa_errors": [
+      "SM_Cover_A_ColonialKiosk_2p45m_V3: 24 zero-area UV faces",
+      "z-fighting: SM_Cover_A_ColonialKiosk_2p45m_V3 (6 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Stucco1896_V3: T_Tile_1896_Stucco_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_Teja_V3: T_Tile_Roof_Teja_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_A_ColonialKiosk_2p45m_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Cover_A_ColonialKiosk_2p45m_V3: duplicate verts=4 loose verts=0",
+      "hidden back-to-back faces: SM_Cover_A_ColonialKiosk_2p45m_V3 (4 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 609.9,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_A_ColonialKiosk_2p45m_V3.fbx"
+  },
+  {
+    "name": "SM_Cover_Crouch_Planter_0p85m_V3",
+    "tris": 328,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_TreePlanterSoil_V6",
+      "M_BRANCH_Foliage_SmallLeaf_V6"
+    ],
+    "dims_xyz": [
+      2.4,
+      0.92,
+      0.848
+    ],
+    "z_min_max": [
+      0.0,
+      0.848
+    ],
+    "ao_min_max": [
+      0.6,
+      0.973
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.082,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_TreePlanterSoil_V6: T_Tile_1896_ManilaSoilDirt_V4_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_Crouch_Planter_0p85m_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 71.3,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_Crouch_Planter_0p85m_V3.fbx"
+  },
+  {
+    "name": "SM_Cover_Crouch_DPWHBarrier_0p85m_V3",
+    "tris": 936,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_Trim2026_V3"
+    ],
+    "dims_xyz": [
+      2.4,
+      0.64,
+      0.85
+    ],
+    "z_min_max": [
+      0.0,
+      0.85
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Cover_Crouch_DPWHBarrier_0p85m_V3 (8 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Cover_Crouch_DPWHBarrier_0p85m_V3: ~91.58% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 157.0,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_Crouch_DPWHBarrier_0p85m_V3.fbx"
+  }
+]

@@ -1,0 +1,829 @@
+{
+  "version": "BRANCH_V5_PERFECTION_HERO_PROPS_MANIFEST",
+  "total_fbx_count": 53,
+  "total_unique_mesh_tris": 134008,
+  "legacy_v2_material_leaks": 0,
+  "cross_band_uv_bleed_faces": 0,
+  "new_v4_boundary_storytelling_fbxs": [
+    "Props_V3/SM_2026_ParkedDeliveryVan_L300_V4.fbx",
+    "Props_V3/SM_Prop_EsteroQuayBollard_V4.fbx",
+    "Props_V3/SM_Prop_DrapedBanner_V4.fbx",
+    "FoliageVista_V3/SM_Foliage_BaleteRoots_Organic_V4.fbx"
+  ],
+  "new_v5_dressing_fbxs": [
+    "Props_V3/SM_1896_ShopfrontArchInsert_Lit_V5.fbx",
+    "Props_V3/SM_1896_ColonialAwning_Canvas_V5.fbx",
+    "Props_V3/SM_2026_Rooftop_ACRack_Laundry_V5.fbx",
+    "Props_V3/SM_2026_Rooftop_TankCradle_V5.fbx",
+    "Props_V3/SM_2026_Underpass_DisplayNiche_Light_V5.fbx"
+  ],
+  "new_v4_v5_material_slots": [
+    "M_BRANCH_FountainJet_V4",
+    "M_BRANCH_Tile_AdobeBrick_V4",
+    "M_BRANCH_FakeInterior_1896_V5",
+    "M_BRANCH_FakeInterior_2026_V5"
+  ],
+  "groups": {
+    "vehicles_weapon": {
+      "count": 4,
+      "total_tris": 35642,
+      "assets": [
+        {
+          "name": "SM_Hero_Jeepney_Sarao_V3",
+          "tris": 13008,
+          "fbx_kb": 2036.9,
+          "dims_xyz": [
+            1.8758,
+            6.113,
+            2.4
+          ],
+          "materials": [
+            "M_BRANCH_Hero_Jeepney_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Hero_Jeepney_Sarao_V3.fbx"
+        },
+        {
+          "name": "SM_Hero_Tranvia_1896_V3",
+          "tris": 14476,
+          "fbx_kb": 2083.2,
+          "dims_xyz": [
+            2.178,
+            6.406,
+            3.051
+          ],
+          "materials": [
+            "M_BRANCH_Hero_Tranvia_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Hero_Tranvia_1896_V3.fbx"
+        },
+        {
+          "name": "SM_2026_ParkedDeliveryVan_L300_V4",
+          "tris": 6538,
+          "fbx_kb": 985.1,
+          "dims_xyz": [
+            1.7374,
+            4.45,
+            2.38
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3",
+            "M_BRANCH_Trim2026_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_ParkedDeliveryVan_L300_V4.fbx"
+        },
+        {
+          "name": "SM_Weapon_TacticalRifle_V3",
+          "tris": 1620,
+          "fbx_kb": 279.5,
+          "dims_xyz": [
+            0.074,
+            0.884,
+            0.348
+          ],
+          "materials": [
+            "M_BRANCH_Weapon_Rifle_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Weapon_TacticalRifle_V3.fbx"
+        }
+      ]
+    },
+    "landmarks_covers": {
+      "count": 9,
+      "total_tris": 56690,
+      "assets": [
+        {
+          "name": "SM_Landmark_BaroqueFountain_A_V3",
+          "tris": 6048,
+          "fbx_kb": 829.2,
+          "dims_xyz": [
+            4.4,
+            4.4,
+            2.6
+          ],
+          "materials": [
+            "M_BRANCH_Tile_Stucco1896_V3",
+            "M_BRANCH_Trim1896_V3",
+            "M_BRANCH_Water_V3",
+            "M_BRANCH_FountainJet_V4"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Landmark_BaroqueFountain_A_V3.fbx"
+        },
+        {
+          "name": "SM_Landmark_BinondoChurch_Facade_V3",
+          "tris": 19836,
+          "fbx_kb": 3165.8,
+          "dims_xyz": [
+            20.112,
+            12.49,
+            17.5
+          ],
+          "materials": [
+            "M_BRANCH_Trim1896_V3",
+            "M_BRANCH_Tile_Stucco1896_V3",
+            "M_BRANCH_Tile_Teja_V3",
+            "M_BRANCH_Tile_AdobeBrick_V4",
+            "M_BRANCH_FakeInterior_1896_V5"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Landmark_BinondoChurch_Facade_V3.fbx"
+        },
+        {
+          "name": "SM_Landmark_BinondoBellTower_26m_V3",
+          "tris": 11612,
+          "fbx_kb": 1936.7,
+          "dims_xyz": [
+            6.888,
+            6.888,
+            26.0
+          ],
+          "materials": [
+            "M_BRANCH_Trim1896_V3",
+            "M_BRANCH_Tile_Stucco1896_V3",
+            "M_BRANCH_Tile_Teja_V3",
+            "M_BRANCH_Tile_AdobeBrick_V4"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Landmark_BinondoBellTower_26m_V3.fbx"
+        },
+        {
+          "name": "SM_Cover_B_TicketKiosk_L_2p60m_V3",
+          "tris": 5814,
+          "fbx_kb": 943.9,
+          "dims_xyz": [
+            4.85,
+            3.5,
+            2.5995
+          ],
+          "materials": [
+            "M_BRANCH_Tile_RawConcrete_V3",
+            "M_BRANCH_Trim2026_V3",
+            "M_BRANCH_LRT_BlueSteel_V3",
+            "M_BRANCH_Tile_Yero_V3",
+            "M_BRANCH_MicroProps_V3",
+            "M_BRANCH_FakeInterior_2026_V5"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_B_TicketKiosk_L_2p60m_V3.fbx"
+        },
+        {
+          "name": "SM_Cover_Mid_OctagonalKiosk_3p2m_V3",
+          "tris": 2104,
+          "fbx_kb": 299.4,
+          "dims_xyz": [
+            3.2,
+            3.2,
+            2.55
+          ],
+          "materials": [
+            "M_BRANCH_Trim1896_V3",
+            "M_BRANCH_Tile_RawConcrete_V3",
+            "M_BRANCH_Tile_Yero_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_Mid_OctagonalKiosk_3p2m_V3.fbx"
+        },
+        {
+          "name": "SM_Cover_A_CargoStack_2p45m_V3",
+          "tris": 4984,
+          "fbx_kb": 802.1,
+          "dims_xyz": [
+            2.4073,
+            2.408,
+            2.45
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3",
+            "M_BRANCH_Trim1896_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_A_CargoStack_2p45m_V3.fbx"
+        },
+        {
+          "name": "SM_Cover_A_ColonialKiosk_2p45m_V3",
+          "tris": 3620,
+          "fbx_kb": 510.0,
+          "dims_xyz": [
+            3.4503,
+            2.3303,
+            2.45
+          ],
+          "materials": [
+            "M_BRANCH_Trim1896_V3",
+            "M_BRANCH_Tile_Stucco1896_V3",
+            "M_BRANCH_Tile_Teja_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_A_ColonialKiosk_2p45m_V3.fbx"
+        },
+        {
+          "name": "SM_Cover_Crouch_Planter_0p85m_V3",
+          "tris": 1736,
+          "fbx_kb": 265.2,
+          "dims_xyz": [
+            2.4,
+            0.92,
+            0.85
+          ],
+          "materials": [
+            "M_BRANCH_Tile_RawConcrete_V3",
+            "M_BRANCH_Trim1896_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_Crouch_Planter_0p85m_V3.fbx"
+        },
+        {
+          "name": "SM_Cover_Crouch_DPWHBarrier_0p85m_V3",
+          "tris": 936,
+          "fbx_kb": 157.0,
+          "dims_xyz": [
+            2.4,
+            0.64,
+            0.85
+          ],
+          "materials": [
+            "M_BRANCH_Tile_RawConcrete_V3",
+            "M_BRANCH_Trim2026_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Landmarks_V3\\SM_Cover_Crouch_DPWHBarrier_0p85m_V3.fbx"
+        }
+      ]
+    },
+    "botany_foliage": {
+      "count": 9,
+      "total_tris": 7868,
+      "assets": [
+        {
+          "name": "SM_Foliage_BougainvilleaCascade_A_V3",
+          "tris": 660,
+          "fbx_kb": 163.8,
+          "dims_xyz": [
+            2.9426,
+            1.4797,
+            1.924
+          ],
+          "materials": [
+            "M_BRANCH_Foliage_V3",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_BougainvilleaCascade_A_V3.fbx"
+        },
+        {
+          "name": "SM_Foliage_BougainvilleaCascade_B_V3",
+          "tris": 420,
+          "fbx_kb": 114.5,
+          "dims_xyz": [
+            2.1535,
+            1.7968,
+            1.8783
+          ],
+          "materials": [
+            "M_BRANCH_Foliage_V3",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_BougainvilleaCascade_B_V3.fbx"
+        },
+        {
+          "name": "SM_Foliage_CreepingFig_WallMat_V3",
+          "tris": 416,
+          "fbx_kb": 109.8,
+          "dims_xyz": [
+            2.4346,
+            0.3616,
+            2.759
+          ],
+          "materials": [
+            "M_BRANCH_Foliage_V3",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_CreepingFig_WallMat_V3.fbx"
+        },
+        {
+          "name": "SM_Foliage_CrackFern_Tuft_V3",
+          "tris": 348,
+          "fbx_kb": 83.3,
+          "dims_xyz": [
+            1.0854,
+            0.8702,
+            0.8885
+          ],
+          "materials": [
+            "M_BRANCH_Foliage_V3",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_CrackFern_Tuft_V3.fbx"
+        },
+        {
+          "name": "SM_Foliage_ManilaMango_V3",
+          "tris": 1940,
+          "fbx_kb": 433.2,
+          "dims_xyz": [
+            7.0574,
+            6.7851,
+            8.0238
+          ],
+          "materials": [
+            "M_BRANCH_Foliage_V3",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_ManilaMango_V3.fbx"
+        },
+        {
+          "name": "SM_Foliage_PalmCluster_V3",
+          "tris": 1148,
+          "fbx_kb": 244.4,
+          "dims_xyz": [
+            8.2429,
+            7.1209,
+            9.111
+          ],
+          "materials": [
+            "M_BRANCH_Foliage_V3",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_PalmCluster_V3.fbx"
+        },
+        {
+          "name": "SM_Foliage_CaballeroBanana_Accent_V3",
+          "tris": 340,
+          "fbx_kb": 92.0,
+          "dims_xyz": [
+            4.161,
+            3.6378,
+            3.5761
+          ],
+          "materials": [
+            "M_BRANCH_Foliage_V3",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_CaballeroBanana_Accent_V3.fbx"
+        },
+        {
+          "name": "SM_Foliage_BougainvilleaPaso_V3",
+          "tris": 636,
+          "fbx_kb": 138.2,
+          "dims_xyz": [
+            1.4527,
+            1.3776,
+            1.5436
+          ],
+          "materials": [
+            "M_BRANCH_Foliage_V3",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_BougainvilleaPaso_V3.fbx"
+        },
+        {
+          "name": "SM_Foliage_BaleteRoots_Organic_V4",
+          "tris": 1960,
+          "fbx_kb": 375.0,
+          "dims_xyz": [
+            2.5335,
+            1.738,
+            4.2178
+          ],
+          "materials": [
+            "M_BRANCH_Foliage_V3",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Foliage_BaleteRoots_Organic_V4.fbx"
+        }
+      ]
+    },
+    "props_signs_murals": {
+      "count": 27,
+      "total_tris": 24740,
+      "assets": [
+        {
+          "name": "SM_Prop_KarinderyaCounter_3p0m_V3",
+          "tris": 1604,
+          "fbx_kb": 248.8,
+          "dims_xyz": [
+            3.08,
+            0.7,
+            2.55
+          ],
+          "materials": [
+            "M_BRANCH_Tile_SubwayTile_V3",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_KarinderyaCounter_3p0m_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_KarinderyaBackKit_V3",
+          "tris": 1424,
+          "fbx_kb": 200.7,
+          "dims_xyz": [
+            2.64,
+            0.4576,
+            2.18
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_KarinderyaBackKit_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_ImprentaInteriorKit_V3",
+          "tris": 1600,
+          "fbx_kb": 256.6,
+          "dims_xyz": [
+            3.69,
+            1.852,
+            2.8
+          ],
+          "materials": [
+            "M_BRANCH_Trim1896_V3",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_ImprentaInteriorKit_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_BambooScaffolding_4m_V3",
+          "tris": 984,
+          "fbx_kb": 120.2,
+          "dims_xyz": [
+            4.3,
+            1.1607,
+            5.2
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_BambooScaffolding_4m_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_RooftopWaterTank_Tripod_V3",
+          "tris": 812,
+          "fbx_kb": 118.2,
+          "dims_xyz": [
+            1.32,
+            1.32,
+            2.6445
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_RooftopWaterTank_Tripod_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_RooftopHDPE_Drums_V3",
+          "tris": 1200,
+          "fbx_kb": 182.3,
+          "dims_xyz": [
+            1.25,
+            1.19,
+            0.9
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_RooftopHDPE_Drums_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_TyphoonBallast_Kit_V3",
+          "tris": 1344,
+          "fbx_kb": 203.1,
+          "dims_xyz": [
+            1.9899,
+            1.0988,
+            0.46
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3",
+            "M_BRANCH_Tile_CHB_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_TyphoonBallast_Kit_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_CHB_Pallet_0p85m_V3",
+          "tris": 1128,
+          "fbx_kb": 179.2,
+          "dims_xyz": [
+            1.24,
+            0.96,
+            0.85
+          ],
+          "materials": [
+            "M_BRANCH_Tile_CHB_V3",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_CHB_Pallet_0p85m_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_CrookedPVC_Downspout_V3",
+          "tris": 728,
+          "fbx_kb": 121.8,
+          "dims_xyz": [
+            0.82,
+            0.6059,
+            5.4321
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_CrookedPVC_Downspout_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_RooftopAntenna_Dish_V3",
+          "tris": 332,
+          "fbx_kb": 56.7,
+          "dims_xyz": [
+            0.84,
+            1.1644,
+            2.6958
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_RooftopAntenna_Dish_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_MeralcoPole_10m_V3",
+          "tris": 1140,
+          "fbx_kb": 180.2,
+          "dims_xyz": [
+            2.36,
+            0.9399,
+            10.0
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3",
+            "M_BRANCH_Trim2026_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_MeralcoPole_10m_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_MeralcoCableSpan_12m_V3",
+          "tris": 816,
+          "fbx_kb": 128.5,
+          "dims_xyz": [
+            0.971,
+            12.0088,
+            0.9618
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_MeralcoCableSpan_12m_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_HeritageLamp_1896_V3",
+          "tris": 404,
+          "fbx_kb": 73.2,
+          "dims_xyz": [
+            0.48,
+            1.075,
+            3.8441
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_HeritageLamp_1896_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_CapizFarol_Hanging_V3",
+          "tris": 92,
+          "fbx_kb": 28.5,
+          "dims_xyz": [
+            0.48,
+            0.48,
+            0.68
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_CapizFarol_Hanging_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_SodaCrateStack_V3",
+          "tris": 1260,
+          "fbx_kb": 200.9,
+          "dims_xyz": [
+            0.9543,
+            0.3977,
+            0.93
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_SodaCrateStack_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_WindowAC_Caged_V3",
+          "tris": 356,
+          "fbx_kb": 59.3,
+          "dims_xyz": [
+            0.79,
+            0.616,
+            0.496
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_WindowAC_Caged_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_TrapalCanopy_Blue_V3",
+          "tris": 516,
+          "fbx_kb": 73.8,
+          "dims_xyz": [
+            3.24,
+            2.05,
+            3.1
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_TrapalCanopy_Blue_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_MonoblocStack_V3",
+          "tris": 1184,
+          "fbx_kb": 168.8,
+          "dims_xyz": [
+            0.44,
+            0.45,
+            1.26
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_MonoblocStack_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_SignBoard_3D_Kit_V3",
+          "tris": 974,
+          "fbx_kb": 169.7,
+          "dims_xyz": null,
+          "materials": null,
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_SignBoard_3D_Kit_V3.fbx"
+        },
+        {
+          "name": "SM_Decal_ManilaMurals_V3",
+          "tris": 50,
+          "fbx_kb": 145.7,
+          "dims_xyz": null,
+          "materials": null,
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Decal_ManilaMurals_V3.fbx"
+        },
+        {
+          "name": "SM_Prop_EsteroQuayBollard_V4",
+          "tris": 1548,
+          "fbx_kb": 267.8,
+          "dims_xyz": [
+            0.7134,
+            0.6187,
+            0.8504
+          ],
+          "materials": [
+            "M_BRANCH_Trim1896_V3",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_EsteroQuayBollard_V4.fbx"
+        },
+        {
+          "name": "SM_Prop_DrapedBanner_V4",
+          "tris": 1688,
+          "fbx_kb": 262.3,
+          "dims_xyz": [
+            2.92,
+            0.4472,
+            0.9979
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_DrapedBanner_V4.fbx"
+        },
+        {
+          "name": "SM_1896_ShopfrontArchInsert_Lit_V5",
+          "tris": 466,
+          "fbx_kb": 61.9,
+          "dims_xyz": [
+            1.96,
+            0.5,
+            3.24
+          ],
+          "materials": [
+            "M_BRANCH_Trim1896_V3",
+            "M_BRANCH_FakeInterior_1896_V5",
+            "M_BRANCH_MicroProps_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_1896_ShopfrontArchInsert_Lit_V5.fbx"
+        },
+        {
+          "name": "SM_1896_ColonialAwning_Canvas_V5",
+          "tris": 448,
+          "fbx_kb": 67.4,
+          "dims_xyz": [
+            2.44,
+            1.2,
+            0.88
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3",
+            "M_BRANCH_Trim1896_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_1896_ColonialAwning_Canvas_V5.fbx"
+        },
+        {
+          "name": "SM_2026_Rooftop_ACRack_Laundry_V5",
+          "tris": 1188,
+          "fbx_kb": 179.3,
+          "dims_xyz": [
+            3.46,
+            0.88,
+            2.62
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3",
+            "M_BRANCH_Tile_RawConcrete_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_Rooftop_ACRack_Laundry_V5.fbx"
+        },
+        {
+          "name": "SM_2026_Rooftop_TankCradle_V5",
+          "tris": 1028,
+          "fbx_kb": 137.9,
+          "dims_xyz": [
+            2.34,
+            1.8,
+            2.95
+          ],
+          "materials": [
+            "M_BRANCH_MicroProps_V3",
+            "M_BRANCH_Tile_RawConcrete_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_Rooftop_TankCradle_V5.fbx"
+        },
+        {
+          "name": "SM_2026_Underpass_DisplayNiche_Light_V5",
+          "tris": 426,
+          "fbx_kb": 59.5,
+          "dims_xyz": [
+            3.6,
+            0.4,
+            2.18
+          ],
+          "materials": [
+            "M_BRANCH_Tile_RawConcrete_V3",
+            "M_BRANCH_MicroProps_V3",
+            "M_BRANCH_FakeInterior_2026_V5"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_Underpass_DisplayNiche_Light_V5.fbx"
+        }
+      ]
+    },
+    "dual_era_vista": {
+      "count": 4,
+      "total_tris": 9068,
+      "assets": [
+        {
+          "name": "SM_Vista_Water_EsteroAndBay_V3",
+          "tris": 270,
+          "fbx_kb": 25.2,
+          "dims_xyz": null,
+          "materials": [
+            "M_BRANCH_Water_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Vista_Water_EsteroAndBay_V3.fbx"
+        },
+        {
+          "name": "SM_Vista_1896_CascoBarge_V3",
+          "tris": 852,
+          "fbx_kb": 116.6,
+          "dims_xyz": [
+            2.2479,
+            7.5455,
+            1.7
+          ],
+          "materials": [
+            "M_BRANCH_Vista_DualEra_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Vista_1896_CascoBarge_V3.fbx"
+        },
+        {
+          "name": "SM_Vista_2026_LRT1_Train_2Car_V3",
+          "tris": 268,
+          "fbx_kb": 45.1,
+          "dims_xyz": [
+            2.65,
+            23.9,
+            4.22
+          ],
+          "materials": [
+            "M_BRANCH_Vista_DualEra_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Vista_2026_LRT1_Train_2Car_V3.fbx"
+        },
+        {
+          "name": "SM_Vista_360_DualEra_Skyline_V3",
+          "tris": 7678,
+          "fbx_kb": 1037.0,
+          "dims_xyz": [
+            394.4508,
+            355.7577,
+            118.0
+          ],
+          "materials": [
+            "M_BRANCH_Vista_DualEra_V3"
+          ],
+          "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\FoliageVista_V3\\SM_Vista_360_DualEra_Skyline_V3.fbx"
+        }
+      ]
+    }
+  }
+}

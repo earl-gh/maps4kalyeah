@@ -1,0 +1,114 @@
+[
+  {
+    "name": "SM_Weapon_Splitter_GuavaBranch_V7",
+    "tris": 864,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_BridgeRiftSeal_V7"
+    ],
+    "dims_xyz": [
+      0.0603,
+      0.0452,
+      0.38
+    ],
+    "z_min_max": [
+      -0.14,
+      0.24
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Weapon_Splitter_GuavaBranch_V7 (3 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Weapon_Splitter_GuavaBranch_V7: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "asset lowest point z=-0.14 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 152.7,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Weapon_Splitter_GuavaBranch_V7.fbx"
+  },
+  {
+    "name": "SM_BridgeArea_AncestralSeal_V7",
+    "tris": 1188,
+    "materials": [
+      "M_BRANCH_Tile_PiedraChina_V3",
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_BridgeRiftSeal_V7"
+    ],
+    "dims_xyz": [
+      4.5902,
+      4.5584,
+      0.0218
+    ],
+    "z_min_max": [
+      0.0,
+      0.0218
+    ],
+    "ao_min_max": [
+      0.6,
+      0.8
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_BridgeArea_AncestralSeal_V7 (170 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_BridgeArea_AncestralSeal_V7: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 206.7,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_BridgeArea_AncestralSeal_V7.fbx"
+  },
+  {
+    "name": "SM_Foliage_BridgeRiftBerryBush_V7",
+    "tris": 596,
+    "materials": [
+      "M_BRANCH_TreePlanterSoil_V6",
+      "M_BRANCH_Foliage_SmallLeaf_V6",
+      "M_BRANCH_RiftBerry_Emissive_V7"
+    ],
+    "dims_xyz": [
+      1.0984,
+      1.0153,
+      0.6088
+    ],
+    "z_min_max": [
+      -0.02,
+      0.5888
+    ],
+    "ao_min_max": [
+      0.6,
+      0.969
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_TreePlanterSoil_V6: T_Tile_1896_ManilaSoilDirt_V4_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Foliage_BridgeRiftBerryBush_V7: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 120.0,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Foliage_BridgeRiftBerryBush_V7.fbx"
+  }
+]

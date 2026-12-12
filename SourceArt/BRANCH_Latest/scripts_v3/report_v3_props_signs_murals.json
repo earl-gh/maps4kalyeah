@@ -1,0 +1,2283 @@
+[
+  {
+    "name": "SM_Prop_KarinderyaCounter_3p0m_V3",
+    "tris": 1604,
+    "materials": [
+      "M_BRANCH_Tile_SubwayTile_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      3.08,
+      0.7,
+      2.55
+    ],
+    "z_min_max": [
+      0.0,
+      2.55
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.098,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Prop_KarinderyaCounter_3p0m_V3 (12 overlapping coplanar tri pairs)",
+      "floating/detached part in SM_Prop_KarinderyaCounter_3p0m_V3 (26 verts at [0.0, -0.05, 2.095])"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Tile_SubwayTile_V3: T_Tile_2026_SubwayTile_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_KarinderyaCounter_3p0m_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_KarinderyaCounter_3p0m_V3 (60 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 248.8,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_KarinderyaCounter_3p0m_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_KarinderyaBackKit_V3",
+    "tris": 1424,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      2.64,
+      0.4576,
+      2.18
+    ],
+    "z_min_max": [
+      0.0,
+      2.18
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.051,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Prop_KarinderyaBackKit_V3 (384 overlapping coplanar tri pairs)",
+      "floating/detached part in SM_Prop_KarinderyaBackKit_V3 (50 verts at [0.78, 0.1, 1.92])"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_KarinderyaBackKit_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_KarinderyaBackKit_V3 (62 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 200.7,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_KarinderyaBackKit_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_ImprentaInteriorKit_V3",
+    "tris": 1600,
+    "materials": [
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      3.69,
+      1.852,
+      2.8
+    ],
+    "z_min_max": [
+      0.0,
+      2.8
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.122,
+    "non_manifold": 0,
+    "qa_errors": [
+      "floating/detached part in SM_Prop_ImprentaInteriorKit_V3 (34 verts at [1.58, -0.1, 0.37])",
+      "floating/detached part in SM_Prop_ImprentaInteriorKit_V3 (34 verts at [1.58, 0.28, 0.37])",
+      "floating/detached part in SM_Prop_ImprentaInteriorKit_V3 (56 verts at [-1.68, -0.1, 0.41])",
+      "floating/detached part in SM_Prop_ImprentaInteriorKit_V3 (56 verts at [-1.66, 0.6, 0.28])"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_ImprentaInteriorKit_V3: ~78.92% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_ImprentaInteriorKit_V3 (10 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 256.6,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_ImprentaInteriorKit_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_BambooScaffolding_4m_V3",
+    "tris": 984,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      4.3,
+      1.1607,
+      5.2
+    ],
+    "z_min_max": [
+      0.0,
+      5.2
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_BambooScaffolding_4m_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_BambooScaffolding_4m_V3 (7 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 120.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_BambooScaffolding_4m_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_RooftopWaterTank_Tripod_V3",
+    "tris": 812,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      1.32,
+      1.32,
+      2.6445
+    ],
+    "z_min_max": [
+      -0.0045,
+      2.64
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_RooftopWaterTank_Tripod_V3: ~60.28% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 118.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_RooftopWaterTank_Tripod_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_RooftopHDPE_Drums_V3",
+    "tris": 1200,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      1.25,
+      1.19,
+      0.9
+    ],
+    "z_min_max": [
+      0.0,
+      0.9
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "floating/detached part in SM_Prop_RooftopHDPE_Drums_V3 (202 verts at [-0.34, -0.14, 0.45])"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_RooftopHDPE_Drums_V3: ~50.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_RooftopHDPE_Drums_V3 (12 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 182.3,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_RooftopHDPE_Drums_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_TyphoonBallast_Kit_V3",
+    "tris": 1344,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Tile_CHB_V3"
+    ],
+    "dims_xyz": [
+      1.9899,
+      1.0988,
+      0.46
+    ],
+    "z_min_max": [
+      0.0,
+      0.46
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "floating/detached part in SM_Prop_TyphoonBallast_Kit_V3 (8 verts at [0.68, -0.18, 0.1])",
+      "floating/detached part in SM_Prop_TyphoonBallast_Kit_V3 (8 verts at [0.76, 0.14, 0.1])",
+      "floating/detached part in SM_Prop_TyphoonBallast_Kit_V3 (8 verts at [-0.72, 0.38, 0.1])"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_CHB_V3: T_Tile_2026_CHB_Unfinished_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_TyphoonBallast_Kit_V3: ~87.58% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Prop_TyphoonBallast_Kit_V3: duplicate verts=72 loose verts=0"
+    ],
+    "fbx_kb": 203.1,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_TyphoonBallast_Kit_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_CHB_Pallet_0p85m_V3",
+    "tris": 1128,
+    "materials": [
+      "M_BRANCH_Tile_CHB_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      1.24,
+      0.96,
+      0.85
+    ],
+    "z_min_max": [
+      0.0,
+      0.85
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Tile_CHB_V3: T_Tile_2026_CHB_Unfinished_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_CHB_Pallet_0p85m_V3: ~95.64% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_CHB_Pallet_0p85m_V3 (16 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 179.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_CHB_Pallet_0p85m_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_CrookedPVC_Downspout_V3",
+    "tris": 728,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.82,
+      0.6059,
+      5.4321
+    ],
+    "z_min_max": [
+      0.0,
+      5.4321
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_CrookedPVC_Downspout_V3: ~75.33% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_CrookedPVC_Downspout_V3 (18 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 121.8,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_CrookedPVC_Downspout_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_RooftopAntenna_Dish_V3",
+    "tris": 332,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.84,
+      1.1644,
+      2.6958
+    ],
+    "z_min_max": [
+      0.0,
+      2.6958
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_RooftopAntenna_Dish_V3: ~71.15% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 56.7,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_RooftopAntenna_Dish_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_MeralcoPole_10m_V3",
+    "tris": 1140,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Trim2026_V3"
+    ],
+    "dims_xyz": [
+      2.36,
+      0.9399,
+      10.0
+    ],
+    "z_min_max": [
+      0.0,
+      10.0
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.2,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim2026_V3: T_Trim_2026_Manila_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_MeralcoPole_10m_V3: ~61.55% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 180.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_MeralcoPole_10m_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_MeralcoCableSpan_12m_V3",
+    "tris": 816,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.971,
+      12.0088,
+      0.9618
+    ],
+    "z_min_max": [
+      -0.72,
+      0.2418
+    ],
+    "ao_min_max": [
+      0.6,
+      0.984
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "floating/detached part in SM_Prop_MeralcoCableSpan_12m_V3 (104 verts at [-0.45, 0.0, -0.07])",
+      "floating/detached part in SM_Prop_MeralcoCableSpan_12m_V3 (104 verts at [0.18, 0.0, -0.375])",
+      "floating/detached part in SM_Prop_MeralcoCableSpan_12m_V3 (104 verts at [0.48, 0.0, -0.11])"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_MeralcoCableSpan_12m_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "asset lowest point z=-0.72 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 128.5,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_MeralcoCableSpan_12m_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_HeritageLamp_1896_V3",
+    "tris": 404,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.48,
+      1.075,
+      3.8441
+    ],
+    "z_min_max": [
+      0.0,
+      3.8441
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_HeritageLamp_1896_V3: ~40.37% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 73.2,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_HeritageLamp_1896_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_CapizFarol_Hanging_V3",
+    "tris": 92,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.48,
+      0.48,
+      0.68
+    ],
+    "z_min_max": [
+      0.04,
+      0.72
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_CapizFarol_Hanging_V3: ~30.67% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "asset lowest point z=0.04 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 28.5,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_CapizFarol_Hanging_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_SodaCrateStack_V3",
+    "tris": 1260,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.9543,
+      0.3977,
+      0.93
+    ],
+    "z_min_max": [
+      0.0,
+      0.93
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Prop_SodaCrateStack_V3 (52 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_SodaCrateStack_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_SodaCrateStack_V3 (70 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 200.9,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_SodaCrateStack_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_WindowAC_Caged_V3",
+    "tris": 356,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.79,
+      0.616,
+      0.496
+    ],
+    "z_min_max": [
+      0.0,
+      0.496
+    ],
+    "ao_min_max": [
+      0.6,
+      0.996
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_WindowAC_Caged_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 59.3,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_WindowAC_Caged_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_TrapalCanopy_Blue_V3",
+    "tris": 516,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      3.24,
+      2.05,
+      3.1
+    ],
+    "z_min_max": [
+      0.0,
+      3.1
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Prop_TrapalCanopy_Blue_V3 (46 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_TrapalCanopy_Blue_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_Prop_TrapalCanopy_Blue_V3: duplicate verts=24 loose verts=0",
+      "hidden back-to-back faces: SM_Prop_TrapalCanopy_Blue_V3 (18 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 73.8,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_TrapalCanopy_Blue_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_MonoblocStack_V3",
+    "tris": 1184,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.44,
+      0.45,
+      1.26
+    ],
+    "z_min_max": [
+      0.0,
+      1.26
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_Prop_MonoblocStack_V3 (539 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_MonoblocStack_V3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_MonoblocStack_V3 (2 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 168.8,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_MonoblocStack_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_SignBoard_3D_Kit_V3",
+    "tris": 974,
+    "sign_count": 14,
+    "max_ar_error_pct": 0.0,
+    "parts": [
+      {
+        "name": "Sign3D_LRT1_CARRIEDO_6p5m",
+        "tris": 62,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          6.5,
+          0.128,
+          1.0
+        ],
+        "z_min_max": [
+          -0.5,
+          0.5
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_LRT1_CARRIEDO_6p5m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_LRT1_CARRIEDO_6p5m: ~43.91% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "hidden back-to-back faces: Sign3D_LRT1_CARRIEDO_6p5m (8 pairs) - delete to save tris",
+          "asset lowest point z=-0.5 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "LRT1_CARRIEDO"
+      },
+      {
+        "name": "Sign3D_LRT1_CARRIEDO_5p2m",
+        "tris": 72,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          5.28,
+          0.126,
+          1.68
+        ],
+        "z_min_max": [
+          -0.43,
+          1.25
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.122,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_LRT1_CARRIEDO_5p2m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_LRT1_CARRIEDO_5p2m: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.43 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "LRT1_CARRIEDO"
+      },
+      {
+        "name": "Sign3D_LRT1_CARRIEDO_3p25m",
+        "tris": 72,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          3.33,
+          0.106,
+          1.38
+        ],
+        "z_min_max": [
+          -0.28,
+          1.1
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.102,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_LRT1_CARRIEDO_3p25m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_LRT1_CARRIEDO_3p25m: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.28 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "LRT1_CARRIEDO"
+      },
+      {
+        "name": "Sign3D_QUIAPO_UNDERPASS_4p2m",
+        "tris": 14,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          4.28,
+          0.063,
+          0.76
+        ],
+        "z_min_max": [
+          -0.38,
+          0.38
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_QUIAPO_UNDERPASS_4p2m: unused material slot(s) ['M_BRANCH_MicroProps_V3', 'M_BRANCH_Trim1896_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_QUIAPO_UNDERPASS_4p2m: ~59.08% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.38 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "QUIAPO_UNDERPASS"
+      },
+      {
+        "name": "Sign3D_IMPRENTA_2p4m",
+        "tris": 26,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          2.56,
+          0.1,
+          0.715
+        ],
+        "z_min_max": [
+          -0.345,
+          0.37
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.196,
+        "non_manifold": 0,
+        "qa_errors": [
+          "z-fighting: Sign3D_IMPRENTA_2p4m (2 overlapping coplanar tri pairs)"
+        ],
+        "qa_warnings": [
+          "Sign3D_IMPRENTA_2p4m: unused material slot(s) ['M_BRANCH_MicroProps_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_IMPRENTA_2p4m: ~80.49% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.345 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "IMPRENTA"
+      },
+      {
+        "name": "Sign3D_IMPRENTA_2p2m",
+        "tris": 26,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          2.36,
+          0.1,
+          0.665
+        ],
+        "z_min_max": [
+          -0.32,
+          0.345
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.196,
+        "non_manifold": 0,
+        "qa_errors": [
+          "z-fighting: Sign3D_IMPRENTA_2p2m (2 overlapping coplanar tri pairs)"
+        ],
+        "qa_warnings": [
+          "Sign3D_IMPRENTA_2p2m: unused material slot(s) ['M_BRANCH_MicroProps_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_IMPRENTA_2p2m: ~80.49% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.32 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "IMPRENTA"
+      },
+      {
+        "name": "Sign3D_KARINDERYA_2p6m",
+        "tris": 62,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          2.6,
+          0.058,
+          0.65
+        ],
+        "z_min_max": [
+          -0.325,
+          0.325
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_KARINDERYA_2p6m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_KARINDERYA_2p6m: ~56.14% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "hidden back-to-back faces: Sign3D_KARINDERYA_2p6m (8 pairs) - delete to save tris",
+          "asset lowest point z=-0.325 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "KARINDERYA"
+      },
+      {
+        "name": "Sign3D_BOTICA_2p1m",
+        "tris": 26,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          2.26,
+          0.07,
+          0.715
+        ],
+        "z_min_max": [
+          -0.345,
+          0.37
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.196,
+        "non_manifold": 0,
+        "qa_errors": [
+          "z-fighting: Sign3D_BOTICA_2p1m (2 overlapping coplanar tri pairs)"
+        ],
+        "qa_warnings": [
+          "Sign3D_BOTICA_2p1m: unused material slot(s) ['M_BRANCH_MicroProps_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_BOTICA_2p1m: ~81.34% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.345 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "BOTICA"
+      },
+      {
+        "name": "Sign3D_SASTRERIA_Blade_1p2m",
+        "tris": 208,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          1.425,
+          0.16,
+          1.1
+        ],
+        "z_min_max": [
+          -0.48,
+          0.62
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.106,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_SASTRERIA_Blade_1p2m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_SASTRERIA_Blade_1p2m: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.48 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "SASTRERIA"
+      },
+      {
+        "name": "Sign3D_CALLE_ESCOLTA_0p75m",
+        "tris": 62,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          0.75,
+          0.032,
+          0.3
+        ],
+        "z_min_max": [
+          -0.15,
+          0.15
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_CALLE_ESCOLTA_0p75m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_CALLE_ESCOLTA_0p75m: ~66.84% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.15 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "CALLE_ESCOLTA"
+      },
+      {
+        "name": "Sign3D_PLAZA_STA_CRUZ_0p75m",
+        "tris": 62,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          0.75,
+          0.032,
+          0.3
+        ],
+        "z_min_max": [
+          -0.15,
+          0.15
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_PLAZA_STA_CRUZ_0p75m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_PLAZA_STA_CRUZ_0p75m: ~68.29% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.15 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "PLAZA_STA_CRUZ"
+      },
+      {
+        "name": "Prop_BawalTumawid_StreetPole_V3",
+        "tris": 158,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          0.84,
+          0.28,
+          2.5
+        ],
+        "z_min_max": [
+          0.0,
+          2.5
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Prop_BawalTumawid_StreetPole_V3: unused material slot(s) ['M_BRANCH_Trim1896_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Prop_BawalTumawid_StreetPole_V3: ~86.91% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "hidden back-to-back faces: Prop_BawalTumawid_StreetPole_V3 (2 pairs) - delete to save tris"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "BAWAL_TUMAWID"
+      },
+      {
+        "name": "Sign3D_MMDA_NO_LOADING_0p5m",
+        "tris": 62,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          0.5,
+          0.032,
+          0.5
+        ],
+        "z_min_max": [
+          -0.25,
+          0.25
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_MMDA_NO_LOADING_0p5m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_MMDA_NO_LOADING_0p5m: ~96.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.25 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "MMDA_NO_LOADING"
+      },
+      {
+        "name": "Sign3D_LRT_DIRECTIONAL_1p8m",
+        "tris": 62,
+        "materials": [
+          "M_BRANCH_Signage_V3",
+          "M_BRANCH_MicroProps_V3",
+          "M_BRANCH_Trim1896_V3",
+          "M_BRANCH_Tile_RawConcrete_V3"
+        ],
+        "dims_xyz": [
+          1.8,
+          0.048,
+          0.6
+        ],
+        "z_min_max": [
+          -0.3,
+          0.3
+        ],
+        "ao_min_max": [
+          0.6,
+          1.0
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "Sign3D_LRT_DIRECTIONAL_1p8m: unused material slot(s) ['M_BRANCH_Trim1896_V3', 'M_BRANCH_Tile_RawConcrete_V3'] (extra draw calls in some exporters)",
+          "M_BRANCH_Signage_V3: T_BRANCH_Signage_Master_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+          "Sign3D_LRT_DIRECTIONAL_1p8m: ~76.56% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+          "asset lowest point z=-0.3 (not resting on ground plane z=0)"
+        ],
+        "ar_error_pct": 0.0,
+        "slot_key": "LRT_DIRECTIONAL"
+      }
+    ],
+    "fbx_kb": 169.7,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_SignBoard_3D_Kit_V3.fbx"
+  },
+  {
+    "name": "SM_Decal_ManilaMurals_V3",
+    "tris": 50,
+    "decal_count": 25,
+    "parts": [
+      {
+        "name": "Mural_SiteA_1p8m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_ManilaDecals_V3"
+        ],
+        "dims_xyz": [
+          1.8,
+          0.0,
+          1.8
+        ],
+        "z_min_max": [
+          -0.9,
+          0.9
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.9 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Mural_SiteA_1p6m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_ManilaDecals_V3"
+        ],
+        "dims_xyz": [
+          1.6,
+          0.0,
+          1.6
+        ],
+        "z_min_max": [
+          -0.8,
+          0.8
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.8 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Mural_SiteB_1p8m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_ManilaDecals_V3"
+        ],
+        "dims_xyz": [
+          1.8,
+          0.0,
+          1.8
+        ],
+        "z_min_max": [
+          -0.9,
+          0.9
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.9 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Mural_SiteB_1p6m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_ManilaDecals_V3"
+        ],
+        "dims_xyz": [
+          1.6,
+          0.0,
+          1.6
+        ],
+        "z_min_max": [
+          -0.8,
+          0.8
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.8 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_MNL_Graffiti_1p6m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_ManilaDecals_V3"
+        ],
+        "dims_xyz": [
+          1.6,
+          0.0,
+          1.6
+        ],
+        "z_min_max": [
+          -0.8,
+          0.8
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.8 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_TornPosters_1p35m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_ManilaDecals_V3"
+        ],
+        "dims_xyz": [
+          1.35,
+          0.0,
+          1.35
+        ],
+        "z_min_max": [
+          -0.675,
+          0.675
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.675 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_TornPosters_1p25m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_ManilaDecals_V3"
+        ],
+        "dims_xyz": [
+          1.25,
+          0.0,
+          1.25
+        ],
+        "z_min_max": [
+          -0.625,
+          0.625
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.625 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_RainStreak_A",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          1.2,
+          0.0,
+          2.2
+        ],
+        "z_min_max": [
+          -1.1,
+          1.1
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-1.1 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_RainStreak_B",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          1.2,
+          0.0,
+          2.2
+        ],
+        "z_min_max": [
+          -1.1,
+          1.1
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-1.1 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_LumotACDrip_1p4m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          0.85,
+          0.0,
+          1.65
+        ],
+        "z_min_max": [
+          -0.825,
+          0.825
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.825 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_Peel1896_Ladrillo",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          1.6,
+          0.0,
+          1.4
+        ],
+        "z_min_max": [
+          -0.7,
+          0.7
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.7 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_Peel1896_Adobe",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          1.6,
+          0.0,
+          1.4
+        ],
+        "z_min_max": [
+          -0.7,
+          0.7
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.7 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_Peel2026_CHB",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          1.6,
+          0.0,
+          1.4
+        ],
+        "z_min_max": [
+          -0.7,
+          0.7
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.7 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_AsphaltPatch_2p4m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          2.4,
+          1.8,
+          0.0
+        ],
+        "z_min_max": [
+          0.016,
+          0.016
+        ],
+        "ao_min_max": [
+          0.761,
+          0.761
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": []
+      },
+      {
+        "name": "Decal_OilPuddle_1p6m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          1.6,
+          1.6,
+          0.0
+        ],
+        "z_min_max": [
+          0.016,
+          0.016
+        ],
+        "ao_min_max": [
+          0.761,
+          0.761
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": []
+      },
+      {
+        "name": "Decal_KanalGrate_1p0m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          1.0,
+          0.7,
+          0.0
+        ],
+        "z_min_max": [
+          0.016,
+          0.016
+        ],
+        "ao_min_max": [
+          0.761,
+          0.761
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": []
+      },
+      {
+        "name": "Decal_CrosswalkBars_3p2m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          3.2,
+          2.2,
+          0.0
+        ],
+        "z_min_max": [
+          0.016,
+          0.016
+        ],
+        "ao_min_max": [
+          0.761,
+          0.761
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": []
+      },
+      {
+        "name": "Decal_Stencil_BawalUmihi",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          0.9,
+          0.0,
+          0.72
+        ],
+        "z_min_max": [
+          -0.36,
+          0.36
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.36 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_Stencil_PostNoBills",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          0.96,
+          0.0,
+          0.72
+        ],
+        "z_min_max": [
+          -0.36,
+          0.36
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.36 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_Stencil_BawalMagtapon",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          0.96,
+          0.0,
+          0.72
+        ],
+        "z_min_max": [
+          -0.36,
+          0.36
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.36 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_GhostSign_BoticaSastreria",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          1.8,
+          0.0,
+          1.2
+        ],
+        "z_min_max": [
+          -0.6,
+          0.6
+        ],
+        "ao_min_max": [
+          0.639,
+          0.839
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.2,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": [
+          "asset lowest point z=-0.6 (not resting on ground plane z=0)"
+        ]
+      },
+      {
+        "name": "Decal_PlantZone_Corner_1p4m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          1.4,
+          1.0,
+          0.0
+        ],
+        "z_min_max": [
+          0.016,
+          0.016
+        ],
+        "ao_min_max": [
+          0.761,
+          0.761
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": []
+      },
+      {
+        "name": "Decal_PlantZone_DashedStrip_2p4m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          2.4,
+          0.605,
+          0.0
+        ],
+        "z_min_max": [
+          0.016,
+          0.016
+        ],
+        "ao_min_max": [
+          0.761,
+          0.761
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": []
+      },
+      {
+        "name": "Decal_PlantZone_FloorA_1p6m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          1.6,
+          1.0,
+          0.0
+        ],
+        "z_min_max": [
+          0.016,
+          0.016
+        ],
+        "ao_min_max": [
+          0.761,
+          0.761
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": []
+      },
+      {
+        "name": "Decal_PlantZone_FloorB_1p6m",
+        "tris": 2,
+        "materials": [
+          "M_BRANCH_Weathering_Decals_V3"
+        ],
+        "dims_xyz": [
+          1.6,
+          1.0,
+          0.0
+        ],
+        "z_min_max": [
+          0.016,
+          0.016
+        ],
+        "ao_min_max": [
+          0.761,
+          0.761
+        ],
+        "curv_b_min_max": [
+          0.503,
+          0.503
+        ],
+        "cross_band_uv_faces": 0,
+        "max_face_ao_delta": 0.0,
+        "non_manifold": 0,
+        "qa_errors": [],
+        "qa_warnings": []
+      }
+    ],
+    "fbx_kb": 145.7,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Decal_ManilaMurals_V3.fbx"
+  },
+  {
+    "name": "SM_Prop_EsteroQuayBollard_V4",
+    "tris": 1548,
+    "materials": [
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      0.7134,
+      0.6187,
+      0.8504
+    ],
+    "z_min_max": [
+      -0.0004,
+      0.85
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_EsteroQuayBollard_V4: ~23.71% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_EsteroQuayBollard_V4 (2 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 267.8,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_EsteroQuayBollard_V4.fbx"
+  },
+  {
+    "name": "SM_Prop_DrapedBanner_V4",
+    "tris": 1688,
+    "materials": [
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      2.92,
+      0.4472,
+      0.9979
+    ],
+    "z_min_max": [
+      -0.4979,
+      0.5
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_Prop_DrapedBanner_V4: ~92.41% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_Prop_DrapedBanner_V4 (68 pairs) - delete to save tris",
+      "asset lowest point z=-0.4979 (not resting on ground plane z=0)"
+    ],
+    "fbx_kb": 262.3,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_Prop_DrapedBanner_V4.fbx"
+  },
+  {
+    "name": "SM_1896_ShopfrontArchInsert_Lit_V5",
+    "tris": 466,
+    "materials": [
+      "M_BRANCH_Trim1896_V3",
+      "M_BRANCH_FakeInterior_1896_V5",
+      "M_BRANCH_MicroProps_V3"
+    ],
+    "dims_xyz": [
+      1.96,
+      0.5,
+      3.24
+    ],
+    "z_min_max": [
+      0.0,
+      3.24
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.176,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_1896_ShopfrontArchInsert_Lit_V5 (3 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_1896_ShopfrontArchInsert_Lit_V5: ~35.52% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_1896_ShopfrontArchInsert_Lit_V5: duplicate verts=83 loose verts=0",
+      "hidden back-to-back faces: SM_1896_ShopfrontArchInsert_Lit_V5 (105 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 61.9,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_1896_ShopfrontArchInsert_Lit_V5.fbx"
+  },
+  {
+    "name": "SM_1896_ColonialAwning_Canvas_V5",
+    "tris": 448,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Trim1896_V3"
+    ],
+    "dims_xyz": [
+      2.44,
+      1.2,
+      0.88
+    ],
+    "z_min_max": [
+      0.0,
+      0.88
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_1896_ColonialAwning_Canvas_V5 (20 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Trim1896_V3: T_Trim_1896_Colonial_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_1896_ColonialAwning_Canvas_V5: ~93.35% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "SM_1896_ColonialAwning_Canvas_V5: duplicate verts=50 loose verts=0",
+      "hidden back-to-back faces: SM_1896_ColonialAwning_Canvas_V5 (50 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 67.4,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_1896_ColonialAwning_Canvas_V5.fbx"
+  },
+  {
+    "name": "SM_2026_Rooftop_ACRack_Laundry_V5",
+    "tris": 1188,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Tile_RawConcrete_V3"
+    ],
+    "dims_xyz": [
+      3.46,
+      0.88,
+      2.62
+    ],
+    "z_min_max": [
+      0.0,
+      2.62
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_2026_Rooftop_ACRack_Laundry_V5 (4 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_2026_Rooftop_ACRack_Laundry_V5: ~97.6% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_2026_Rooftop_ACRack_Laundry_V5 (28 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 179.3,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_Rooftop_ACRack_Laundry_V5.fbx"
+  },
+  {
+    "name": "SM_2026_Rooftop_TankCradle_V5",
+    "tris": 1028,
+    "materials": [
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_Tile_RawConcrete_V3"
+    ],
+    "dims_xyz": [
+      2.34,
+      1.8,
+      2.95
+    ],
+    "z_min_max": [
+      0.0,
+      2.95
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.0,
+    "non_manifold": 0,
+    "qa_errors": [
+      "floating/detached part in SM_2026_Rooftop_TankCradle_V5 (16 verts at [0.68, -0.32, 0.79])"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_2026_Rooftop_TankCradle_V5: ~84.5% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "fbx_kb": 137.9,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_Rooftop_TankCradle_V5.fbx"
+  },
+  {
+    "name": "SM_2026_Underpass_DisplayNiche_Light_V5",
+    "tris": 426,
+    "materials": [
+      "M_BRANCH_Tile_RawConcrete_V3",
+      "M_BRANCH_MicroProps_V3",
+      "M_BRANCH_FakeInterior_2026_V5"
+    ],
+    "dims_xyz": [
+      3.6,
+      0.4,
+      2.18
+    ],
+    "z_min_max": [
+      0.0,
+      2.18
+    ],
+    "ao_min_max": [
+      0.6,
+      1.0
+    ],
+    "curv_b_min_max": [
+      0.503,
+      0.503
+    ],
+    "cross_band_uv_faces": 0,
+    "max_face_ao_delta": 0.118,
+    "non_manifold": 0,
+    "qa_errors": [
+      "z-fighting: SM_2026_Underpass_DisplayNiche_Light_V5 (6 overlapping coplanar tri pairs)"
+    ],
+    "qa_warnings": [
+      "M_BRANCH_Tile_RawConcrete_V3: T_Tile_2026_RawConcrete_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "M_BRANCH_MicroProps_V3: T_BRANCH_MicroProps_V3_ORM.png is Non-Color but drives Base Color (looks washed out)",
+      "SM_2026_Underpass_DisplayNiche_Light_V5: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "hidden back-to-back faces: SM_2026_Underpass_DisplayNiche_Light_V5 (12 pairs) - delete to save tris"
+    ],
+    "fbx_kb": 59.5,
+    "fbx_path": "C:\\Users\\Jnorlynne\\My project (2)\\Assets\\_Project\\Maps\\BRANCH\\Props_V3\\SM_2026_Underpass_DisplayNiche_Light_V5.fbx"
+  }
+]
