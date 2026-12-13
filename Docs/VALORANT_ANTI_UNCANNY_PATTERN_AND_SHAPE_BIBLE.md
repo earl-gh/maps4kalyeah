@@ -3,9 +3,10 @@
 > **Reusable Studio Standard Across All Future Maps (`BRANCH`, `BLEND`, `FIESTA`, `VACATION`, and Beyond):** Eliminates wallpaper texture tiling, double-grid modular clones, sterile CAD primitives, showroom symmetry, uniform prop spacing, and directionless procedural noise — while preserving **Riot VALORANT** calm combat readability, **`1.30 m` *Youngstars* Deadlock OTS** tactical precision, and **Android Mobile 60 FPS** (`Unity 6000.5.8f1` · `URP 17.5.0` · `Blender 5.3.1+` · `<= 7.71 GB` dev-laptop RAM).
 >
 > **Companion Studio Reference Bibles (100% Reconciled — Zero Cross-Document Contradictions):**
-> - **[ONE_SHOT_MAP_PRODUCTION_GUIDE.md](file:///c:/Users/Jnorlynne/Downloads/maps/ONE_SHOT_MAP_PRODUCTION_GUIDE.md):** 7-Gate end-to-end production workflow (`V1 == V9+`), human scale anchors, and swarm execution order.
+> - **[ONE_SHOT_MAP_PRODUCTION_GUIDE.md](file:///c:/Users/Jnorlynne/Downloads/maps/ONE_SHOT_MAP_PRODUCTION_GUIDE.md):** 9-Gate end-to-end production workflow (`V1 == Shipping AAA`), human scale anchors, and swarm execution order.
 > - **[VALORANT_MATERIAL_BIBLE.md](file:///c:/Users/Jnorlynne/Downloads/maps/VALORANT_MATERIAL_BIBLE.md):** 6-domain stylized PBR contract, `DMR = 0.86` matte gate, `effective_p95 = N_p95 × _BumpScale`, `VC-1..VC-5` Linear Vertex Colors, `<= 60` PSO budget, and `<= 16.50 MB` active Env ASTC VRAM ceiling.
 > - **[VALORANT_SCULPTING_AND_IMPERFECT_BLOCKOUT_BIBLE.md](file:///c:/Users/Jnorlynne/Downloads/maps/VALORANT_SCULPTING_AND_IMPERFECT_BLOCKOUT_BIBLE.md):** Live-verified Blender `5.3.1` sculpting fixes (`"FSTR_AFFECTED"`, `colors_type="LINEAR"`, string-name `UV2` re-fetch, `v3_arch_lib` seam-locked warps, `POLYINTERP_NEAREST` foliage normals), tiered `< 200k` `LOD0` bevel budgets, and `1.30 m` OTS cover/camera/sweep locks.
+> - **[PRODUCTION_CRAFT_AND_ANTI_AI_SLOP_STANDARD.md](file:///c:/Users/Jnorlynne/Downloads/maps/PRODUCTION_CRAFT_AND_ANTI_AI_SLOP_STANDARD.md):** 15 instant 2-second AI/scripted tells, Hard Ban on Multi-Material Voxel Remesh, `>= 4:1–10:1` edge contrast, Blueprint-First texture de-slop, 50-item hardware/waterproofing catalog, Gate 2.5 turntable & Gate 5.5 `12` Adversarial `1.2 m` Kill-Shots.
 
 ---
 
@@ -332,7 +333,7 @@ Measure spatial organicity via the **Donnelly (1978) Edge-Corrected Clark-Evans 
 
 ---
 
-## Part 4 — Automated "Anti-Uncanny" QA Detectors & 23-Metric Scorecard (`AU-01..AU-23`)
+## Part 4 — Automated "Anti-Uncanny & Anti-Slop" QA Detectors & 29-Metric Scorecard (`AU-01..AU-29`)
 
 ### 4.1 The 4 Production QA Auditors (Zero-Subjectivity Enforcement)
 
@@ -360,7 +361,7 @@ All 4 drop-in production scripts (complete source archived in [04_automated_unca
    - **Placement & MenuItem:** `Assets/_Project/Scripts/Editor/TexelDensityAndUVGravityAuditor.cs` -> **`Tools/QA/Gate 5 - Audit Texel Density & UV Gravity`**.
    - **Critical Unity 6 Lock:** Uses **`UnityEditor.MeshUtility.AcquireReadOnlyMeshData(mesh)`** so `100%` of **`m_IsReadable = 0`** static meshes audit cleanly with zero re-imports, reading actual shipped **Android `TextureImporter` max size** (`GetPlatformTextureSettings("Android")`), `_BaseMap_ST`, world-matrix triangle areas, adjacent combat-zone `R_TD` (`<= 1.50×`), anisotropic UV stretch, AND exact world-space Jacobian V-axis gravity dot product $\hat{\mathbf{B}}_v \cdot \hat{\mathbf{Y}}$ catching **`90°` sideways walls/drips** and **`180°` upside-down stains**!
 
-### 4.2 Master 23-Metric Anti-Uncanny Gate Scorecard (`AU-01 .. AU-23`, Reconciled!)
+### 4.2 Master 29-Metric Anti-Uncanny & Anti-Slop Gate Scorecard (`AU-01 .. AU-29`, Reconciled!)
 
 | ID | Gate | Tool | Metric | PASS | WARN | FAIL (Hard Blocker) |
 |---:|---|---|---|---|---|---|
@@ -387,17 +388,29 @@ All 4 drop-in production scripts (complete source archived in [04_automated_unca
 | **`AU-21`** | G4 / G5 | `TexelAuditor` | Adjacent Combat-Zone Texel Ratio `R_TD` (`<= 0.5 m` pad) | **`<= 1.35×`** | `1.35× – 1.50×` | **`> 1.50×`** *(sharp/blurry seam cliff!)* |
 | **`AU-22`** | G4 / G5 | `TexelAuditor` | Anisotropic UV Stretch Ratio (`p90`) | `<= 1.65×` | `1.65× – 2.20×` | **`> 2.20×`** |
 | **`AU-23`** | G4 / G5 | `TexelAuditor` | Wall UV Gravity (`90°` Sideways / `180°` Upside-Down Area) | **`< 2.0%`** | `2.0% – 5.0%` | **`> 5.0%`** *(sideways drips/bricks!)* |
+| **`AU-24`** | G3 / G5 | `audit_mesh_cad` | **Planar Wall Normal Deviation & Non-Planar Quad Warp** | **`<= 0.5°` spread** · **`<= 0.3 mm` warp** *(ALL vertical & horizontal flat faces!)* | `0.5°–0.8°` · `0.3–0.5 mm` | **`> 0.8°` normal spread** *or* **`> 0.5 mm` warp** *(diagonal quad-slash!)* |
+| **`AU-25`** | G3 / G5 | `audit_mesh_cad` | **Hero Curve Sagitta & Cylinder Radial Barrel Smoothness** | Sagitta **`<= 2.5 mm`** (`>=24–32` seg `Ø>=0.8 m`; `>=12–16` smooth fruit/lamp); `0` barrel striping | `2.5–3.5 mm` sagitta | **`> 3.5 mm` sagitta**, **flat icosphere fruit**, or **cylinder zebra striping!** |
+| **`AU-26`** | G3 / G5 | `audit_mesh_cad` | **Sliver-Triangle Aspect Ratio & Bevel-Corner Fan Gate** | Aspect **`< 5:1`** (`< 3:1` hero); chamfer pole valence `<= 5`; degen `0.0%` | `5:1 – 8:1` · valence `6` | **`>= 8:1` slivers**, **pole valence `> 6`**, or **`> 0.1%` degenerate area** |
+| **`AU-27`** | G3 / G5 | `LayoutAuditor` | **Mechanical Load-Path Support & Zero Interpenetration** | **`dist_to_support == 0.00 m`** on corbels/brackets/ACs/rails/*rejas*/signs; `0` clip | `0.01–0.02 m` gap | **`> 0.02 m` floating bracket/rail end** *or* **`> 0.015 m` arch/parapet clip!** |
+| **`AU-28`** | G3 / G5 | `TexelAuditor` | **Semantic Material-Surface & Rooted Botany Gate** | **`0`** wall tie-cones on treads/soffits; **`0`** flat roof *yero* mats; **`0`** floating vines | — | **ANY wall tie-cone on stair/soffit**, **corrugated mat on `< 5°` slab**, or **foliage `> 0.30 m` unrooted!** |
+| **`AU-29`** | G2.5 / G5 | `LayoutAuditor` | **Placeholder Purge, Cloned Text Signs & Articulated Band B** | **`100%` `ART_APPROVED_G25`**; `0` cloned text signs `< 25 m`; `0` singleton pots `> 2.5 m`; `0` blank Band-B walls `> 6 m` | `1` borderline blank wall `5–6 m` | **ANY untagged placeholder**, **cloned readable sign `< 25 m`**, **orphan pot `> 2.5 m`**, or **unarticulated blank wall `> 6 m`!** |
 
 ### 4.3 Failure-to-Fix Rapid Routing Matrix (Zero-Guesswork Remediation)
 
 | Failing Code | Root Diagnosis | Exact Remediation Action |
 |---|---|---|
-| **`AU-01` / `AU-04` / `AU-05` / `AU-10`** | Macro-luminance/chroma blotch or hero landmark inside base tile | Apply toroidal CIELAB `L*` leveling (`σ = 180–256 px`, `Input Tiled = True`), remove any feature `> 8%` width/`> ±8%` lum to `SH_Env_MeshDecal` (`VC-5` white), enable `_ANTI_TILE_DUAL` / `_STRIP` + `17.3×23.7 m` wash |
+| **`AU-01` / `AU-04` / `AU-05` / `AU-10`** | Macro-luminance/chroma blotch or hero landmark inside base tile | Apply Blueprint-First `M_id`/`H_struct` mask + Halo-Free Log-Retinex De-Lighting + toroidal CIELAB `L*` leveling (`σ = 180–256 px`), move `> 8%` landmarks to `SH_Env_MeshDecal` (`VC-5` white), enable `_ANTI_TILE_DUAL`/`_STRIP` + `17.3×23.7 m` wash |
 | **`AU-02` / `AU-03` / `AU-09`** | Clone-stamped knots, synthetic grid spikes, or accidental diagonal brush sweep | Re-paint diagonal strokes along orthogonal/varied angles; replace cloned spots with unique hard gouache grafts; run Periodic Guided Filter (`r = 5–9`) |
 | **`AU-06`** | Glossy specular or pillowy normal tile domes | Flatten `_ORM.G` macro range (`σ_4x4_R <= 0.035`), verify `DMR = 0.86` matte lock, re-bake `_N` from leveled `H_struct` (`effective_p95 <= 0.045 / 0.11`) |
 | **`AU-07` / `AU-08`** | Visible wrap seam (`> 1.35`), over-blurred seam (`< 0.55`), or clipped bricks (`NCC < 0.55`) | Crop to exact integer courses before `W/2` shift; replace Gaussian feathering with hard structure-aligned gouache grafts |
-| **`AU-11` / `AU-12`** | Forgotten bevels or robotic uniform CAD chamfer | Apply material-matched variable `bevel_weight_edge` (`4–42 mm`) + `MITER_ARC` + `"FSTR_AFFECTED"` + `WeightedNormal(keep_sharp=False)` |
-| **`AU-13` / `AU-14`** | Mirror-symmetric organic/imperfect bay or broomstick cylinder trunk | Break bilateral symmetry (`±2–5 cm` twin deltas, asymmetric spalls/shutters `28°` vs `7°`); add organic taper (`T_taper >= 0.12`), crook (`L_bend >= 0.025`), and non-circular root flare |
+| **`AU-11` / `AU-12`** | Forgotten bevels or robotic uniform CAD chamfer | Apply material-matched `>= 4:1–10:1` edge contrast (`steel 3–8 mm` vs `plaster 20–45 mm`) via `bevel_weight_edge` + `MITER_ARC` + `"FSTR_AFFECTED"` + `WeightedNormal` |
+| **`AU-13` / `AU-14`** | Mirror-symmetric organic/imperfect bay or broomstick cylinder trunk | Break bilateral symmetry (`±2–5 cm` twin deltas, asymmetric shutters `28°` vs `7°`); use S/C-curved ringed trunks (`14–20 cm` rings, crownshaft sheath, polygonal bark) |
 | **`AU-15` / `AU-16` / `AU-17`** | Repeated bays (`>= 3`), collinear streetwall (`>= 12 m`), or flat skyline (`>= 16 m`) | Apply Fibonacci `4/3/2/1 m` bays + `_A/_B/_C` triad; step parcels `±15–60 cm` every `5–10 m` w/ return cheeks; stagger rooflines `±0.35–1.80 m` + `60/40` seam breakers |
 | **`AU-18` / `AU-19`** | Soldier-row spacing (`R > 1.35`), `90°` cardinal yaw clones (`R4 > 0.65`), or showroom singletons | Regroup into Leeward Desire-Path `3`s/`5`s (`R = 0.45–0.85`), enforce `abs(Δyaw) >= 18°` & `±0.8–2.5°` tilt (`-4..12 mm` sink) using 4-sided asymmetric props |
 | **`AU-20` / `AU-21` / `AU-22` / `AU-23`** | Texel cliff (`> 1.50×`), stretched UVs (`> 2.20×`), or `90°`/`180°` rotated wall drips | Match Android `TextureImporter` resolution (`512²` vs `1024²`) & `_BaseMap_ST` to map tier (`<= 1.50×`); re-project wall `UV0` with `+V` aligned strictly to world `+Y` |
+| **`AU-24` / `AU-25` / `AU-26`** | Diagonal wall quad-slash, striped pier, faceted fruit/fountain, or sliver bevel fan | Keep wall quads planar (`<= 0.5 mm`) before warps; exclude cylinder barrels from unguarded `WeightedNormal`; raise hero rims to `24–32` segs & fruits to `12–16` smooth segs; add Boolean perimeter support cuts (`< 8:1` slivers) |
+| **`AU-27` / `AU-28` / `AU-29`** | Floating corbel/AC/rail, tie-cone stair, unpurged LEGO cube, cloned sign, or blank Band-B wall | Snap brackets/flanges/returns to real supporting walls (50-Item Hardware Catalog); assign dedicated stair tread/nosing trims; trace woody vine stems to soil; purge non-`ART_APPROVED_G25` stubs; add low-contrast (`ΔL <= 0.05–0.08`) architectural articulation to walls `> 6 m` |
+
+### 4.4 Anti-Goodhart Gate 5.5 — Mandatory `12` Adversarial `1.2 m` "Kill-Shot" Close-Ups
+
+Numerical `AU-01..AU-29` compliance is the **floor**, NEVER the ceiling! Before any map ships, an **isolated Adversarial Art-Director Agent** reviews **12 close-up `1.0–2.0 m` Kill-Shots** (zero wide beauty postcards — full spec in [PRODUCTION_CRAFT_AND_ANTI_AI_SLOP_STANDARD.md §4.2](file:///c:/Users/Jnorlynne/Downloads/maps/PRODUCTION_CRAFT_AND_ANTI_AI_SLOP_STANDARD.md)): **(1)** stair tread/nosing + rail flange; **(2)** Heaven deck underside + corbel mate; **(3)** roof eave/gutter/flashing/ridge cap; **(4)** doorway frame/hinges/handle/threshold; **(5)** *rejas* lugs + *capiz* sheen + asymmetric shutters; **(6)** sign straps/U-bolts + pole footing + curb/gutter/drain; **(7)** kiosk/AC L-brackets + lineset + lit dressed interior; **(8)** centerpiece plinth + water/caustics; **(9)** Bridge brushed silver + variable spalled crack lip; **(10)** ringed palm/tree bark + peduncle fruit + mounded soil; **(11)** foreground cleated crate/hooped drum/lamp cluster; **(12)** waterfront/Ring-2 seawall & vista edge. **1 FAIL = AUTOMATIC NO-SHIP!**

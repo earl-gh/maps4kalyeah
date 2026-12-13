@@ -4,7 +4,9 @@
 >
 > **Companion Studio Documents:**
 > - [VALORANT_SCULPTING_AND_IMPERFECT_BLOCKOUT_BIBLE.md](file:///c:/Users/Jnorlynne/Downloads/maps/VALORANT_SCULPTING_AND_IMPERFECT_BLOCKOUT_BIBLE.md) — Architectural imperfection, Blender 5.3.1 sculpting recipes, organic/prop craft & `1.30 m` Deadlock OTS readability.
-> - [ONE_SHOT_MAP_PRODUCTION_GUIDE.md](file:///c:/Users/Jnorlynne/Downloads/maps/ONE_SHOT_MAP_PRODUCTION_GUIDE.md) — 7-Gate V1-to-ship production pipeline & hard ship thresholds.
+> - [VALORANT_ANTI_UNCANNY_PATTERN_AND_SHAPE_BIBLE.md](file:///c:/Users/Jnorlynne/Downloads/maps/VALORANT_ANTI_UNCANNY_PATTERN_AND_SHAPE_BIBLE.md) — `< 150 ms` vision math, `17.3×23.7 m` coprime anti-tiling, V9+ `_ANTI_TILE_STRIP` & `AU-01..AU-29` QA Suite.
+> - [PRODUCTION_CRAFT_AND_ANTI_AI_SLOP_STANDARD.md](file:///c:/Users/Jnorlynne/Downloads/maps/PRODUCTION_CRAFT_AND_ANTI_AI_SLOP_STANDARD.md) — Anti-AI-slop topology/texture de-slop rules, 50-item hardware catalog, Gate 2.5 turntable & Gate 5.5 `12` Kill-Shots.
+> - [ONE_SHOT_MAP_PRODUCTION_GUIDE.md](file:///c:/Users/Jnorlynne/Downloads/maps/ONE_SHOT_MAP_PRODUCTION_GUIDE.md) — 9-Gate V1-to-ship production pipeline & hard ship thresholds.
 
 ---
 
@@ -38,6 +40,12 @@
    - **Band 1 Solid Cover/Ground** (Tires, Asphalt, Leather, Soot, Wrought Iron, Charred Wood): **`L >= 0.18–0.21`** (`0.16` micro-fissure/char absolute floor — never black hero-hiding voids!).
    - **Micro Linear Accents (`< 3%` area: tar snakes, lead cames, mullions):** `L = 0.10–0.16`.
    - **Mirror Specular Surfaces ONLY (Opaque Glass, Crude Oil):** Diffuse `L = 0.06–0.14` + crisp Fresnel sky reflection.
+
+### 1.3 Blueprint-First Hybrid Texture De-Slop & Semantic Material Locks *(See [Anti-AI-Slop Standard Part 2](file:///c:/Users/Jnorlynne/Downloads/maps/PRODUCTION_CRAFT_AND_ANTI_AI_SLOP_STANDARD.md)!)*
+1. **Structure FIRST (`M_id` / `H_struct`), Brushwork SECOND:** NEVER prompt raw AI diffusion for structured grids (brick, CHB, wood planks, *teja*, *yero*, *capiz*, ceramic tiles, shutters, trim sheets!). Build exact real-world metric blueprints first (`M_id`, `H_struct`, `AO_struct`, `Edge_Curv`, `Island_ID`), then clip de-lit single-material painterly swatches strictly inside each `M_id` so mortar stays plumb and rust NEVER blurs across paint!
+2. **Halo-Free Mask-Aware De-Lighting & Specular Stripping:** Strip baked directional light gradients & vignettes via **circular-padded Normalized Convolution Log-Domain Retinex strictly inside each `M_id`** (zero Retinex seam halos!), clamp baked white glare via HSV/OKLCH (`L > P90 + 0.08 & C < 0.65 × med`), cancel dark baked crevice ink via `1 - AO_struct`, and bound dielectric `BC` strictly to **`45–230 sRGB`** (play-space walls/floors **`65–205 sRGB`**, 4-quadrant skew `<= 0.05`)!
+3. **`100%` Vector Typography & Strict Binary `ORM.B` Purity:** ZERO AI-generated text, digits, signs, or license plates (`2×`-supersampled vector composited through `Edge_Curv` paint-chip masks!). Enforce **`>= 98%` binary `ORM.B`** (`0.00` on ALL dielectrics including **rust**, `1.00` strictly on exposed bare metal/fasteners — with stylized silver Bridge plates `Met 0.34–0.44` + brushed directional anisotropy streaks `ΔL 4–7%` + `+12–18% L` edge highlights as our ONLY explicit non-binary stylized-metal exception!).
+4. **Semantic Material-Orientation Ban (`AU-28`):** NEVER apply vertical precast wall formwork tie-cone textures onto horizontal walkable stair treads or sloped viaduct undersides, and NEVER lay corrugated metal roof strips flat onto `< 5°` horizontal concrete roofs! Give stairs dedicated tread + nosing + contrasting riser trim bands.
    - **Filter Split:** Hard-edge architecture, masonry, tiles, trims, plank wood -> **Periodic Edge-Preserving Guided Filter (`r = 5–9`) + Periodic Slope Blur** (NEVER Kuwahara!). Organic non-tiling props, cloth folds, foliage cards -> gentle **Anisotropic Kuwahara on `BaseColor` ONLY** (NEVER `_N` or `_ORM`!).
 7. **Tight Budget Ceilings:** **`<= 60`** total shipped map PSOs · **`<= 16.50 MB`** active Environment Android ASTC (`BRANCH` certified `16.141 MB`) · **`<= 18.00 MB`** Static Lighting (`6.8 texels/m` + APV) · **`BoxFilter`** mipmaps universally · Pure 7-bit ASCII inside all `.shader`/`.hlsl` files!
 
@@ -277,7 +285,7 @@ $$\text{VRAM}_{\text{MB}} = \frac{W \times H \times \text{BPP}_{\text{ASTC}} \ti
 
 ---
 
-## 10. 15-Point Automated Pre-Ship Mobile Shader & Material CI Gate
+## 10. 18-Point Automated Pre-Ship Mobile Shader, Material & De-Slop Lookdev Gate
 
 1. **Zero Screen-Space Copies:** `0` active samples of `_CameraDepthTexture`, `_CameraOpaqueTexture`, or `_DBuffer`; URP `m_RequireDepthTexture = 0`, `m_RequireOpaqueTexture = 0`.
 2. **100% SRP Batcher (`CB=1`):** Identical `UnityPerMaterial` CBUFFER in `HLSLINCLUDE` across all passes; `SRP Batcher: compatible`.
@@ -285,8 +293,8 @@ $$\text{VRAM}_{\text{MB}} = \frac{W \times H \times \text{BPP}_{\text{ASTC}} \ti
 4. **PSO Variant Cap:** Total shipped scene variants strictly **`<= 60`** (`<= 7` active combos on `SH_Env_StylizedLit`).
 5. **Zero `APV_Queue` Parameter Drift:** `0` YAML property mismatches between base `Materials_V3/*.mat` and `APV_Queue/*` variants.
 6. **85/15 Matte Gate Lock:** All matte architectural/timber/masonry/shared-trim materials verify `DMR >= 0.84` (`0.86` standard -> `matteDamp == 0.000`).
-7. **Effective Normal Tilt Cap:** `N_p95 × _BumpScale <= 0.045` (calm plaster/wood/silver/chrome) and `<= 0.11` (masonry/concrete/asphalt/soil/teja/fabric), OpenGL `Y+`, `minZ >= 0.92`.
-8. **Zero Metallic Bleed on Dielectrics:** `100%` of wood/stone/plaster/rust/verdigris/soot pixels verify `ORM.B == 0.000`; `>= 4 px` (`512²` ORM) zero-metal guard bands on `8 px` ASTC block seams.
+7. **Effective Normal Tilt Cap:** `N_p95 × _BumpScale <= 0.045` (calm plaster/wood/silver/chrome; flat-face `face_p95 <= 0.020`) and `<= 0.11` (masonry/concrete/asphalt/soil/teja/fabric; `face_p95 <= 0.035`; **HARD REJECT `> 0.13`**), OpenGL `+Y`, `minZ >= 0.92`, zero RGB-Sobel.
+8. **Zero Metallic Bleed on Dielectrics (`>= 98%` Binary Purity):** `100%` of wood/stone/plaster/rust/verdigris/soot pixels verify `ORM.B == 0.000`; `>= 4 px` (`512²` ORM) / `>= 8 px` (`1024²` BC/N) zero-metal guard bands on ASTC block & `4`-strip atlas seams.
 9. **Linear `_ORM`/`_THK`/`_N` & `h_stone` Integrity:** `0` linear maps imported `sRGB=true`; `PiedraChina` height maps lock `alphaIsTransparency = false`.
 10. **Alpha Coverage Parity:** All foliage/chainlink/banderita atlases verify `BoxFilter`, `mipMapsPreserveCoverage = true`, and `alphaTestReferenceValue == material._Cutoff`.
 11. **Linear Vertex Color & `VC-5` Decal White Lock:** All FBXs exported `colors_type="LINEAR"`; `100%` of `SH_Env_MeshDecal` submeshes verify `(1, 1, 1, 1)` pure white; `0` inverted `R/G` grime/peel swaps.
@@ -294,3 +302,6 @@ $$\text{VRAM}_{\text{MB}} = \frac{W \times H \times \text{BPP}_{\text{ASTC}} \ti
 13. **Neutral Tonemapping & Chromatic Purity:** `TonemappingMode.Neutral`, Bloom `threshold = 1.05`, Band 1 `<= 1.00`, Band 2 `<= 1.55`, Bridge cyan `<= 1.60` (`0%` purple), Lava core `<= 1.80`.
 14. **Active Env ASTC VRAM Cap:** Total active map environment textures **`<= 16.50 MB`** Android ASTC in `"Env"` mipmap limit group (`Aniso 4` oblique / `Aniso 2` canopy & heroes).
 15. **Zero Unbatched Runtime Breaks:** Runtime zone/window/pulse/rim changes use `Renderer.SetShaderUserValue(uint)` (`RSUV`) strictly — `0` `MaterialPropertyBlock` calls on static geometry!
+16. **Blueprint-First De-Lighting & Value Bounds:** Dielectric `BC` strictly `45–230 sRGB` (`65–205` play-space, `< 0.5%` outside), 4-quadrant luminance skew `<= 0.05`, `0` baked shadows/glare, `1–3 px` crisp cross-map `BC/N/ORM` material-ID alignment, `360°` Unity URP rotating-light + `15°` grazing walk PASS.
+17. **100% Vector Typography & Semantic Orientation (`AU-28`):** Zero AI-hallucinated glyphs/text; zero wall formwork tie-cones on stair treads/viaduct undersides; zero corrugated roof mats on `< 5°` concrete roofs; `-V/-Y` gravity drips aligned cleanly to physical origins.
+18. **Gate 2 6-Domain Live Proof Sign-Off:** All 6 domains (Masonry/Plaster, Brushed Silver in Sun & Shade, *Capiz* Nacre + Glass, Map Water + Wet Seawall, Hero Botany, Foreground Props) verified live in Unity URP at `1.5 m` & `12 m` BEFORE Gate 3 production!
