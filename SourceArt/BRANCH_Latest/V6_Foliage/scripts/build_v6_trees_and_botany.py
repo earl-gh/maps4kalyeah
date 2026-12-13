@@ -43,11 +43,15 @@ V6_TEX_DIR = os.path.join(V6_ROOT, "Textures")
 V6_FBX_DIR = os.path.join(V6_ROOT, "FoliageVista_V3")
 V6_BLEND_DIR = os.path.join(V6_ROOT, "Blends")
 
-# Clean MATTE wood bark sub-strip inside `oak_barrel_staves` (ZERO barrel hoops, true matte wood ORM roughness ~0.82!)
+# Clean MATTE wood bark sub-strip inside `oak_barrel_staves` (ZERO barrel hoops, true matte wood ORM roughness ~0.90!)
 # Note: in T_BRANCH_MicroProps_V3_BC.png, wood grain runs VERTICALLY (along V).
 # Passing `swap_uv=True` maps branch-length -> V (lengthwise bark!) and circumference -> U!
-# Passing `swap_uv=False` maps horizontal palm rings -> circumference cleanly!
 UV_BARK_MATTE = (0.028, 0.834, 0.222, 0.924)
+# Single seam-free stave strip (c=[60..76] inside oak_barrel_staves) so ringed palm trunks have ZERO dark horizontal stave stripes!
+UV_PALM_BARK_CLEAN = (0.1211, 0.836, 0.1445, 0.922)
+# Verified matte mature coconut husk swatches on M_BRANCH_MicroProps_V3 (+0.000 MB VRAM, Met=0.00, Rgh=0.72..0.80)
+UV_NIYOG_RUSSET = (0.550, 0.780, 0.710, 0.885)  # terracotta_paso warm russet husk
+UV_NIYOG_TAN    = (0.790, 0.790, 0.950, 0.950)  # sawali_tan golden-tan ripe husk
 
 # V6 Small-Leaf Atlas UV Contract (matches paint_v6_small_leaf_atlas.py Rev 2 exactly)
 V6_UV = {
@@ -57,6 +61,9 @@ V6_UV = {
     "balete_top": (0.508, 0.238, 0.992, 0.492),  # Q4 Top: Balete/Creeping Fig fine trailing vines
     "grass_tuft": (0.508, 0.008, 0.738, 0.228),  # Q4 BotL: Soil grass & weed tuft
     "leaf_litter":(0.758, 0.008, 0.992, 0.228),  # Q4 BotR: Fallen leaf litter
+    # Verified 100%-opaque green leaf cores inside V6 atlas for zero-VRAM fresh Philippine green buko coconuts!
+    "buko_bright":(0.8440, 0.8440, 0.8710, 0.8710),  # 18x18px alpha=255 olive-lime green (RGB 95,140,62)
+    "buko_deep":  (0.9030, 0.3960, 0.9400, 0.4320),  # 24x24px alpha=255 deep tropical buko green (RGB 54,96,54)
 }
 
 
@@ -295,8 +302,8 @@ def add_branch_tip_foliage_cluster(b, tip_xyz, twig_dir, radius, n_cards, uv_rec
 
 
 def apply_leaf_only_multi_lobe_normals(ob, puff_centers, whole_center, leaf_mat_idx=0,
-                                       lobe_blend=0.60, z_lift=0.28):
-    """Apply smooth VALORANT multi-lobe spherical normals ONLY on leaf cards; keep crisp cylindrical wood normals!"""
+                                       lobe_blend=0.60, z_lift=0.28, preserve_normal_polys=None):
+    """Apply smooth VALORANT multi-lobe spherical normals ONLY on leaf cards; keep crisp cylindrical wood & plump 3D fruit normals!"""
     me = ob.data
     me.update()
     n_loops = len(me.loops)
@@ -305,14 +312,19 @@ def apply_leaf_only_multi_lobe_normals(ob, puff_centers, whole_center, leaf_mat_
     verts_co = verts_co.reshape(-1, 3)
 
     loop_normals = np.empty(n_loops * 3, dtype=np.float32)
-    me.loops.foreach_get("normal", loop_normals)
+    # Blender 5.3: read true smooth vertex-interpolated normals via `corner_normals` (not legacy `loops.normal`!)
+    if hasattr(me, "corner_normals") and len(me.corner_normals) == n_loops:
+        me.corner_normals.foreach_get("vector", loop_normals)
+    else:
+        me.loops.foreach_get("normal", loop_normals)
     loop_normals = loop_normals.reshape(-1, 3)
 
     puffs = np.array([list(p[:3]) for p in puff_centers], dtype=np.float32)
     wc = np.array(whole_center, dtype=np.float32)
+    skip_polys = preserve_normal_polys or set()
 
     for poly in me.polygons:
-        if poly.material_index != leaf_mat_idx:
+        if poly.material_index != leaf_mat_idx or poly.index in skip_polys:
             continue
         for li in poly.loop_indices:
             co = verts_co[me.loops[li].vertex_index]
@@ -337,20 +349,34 @@ def apply_leaf_only_multi_lobe_normals(ob, puff_centers, whole_center, leaf_mat_
     me.update()
 
 
-def make_v6_foliage_vcolor_fn(puff_centers, whole_center, whole_radius, wind_base_z=0.0, leaf_mat_idx=0):
+def make_v6_foliage_vcolor_fn(puff_centers, whole_center, whole_radius, wind_base_z=0.0, leaf_mat_idx=0,
+                              fruit_polys=None, fruit_centers=None):
     puffs = [Vector(p[:3]) for p in puff_centers] if puff_centers else [Vector(whole_center)]
     puff_r = [float(p[3]) if len(p) > 3 else whole_radius * 0.45 for p in puff_centers] if puff_centers else [whole_radius]
     wc = Vector(whole_center)
+    f_polys = fruit_polys or set()
+    f_crowns = [Vector(c) for c in (fruit_centers or [])]
 
     def fn(me, verts_co, rgba, z_min, z_max):
         z_span = max(z_max - z_min, 0.4)
         for poly in me.polygons:
             is_leaf = (poly.material_index == leaf_mat_idx)
+            is_fruit = (poly.index in f_polys)
+            nz = float(poly.normal.z)
             for li in poly.loop_indices:
                 co = verts_co[me.loops[li].vertex_index]
                 x, y, z = float(co[0]), float(co[1]), float(co[2])
                 p = Vector((x, y, z))
-                if is_leaf:
+                if is_leaf and is_fruit:
+                    # Green buko coconut drupes: rigid anchor (tiny wind=0.03), crisp 3D ovoid AO & sunlit crown sheen!
+                    r_out = min((math.hypot(x - fc.x, y - fc.y) for fc in f_crowns), default=0.28)
+                    out_k = max(0.0, min(1.0, (r_out - 0.14) / 0.24))
+                    up_k = max(0.0, min(1.0, 0.5 + 0.5 * nz))
+                    rgba[li, 0] = 0.03
+                    rgba[li, 1] = 0.25
+                    rgba[li, 2] = max(0.45, min(0.92, 0.48 + 0.26 * up_k + 0.16 * out_k))
+                    rgba[li, 3] = max(0.68, min(0.98, 0.68 + 0.18 * out_k + 0.12 * up_k))
+                elif is_leaf:
                     d_whole = (p - wc).length / max(whole_radius, 0.3)
                     best_i = 0
                     best_d = 1e9
@@ -419,12 +445,14 @@ def export_fbx_v6(export_objects, fbx_path, blend_name=None):
 
 
 def finalize_and_export_v6(ob, name, puff_centers, whole_center, whole_radius,
-                           wind_base_z=0.0, ucx_list=None, lobe_blend=0.60, z_lift=0.28):
+                           wind_base_z=0.0, ucx_list=None, lobe_blend=0.60, z_lift=0.28,
+                           fruit_polys=None, fruit_centers=None):
     finalize_v3_mesh(
         ob, apply_bevel=False, tier="NONE", apply_weighted_normals=False,
         generate_lightmap_uv=True,
         custom_vcolor_fn=make_v6_foliage_vcolor_fn(
-            puff_centers, whole_center, whole_radius, wind_base_z=wind_base_z, leaf_mat_idx=0
+            puff_centers, whole_center, whole_radius, wind_base_z=wind_base_z, leaf_mat_idx=0,
+            fruit_polys=fruit_polys, fruit_centers=fruit_centers,
         ),
         keep_sharp_for_thin_blades=False,
         sharp_angle_deg=None,
@@ -432,6 +460,7 @@ def finalize_and_export_v6(ob, name, puff_centers, whole_center, whole_radius,
     apply_leaf_only_multi_lobe_normals(
         ob, puff_centers=puff_centers, whole_center=whole_center,
         leaf_mat_idx=0, lobe_blend=lobe_blend, z_lift=z_lift,
+        preserve_normal_polys=fruit_polys,
     )
     rep = audit_buried_ao_and_geometry(ob, allow_open_mesh=True)
     fbx_path = os.path.join(V6_FBX_DIR, f"{name}.fbx")
@@ -690,9 +719,9 @@ def build_philippine_acacia():
 
 
 # ==============================================================================
-# HERO TREE #3: SM_Foliage_PalmCluster_V3 (True Feathery Pinnate Manila/Royal Palms!)
+# HERO TREE #3: SM_Foliage_PalmCluster_V3 (V9 Medium Philippine Niyog + Lush Hanging Coconut Bunches!)
 # ==============================================================================
-def _add_pinnate_palm_frond(b, crown_xyz, yaw, frond_len, lift, droop, uv_rect, mat_idx=0, n_segs=4):
+def _add_pinnate_palm_frond(b, crown_xyz, yaw, frond_len, lift, droop, uv_rect, mat_idx=0, n_segs=4, width_mul=1.0):
     tx, ty, tz = crown_xyz
     ca, sa = math.cos(yaw), math.sin(yaw)
     fwd = Vector((ca, sa, 0.0))
@@ -703,10 +732,10 @@ def _add_pinnate_palm_frond(b, crown_xyz, yaw, frond_len, lift, droop, uv_rect, 
     spine, widths, v_fold = [], [], []
     for k in range(n_segs + 1):
         t = k / float(n_segs)
-        r_h = 0.09 + frond_len * t
+        r_h = 0.10 + frond_len * t
         z_off = lift * math.sin(t * math.pi * 0.72) - droop * (t ** 2.15)
         spine.append(Vector((tx, ty, tz)) + fwd * r_h + Vector((0.0, 0.0, z_off)))
-        widths.append(frond_len * (0.14 + 0.34 * math.sin(math.pi * (0.12 + 0.80 * t))))
+        widths.append(frond_len * width_mul * (0.15 + 0.36 * math.sin(math.pi * (0.12 + 0.80 * t))))
         v_fold.append(0.14 * widths[-1] + 0.06 * t)
 
     rows = []
@@ -730,76 +759,235 @@ def _add_pinnate_palm_frond(b, crown_xyz, yaw, frond_len, lift, droop, uv_rect, 
         b._tag_faces([fL, fR], mat_idx=mat_idx, smooth=True)
 
 
+def _add_tilted_coconut_drupe(b, center_xyz, azim_rad, tilt_rad, w_diam, h_len, uv_rect, mat_idx, segs=8):
+    """
+    Sculpt ONE smooth plump medium Philippine coconut drupe (ovoid w/ subtle 3-lobed tropical husk profile!)
+    tilted naturally outward from its stalk so every coconut hangs cleanly in 3D silhouette (0% buried!).
+    """
+    cx, cy, cz = center_xyz
+    c = Vector((cx, cy, cz))
+    ca, sa = math.cos(azim_rad), math.sin(azim_rad)
+    # Local frame: axis leans outward along radial direction by `tilt_rad`!
+    rad_xy = Vector((ca, sa, 0.0))
+    tang = Vector((-sa, ca, 0.0))
+    # Axis points from bottom tip -> top stem calyx (tilted inward at top, bottom hangs outward!)
+    axis = Vector((-ca * math.sin(tilt_rad), -sa * math.sin(tilt_rad), math.cos(tilt_rad))).normalized()
+    u_dir = tang
+    v_dir = axis.cross(u_dir).normalized()
+
+    hr = w_diam * 0.5
+    hh = h_len * 0.5
+    # 5-station ovoid profile: pointed base tip -> rounded lower cheek -> plump belly -> stem shoulder -> calyx apex
+    prof = [
+        (0.00,      -hh),
+        (hr * 0.80, -hh * 0.52),
+        (hr * 1.00,  0.00),
+        (hr * 0.82,  hh * 0.56),
+        (0.00,       hh),
+    ]
+    u0, v0, u1, v1 = uv_rect
+    du, dv = (u1 - u0), (v1 - v0)
+
+    v_bot = b.bm.verts.new(tuple(c + axis * prof[0][1]))
+    v_top = b.bm.verts.new(tuple(c + axis * prof[-1][1]))
+    rings = []
+    for ri in (1, 2, 3):
+        r_val, z_val = prof[ri]
+        ring = []
+        for s in range(segs):
+            ang = 2.0 * math.pi * s / float(segs)
+            # Subtle 3-ridge organic Philippine coconut husk swell (non-aliased on segs=7/8!)
+            lobe = 1.0 + 0.022 * math.cos(3.0 * ang)
+            pt = c + axis * z_val + (u_dir * math.cos(ang) + v_dir * math.sin(ang)) * (r_val * lobe)
+            ring.append(b.bm.verts.new(tuple(pt)))
+        rings.append(ring)
+
+    faces = []
+    # Bottom polar cap (outward normal pointing downward/outward)
+    for s in range(segs):
+        sn = (s + 1) % segs
+        f = b.bm.faces.new((v_bot, rings[0][sn], rings[0][s]))
+        faces.append(f)
+    # Two middle smooth barrel bands
+    for bi in range(2):
+        ra, rb = rings[bi], rings[bi + 1]
+        for s in range(segs):
+            sn = (s + 1) % segs
+            f = b.bm.faces.new((ra[s], ra[sn], rb[sn], rb[s]))
+            faces.append(f)
+    # Top stem polar cap
+    for s in range(segs):
+        sn = (s + 1) % segs
+        f = b.bm.faces.new((rings[2][s], rings[2][sn], v_top))
+        faces.append(f)
+
+    b._orient_outward(faces)
+    b._tag_faces(faces, mat_idx=mat_idx, tint=0.0, peel=0.0, grime=0.0, smooth=True)
+    for f in faces:
+        if not f.is_valid:
+            continue
+        for l in f.loops:
+            # Map smoothly inside verified opaque swatch (zero alpha-clip holes!)
+            loc = l.vert.co - c
+            tv = max(0.08, min(0.92, 0.5 + loc.dot(axis) / max(h_len, 0.05) * 0.80))
+            tu = max(0.08, min(0.92, 0.5 + math.atan2(loc.dot(v_dir), loc.dot(u_dir)) / (2.0 * math.pi) * 0.80))
+            l[b.uv_layer].uv = (u0 + tu * du, v0 + tv * dv)
+    return faces
+
+
 def build_palm_cluster():
     reset_scene()
     mats = get_v6_materials()
     b = HeroMeshBuilder()
     rng = random.Random(6103)
 
-    # V8 Planter Fit Lock: center dual-trunk root cluster symmetrically around (0, 0) (r <= 0.72 m!)
-    # so PalmCluster seats 100% cleanly INSIDE all elevated 2.05m / R=1.05m railed planters at ANY yaw!
+    # V9 Medium Philippine Coconut Palm (*Niyog*) Lock (#330/#331/#333):
+    # - Authentic medium trunks (`H = 7.00 m` & `5.65 m`, slender ringed curves, lean <= 1.20 m -> clear of LRT & walls!)
+    # - Centered root footprint (`R <= 0.68 m`) -> 100% clean fit inside ALL V8 elevated railed planters at any yaw!
+    # - Lush arched pinnate crowns (`18` & `16` fronds, len `3.05..3.40 m` & `2.65..2.95 m`)
+    # - Unmistakable hanging medium coconut bunches (`22` drupes total = `11`/trunk, `W=0.26..0.29m x H=0.30..0.34m`,
+    #   `0%` buried, green *buko* + golden-russet *niyog* on existing zero-VRAM slots!).
     palms = [
-        ([( 0.26,  0.14, -0.16), ( 0.36,  0.20, 0.95), ( 0.56,  0.34, 2.25), ( 0.84,  0.52, 3.70),
-          ( 1.14,  0.72, 5.20), ( 1.38,  0.88, 6.65), ( 1.54,  0.98, 8.05)], 2.85, 17, 0.25, 0.135),
-        ([(-0.28, -0.15, -0.17), (-0.48, -0.28, 0.85), (-0.78, -0.48, 2.05), (-1.10, -0.68, 3.30),
-          (-1.42, -0.88, 4.55), (-1.66, -1.02, 5.65), (-1.80, -1.12, 6.55)], 2.45, 15, 0.23, 0.125),
+        # Trunk #1: Hero Medium Niyog (`trunk_H = 7.00 m`, base diam `0.44 m` -> crown `0.24 m`, lean `1.11 m`)
+        ([( 0.24,  0.13, -0.16), ( 0.34,  0.19, 0.90), ( 0.52,  0.31, 2.05), ( 0.72,  0.44, 3.30),
+          ( 0.92,  0.56, 4.55), ( 1.08,  0.66, 5.80), ( 1.18,  0.72, 7.00)],
+         3.26, 18, 0.220, 0.120, 18.0, 0.35),
+        # Trunk #2: Companion Medium Niyog (`trunk_H = 5.65 m`, base diam `0.40 m` -> crown `0.22 m`, lean `1.17 m`)
+        ([(-0.25, -0.14, -0.17), (-0.39, -0.23, 0.74), (-0.60, -0.36, 1.72), (-0.82, -0.50, 2.75),
+          (-1.02, -0.62, 3.78), (-1.16, -0.71, 4.74), (-1.24, -0.76, 5.65)],
+         2.84, 16, 0.200, 0.110, 16.0, 0.95),
     ]
 
     puff_centers = []
-    for pi, (pts, flen, n_fronds, rb, rt) in enumerate(palms):
+    fruit_crown_centers = []
+    green_fruit_faces = []
+
+    for pi, (pts, flen, n_fronds, rb, rt, rfreq, phase_off) in enumerate(palms):
+        # 1. Smoothly curved, subtly ringed matte-bark coconut trunk (ZERO dark horizontal barrel-stave stripes!)
         add_organic_limb(
-            b, pts, r0=rb, r1=rt, segs=12, uv_rect=UV_BARK_MATTE, mat_idx=1,
-            grime=0.90, taper_exp=0.72, flute_amp=0.14, flute_n=6, flute_decay=5.5,
-            ring_amp=0.048, ring_freq=34.0, cap_start=True, cap_end=True, swap_uv=False,
+            b, pts, r0=rb, r1=rt, segs=8, uv_rect=UV_PALM_BARK_CLEAN, mat_idx=1,
+            grime=0.90, taper_exp=0.68, flute_amp=0.12, flute_n=6, flute_decay=5.5,
+            ring_amp=0.042, ring_freq=rfreq, cap_start=True, cap_end=True, subdiv=2, swap_uv=True,
         )
+
+        # 2. Five flared organic root buttresses tightly calibrated to max R <= 0.65 m from origin!
         bx, by, _ = pts[0]
         for rk in range(5):
-            ra = rk * (2.0 * math.pi / 5.0) + pi * 0.4 + rng.uniform(-0.18, 0.18)
+            ra = rk * (2.0 * math.pi / 5.0) + pi * 0.4 + rng.uniform(-0.16, 0.16)
             ca, sa = math.cos(ra), math.sin(ra)
             add_organic_limb(
-                b, [(bx + ca * 0.08, by + sa * 0.08, 0.34), (bx + ca * 0.24, by + sa * 0.24, 0.08),
-                    (bx + ca * 0.36, by + sa * 0.36, -0.14 - (pi * 5 + rk) * 0.006)],
-                r0=0.080, r1=0.032, segs=5, uv_rect=UV_BARK_MATTE, mat_idx=1, grime=1.0,
+                b, [(bx + ca * 0.08, by + sa * 0.08, 0.34), (bx + ca * 0.22, by + sa * 0.22, 0.09),
+                    (bx + ca * 0.34, by + sa * 0.34, -0.14 - (pi * 5 + rk) * 0.006)],
+                r0=0.074, r1=0.028, segs=5, uv_rect=UV_PALM_BARK_CLEAN, mat_idx=1, grime=1.0,
                 cap_start=False, cap_end=True, swap_uv=True,
             )
 
         tx, ty, tz = pts[-1]
-        puff_centers.append((tx, ty, tz + 0.35, 2.6))
+        puff_centers.append((tx, ty, tz + 0.42, 3.0))
+        fruit_crown_centers.append((tx, ty, tz - 0.42))
+
+        # 3. Swollen fibrous crownheart collar (proud outside trunk + prime segs=7 vs trunk segs=8 -> 0 coplanar z-fight!)
         add_organic_limb(
-            b, [(tx - 0.02, ty - 0.01, tz - 0.42), (tx, ty, tz + 0.14)],
-            r0=rt * 1.15, r1=rt * 0.90, segs=10, uv_rect=UV_BARK_MATTE, mat_idx=1,
+            b, [(tx - 0.012, ty - 0.008, tz - 0.34), (tx, ty, tz + 0.20)],
+            r0=rt * 1.18, r1=rt * 1.06, segs=7, uv_rect=UV_PALM_BARK_CLEAN, mat_idx=1,
             cap_start=False, cap_end=True, swap_uv=True,
         )
-        for ck in range(5):
-            ca = 2.0 * math.pi * ck / 5.0 + 0.3
-            z_co = tz - 0.34 + ck * 0.008
-            b.add_lathe(
-                [(0.0, z_co), (0.112, z_co + 0.11), (0.102, z_co + 0.22), (0.0, z_co + 0.28)],
-                segs=8, center_xy=(tx + 0.175 * math.cos(ca), ty + 0.175 * math.sin(ca)),
-                uv_rect=UV_BARK_MATTE, mat_idx=1,
-            )
 
+        # 4. Prominent 2-Tier Hanging Medium Philippine Coconut Bunches (11 drupes/trunk = 22 total, 0% buried, 0 floating!):
+        #    - Every upper & lower coconut connects directly to a visible curved woody panicle stalk from the crownshaft!
+        #    - ~82% fresh young green buko (9/11 on M_BRANCH_Foliage_SmallLeaf_V6 opaque green core) + ~18% warm russet mature niyog (2/11 on MicroProps!)
+        # Upper ring: 6 plump medium coconuts (5 fresh green buko + 1 warm russet mature niyog)
+        for ck in range(6):
+            ca = 2.0 * math.pi * ck / 6.0 + phase_off + rng.uniform(-0.05, 0.05)
+            ring_r = rng.uniform(0.258, 0.278)
+            w_d = rng.uniform(0.264, 0.286)
+            h_l = rng.uniform(0.304, 0.334)
+            cz_f = tz - 0.34 + rng.uniform(-0.025, 0.025)
+            tilt = math.radians(rng.uniform(22.0, 31.0))
+            fx, fy = tx + ring_r * math.cos(ca), ty + ring_r * math.sin(ca)
+            # Lean 3-sided panicle stalk directly into upper coconut calyx (cap_start/end=False -> 0 z-fight, 0 floating!)
+            add_organic_limb(
+                b, [
+                    (tx + 0.05 * math.cos(ca), ty + 0.05 * math.sin(ca), tz - 0.12 - ck * 0.008),
+                    (fx, fy, cz_f + h_l * 0.18),
+                ],
+                r0=0.017, r1=0.010, segs=3, uv_rect=UV_PALM_BARK_CLEAN, mat_idx=1,
+                cap_start=False, cap_end=False, swap_uv=True,
+            )
+            is_ripe = (ck == 4)
+            if is_ripe:
+                _add_tilted_coconut_drupe(
+                    b, (fx, fy, cz_f), azim_rad=ca, tilt_rad=tilt, w_diam=w_d, h_len=h_l,
+                    uv_rect=UV_NIYOG_RUSSET, mat_idx=1, segs=7,
+                )
+            else:
+                uv_g = V6_UV["buko_bright"] if (ck % 2 == 0) else V6_UV["buko_deep"]
+                fcs = _add_tilted_coconut_drupe(
+                    b, (fx, fy, cz_f), azim_rad=ca, tilt_rad=tilt, w_diam=w_d, h_len=h_l,
+                    uv_rect=uv_g, mat_idx=0, segs=7,
+                )
+                green_fruit_faces.extend(fcs)
+
+        # Lower hanging ring: 5 prominent medium coconuts visibly dangling below the frond skirt! (4 green buko + 1 warm russet niyog)
+        for ck in range(5):
+            ca = 2.0 * math.pi * ck / 5.0 + phase_off + 0.314 + rng.uniform(-0.05, 0.05)
+            ring_r = rng.uniform(0.302, 0.326)
+            w_d = rng.uniform(0.268, 0.292)
+            h_l = rng.uniform(0.312, 0.342)
+            cz_f = tz - 0.56 + rng.uniform(-0.024, 0.022)
+            tilt = math.radians(rng.uniform(28.0, 38.0))
+            fx, fy = tx + ring_r * math.cos(ca), ty + ring_r * math.sin(ca)
+            # Lean hanging peduncle stalk anchoring every lower coconut cleanly to the trunk (0 z-fight, 0 floating!)
+            add_organic_limb(
+                b, [
+                    (tx + 0.06 * math.cos(ca), ty + 0.06 * math.sin(ca), tz - 0.18 - ck * 0.009),
+                    (fx, fy, cz_f + h_l * 0.18),
+                ],
+                r0=0.016, r1=0.009, segs=3, uv_rect=UV_PALM_BARK_CLEAN, mat_idx=1,
+                cap_start=False, cap_end=False, swap_uv=True,
+            )
+            is_ripe = (ck == 1)
+            if is_ripe:
+                _add_tilted_coconut_drupe(
+                    b, (fx, fy, cz_f), azim_rad=ca, tilt_rad=tilt, w_diam=w_d, h_len=h_l,
+                    uv_rect=UV_NIYOG_RUSSET, mat_idx=1, segs=7,
+                )
+            else:
+                uv_g = V6_UV["buko_bright"] if (ck % 2 == 0) else V6_UV["buko_deep"]
+                fcs = _add_tilted_coconut_drupe(
+                    b, (fx, fy, cz_f), azim_rad=ca, tilt_rad=tilt, w_diam=w_d, h_len=h_l,
+                    uv_rect=uv_g, mat_idx=0, segs=7,
+                )
+                green_fruit_faces.extend(fcs)
+
+        # 5. Lush 3-tier arching pinnate frond crown (`len = 3.05..3.40 m` Trunk #1, `2.65..2.95 m` Trunk #2)
         for fi in range(n_fronds):
             tier = fi % 3
-            a = 2.0 * math.pi * fi / float(n_fronds) + rng.uniform(-0.08, 0.08)
-            z_jit = fi * 0.014
+            a = 2.0 * math.pi * fi / float(n_fronds) + phase_off * 0.5 + rng.uniform(-0.07, 0.07)
+            z_jit = (fi % 6) * 0.016
             if tier == 0:
-                lift, droop, l_mul, z_start = 0.65, 1.38, 1.04, tz - 0.10 + z_jit * 0.5
+                lift, droop, l_mul, z_start = 0.58, 1.56, 1.04, tz - 0.03 + z_jit * 0.5
             elif tier == 1:
-                lift, droop, l_mul, z_start = 1.25, 0.95, 1.00, tz + 0.02 + z_jit * 0.5
+                lift, droop, l_mul, z_start = 1.28, 1.04, 1.00, tz + 0.08 + z_jit * 0.5
             else:
-                lift, droop, l_mul, z_start = 1.78, 0.46, 0.84, tz + 0.15 + z_jit * 0.5
+                lift, droop, l_mul, z_start = 1.86, 0.50, 0.93, tz + 0.19 + z_jit * 0.5
             _add_pinnate_palm_frond(
                 b, (tx, ty, z_start), yaw=a, frond_len=flen * l_mul,
-                lift=lift, droop=droop, uv_rect=V6_UV["palm"], mat_idx=0, n_segs=4,
+                lift=lift, droop=droop, uv_rect=V6_UV["palm"], mat_idx=0, n_segs=4, width_mul=1.08,
             )
 
+    # Record polygon indices of green buko fruit faces BEFORE to_object so normals & rigid wind stay crisp!
+    b.bm.faces.index_update()
+    fruit_poly_indices = {f.index for f in green_fruit_faces if f.is_valid}
+
     ob = b.to_object("SM_Foliage_PalmCluster_V3", [mats["foliage_v6"], mats["microprops"]])
-    ucx1 = add_ucx_cylinder("SM_Foliage_PalmCluster_V3", 1, 0.2, 0.1, 0.0, 4.0, 0.30, segs=8)
+    ucx1 = add_ucx_cylinder("SM_Foliage_PalmCluster_V3", 1,  0.24,  0.13, 0.0, 4.0, 0.25, segs=8)
+    ucx2 = add_ucx_cylinder("SM_Foliage_PalmCluster_V3", 2, -0.25, -0.14, 0.0, 4.0, 0.23, segs=8)
     return finalize_and_export_v6(
         ob, "SM_Foliage_PalmCluster_V3",
-        puff_centers=puff_centers, whole_center=(-0.40, -0.20, 7.45), whole_radius=3.8,
-        wind_base_z=4.2, ucx_list=[ucx1], lobe_blend=0.72, z_lift=0.65,
+        puff_centers=puff_centers, whole_center=(-0.05, -0.02, 6.45), whole_radius=4.1,
+        wind_base_z=3.4, ucx_list=[ucx1, ucx2], lobe_blend=0.72, z_lift=0.65,
+        fruit_polys=fruit_poly_indices, fruit_centers=fruit_crown_centers,
     )
 
 

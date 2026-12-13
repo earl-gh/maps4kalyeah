@@ -432,13 +432,58 @@ public static class UpgradeBranchV4CollidersAndBoundaries
             // V8 (#298/#301 Defect #2): Relocate MidArcade StairPrivacyScreen collider strictly OUTSIDE West stair cheek (X=[2.22,2.58] -> 0 overlap & 0 rail trapped behind wall!)
             updatedBoxes += SetBoxBounds(coversParent, "Cover_MidArcade_StairPrivacyScreen_2p45m",  2.22f,  2.58f, 0.00f, 6.25f,  5.80f, 12.80f);
 
-            // V6/V8 (#234/#298): Add MidArcade NorthDogleg cover & sync shifted Imprenta Press + Karinderya Counters (X=[6.26,9.34] clears RightJamb 6.20 & Stair 9.60!)
+            // V6/V8/V9 (#234/#298/#332): Sync tactical covers + purge phantom V2 colliders!
             addedBoxes += UpsertHiddenColliderBox(coversParent, "Cover_MidArcade_NorthDogleg_2p45m", -4.00f, -2.20f, 0.00f, 2.45f,  8.20f, 10.20f, 0);
-            updatedBoxes += SetBoxBounds(coversParent, "Cover_Imprenta_Press_0p85m",                -14.00f,-12.40f, 0.36f, 1.21f,  1.40f,  3.00f);
-            updatedBoxes += SetBoxBounds(coversParent, "Cover_Karinderya_CounterWest_0p85m",          6.26f,  9.34f, 0.00f, 0.85f, -6.80f, -6.10f);
-            updatedBoxes += SetBoxBounds(coversParent, "Cover_Karinderya_CounterEast_0p85m",          6.26f,  9.34f, 0.00f, 0.85f, -1.95f, -1.25f);
+            updatedBoxes += SetBoxBounds(coversParent, "Cover_Imprenta_Press_0p85m",                -13.95f,-12.45f, 0.36f, 1.95f,  1.10f,  2.95f);
+            updatedBoxes += SetBoxBounds(coversParent, "Cover_Karinderya_CounterWest_0p85m",          6.26f,  9.34f, 0.00f, 1.18f, -6.92f, -5.98f);
+            updatedBoxes += SetBoxBounds(coversParent, "Cover_Karinderya_CounterEast_0p85m",          6.26f,  9.34f, 0.00f, 1.18f, -2.06f, -1.14f);
             // V8 (#298 Bonus Catch): Shift Escolta crouch planter South clear of Balete_02 elevated railed wall planter!
             updatedBoxes += SetBoxBounds(coversParent, "Cover_CalleEscolta_Planter_0p85m",          -30.90f,-29.50f, 0.00f, 0.85f,-12.40f,-10.40f);
+
+            // V9 (#332 §1A): Destroy 3 half-bay-misaligned Cloister archway phantom walls + orphaned BConcourse NorthAnchor phantom wall!
+            foreach (string phantom in new[] {
+                "Cover_ACloister_Pier_South", "Cover_ACloister_Pier_Mid", "Cover_ACloister_Pier_North",
+                "Cover_BConcourse_NorthAnchor_2p45m" })
+            {
+                Transform ph = coversParent.Find(phantom);
+                if (ph != null) UnityEngine.Object.DestroyImmediate(ph.gameObject);
+            }
+            // V9 (#332 §1A): Upsert 4 aligned Layer-0 colliders on the REAL A Cloister stone columns (Z=9.38/13.80/18.60/23.03)!
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Cover_ACloister_Column_V9_South",  -32.77f, -31.88f, 0.36f, 4.16f,  8.94f,  9.82f, 0);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Cover_ACloister_Column_V9_MidS",   -32.77f, -31.88f, 0.36f, 4.16f, 13.00f, 14.60f, 0);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Cover_ACloister_Column_V9_MidN",   -32.77f, -31.88f, 0.36f, 4.16f, 17.80f, 19.40f, 0);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Cover_ACloister_Column_V9_North",  -32.77f, -31.88f, 0.36f, 4.16f, 22.58f, 23.46f, 0);
+
+            // V9 (#332 §1A): Sync StairShieldPier (nudged clear of Balustrade South urn pier), NorthUrnPier, OctagonalKiosk, BridgeGatePier (45 deg), MidFootbridge South/North kicks & BConcourse East parapet!
+            updatedBoxes += SetBoxBounds(coversParent, "Cover_AAzotea_StairShieldPier_2p45m",       -16.64f, -15.52f, 3.80f, 6.28f, 15.12f, 16.24f);
+            updatedBoxes += SetBoxBounds(coversParent, "Cover_AAzotea_NorthUrnPier_2p45m",          -16.88f, -16.40f, 3.80f, 5.30f, 20.60f, 21.08f);
+            Transform octKiosk = coversParent.Find("Cover_Mid_OctagonalKiosk_2p55m");
+            if (octKiosk != null)
+            {
+                octKiosk.position = new Vector3(-0.50f, octKiosk.position.y, -0.50f);
+                updatedBoxes++;
+            }
+            Transform bgPier = coversParent.Find("Cover_BridgeGate_InnerPier_2p50m");
+            if (bgPier != null)
+            {
+                bgPier.position = new Vector3(-3.40f, 1.25f, 23.60f);
+                bgPier.rotation = Quaternion.Euler(0f, 45f, 0f);
+                bgPier.localScale = new Vector3(1.70f, 2.50f, 1.70f);
+                var bcBg = bgPier.GetComponent<BoxCollider>();
+                if (bcBg != null) { bcBg.center = Vector3.zero; bcBg.size = Vector3.one; }
+                updatedBoxes++;
+            }
+            // Trim MidFootbridge South Kick & South Opaque cover to X_max=2.87 (clears V8 Mid Stair 3.15m doorway X=[2.87,5.97]!)
+            updatedBoxes += SetBoxBounds(coversParent, "Parapet_MidFootbridge_SouthKick_West_0p85m", -7.95f, 2.87f, 3.80f, 4.44f, 12.74f, 13.06f);
+            Transform mfSouthOpaque = coversParent.Find("Cover_MidFootbridge_SouthOpaque60pct_2p45m");
+            if (mfSouthOpaque != null)
+            {
+                float curMinX = mfSouthOpaque.position.x - Mathf.Abs(mfSouthOpaque.localScale.x) * 0.5f;
+                updatedBoxes += SetBoxBounds(coversParent, "Cover_MidFootbridge_SouthOpaque60pct_2p45m", curMinX, 2.87f, 3.80f, 6.25f, 12.74f, 13.06f);
+            }
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Parapet_MidFootbridge_SouthKick_East_0p85m",  5.97f, 8.05f, 3.80f, 4.44f, 12.74f, 13.06f, 0);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Parapet_MidFootbridge_NorthKick_0p85m",      -7.95f, 8.05f, 3.80f, 4.44f, 16.78f, 17.16f, 0);
+            updatedBoxes += SetBoxBounds(coversParent, "Parapet_BConcourse_EastEdge_0p85m",                   16.05f, 16.45f, 3.80f, 4.44f, 17.60f, 21.20f);
 
             // V6.1/V8 (#251/#298): Relocate ColonialCisternAnchor flush to Pier_AChoke_WestJamb North wall (Defect #9: 0 Fountain clip!)
             foreach (string oldCrate in new[] { "Cover_LowVault_AzoteaDrop_V5", "Cover_LowVault_ConcourseDrop_V5" })
@@ -462,29 +507,50 @@ public static class UpgradeBranchV4CollidersAndBoundaries
                 updatedBoxes++;
             }
 
-            // V8 (#298): Shift LRTRamp TurnstileSplitter -0.70m West to (26.30, y, 23.50) clear of Pier_LRTRamp_EastJamb (X=27.50)!
+            // V8/V9 (#298/#332): Sync LRTRamp TurnstileSplitter position AND yaw=35 deg!
             Transform turnstileSplitter = coversParent.Find("Cover_LRTRamp_TurnstileSplitter_0p85m");
             if (turnstileSplitter != null)
             {
-                turnstileSplitter.position = new Vector3(26.30f, turnstileSplitter.position.y, 23.50f);
+                turnstileSplitter.position = new Vector3(26.30f, 0.785f, 23.50f);
+                turnstileSplitter.rotation = Quaternion.Euler(0f, 35f, 0f);
+                turnstileSplitter.localScale = new Vector3(2.20f, 0.85f, 0.72f);
+                var bcTs = turnstileSplitter.GetComponent<BoxCollider>();
+                if (bcTs != null) { bcTs.center = Vector3.zero; bcTs.size = Vector3.one; }
                 updatedBoxes++;
             }
 
-            // Sync Estero Bridge side parapets 1:1 with #165 SM_1896_EsteroBridge_WithCanalWater at (-23.60, 0.36, 27.40) (never slicing N-S lane!)
-            updatedBoxes += SetBoxBounds(coversParent, "Parapet_EsteroBridge_SouthWall_0p85m", -29.20f, -28.60f, 0.36f, 1.21f, 26.20f, 28.60f);
-            addedBoxes += UpsertHiddenColliderBox(coversParent, "Parapet_EsteroBridge_EastWall_0p85m", -18.60f, -16.80f, 0.36f, 1.21f, 26.20f, 28.60f, 0);
+            // Sync Estero Bridge West/East stone parapets 1:1 with SM_1896_EsteroBridge_WithCanalWater at (-23.60, 0.36, 27.40) (full Z=[25.20,29.60], roadway X=[-28.58,-18.62] open!)
+            updatedBoxes += SetBoxBounds(coversParent, "Parapet_EsteroBridge_SouthWall_0p85m", -29.10f, -28.58f, 0.36f, 1.21f, 25.20f, 29.60f);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Parapet_EsteroBridge_EastWall_0p85m", -18.62f, -18.10f, 0.36f, 1.21f, 25.20f, 29.60f, 0);
 
             // V8 (#298/#301 Defect #2): Sync MidFootbridge South PlayerClip opening to exact 3.15m doorway X=[2.87, 5.97]!
-            addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_MidFootbridge_SouthBacking_W", -7.70f, 2.87f, 3.80f, 6.25f, 12.40f, 13.05f, playerClipLayer);
-            addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_MidFootbridge_SouthBacking_E",  5.97f, 7.80f, 3.80f, 4.65f, 12.40f, 13.05f, playerClipLayer);
-            addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_MidFootbridge_NorthBacking",   -7.70f, 7.80f, 3.80f, 6.25f, 16.75f, 17.40f, playerClipLayer);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_MidFootbridge_SouthBacking_W", -7.95f, 2.87f, 3.80f, 6.25f, 12.40f, 13.05f, playerClipLayer);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_MidFootbridge_SouthBacking_E",  5.97f, 8.05f, 3.80f, 4.65f, 12.40f, 13.05f, playerClipLayer);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_MidFootbridge_NorthBacking",   -7.95f, 8.05f, 3.80f, 6.25f, 16.75f, 17.40f, playerClipLayer);
 
-            // V8 (#298/#303 Defect #6): Smooth non-snag H=0.85m Layer-0 colliders for all 15 elevated railed tree planters (NavMesh-carved, crouch-safe!)
+            // V9 (#332 §1B): Heaven SE/SW Overlook & Stairwell Guard Rails + MidFootbridge 2 Offset Deck Shields + SW Ground Leg + Entresuelo NE Parapet!
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Parapet_AAzotea_SE_Overlook_V9",          -13.21f, -7.95f, 3.80f, 4.44f, 11.22f, 11.48f, 0);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_AAzotea_SE_Overlook_V9",       -13.21f, -7.95f, 3.80f, 4.85f, 11.20f, 11.50f, playerClipLayer);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Parapet_AAzotea_SE_Stairwell_V9",         -13.21f,-12.95f, 3.80f, 4.44f, 11.46f, 14.78f, 0);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_AAzotea_SE_Stairwell_V9",      -13.23f,-12.93f, 3.80f, 4.85f, 11.46f, 14.78f, playerClipLayer);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Parapet_BConcourse_SW_Overlook_V9",         8.05f, 12.88f, 3.80f, 4.44f, 11.24f, 11.50f, 0);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_BConcourse_SW_Overlook_V9",      8.05f, 12.88f, 3.80f, 4.85f, 11.22f, 11.52f, playerClipLayer);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Parapet_BConcourse_SW_Stairwell_V9",       12.64f, 12.90f, 3.80f, 4.44f, 11.50f, 17.58f, 0);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_BConcourse_SW_Stairwell_V9",    12.62f, 12.92f, 3.80f, 4.85f, 11.50f, 17.58f, playerClipLayer);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Col_MidFootbridge_DeckShield_SW_V9",       -1.85f, -1.49f, 3.80f, 6.22f, 12.98f, 13.58f, 0);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Col_MidFootbridge_DeckShield_NE_V9",        1.59f,  1.95f, 3.80f, 6.22f, 16.22f, 16.82f, 0);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Col_MidFootbridge_SWGroundLeg_V9",         -7.56f, -6.84f, 0.00f, 3.80f, 12.52f, 13.24f, 0);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "Parapet_AShort_Entresuelo_NE_V9",         -11.18f, -9.22f, 1.20f, 1.84f, -3.62f, -3.42f, 0);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_AShort_Entresuelo_NE_V9",      -11.18f, -9.22f, 1.20f, 2.25f, -3.64f, -3.40f, playerClipLayer);
+
+            // V8 (#298/#303 Defect #6): Smooth non-snag H=0.85m Layer-0 colliders for all 10 playable elevated railed tree planters!
             addedBoxes += UpsertV8TreePlanterColliders(coversParent);
+            // V9 (#331/#332 Defect #1): Smooth Layer-0 colliders for ALL 15 street poles, 4 LRT piers/shoring & 17 playable street props!
+            addedBoxes += UpsertV9SolidPropAndPoleColliders(coversParent);
 
-            // Anti-vault PlayerClip behind Azotea/Concourse/Underpass thin parapets (prevents vaulting straight over into void/below!)
+            // Anti-vault PlayerClip behind Azotea/Concourse/Underpass thin parapets (V9: Concourse East trimmed strictly to Z=[17.60,21.20] clear of Concourse Stair!)
             addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_AAzotea_WestEdgeBacking",      -17.15f, -16.45f, 3.80f, 4.85f, 14.80f, 20.60f, playerClipLayer);
-            addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_BConcourse_EastEdgeBacking",    16.05f,  16.75f, 3.80f, 4.85f, 14.80f, 20.80f, playerClipLayer);
+            addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_BConcourse_EastEdgeBacking",    16.05f,  16.75f, 3.80f, 4.85f, 17.60f, 21.20f, playerClipLayer);
             addedBoxes += UpsertHiddenColliderBox(coversParent, "PlayerClip_BUnderpass_MidRailBacking",     30.45f,  31.15f, 0.36f, 1.21f, 13.20f, 18.20f, playerClipLayer);
         }
 
@@ -754,38 +820,43 @@ public static class UpgradeBranchV4CollidersAndBoundaries
         public Vector3 End;
         public float Width;
         public bool IsMajorStair;
+        public bool AddCheekRails;
+        public float CheekOffsetX;
+        public float CheekThick;
     }
 
     private static int RebuildAllTenFlushRampPrisms(Transform stairsParent)
     {
         if (stairsParent == null) return 0;
+        int playerClipLayer = LayerMask.NameToLayer("PlayerClip");
+        if (playerClipLayer < 0) playerClipLayer = 16;
 
-        // Exact synced V6 (#234) coordinates: ALL 15 stairs & step ramps (<= 29.02 deg, 0 climbing, 0.000m lip poke!)
+        // Exact synced V6/V9 coordinates: ALL 15 stairs & step ramps + sloped Layer-0 & PlayerClip cheek/handrail prisms on ALL 7 open-sided stairs!
         var specs = new[]
         {
-            // 5 Existing Major Stairs (V8 #298: MidFootbridge shifted to X=4.42 Width=3.04 flush against WestPrivacyWall X=2.63!)
-            new StairPrismSpec { Id = "Stair_ASite_To_AAzotea",         Start = new Vector3(-15.05f,  0.36f,  8.60f), End = new Vector3(-15.05f,  3.80f, 14.80f), Width = 3.00f, IsMajorStair = true  },
-            new StairPrismSpec { Id = "Stair_MidArcade_To_Footbridge",  Start = new Vector3(  4.42f,  0.00f,  5.90f), End = new Vector3(  4.42f,  3.80f, 12.80f), Width = 3.04f, IsMajorStair = true  },
-            new StairPrismSpec { Id = "Stair_BSite_To_BConcourse",      Start = new Vector3( 14.70f,  0.36f, 11.40f), End = new Vector3( 14.70f,  3.80f, 17.60f), Width = 3.10f, IsMajorStair = true  },
-            new StairPrismSpec { Id = "Stair_BUnderpass_South",         Start = new Vector3( 34.30f,  0.36f,  8.20f), End = new Vector3( 34.30f, -1.80f, 12.20f), Width = 3.80f, IsMajorStair = true  },
-            new StairPrismSpec { Id = "Stair_BUnderpass_North",         Start = new Vector3( 34.30f,  0.36f, 24.40f), End = new Vector3( 34.30f, -1.80f, 20.40f), Width = 3.40f, IsMajorStair = true  },
+            // 5 Existing Major Stairs (V9 #332 §1B: sloped cheek/handrail prisms on Azotea & Concourse!)
+            new StairPrismSpec { Id = "Stair_ASite_To_AAzotea",         Start = new Vector3(-15.05f,  0.36f,  8.60f), End = new Vector3(-15.05f,  3.80f, 14.80f), Width = 3.00f, IsMajorStair = true,  AddCheekRails = true,  CheekOffsetX = 1.66f, CheekThick = 0.26f },
+            new StairPrismSpec { Id = "Stair_MidArcade_To_Footbridge",  Start = new Vector3(  4.42f,  0.00f,  5.90f), End = new Vector3(  4.42f,  3.80f, 12.80f), Width = 3.04f, IsMajorStair = true,  AddCheekRails = false },
+            new StairPrismSpec { Id = "Stair_BSite_To_BConcourse",      Start = new Vector3( 14.70f,  0.36f, 11.40f), End = new Vector3( 14.70f,  3.80f, 17.60f), Width = 3.10f, IsMajorStair = true,  AddCheekRails = true,  CheekOffsetX = 1.69f, CheekThick = 0.24f },
+            new StairPrismSpec { Id = "Stair_BUnderpass_South",         Start = new Vector3( 34.30f,  0.36f,  8.20f), End = new Vector3( 34.30f, -1.80f, 12.20f), Width = 3.80f, IsMajorStair = true,  AddCheekRails = false },
+            new StairPrismSpec { Id = "Stair_BUnderpass_North",         Start = new Vector3( 34.30f,  0.36f, 24.40f), End = new Vector3( 34.30f, -1.80f, 20.40f), Width = 3.40f, IsMajorStair = true,  AddCheekRails = false },
 
-            // 5 NEW V6 Non-Straight A Short (+1.20m Entresuelo) & B Short (-0.90m Sunken Gallery) Stairs!
-            new StairPrismSpec { Id = "Stair_AShort_SouthUp",           Start = new Vector3(-11.10f,  0.00f, -9.60f), End = new Vector3(-11.10f,  1.20f, -6.80f), Width = 3.80f, IsMajorStair = true  },
-            new StairPrismSpec { Id = "Stair_AShort_MidLink_Down",      Start = new Vector3(-11.20f,  1.20f, -1.70f), End = new Vector3( -8.00f,  0.00f, -1.70f), Width = 3.40f, IsMajorStair = true  },
-            new StairPrismSpec { Id = "Stair_AShort_ImprentaDown",      Start = new Vector3(-15.90f,  1.20f, -3.40f), End = new Vector3(-15.90f,  0.36f, -1.00f), Width = 3.80f, IsMajorStair = true  },
-            new StairPrismSpec { Id = "Stair_BShort_MarketDown",        Start = new Vector3(  9.60f,  0.00f, -3.20f), End = new Vector3( 12.00f, -0.90f, -3.20f), Width = 4.00f, IsMajorStair = true  },
-            new StairPrismSpec { Id = "Stair_BShort_SiteBUp",           Start = new Vector3( 13.60f, -0.90f,  2.60f), End = new Vector3( 13.60f,  0.36f,  5.60f), Width = 3.60f, IsMajorStair = true  },
+            // 5 V6 Non-Straight A Short & B Short Stairs (V9 #332 §1B: sloped cheek/handrail prisms on ALL 5!)
+            new StairPrismSpec { Id = "Stair_AShort_SouthUp",           Start = new Vector3(-11.10f,  0.00f, -9.60f), End = new Vector3(-11.10f,  1.20f, -6.80f), Width = 3.80f, IsMajorStair = true,  AddCheekRails = true,  CheekOffsetX = 1.82f, CheekThick = 0.22f },
+            new StairPrismSpec { Id = "Stair_AShort_MidLink_Down",      Start = new Vector3(-11.20f,  1.20f, -1.70f), End = new Vector3( -8.00f,  0.00f, -1.70f), Width = 3.40f, IsMajorStair = true,  AddCheekRails = true,  CheekOffsetX = 1.62f, CheekThick = 0.22f },
+            new StairPrismSpec { Id = "Stair_AShort_ImprentaDown",      Start = new Vector3(-15.90f,  1.20f, -3.40f), End = new Vector3(-15.90f,  0.36f, -1.00f), Width = 3.80f, IsMajorStair = true,  AddCheekRails = true,  CheekOffsetX = 1.82f, CheekThick = 0.22f },
+            new StairPrismSpec { Id = "Stair_BShort_MarketDown",        Start = new Vector3(  9.60f,  0.00f, -3.20f), End = new Vector3( 12.00f, -0.90f, -3.20f), Width = 4.00f, IsMajorStair = true,  AddCheekRails = true,  CheekOffsetX = 1.92f, CheekThick = 0.22f },
+            new StairPrismSpec { Id = "Stair_BShort_SiteBUp",           Start = new Vector3( 13.60f, -0.90f,  2.60f), End = new Vector3( 13.60f,  0.36f,  5.60f), Width = 3.60f, IsMajorStair = true,  AddCheekRails = true,  CheekOffsetX = 1.72f, CheekThick = 0.22f },
 
             // 5 Step Ramps (+0.36m transitions — Escolta shifted East for 90-deg bend, plus new BLong_To_Underpass!)
-            new StairPrismSpec { Id = "StepRamp_CalleEscolta_To_ASite", Start = new Vector3(-22.50f,  0.00f,  5.60f), End = new Vector3(-22.50f,  0.36f,  6.60f), Width = 4.60f, IsMajorStair = false },
-            new StairPrismSpec { Id = "StepRamp_EsteroBridge_North",    Start = new Vector3(-23.10f,  0.36f, 28.60f), End = new Vector3(-23.10f,  0.00f, 29.80f), Width = 9.80f, IsMajorStair = false },
-            new StairPrismSpec { Id = "StepRamp_BAvenida_To_BSite",     Start = new Vector3( 20.20f,  0.00f,  5.00f), End = new Vector3( 20.20f,  0.36f,  6.00f), Width = 4.60f, IsMajorStair = false },
-            new StairPrismSpec { Id = "StepRamp_BLong_To_Underpass",    Start = new Vector3( 27.90f,  0.00f,  4.60f), End = new Vector3( 27.90f,  0.36f,  5.60f), Width = 3.80f, IsMajorStair = false },
-            new StairPrismSpec { Id = "StepRamp_LRTRamp_North",         Start = new Vector3( 25.20f,  0.36f, 27.00f), End = new Vector3( 25.20f,  0.00f, 28.20f), Width = 4.60f, IsMajorStair = false },
+            new StairPrismSpec { Id = "StepRamp_CalleEscolta_To_ASite", Start = new Vector3(-22.50f,  0.00f,  5.60f), End = new Vector3(-22.50f,  0.36f,  6.60f), Width = 4.60f, IsMajorStair = false, AddCheekRails = false },
+            new StairPrismSpec { Id = "StepRamp_EsteroBridge_North",    Start = new Vector3(-23.10f,  0.36f, 28.60f), End = new Vector3(-23.10f,  0.00f, 29.80f), Width = 9.80f, IsMajorStair = false, AddCheekRails = false },
+            new StairPrismSpec { Id = "StepRamp_BAvenida_To_BSite",     Start = new Vector3( 20.20f,  0.00f,  5.00f), End = new Vector3( 20.20f,  0.36f,  6.00f), Width = 4.60f, IsMajorStair = false, AddCheekRails = false },
+            new StairPrismSpec { Id = "StepRamp_BLong_To_Underpass",    Start = new Vector3( 27.90f,  0.00f,  4.60f), End = new Vector3( 27.90f,  0.36f,  5.60f), Width = 3.80f, IsMajorStair = false, AddCheekRails = false },
+            new StairPrismSpec { Id = "StepRamp_LRTRamp_North",         Start = new Vector3( 25.20f,  0.36f, 27.00f), End = new Vector3( 25.20f,  0.00f, 28.20f), Width = 4.60f, IsMajorStair = false, AddCheekRails = false },
         };
 
-        var savedMeshes = new List<Mesh>(specs.Length);
+        var savedMeshes = new List<Mesh>(specs.Length * 3);
         int rebuilt = 0;
 
         foreach (var sp in specs)
@@ -798,11 +869,11 @@ public static class UpgradeBranchV4CollidersAndBoundaries
                 tr = go.transform;
             }
 
-            // Destroy stale child _RampProxy (CameraCollision box from Gate-1) so it never mismatches the flush prism
+            // Destroy stale child _RampProxy or previous V9 cheek rail colliders
             for (int c = tr.childCount - 1; c >= 0; c--)
             {
                 Transform ch = tr.GetChild(c);
-                if (ch.name.EndsWith("_RampProxy", StringComparison.Ordinal))
+                if (ch.name.EndsWith("_RampProxy", StringComparison.Ordinal) || ch.name.StartsWith("V9_CheekRail_", StringComparison.Ordinal))
                     UnityEngine.Object.DestroyImmediate(ch.gameObject);
             }
 
@@ -842,6 +913,37 @@ public static class UpgradeBranchV4CollidersAndBoundaries
 
             GameObjectUtility.SetStaticEditorFlags(tr.gameObject,
                 StaticEditorFlags.ContributeGI | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic);
+
+            // V9 (#332 §1B): Sloped cheek-wall / handrail convex prism colliders (Layer 0 solid +0.68m + Layer 16 PlayerClip +1.15m!)
+            if (sp.AddCheekRails)
+            {
+                Mesh solidCheek = CreateSlopedCheekPrismMesh($"V9_CheekSolid_{sp.Id}", sp.CheekThick, run, sp.Start.y, sp.End.y, 0.68f, true);
+                Mesh clipCheek  = CreateSlopedCheekPrismMesh($"V9_CheekClip_{sp.Id}",  sp.CheekThick, run, sp.Start.y, sp.End.y, 1.15f, false);
+                savedMeshes.Add(solidCheek);
+                savedMeshes.Add(clipCheek);
+
+                foreach (int side in new[] { -1, 1 })
+                {
+                    string sTag = side < 0 ? "L" : "R";
+                    var goS = new GameObject($"V9_CheekRail_{sTag}_Solid");
+                    goS.transform.SetParent(tr, false);
+                    goS.transform.localPosition = new Vector3(side * sp.CheekOffsetX, 0f, 0f);
+                    goS.transform.localRotation = Quaternion.identity;
+                    goS.transform.localScale = Vector3.one;
+                    goS.layer = 0;
+                    var mcS = goS.AddComponent<MeshCollider>();
+                    mcS.sharedMesh = solidCheek; mcS.convex = true; mcS.isTrigger = false;
+
+                    var goC = new GameObject($"V9_CheekRail_{sTag}_Clip");
+                    goC.transform.SetParent(tr, false);
+                    goC.transform.localPosition = new Vector3(side * sp.CheekOffsetX, 0f, 0f);
+                    goC.transform.localRotation = Quaternion.identity;
+                    goC.transform.localScale = Vector3.one;
+                    goC.layer = playerClipLayer;
+                    var mcC = goC.AddComponent<MeshCollider>();
+                    mcC.sharedMesh = clipCheek; mcC.convex = true; mcC.isTrigger = false;
+                }
+            }
             rebuilt++;
         }
 
@@ -920,6 +1022,39 @@ public static class UpgradeBranchV4CollidersAndBoundaries
         m.SetTriangles(tris, 0);
         m.RecalculateBounds();
         m.RecalculateTangents();
+        return m;
+    }
+
+    private static Mesh CreateSlopedCheekPrismMesh(string meshName, float thick, float run, float y0, float y1, float railHeight, bool extendToFloor)
+    {
+        float ht = thick * 0.5f;
+        float yMinBase = Mathf.Min(y0, y1) - 0.15f;
+        float bY0 = extendToFloor ? yMinBase : (y0 - 0.04f);
+        float bY1 = extendToFloor ? yMinBase : (y1 - 0.04f);
+        float tY0 = y0 + railHeight;
+        float tY1 = y1 + railHeight;
+
+        Vector3[] v =
+        {
+            new Vector3(-ht, bY0, 0f),  new Vector3( ht, bY0, 0f),
+            new Vector3( ht, tY0, 0f),  new Vector3(-ht, tY0, 0f),
+            new Vector3(-ht, bY1, run), new Vector3( ht, bY1, run),
+            new Vector3( ht, tY1, run), new Vector3(-ht, tY1, run),
+        };
+        int[] tris =
+        {
+            0, 2, 1, 0, 3, 2, // front
+            5, 7, 4, 5, 6, 7, // back
+            3, 6, 2, 3, 7, 6, // top slope
+            4, 1, 5, 4, 0, 1, // bottom
+            4, 3, 0, 4, 7, 3, // left
+            1, 6, 5, 1, 2, 6  // right
+        };
+        var m = new Mesh { name = meshName };
+        m.vertices = v;
+        m.triangles = tris;
+        m.RecalculateNormals();
+        m.RecalculateBounds();
         return m;
     }
 
@@ -1040,6 +1175,124 @@ public static class UpgradeBranchV4CollidersAndBoundaries
             }
             added++;
         }
+        return added;
+    }
+
+    private static int UpsertV9SolidPropAndPoleColliders(Transform coversParent)
+    {
+        // Idempotent cleanup of previous V9 solid pole / pier / prop colliders
+        for (int i = coversParent.childCount - 1; i >= 0; i--)
+        {
+            Transform ch = coversParent.GetChild(i);
+            if (ch.name.StartsWith("V9Col_", StringComparison.Ordinal))
+                UnityEngine.Object.DestroyImmediate(ch.gameObject);
+        }
+
+        int added = 0;
+
+        void AddCapsule(string name, Vector3 basePos, float radius, float height)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(coversParent, false);
+            go.transform.position = basePos + new Vector3(0f, height * 0.5f, 0f);
+            go.transform.rotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one;
+            go.layer = 0; // Layer 0 Default ONLY (never Layer 11 CameraCollision so OTS cam glides cleanly past thin poles!)
+            var cc = go.AddComponent<CapsuleCollider>();
+            cc.radius = radius;
+            cc.height = Mathf.Max(height, radius * 2f);
+            cc.direction = 1;
+            cc.isTrigger = false;
+            added++;
+        }
+
+        void AddBox(string name, Vector3 baseCenterPos, Vector3 size, float yawDeg)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(coversParent, false);
+            go.transform.position = baseCenterPos + new Vector3(0f, size.y * 0.5f, 0f);
+            go.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
+            go.transform.localScale = Vector3.one;
+            go.layer = 0;
+            var bc = go.AddComponent<BoxCollider>();
+            bc.center = Vector3.zero;
+            bc.size = size;
+            bc.isTrigger = false;
+            added++;
+        }
+
+        // 1. 4 Unblocked LRT-1 Viaduct Piers & Shoring Tower
+        AddCapsule("V9Col_LRT1_CircularPier_South",  new Vector3(23.80f, 0.00f, -24.00f), 1.05f, 6.65f);
+        AddBox    ("V9Col_LRT1_Hammerhead_South",    new Vector3(23.80f, 0.00f, -16.80f), new Vector3(1.90f, 6.65f, 1.90f), 0f);
+        AddBox    ("V9Col_LRT1_Hammerhead_North",    new Vector3(23.80f, 0.00f,  32.20f), new Vector3(1.90f, 6.65f, 1.90f), 0f);
+        AddBox    ("V9Col_LRT1_ShoringTower_South",  new Vector3(23.80f, 0.00f, -33.20f), new Vector3(3.80f, 6.65f, 3.80f), 0f);
+
+        // 2. ALL 6 Meralco Utility Poles (smooth circular CapsuleCollider — zero snag, zero OTS cam snap!)
+        Vector3[] meralcoPos =
+        {
+            new Vector3(28.45f, 0.00f, -22.50f), new Vector3(28.45f, 0.00f, -15.20f), new Vector3(28.45f, 0.00f,  2.00f),
+            new Vector3(17.20f, 0.00f, -24.50f), new Vector3(17.20f, 0.00f, -14.80f), new Vector3( 4.75f, 0.00f, -7.20f),
+        };
+        for (int i = 0; i < meralcoPos.Length; i++)
+            AddCapsule($"V9Col_MeralcoPole_{i + 1:D2}", meralcoPos[i], 0.24f, 7.00f);
+
+        // 3. ALL 7 1896 Heritage Lamp Posts
+        Vector3[] lampPos =
+        {
+            new Vector3(-20.60f, 0.00f, -12.60f), new Vector3(-30.50f, 0.00f, -18.50f), new Vector3(-18.20f, 0.36f,  23.80f),
+            new Vector3(-30.60f, 0.36f,  10.00f), new Vector3(-11.20f, 0.00f, -24.00f), new Vector3(-19.50f, 0.00f,  31.20f),
+            new Vector3( -4.80f, 0.00f, -20.80f),
+        };
+        for (int i = 0; i < lampPos.Length; i++)
+            AddCapsule($"V9Col_HeritageLamp_{i + 1:D2}", lampPos[i], 0.24f, 3.60f);
+
+        // 4. ALL 2 Bawal Tumawid Street Sign Poles
+        AddCapsule("V9Col_BawalTumawid_Pole_01", new Vector3(28.05f, 0.16f, -17.40f), 0.14f, 3.00f);
+        AddCapsule("V9Col_BawalTumawid_Pole_02", new Vector3(28.05f, 0.16f, -21.20f), 0.14f, 3.00f);
+
+        // 5. Tranvia Buffer Stop & All 4 Bollards
+        AddBox    ("V9Col_Tranvia_BufferStop",   new Vector3(-25.20f, 0.00f, -1.40f), new Vector3(1.60f, 0.85f, 1.10f), 0f);
+        AddCapsule("V9Col_QuayBollard_01",       new Vector3(-25.80f, 0.00f, 36.60f), 0.28f, 0.85f);
+        AddCapsule("V9Col_QuayBollard_02",       new Vector3(-18.20f, 0.00f, 36.60f), 0.28f, 0.85f);
+        AddCapsule("V9Col_QuayBollard_03",       new Vector3(-13.40f, 0.00f, 36.60f), 0.28f, 0.85f);
+        AddCapsule("V9Col_GraniteBollard_01",    new Vector3(-31.20f, 0.00f,  1.50f), 0.24f, 0.88f);
+
+        // 6. CHB Pallets, Monobloc Stacks, Soda Crate Stacks, Bamboo Scaffolding, Ground HDPE Drums
+        AddBox("V9Col_CHB_Pallet_01",        new Vector3(27.10f, 0.00f, -10.50f), new Vector3(1.25f, 0.85f, 1.05f),  17f);
+        AddBox("V9Col_CHB_Pallet_02",        new Vector3(15.80f, 0.00f,  31.20f), new Vector3(1.25f, 0.85f, 1.05f), -14f);
+        AddBox("V9Col_MonoblocStack_01",     new Vector3( 9.80f, 0.00f,  -7.80f), new Vector3(0.68f, 1.10f, 0.68f),  22f);
+        AddBox("V9Col_MonoblocStack_02",     new Vector3(10.80f, 0.00f,  -7.60f), new Vector3(0.68f, 1.10f, 0.68f), -17f);
+        AddBox("V9Col_SodaCrateStack_01",    new Vector3(13.20f, 0.00f,  -7.55f), new Vector3(0.85f, 0.92f, 0.62f),   4f);
+        AddBox("V9Col_SodaCrateStack_02",    new Vector3(28.95f, 0.18f, -17.00f), new Vector3(0.85f, 0.92f, 0.62f),  83f);
+        AddBox("V9Col_BambooScaffold_01",    new Vector3(29.95f, 0.36f,  20.95f), new Vector3(0.62f, 3.80f, 3.80f),   0f);
+        AddBox("V9Col_BambooScaffold_02",    new Vector3(29.20f, 0.00f,  -6.50f), new Vector3(0.68f, 3.80f, 3.80f),   0f);
+        AddBox("V9Col_GroundHDPE_Drums",     new Vector3(28.50f, 0.00f,  -0.80f), new Vector3(1.25f, 0.92f, 0.72f),  43f);
+
+        // 7. Trapal Canopy Front Support Posts (2 slender poles per canopy, leaves shaded underside walkable!)
+        AddCapsule("V9Col_Trapal1_PostL", new Vector3(28.45f, 0.00f, -24.15f), 0.12f, 2.60f);
+        AddCapsule("V9Col_Trapal1_PostR", new Vector3(31.55f, 0.00f, -24.15f), 0.12f, 2.60f);
+        AddCapsule("V9Col_Trapal2_PostL", new Vector3(28.32f, 0.00f,   1.85f), 0.12f, 2.60f);
+        AddCapsule("V9Col_Trapal2_PostR", new Vector3(28.32f, 0.00f,   4.95f), 0.12f, 2.60f);
+        AddCapsule("V9Col_Trapal3_PostL", new Vector3(11.05f, 0.00f,  -5.85f), 0.12f, 2.60f);
+        AddCapsule("V9Col_Trapal3_PostR", new Vector3(14.15f, 0.00f,  -5.85f), 0.12f, 2.60f);
+
+        // 8. 4 Ground Terracotta Bougainvillea Pasos (pot base only; foliage stays non-blocking!)
+        AddCapsule("V9Col_BougPaso_01", new Vector3(-15.05f, 3.80f,  19.45f), 0.36f, 0.78f);
+        AddCapsule("V9Col_BougPaso_02", new Vector3(-30.60f, 0.36f,  24.40f), 0.36f, 0.78f);
+        AddCapsule("V9Col_BougPaso_03", new Vector3(-20.60f, 0.00f, -14.85f), 0.36f, 0.78f);
+        AddCapsule("V9Col_BougPaso_04", new Vector3( -7.60f, 0.00f, -20.80f), 0.36f, 0.78f);
+
+        // 9. 4 A/B Hell Entry Pilasters (framing Hell cavities cleanly without narrowing entrances!)
+        AddBox("V9Col_AHell_Pilaster_S", new Vector3(-16.50f, 0.36f, 15.60f), new Vector3(0.55f, 3.09f, 0.55f), 0f);
+        AddBox("V9Col_AHell_Pilaster_N", new Vector3(-16.50f, 0.36f, 20.20f), new Vector3(0.55f, 3.09f, 0.55f), 0f);
+        AddBox("V9Col_BHell_Pilaster_S", new Vector3( 16.10f, 0.36f, 17.75f), new Vector3(0.55f, 3.09f, 0.55f), 0f);
+        AddBox("V9Col_BHell_Pilaster_N", new Vector3( 16.10f, 0.36f, 20.85f), new Vector3(0.55f, 3.09f, 0.55f), 0f);
+
+        // 10. 3 Wall-Mounted PVC Downspouts
+        AddCapsule("V9Col_Downspout_01", new Vector3(16.86f, 0.00f, -12.80f), 0.14f, 3.20f);
+        AddCapsule("V9Col_Downspout_02", new Vector3(29.75f, 0.00f,  -2.40f), 0.14f, 3.20f);
+        AddCapsule("V9Col_Downspout_03", new Vector3( 6.12f, 0.00f,   1.40f), 0.14f, 3.20f);
+
         return added;
     }
 

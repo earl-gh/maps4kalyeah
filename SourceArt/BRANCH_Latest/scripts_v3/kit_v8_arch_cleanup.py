@@ -93,85 +93,87 @@ def build_mid_stair_west_privacy_wall_v8():
 
 
 # ===========================================================================
-# 2. SM_1896_AAzotea_ThickDeck_V8 (0.42m Solid L-Deck + Exposed Narra Joists + Stone Moldura — Defect #4!)
+# 2. SM_1896_AAzotea_ThickDeck_V8 (0.42m Solid L-Deck + Exposed Narra Joists + Stone Moldura — V9 ZERO Z-Fight!)
 #    Unity pos=(-12.25, 3.80, 16.10), yaw=0:
-#      North arm: world X=[-16.80, -7.70] (local [-4.55, +4.55]), world Z=[14.80, 21.00] (local [-1.30, +4.90])
-#      SE arm:    world X=[-13.22, -7.70] (local [-0.97, +4.55]), world Z=[11.20, 14.80] (local [-4.90, -1.30])
-#      Top surface: world Y=3.800 (local Z=0.000), underside stucco ceiling: local Z=-0.420 (world Y=3.380),
-#      exposed Narra timber joists: local Z=-0.56..-0.40 (world Y=3.24..3.40 — visible in A Hell & A Stairs!).
+#      North arm: world X=[-16.80, -7.95] (local [-4.55, +4.30]), world Z=[14.805, 21.00] (local [-1.295, +4.90])
+#      SE arm:    world X=[-13.17, -7.95] (local [-0.92, +4.30]), world Z=[11.20, 14.805] (local [-4.90, -1.295])
+#      V9 Z-Fight Lock:
+#        - East edge trimmed cleanly to world X=-7.95 (0.000mm overlap w/ MidFootbridge_DPWH_16m!)
+#        - All edge fascias dropped to z_top=-0.008m & placed strictly outside l_poly w/ mitered non-overlapping corners!
+#        - Stairwell East edge & fascia clear Azotea_Stair coping (world -13.21 / local -0.96) cleanly; landing lip tucked below tread!
 # ===========================================================================
 def build_a_azotea_thick_deck_v8():
     name = "SM_1896_AAzotea_ThickDeck_V8"
     reset_scene()
     b = V3ArchBuilder([T1896, PIEDRA, STUCCO])
 
-    # Unified single L-polygon eliminating Shot4 straight floor split!
-    l_poly = [(-4.55, -1.30), (-0.97, -1.30), (-0.97, -4.90), (4.55, -4.90), (4.55, 4.90), (-4.55, 4.90)]
-    # Top wearing stone deck (Z=-0.14..0.000, unified Piedra China!) + solid masonry soffit body (Z=-0.42..-0.13, warm Stucco!)
-    b.add_prism_xy(l_poly, -0.14, 0.000, PIEDRA, "full", peel=0.58, grime=0.0, tint=0.35, ao_bias=0.94, bevel=False)
-    b.add_prism_xy(l_poly, -0.42, -0.13, STUCCO, "full", peel=0.35, grime=0.0, tint=0.45, ao_bias=0.84, bevel=False)
+    # Unified single L-polygon (world X_max=-7.95 flush w/ MidFootbridge; SE West edge local -0.92 clears stair cheek -0.96!)
+    l_poly = [(-4.55, -1.295), (-0.92, -1.295), (-0.92, -4.90), (4.30, -4.90), (4.30, 4.90), (-4.55, 4.90)]
+    # Top wearing stone deck (Z=-0.14..0.000, unified Piedra China!) + solid masonry soffit body (Z=-0.42..-0.144, 4mm internal separation!)
+    b.add_prism_xy(l_poly, -0.140, 0.000, PIEDRA, "full", peel=0.58, grime=0.0, tint=0.35, ao_bias=0.94, bevel=False)
+    b.add_prism_xy(l_poly, -0.420, -0.144, STUCCO, "full", peel=0.35, grime=0.0, tint=0.45, ao_bias=0.84, bevel=False)
 
-    # Exposed carved Narra hardwood ceiling joists underneath the L-deck (Z=-0.56..-0.40, visible from A Hell & A Stairs!)
+    # Exposed carved Narra hardwood ceiling joists embedded 8mm into stucco underside (Z=-0.56..-0.412 -> 0 coplanar w/ -0.420!)
     for jy in (-4.40, -3.10, -1.80, -0.50, 0.85, 2.20, 3.55, 4.65):
-        jx0 = -0.92 if jy < -1.30 else -4.48
-        b.add_box(jx0, 4.48, jy - 0.09, jy + 0.09, -0.56, -0.40, T1896, "narra", grime=0.0, ao_bias=0.76)
-    # Transverse perimeter & stairwell header timber tie-beams under slab edge
-    b.add_box(-4.52, -0.92, -1.36, -1.16, -0.57, -0.40, T1896, "narra", grime=0.0, ao_bias=0.78)
-    b.add_box(-1.02, -0.82, -4.88, -1.18, -0.57, -0.40, T1896, "narra", grime=0.0, ao_bias=0.78)
+        jx0 = -0.88 if jy < -1.295 else -4.48
+        b.add_box(jx0, 4.24, jy - 0.09, jy + 0.09, -0.56, -0.412, T1896, "narra", grime=0.0, ao_bias=0.76)
+    # Transverse perimeter & stairwell header timber tie-beams tucked cleanly under deck (clear of stair cheek!)
+    b.add_box(-4.50, -0.92, -1.285, -1.10, -0.57, -0.410, T1896, "narra", grime=0.0, ao_bias=0.78)
+    b.add_box(-0.91, -0.74, -4.86, -1.30, -0.57, -0.410, T1896, "narra", grime=0.0, ao_bias=0.78)
 
-    # Sculpted 0.42m stone moldura cornice fascia along EVERY free exposed edge (flush top at Z=0.000 -> ZERO trip lip!)
-    # West fascia (X=-4.55, Y=-1.30..4.90)
-    b.add_box(-4.67, -4.52, -1.36, 4.94, -0.43, 0.000, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.92)
-    # Stairwell South landing lip (Y=-1.30, X=-4.55..-0.97)
-    b.add_box(-4.64, -0.94, -1.41, -1.26, -0.43, 0.000, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.92)
-    # Stairwell East cheek overhang fascia (X=-0.97, Y=-4.90..-1.30)
-    b.add_box(-1.08, -0.94, -4.96, -1.28, -0.43, 0.000, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.92)
-    # South overlook fascia (Y=-4.90, X=-0.97..4.55)
-    b.add_box(-1.06, 4.58, -5.02, -4.87, -0.43, 0.000, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.92)
-    # S-scroll carved hardwood mensula corbels under South & West exposed edges!
-    for cx in (-0.30, 1.05, 2.40, 3.75):
-        b.add_s_scroll_mensula(cx, -4.88, -5.36, -0.92, -0.38, width=0.14, mat_name=T1896)
+    # V9 Non-Overlapping Mitered 0.42m Stone Moldura Edge Fascias (ALL strictly z_top=-0.008m & >=2mm outside l_poly -> 0.0mm Z-fight!)
+    # 1. West fascia (X=[-4.67, -4.552], Y=[-1.295, +4.90], Z=[-0.43, -0.008])
+    b.add_box(-4.67, -4.552, -1.295, 4.90, -0.43, -0.008, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.92)
+    # 2. Stairwell South landing soffit nose (tucked strictly below -0.14 tread nose -> zero top-step overlap!)
+    b.add_box(-4.55, -0.92, -1.318, -1.297, -0.43, -0.148, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.92)
+    # 3. Stairwell East cheek overhang fascia (X=[-0.950, -0.922] -> clears Azotea_Stair coping -0.96 by +10mm & l_poly by +2mm!)
+    b.add_box(-0.950, -0.922, -4.90, -1.295, -0.43, -0.008, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.92)
+    # 4. South overlook fascia (clean miter from X=-0.950..+4.30, Y=[-5.02, -4.902], Z=[-0.43, -0.008] -> 0 corner overlap!)
+    b.add_box(-0.950, 4.30, -5.02, -4.902, -0.43, -0.008, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.92)
+    # S-scroll carved hardwood mensula corbels under South exposed edge!
+    for cx in (-0.25, 1.05, 2.35, 3.65):
+        b.add_s_scroll_mensula(cx, -4.90, -5.36, -0.92, -0.38, width=0.14, mat_name=T1896)
 
     # Low 0.64m colonial parapet + open wrought-iron rejas ONLY along SE South overlook & SE stairwell East drop edge
-    # (Leaves Azotea_Stair entry at Y=-1.30, X=[-4.55,-0.97], West balustrade edge X=-4.55, and East bridge portal X=+4.55 100% OPEN!)
-    # 1. SE South overlook parapet (Y=-4.88..-4.62, X=-0.96..4.48)
-    b.add_battered_zocalo(-0.96, 4.48, -4.88, -4.62, 0.0, 0.38, proj=0.05, mat_name=T1896)
-    b.add_box(-0.96, 4.48, -4.88, -4.62, 0.36, 0.58, STUCCO, "full", peel=0.45, grime=0.0, tint=0.45, ao_bias=0.94, subdiv_m=1.4)
-    b.add_box(-1.00, 4.52, -4.92, -4.58, 0.56, 0.64, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.96, bevel=False)
+    # (Bottom faces lifted +2mm to Z=0.002 -> 0 coplanar Z-fight w/ deck top Z=0.000; clean non-overlapping corner joint!)
+    # 1. SE South overlook parapet (Y=-4.88..-4.62, X=-0.91..4.26)
+    b.add_battered_zocalo(-0.91, 4.26, -4.88, -4.62, 0.002, 0.38, proj=0.05, mat_name=T1896)
+    b.add_box(-0.91, 4.26, -4.88, -4.62, 0.36, 0.58, STUCCO, "full", peel=0.45, grime=0.0, tint=0.45, ao_bias=0.94, subdiv_m=1.4)
+    b.add_box(-0.92, 4.28, -4.91, -4.59, 0.56, 0.64, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.96, bevel=False)
     for rz in (0.76, 1.04):
-        b.add_cylinder((-0.90, -4.75, rz), (4.42, -4.75, rz), 0.022 if rz > 0.9 else 0.015, 0.022 if rz > 0.9 else 0.015,
+        b.add_cylinder((-0.86, -4.75, rz), (4.22, -4.75, rz), 0.022 if rz > 0.9 else 0.015, 0.022 if rz > 0.9 else 0.015,
                        segs=8, mat_name=T1896, band="wrought_iron_rejas", ao_bias=0.92)
-    for k in range(16):
-        rx = -0.76 + k * 0.34
+    for k in range(15):
+        rx = -0.68 + k * 0.34
         b.add_cylinder((rx, -4.75, 0.63), (rx, -4.75, 1.04), 0.014, 0.014, segs=6, mat_name=T1896, band="wrought_iron_rejas", ao_bias=0.90)
 
-    # 2. SE stairwell East drop parapet (X=-0.96..-0.70, Y=-4.64..-1.32)
-    b.add_box(-0.96, -0.70, -4.64, -1.32, 0.0, 0.58, STUCCO, "full", peel=0.45, grime=0.0, tint=0.45, ao_bias=0.94)
-    b.add_box(-1.00, -0.66, -4.66, -1.28, 0.56, 0.64, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.96, bevel=False)
+    # 2. SE stairwell East drop parapet (X=-0.91..-0.65, Y=-4.58..-1.32 -> 4cm clear of South parapet -4.62!)
+    b.add_box(-0.91, -0.65, -4.58, -1.32, 0.002, 0.58, STUCCO, "full", peel=0.45, grime=0.0, tint=0.45, ao_bias=0.94)
+    b.add_box(-0.92, -0.64, -4.58, -1.30, 0.56, 0.64, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.96, bevel=False)
     for rz in (0.76, 1.04):
-        b.add_cylinder((-0.83, -4.64, rz), (-0.83, -1.36, rz), 0.022 if rz > 0.9 else 0.015, 0.022 if rz > 0.9 else 0.015,
+        b.add_cylinder((-0.78, -4.60, rz), (-0.78, -1.36, rz), 0.022 if rz > 0.9 else 0.015, 0.022 if rz > 0.9 else 0.015,
                        segs=8, mat_name=T1896, band="wrought_iron_rejas", ao_bias=0.92)
     for k in range(10):
-        ry = -4.44 + k * 0.33
-        b.add_cylinder((-0.83, ry, 0.63), (-0.83, ry, 1.04), 0.014, 0.014, segs=6, mat_name=T1896, band="wrought_iron_rejas", ao_bias=0.90)
-    # Corner stone newel bollard at (-0.83, -4.75) & (-0.83, -1.38)
-    for px, py in ((-0.83, -4.75), (-0.83, -1.38)):
-        b.add_chamfered_column(px, py, 0.18, 0.18, 0.04, 0.0, 1.12, T1896, "stone", grime=0.0, ao_bias=0.94)
+        ry = -4.40 + k * 0.33
+        b.add_cylinder((-0.78, ry, 0.63), (-0.78, ry, 1.04), 0.014, 0.014, segs=6, mat_name=T1896, band="wrought_iron_rejas", ao_bias=0.90)
+    # Corner stone newel bollards at (-0.78, -4.75) & (-0.78, -1.38)
+    for px, py in ((-0.78, -4.75), (-0.78, -1.38)):
+        b.add_chamfered_column(px, py, 0.17, 0.17, 0.04, 0.004, 1.12, T1896, "stone", grime=0.0, ao_bias=0.94)
         b.add_baroque_urn(px, py, 1.10, height=0.30, r_belly=0.13, segs=10, mat_name=T1896, band="moldura_zocalo")
 
     ob = b.to_object(name)
     finalize_v3_arch_mesh(ob, bevel_width=0.016, grime_max_z=0.0, is_floor=True, planar_uv2=True)
     cols = [
-        add_ucx_box(name, 1, -4.55, 4.55, -1.30, 4.90, -0.42, 0.000),
-        add_ucx_box(name, 2, -0.97, 4.55, -4.90, -1.30, -0.42, 0.000),
-        add_ucx_box(name, 3, -0.98, 4.50, -4.90, -4.60, 0.000, 0.64),
-        add_ucx_box(name, 4, -0.98, -0.68, -4.64, -1.30, 0.000, 0.64),
+        add_ucx_box(name, 1, -4.55, 4.30, -1.295, 4.90, -0.42, 0.000),
+        add_ucx_box(name, 2, -0.92, 4.30, -4.90, -1.295, -0.42, 0.000),
+        add_ucx_box(name, 3, -0.92, 4.28, -4.90, -4.60, 0.000, 0.64),
+        add_ucx_box(name, 4, -0.92, -0.64, -4.60, -1.30, 0.000, 0.64),
     ]
     return export_and_audit_v3(name, ob, cols, tri_limit=3200, min_z_check=1.30, out_dir=EXPORT_V8_ARCH_DIR)
 
 
 # ===========================================================================
-# 3. SM_1896_Azotea_Balustrade_6p2m_V8 (Exact 6.20m Non-Overlapping West Terrace Balustrade — Defect #4!)
+# 3. SM_1896_Azotea_Balustrade_6p2m_V8 (Exact 6.20m Non-Overlapping West Terrace Balustrade — V9 ZERO Z-Fight!)
 #    Unity pos=(-16.64, 3.80, 17.90), yaw=0 -> spans world Z=[14.80, 21.00] (local Y=[-3.10, +3.10]), faces -X West!
 # ===========================================================================
 def build_azotea_balustrade_6p2m_v8():
@@ -179,8 +181,8 @@ def build_azotea_balustrade_6p2m_v8():
     reset_scene()
     b = V3ArchBuilder([T1896, STUCCO])
 
-    # Battered stone plinth + warm stucco knee-wall + molded stone coping cap (strictly 0.64m solid -> zero Red-X block!)
-    b.add_box(-0.20, 0.18, -3.08, 3.08, -0.02, 0.36, T1896, "stone", grime=0.3, ao_bias=0.92)
+    # V9 Z-Fight Lock: Lift bottom faces +2..+4mm above Z=0.000 deck surface -> ZERO coplanar bottom face w/ ThickDeck!
+    b.add_box(-0.20, 0.18, -3.08, 3.08, 0.002, 0.36, T1896, "stone", grime=0.3, ao_bias=0.92)
     b.add_box(-0.17, 0.16, -3.08, 3.08, 0.34, 0.58, STUCCO, "full", peel=0.48, grime=0.0, tint=0.45, ao_bias=0.94, subdiv_m=1.5)
     b.add_box(-0.22, 0.21, -3.10, 3.10, 0.56, 0.64, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.96, bevel=False)
 
@@ -198,14 +200,14 @@ def build_azotea_balustrade_6p2m_v8():
 
     # 3 sculpted chamfered colonial piers + lathed Baroque stone urn finials at South/Mid/North ends
     for py in (-2.94, 0.0, 2.94):
-        b.add_chamfered_column(0.0, py, 0.23, 0.23, 0.05, -0.02, 0.42, T1896, "stone", grime=0.2, ao_bias=0.92)
+        b.add_chamfered_column(0.0, py, 0.23, 0.23, 0.05, 0.004, 0.42, T1896, "stone", grime=0.2, ao_bias=0.92)
         b.add_chamfered_column(0.0, py, 0.19, 0.19, 0.04, 0.40, 1.08, STUCCO, "full", peel=0.4, grime=0.0, tint=0.45, ao_bias=0.95)
         b.add_chamfered_column(0.0, py, 0.25, 0.25, 0.05, 1.06, 1.18, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.96)
         b.add_baroque_urn(0.0, py, 1.16, height=0.36, r_belly=0.15, segs=10, mat_name=T1896, band="stone")
 
-    # Carved overhanging corbel brackets along West (-X) face tying balustrade visually into Azotea deck edge
+    # Carved overhanging corbel brackets along West (-X) face anchored solidly into stone plinth (+6cm embed -> 0 detached!)
     for cy in (-2.40, -1.20, 0.0, 1.20, 2.40):
-        corbel_xz = [(-0.16, -0.44), (-0.16, -0.02), (-0.54, -0.02), (-0.50, -0.14), (-0.34, -0.32), (-0.22, -0.44)]
+        corbel_xz = [(-0.12, -0.44), (-0.12, 0.06), (-0.54, 0.06), (-0.54, -0.02), (-0.50, -0.14), (-0.34, -0.32), (-0.24, -0.44)]
         b.add_prism_xz(corbel_xz, cy - 0.075, cy + 0.075, T1896, "narra", grime=0.0, ao_bias=0.80, bevel=False)
 
     ob = b.to_object(name)
@@ -219,11 +221,14 @@ def build_azotea_balustrade_6p2m_v8():
 
 
 # ===========================================================================
-# 4. SM_2026_BConcourse_ThickDeck_V8 (0.42m Solid Concrete L-Deck + Parapets + Ribs — Defect #5!)
+# 4. SM_2026_BConcourse_ThickDeck_V8 (0.42m Solid Concrete L-Deck + Parapets + Ribs — V9 ZERO Z-Fight!)
 #    Unity pos=(12.10, 3.80, 16.20), yaw=0:
-#      North arm: world X=[7.80, 16.40] (local [-4.30, +4.30]), world Z=[17.60, 21.20] (local [+1.40, +5.00])
-#      SW arm:    world X=[7.80, 12.90] (local [-4.30, +0.80]), world Z=[11.20, 17.60] (local [-5.00, +1.40])
-#      Clears Concourse_Stair cleanly at X_max=12.90 & Z=17.60!
+#      North arm: world X=[8.05, 16.40] (local [-4.05, +4.30]), world Z=[17.605, 21.20] (local [+1.405, +5.00])
+#      SW arm:    world X=[8.05, 12.84] (local [-4.05, +0.74]), world Z=[11.20, 17.605] (local [-5.00, +1.405])
+#      V9 Z-Fight Lock:
+#        - West edge trimmed cleanly to world X=+8.05 (0.000mm overlap w/ MidFootbridge_DPWH_16m!)
+#        - All 4 royal-blue fascias dropped to z_top=-0.008m & strictly outside l_poly w/ mitered non-overlapping corners!
+#        - Stairwell West edge (world 12.84) & fascia (world 12.87) clear Concourse_Stair coping (12.888) by +18mm!
 # ===========================================================================
 def build_b_concourse_thick_deck_v8():
     name = "SM_2026_BConcourse_ThickDeck_V8"
@@ -231,44 +236,48 @@ def build_b_concourse_thick_deck_v8():
     b = V3ArchBuilder([T2026, CONC, LRT_BLUE])
 
     # Unified single 0.42m-thick concrete L-slab (local Z=-0.42..0.000 -> world Y=[3.38, 3.80])
-    l_poly = [(-4.30, -5.00), (0.80, -5.00), (0.80, 1.40), (4.30, 1.40), (4.30, 5.00), (-4.30, 5.00)]
+    l_poly = [(-4.05, -5.00), (0.74, -5.00), (0.74, 1.405), (4.30, 1.405), (4.30, 5.00), (-4.05, 5.00)]
     b.add_prism_xy(l_poly, -0.42, 0.000, CONC, "full", peel=0.25, grime=0.0, tint=0.30, ao_bias=0.92, bevel=False)
 
-    # Transverse structural concrete soffit ribs + stainless under-deck conduit runs visible inside B Hell (Z=-0.58..-0.40)
+    # Transverse structural concrete soffit ribs embedded 8mm into slab underside (Z=-0.58..-0.412 -> 0 coplanar w/ -0.42!)
     for ry in (-4.40, -2.75, -1.10, 0.55, 2.20, 3.85):
-        rx1 = 0.76 if ry < 1.40 else 4.24
-        b.add_box(-4.24, rx1, ry - 0.12, ry + 0.12, -0.58, -0.40, T2026, "concrete_rc", grime=0.0, ao_bias=0.80)
-    b.add_cylinder((-3.60, -4.80, -0.46), (-3.60, 4.80, -0.46), 0.025, 0.025, segs=6,
+        rx1 = 0.70 if ry < 1.405 else 4.24
+        b.add_box(-3.99, rx1, ry - 0.12, ry + 0.12, -0.58, -0.412, T2026, "concrete_rc", grime=0.0, ao_bias=0.80)
+    b.add_cylinder((-3.55, -4.80, -0.46), (-3.55, 4.80, -0.46), 0.025, 0.025, segs=6,
                    mat_name=T2026, band="neoprene_dark", u_range=STAINLESS_U, ao_bias=0.86)
     b.add_cylinder((0.15, -4.80, -0.46), (0.15, 4.80, -0.46), 0.025, 0.025, segs=6,
                    mat_name=T2026, band="neoprene_dark", u_range=STAINLESS_U, ao_bias=0.86)
 
-    # Royal-blue LRT-1 fascia edge aprons (flush top at Z=0.000 -> zero trip lip!)
-    b.add_box(-4.32, 0.84, -5.08, -4.96, -0.43, 0.000, LRT_BLUE, "full", grime=0.0, ao_bias=0.92)
-    b.add_box(0.76, 0.88, -5.04, 1.44, -0.43, 0.000, LRT_BLUE, "full", grime=0.0, ao_bias=0.92)
-    b.add_box(0.80, 4.34, 1.32, 1.44, -0.43, 0.000, LRT_BLUE, "full", grime=0.0, ao_bias=0.92)
-    b.add_box(4.26, 4.38, 1.36, 5.02, -0.43, 0.000, LRT_BLUE, "full", grime=0.0, ao_bias=0.92)
+    # V9 Non-Overlapping Mitered Royal-Blue LRT-1 Fascia Aprons (ALL z_top=-0.008m & strictly outside l_poly -> 0.0mm Z-fight!)
+    # 1. South fascia (X=[-4.05, +0.770], Y=[-5.08, -5.002], Z=[-0.43, -0.008])
+    b.add_box(-4.05, 0.770, -5.08, -5.002, -0.43, -0.008, LRT_BLUE, "full", grime=0.0, ao_bias=0.92)
+    # 2. Stairwell West fascia (X=[+0.742, +0.770] -> clears Concourse_Stair coping +0.788 by +18mm & l_poly by +2mm!)
+    b.add_box(0.742, 0.770, -5.00, 1.405, -0.43, -0.008, LRT_BLUE, "full", grime=0.0, ao_bias=0.92)
+    # 3. Stairwell North landing soffit nose (tucked strictly below -0.14 top tread nose -> zero stair-step overlap!)
+    b.add_box(0.772, 4.30, 1.385, 1.403, -0.43, -0.148, LRT_BLUE, "full", grime=0.0, ao_bias=0.92)
+    # 4. East Bridge-B overlook fascia (X=[+4.302, +4.38], Y=[+1.405, +5.00], Z=[-0.43, -0.008])
+    b.add_box(4.302, 4.38, 1.405, 5.00, -0.43, -0.008, LRT_BLUE, "full", grime=0.0, ao_bias=0.92)
 
-    # Non-overlapping 0.64m concrete knee-wall + yellow safety coping + dual brushed-stainless rails (0.84m, 1.04m)
-    # 1. South overlook edge (Y=-4.96..-4.70, X=-4.24..0.78)
-    b.add_box(-4.24, 0.78, -4.96, -4.70, 0.0, 0.58, CONC, "full", grime=0.0, ao_bias=0.94, subdiv_m=1.4)
-    b.add_box(-4.26, 0.80, -4.99, -4.67, 0.56, 0.64, T2026, "curb_yb", grime=0.0, ao_bias=0.96, bevel=False)
+    # Non-overlapping 0.64m concrete knee-wall (Z_bot=+0.002m -> 0 coplanar w/ deck top!) + yellow safety coping + stainless rails
+    # 1. South overlook edge (Y=-4.96..-4.70, X=-4.01..0.73)
+    b.add_box(-4.01, 0.73, -4.96, -4.70, 0.002, 0.58, CONC, "full", grime=0.0, ao_bias=0.94, subdiv_m=1.4)
+    b.add_box(-4.02, 0.74, -4.98, -4.68, 0.56, 0.64, T2026, "curb_yb", grime=0.0, ao_bias=0.96, bevel=False)
     for rz, rr in ((0.84, 0.017), (1.04, 0.024)):
-        b.add_cylinder((-4.20, -4.83, rz), (0.74, -4.83, rz), rr, rr, segs=8, mat_name=T2026, band="neoprene_dark", u_range=STAINLESS_U, ao_bias=0.96)
-    for px in (-4.10, -2.85, -1.60, -0.35, 0.66):
+        b.add_cylinder((-3.96, -4.83, rz), (0.68, -4.83, rz), rr, rr, segs=8, mat_name=T2026, band="neoprene_dark", u_range=STAINLESS_U, ao_bias=0.96)
+    for px in (-3.90, -2.75, -1.60, -0.45, 0.61):
         b.add_cylinder((px, -4.83, 0.62), (px, -4.83, 1.04), 0.020, 0.020, segs=6, mat_name=T2026, band="neoprene_dark", u_range=STAINLESS_U, ao_bias=0.94)
 
-    # 2. Stairwell West cheek guard edge (X=0.54..0.80, Y=-4.70..1.38)
-    b.add_box(0.54, 0.80, -4.70, 1.38, 0.0, 0.58, CONC, "full", grime=0.0, ao_bias=0.94, subdiv_m=1.5)
-    b.add_box(0.51, 0.83, -4.70, 1.40, 0.56, 0.64, T2026, "curb_yb", grime=0.0, ao_bias=0.96, bevel=False)
+    # 2. Stairwell West cheek guard edge (X=0.48..0.73, Y=-4.66..1.38 -> 4cm clear of South knee -4.70!)
+    b.add_box(0.48, 0.73, -4.66, 1.38, 0.002, 0.58, CONC, "full", grime=0.0, ao_bias=0.94, subdiv_m=1.5)
+    b.add_box(0.47, 0.74, -4.66, 1.39, 0.56, 0.64, T2026, "curb_yb", grime=0.0, ao_bias=0.96, bevel=False)
     for rz, rr in ((0.84, 0.017), (1.04, 0.024)):
-        b.add_cylinder((0.67, -4.68, rz), (0.67, 1.34, rz), rr, rr, segs=8, mat_name=T2026, band="neoprene_dark", u_range=STAINLESS_U, ao_bias=0.96)
-    for py in (-4.50, -3.05, -1.60, -0.15, 1.26):
-        b.add_cylinder((0.67, py, 0.62), (0.67, py, 1.04), 0.020, 0.020, segs=6, mat_name=T2026, band="neoprene_dark", u_range=STAINLESS_U, ao_bias=0.94)
+        b.add_cylinder((0.61, -4.68, rz), (0.61, 1.34, rz), rr, rr, segs=8, mat_name=T2026, band="neoprene_dark", u_range=STAINLESS_U, ao_bias=0.96)
+    for py in (-4.48, -3.05, -1.60, -0.15, 1.26):
+        b.add_cylinder((0.61, py, 0.62), (0.61, py, 1.04), 0.020, 0.020, segs=6, mat_name=T2026, band="neoprene_dark", u_range=STAINLESS_U, ao_bias=0.94)
 
-    # 3. East Bridge-B overlook edge on North arm (X=4.04..4.30, Y=1.42..4.96) — leaves Concourse_Stair entry Y=1.40, X=[0.80..4.04] 100% OPEN!
-    b.add_box(4.04, 4.30, 1.42, 4.96, 0.0, 0.58, CONC, "full", grime=0.0, ao_bias=0.94, subdiv_m=1.2)
-    b.add_box(4.01, 4.33, 1.40, 4.98, 0.56, 0.64, T2026, "curb_yb", grime=0.0, ao_bias=0.96, bevel=False)
+    # 3. East Bridge-B overlook edge on North arm (X=4.04..4.29, Y=1.42..4.96) — leaves Concourse_Stair entry 100% OPEN!
+    b.add_box(4.04, 4.29, 1.42, 4.96, 0.002, 0.58, CONC, "full", grime=0.0, ao_bias=0.94, subdiv_m=1.2)
+    b.add_box(4.02, 4.30, 1.41, 4.98, 0.56, 0.64, T2026, "curb_yb", grime=0.0, ao_bias=0.96, bevel=False)
     for rz, rr in ((0.84, 0.017), (1.04, 0.024)):
         b.add_cylinder((4.17, 1.46, rz), (4.17, 4.92, rz), rr, rr, segs=8, mat_name=T2026, band="neoprene_dark", u_range=STAINLESS_U, ao_bias=0.96)
     for py in (1.56, 2.66, 3.76, 4.86):
@@ -277,11 +286,11 @@ def build_b_concourse_thick_deck_v8():
     ob = b.to_object(name)
     finalize_v3_arch_mesh(ob, bevel_width=0.015, grime_max_z=0.0, is_floor=True, planar_uv2=True)
     cols = [
-        add_ucx_box(name, 1, -4.30, 4.30, 1.40, 5.00, -0.42, 0.000),
-        add_ucx_box(name, 2, -4.30, 0.80, -5.00, 1.40, -0.42, 0.000),
-        add_ucx_box(name, 3, -4.26, 0.80, -4.98, -4.68, 0.000, 0.64),
-        add_ucx_box(name, 4, 0.52, 0.82, -4.70, 1.40, 0.000, 0.64),
-        add_ucx_box(name, 5, 4.02, 4.32, 1.40, 4.98, 0.000, 0.64),
+        add_ucx_box(name, 1, -4.05, 4.30, 1.405, 5.00, -0.42, 0.000),
+        add_ucx_box(name, 2, -4.05, 0.74, -5.00, 1.405, -0.42, 0.000),
+        add_ucx_box(name, 3, -4.02, 0.74, -4.98, -4.68, 0.000, 0.64),
+        add_ucx_box(name, 4, 0.46, 0.74, -4.68, 1.40, 0.000, 0.64),
+        add_ucx_box(name, 5, 4.02, 4.30, 1.41, 4.98, 0.000, 0.64),
     ]
     return export_and_audit_v3(name, ob, cols, tri_limit=2600, min_z_check=1.00, out_dir=EXPORT_V8_ARCH_DIR)
 

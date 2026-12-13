@@ -406,11 +406,12 @@ def build_mid_footbridge_dpwh_v3():
 
     # 2. Pure RawConcrete WIDENED composite deck slab (16.0 x 3.90m, soffit=3.45m, walkable deck=3.80m!)
     b.add_box(-8.00, 8.00, -1.95, 1.95, z_sof, z_deck, CONC, "full", grime=0.0, tint=0.25, ao_bias=0.90, subdiv_m=2.0)
-    # V4.1 Recessed +20mm threshold overlap aprons at both bridge ends (kills Shot4 diagonal deck seam!)
+    # V9 Z-Fight Lock: Recessed -20mm sub-surface expansion backing aprons (zero coplanar overlap w/ Heaven ThickDecks!)
     for ex0, ex1 in ((-8.020, -7.96), (7.96, 8.020)):
-        b.add_box(ex0, ex1, -1.92, 1.92, z_sof + 0.01, z_deck - 0.012, CONC, "full", grime=0.0, ao_bias=0.88, bevel=False)
+        b.add_box(ex0, ex1, -1.92, 1.92, z_sof + 0.015, z_deck - 0.020, CONC, "full", grime=0.0, ao_bias=0.88, bevel=False)
 
-    # 3. Airy Warren steel side trusses w/ modeled trapezoidal bolted node gusset plates (bottom chord FLUSH at z_deck=3.800m!)
+    # 3. Airy Warren steel side trusses w/ modeled trapezoidal bolted node gusset plates
+    # V9 Z-Fight Lock: Bottom steel chord sits -8mm below z_deck (z_deck-0.008) & -12mm below z_sof -> ZERO coplanar strip along deck edge!
     # V8 Defect #2: Cut a clean 3.15m-wide architectural stair-landing doorway (local X=[+2.85, +6.00]) through South (sgn=-1) truss & wall!
     door_x0, door_x1 = 2.85, 6.00
     n_bays = 8
@@ -418,7 +419,7 @@ def build_mid_footbridge_dpwh_v3():
     for sgn in (-1.0, 1.0):
         ty = sgn * 2.02
         is_south = (sgn < 0.0)
-        b.add_box(-8.04, 8.04, ty - 0.12, ty + 0.12, z_sof, z_deck, T2026, "truss_steel", grime=0.0, ao_bias=0.88)
+        b.add_box(-8.04, 8.04, ty - 0.12, ty + 0.12, z_sof - 0.012, z_deck - 0.008, T2026, "truss_steel", grime=0.0, ao_bias=0.88)
         b.add_box(-8.04, 8.04, ty - 0.12, ty + 0.12, z_top_chord - 0.16, z_top_chord + 0.04, T2026, "truss_steel", grime=0.0, ao_bias=0.90)
         for i in range(n_bays):
             x0, x1 = xs_nodes[i], xs_nodes[i + 1]

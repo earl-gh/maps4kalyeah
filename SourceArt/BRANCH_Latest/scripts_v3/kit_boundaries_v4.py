@@ -205,20 +205,45 @@ def build_recessed_rehas_alcove_4m_v4():
                        x_min=-2.00, x_max=2.00, y0=y_front, y1=0.56,
                        mat_trim=T1896, mat_wall=STUCCO, n_seg=12, keystone=True, impost=True, wall_band="full")
 
-    # REAL 2.2m DEEP INTERIOR ALCOVE: floor, side walls, back wall, oiled narra apothecary counter & shelves!
+    # REAL 2.2m DEEP INTERIOR ALCOVE: floor, side walls, back wall, oiled narra apothecary counter + V9 Colonial Shuttered Capiz Window!
     b.add_box(-2.00, 2.00, y_front, y_back, -0.14, 0.04, PIEDRA, "full", peel=0.42, grime=0.8, ao_bias=0.82, subdiv_m=0.80, bevel=False)
     # V5 Perimeter Foundation Retaining Skirt (#193 P-22): solid stone quay base to Z=-1.65m!
     b.add_box(-2.02, 2.02, -0.08, y_back + 0.04, -1.65, -0.12, T1896, "stone", grime=1.0, ao_bias=0.84, subdiv_m=1.6)
     b.add_seam_backing_flanges(-2.00, 2.00, y_front, 0.56, 0.0, 7.20, STUCCO, "full", ext_x=0.018, base_tuck=0.032)
     for sx0, sx1 in ((-2.00, -1.68), (1.68, 2.00)):
         b.add_box(sx0, sx1, 0.54, y_back, 0.0, 3.74, STUCCO, "full", peel=0.4, grime=0.6, ao_bias=0.80)
-    b.add_box(-1.74, 1.74, y_back - 0.28, y_back, 0.0, 3.74, STUCCO, "full", peel=0.5, grime=0.5, ao_bias=0.76)
+    b.add_box(-1.74, 1.74, y_back - 0.24, y_back, 0.0, 3.74, STUCCO, "full", peel=0.5, grime=0.5, ao_bias=0.72)
     b.add_box(-2.00, 2.00, 0.54, y_back, 3.48, 3.80, T1896, "narra", grime=0.0, ao_bias=0.72, bevel=False)
-    # Interior oiled narra counter + rear apothecary shelving rack (readable through iron grille at dusk!)
-    b.add_box(-1.35, 1.35, 0.85, 1.38, 0.02, 1.02, T1896, "narra", grime=0.4, ao_bias=0.80)
-    b.add_box(-1.40, 1.40, 0.80, 1.42, 0.98, 1.06, T1896, "narra", grime=0.0, ao_bias=0.86)
-    for sz in (1.30, 1.85, 2.40):
-        b.add_box(-1.50, 1.50, 1.62, 1.92, sz - 0.03, sz + 0.03, T1896, "narra", grime=0.0, ao_bias=0.78, bevel=False)
+
+    # V9 Defect #2: Authentic recessed 1896 Spanish-Filipino colonial window reveal + dark matte Narra timber frame +
+    # recessed capiz lattice panes + open/ajar louvered persiana shutters behind the wrought-iron rejas!
+    # 1. Molded stone sill & inner matte Narra window jamb casings lining the arched opening (Y=0.34..0.60)
+    b.add_box(-1.32, 1.32, 0.02, 0.62, 0.78, 0.88, T1896, "moldura_zocalo", grime=0.4, ao_bias=0.88, bevel=False)
+    for jx0, jx1 in ((-1.30, -1.16), (1.16, 1.30)):
+        b.add_box(jx0, jx1, 0.34, 0.60, 0.86, 2.26, T1896, "narra", grime=0.2, ao_bias=0.76, bevel=False)
+
+    # 2. Interior oiled matte Narra counter (Y=0.84..1.36, Z=0.02..1.04) seated cleanly below the recessed rear window
+    b.add_box(-1.35, 1.35, 0.84, 1.36, 0.02, 1.00, T1896, "narra", grime=0.4, ao_bias=0.78)
+    b.add_box(-1.40, 1.40, 0.80, 1.40, 0.98, 1.06, T1896, "narra", grime=0.0, ao_bias=0.84)
+
+    # 3. Recessed rear-wall colonial framed Capiz & louvered Persiana window (Y=1.74..1.96, Z=1.08..3.32) — ZERO blank wall behind rejas!
+    # Molded stone window sill & carved dentil cornice header
+    b.add_box(-1.32, 1.32, 1.72, 1.96, 1.08, 1.20, T1896, "moldura_zocalo", grime=0.0, ao_bias=0.82, bevel=False)
+    b.add_box(-1.36, 1.36, 1.72, 1.96, 3.18, 3.36, T1896, "moldura_cornice_dentils", grime=0.0, ao_bias=0.80, bevel=False)
+    # Recessed dark-shadowed Capiz shell-grid window backing (Y=1.88..1.96, Z=1.18..3.20)
+    b.add_box(-1.18, 1.18, 1.88, 1.96, 1.18, 3.20, T1896, "capiz_lattice_9cm", grime=0.0, ao_bias=0.64, u_scale=0.55, bevel=False)
+    # Matte Narra outer window casing stiles, top/bottom rails, center mullion & cross muntins (Y=1.80..1.90)
+    for mx in (-1.20, 0.0, 1.20):
+        b.add_box(mx - 0.065, mx + 0.065, 1.80, 1.90, 1.18, 3.20, T1896, "narra", grime=0.0, ao_bias=0.74, bevel=False)
+    for mz in (1.22, 1.86, 2.52, 3.16):
+        b.add_box(-1.20, 1.20, 1.80, 1.90, mz - 0.045, mz + 0.045, T1896, "narra", grime=0.0, ao_bias=0.74, bevel=False)
+    # Twin matte Narra louvered persiana interior shutters swung slightly ajar framing the dark capiz panes!
+    b.add_box(-1.18, -0.70, 1.70, 1.80, 1.22, 3.14, T1896, "ventanilla_persianas", grime=0.0, ao_bias=0.76,
+              rot_euler=(0.0, 0.0, math.radians(-22.0)), pivot=(-1.16, 1.78, 2.18), bevel=False)
+    b.add_box(0.70, 1.18, 1.70, 1.80, 1.22, 3.14, T1896, "ventanilla_persianas", grime=0.0, ao_bias=0.76,
+              rot_euler=(0.0, 0.0, math.radians(16.0)), pivot=(1.16, 1.78, 2.18), bevel=False)
+    # Lower apothecary display shelf beneath window sill on side bays
+    b.add_box(-1.54, 1.54, 1.56, 1.88, 1.06, 1.12, T1896, "narra", grime=0.0, ao_bias=0.74, bevel=False)
 
     # Bulging curved 'Rejas na Buntis' wrought-iron belly grille sealing front arch (Ø32mm AA-safe!)
     b.add_box(-1.30, 1.30, 0.06, 0.32, 0.02, 0.80, T1896, "stone", grime=0.9, ao_bias=0.88)
@@ -245,7 +270,7 @@ def build_recessed_rehas_alcove_4m_v4():
     b.add_stucco_relief_patch(-1.76, -1.32, y_front, 1.15, 2.15, STUCCO, depth=0.026, seed=23.2)
 
     ob = b.to_object(name)
-    finalize_v3_arch_mesh(ob, bevel_width=0.032, overhang_z=3.68, grime_max_z=0.70,
+    finalize_v3_arch_mesh(ob, bevel_width=0.032, overhang_z=3.68, grime_max_z=0.70, planar_uv2=True,
                           imperfect={"seed": 23, "sag_z": 0.036, "slant_deg": -0.85, "swell_y": 0.015, "top_slope_z": 0.030, "x_seam_lock": 1.92})
     cols = [add_ucx_box(name, 1, -2.00, 2.00, -0.08, y_back, 0.0, 8.55)]
     return export_and_audit_v3(name, ob, cols, tri_limit=3600, min_z_check=8.40)

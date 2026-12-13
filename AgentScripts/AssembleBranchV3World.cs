@@ -264,6 +264,13 @@ public static class BranchV3WorldAssembler
                     continue;
                 }
 
+                // V9 (#331/#332 Defect #3): Keep Floor_BUnderpass_Trench collider active, hide its visual MR so it NEVER Z-fights at Y=-1.800m!
+                if (n.IndexOf("BUnderpass_Trench", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    mr.enabled = false;
+                    continue;
+                }
+
                 mr.enabled = true;
                 Material targetMat;
                 float floorLmScale = 1.0f;
@@ -420,20 +427,19 @@ public static class BranchV3WorldAssembler
         SpawnBakedBoxMesh("SubFloor_Sealed_BConcourseApron", tStreets,
             new Vector3(13.6f, 0.14f, 15.2f), new Vector3(9.6f, 0.42f, 14.4f),
             GetMat("M_BRANCH_Tile_Asphalt_V3"), 0.30f, 5, 0.24f, contributeGI: true, occluder: false);
-        // V6.1 (#252): Carved Under-Deck BackCores & Return Walls for A HELL & B HELL (replaces solid Skirt_AAzotea/BConcourse boxes!)
-        // A HELL Cavity: X=[-16.80,-12.00], Z=[15.60,20.20], Y=[0.36,3.45] -> 3.09m clear headroom under A Azotea Heaven!
+        // V6.1/V9 (#252/#332 Defect #3): Cap all 5 A/B Hell under-deck walls + SW BackSkirt strictly to Y_max=3.40m (tucked cleanly into 3.38m soffit -> ZERO 3.800m deck Z-fighting!)
         SpawnBakedBoxMesh("AHell_BackCore_Wall", tStreets,
-            new Vector3(-8.90f, 1.65f, 18.10f), new Vector3(6.20f, 4.30f, 6.60f),
+            new Vector3(-8.90f, 1.45f, 18.10f), new Vector3(6.20f, 3.90f, 6.60f),
             GetMat("M_BRANCH_Tile_Stucco1896_V3"), 0.55f, 1, 0.24f, contributeGI: true, occluder: true);
         SpawnBakedBoxMesh("AHell_SouthReturn_Wall", tStreets,
-            new Vector3(-14.40f, 1.65f, 15.20f), new Vector3(4.80f, 4.30f, 0.80f),
+            new Vector3(-14.40f, 1.45f, 15.20f), new Vector3(4.80f, 3.90f, 0.80f),
             GetMat("M_BRANCH_Tile_Stucco1896_V3"), 0.65f, 0, 0.24f, contributeGI: true, occluder: true);
         SpawnBakedBoxMesh("AHell_NorthReturn_Wall", tStreets,
-            new Vector3(-14.40f, 1.65f, 20.80f), new Vector3(4.80f, 4.30f, 1.20f),
+            new Vector3(-14.40f, 1.45f, 20.80f), new Vector3(4.80f, 3.90f, 1.20f),
             GetMat("M_BRANCH_Tile_Stucco1896_V3"), 0.65f, 1, 0.24f, contributeGI: true, occluder: true);
-        // V8 (#301): AHell_CeilingSoffit_UnderDeck replaced cleanly by sculpted SM_1896_AAzotea_ThickDeck_V8 Narra joists + underside stucco!
+        // V8/V9: Inset EntryArchLintel 3cm East (X_min=-16.74 clear of AAzotea West face -16.80!)
         SpawnBakedBoxMesh("AHell_EntryArchLintel_Stone", tStreets,
-            new Vector3(-16.45f, 3.275f, 17.90f), new Vector3(0.70f, 0.35f, 4.60f),
+            new Vector3(-16.42f, 3.275f, 17.90f), new Vector3(0.64f, 0.35f, 4.60f),
             GetMat("M_BRANCH_Tile_PiedraChina_V3"), 0.65f, 0, 0.22f, contributeGI: true, occluder: false);
         SpawnBakedBoxMesh("AHell_SconceFixture", tStreets,
             new Vector3(-12.10f, 2.75f, 17.90f), new Vector3(0.20f, 0.28f, 0.22f),
@@ -443,15 +449,15 @@ public static class BranchV3WorldAssembler
         GameObject aHellPilN = SpawnFbxExact("SM_1896_Colonial_Pilaster_0p6m", tStreets, new Vector3(-16.50f, 0.36f, 20.20f), 90f, s_LayerDefault, true, 0.80f, 0, 0.50f, 0.22f);
         BakeHeightInRootSpace(aHellPilN, 3.09f, "H309");
 
-        // B HELL Cavity: X=[11.40,16.40], Z=[17.60,21.00], Y=[0.36,3.45] -> 3.09m clear headroom under B Concourse Heaven!
+        // B HELL Cavity: X=[11.40,16.40], Z=[17.60,21.00], Y=[0.36,3.40] -> capped strictly at Y_max=3.40m (ZERO 3.800m BConcourse deck Z-fighting!)
         SpawnBakedBoxMesh("BHell_BackCore_Wall", tStreets,
-            new Vector3(8.30f, 1.65f, 19.60f), new Vector3(6.20f, 4.30f, 4.00f),
+            new Vector3(8.30f, 1.45f, 19.60f), new Vector3(6.20f, 3.90f, 4.00f),
             GetMat("M_BRANCH_Tile_RawConcrete_V3"), 0.55f, 5, 0.26f, contributeGI: true, occluder: true);
         SpawnBakedBoxMesh("BHell_NorthReturn_Wall", tStreets,
-            new Vector3(13.90f, 1.65f, 21.30f), new Vector3(5.00f, 4.30f, 0.60f),
+            new Vector3(13.90f, 1.45f, 21.30f), new Vector3(5.00f, 3.90f, 0.60f),
             GetMat("M_BRANCH_Tile_RawConcrete_V3"), 0.65f, 4, 0.26f, contributeGI: true, occluder: true);
         SpawnBakedBoxMesh("BConcourse_SW_BackSkirt", tStreets,
-            new Vector3(10.30f, 1.90f, 16.20f), new Vector3(2.20f, 3.60f, 2.80f),
+            new Vector3(10.30f, 1.65f, 16.20f), new Vector3(2.20f, 3.50f, 2.80f),
             GetMat("M_BRANCH_Tile_RawConcrete_V3"), 0.45f, 5, 0.26f, contributeGI: true, occluder: true);
         // V8 (#301): BHell_CeilingSoffit_UnderDeck replaced cleanly by sculpted SM_2026_BConcourse_ThickDeck_V8 concrete soffit ribs!
         SpawnBakedBoxMesh("BHell_TransferGirder_Concrete", tStreets,
@@ -1183,25 +1189,28 @@ public static class BranchV3WorldAssembler
 
             if (id == "Bldg_West_ACloister_OuterWall")
             {
-                // W-4 + V8.2 (R2): RearConventMassing & 4 bays stop cleanly South of ACloister_CornerTurret (Z_min=23.7) & strictly under 8.85m Mossy Teja Roof!
+                // W-4 + V9 (#331/#332/#334 Defect #2): Push RearConventMassing strictly behind 2.20m RecessedRehasAlcoves (X=[-43.60,-40.30] -> ZERO blank wall behind iron rejas or wooden door!), exact 4.0m bay pitch (0 overlap!), + Cloister roof soffit slab sealing W-4 sky slit!
                 SpawnBakedBoxMesh("W4_ACloister_RearConventMassing", t1896,
-                    new Vector3(-40.5375f, 4.30f, 16.50f), new Vector3(4.30f, 8.60f, 14.40f),
+                    new Vector3(-41.95f, 4.30f, 16.50f), new Vector3(3.30f, 8.60f, 14.40f),
                     GetMat("M_BRANCH_Tile_Stucco1896_V3"), 0.45f, 0, 0.26f, contributeGI: true, occluder: true);
+                SpawnBakedBoxMesh("W4_ACloister_LoggiaSoffitBridge", t1896,
+                    new Vector3(-37.64f, 4.64f, 16.20f), new Vector3(0.76f, 0.36f, 14.40f),
+                    GetMat("M_BRANCH_Tile_Stucco1896_V3"), 0.40f, 0, 0.24f, contributeGI: true, occluder: false);
                 if (HasFbx("SM_1896_RecessedRehasAlcove_4m_V4"))
                 {
-                    float[] w4Zs = { 10.8f, 14.4f, 18.0f, 21.4f };
-                    for (int k = 0; k < w4Zs.Length; k++)
-                    {
-                        string fbx = (k % 2 == 0) ? "SM_1896_RecessedRehasAlcove_4m_V4" : PickModularBay4m(true, k, 41, false);
-                        GameObject bay = SpawnFbxExact(fbx, t1896, new Vector3(-38.00f, 0.36f, w4Zs[k]), -90f, s_LayerDefault, true, 0.65f, k % 4, 0.48f + (k % 2) * 0.06f, 0.26f);
-                        if (k == 1) ApplyMaterialVariantOverride(bay, "M_BRANCH_Tile_Stucco1896_V3", "M_BRANCH_Tile_StuccoSage_V4");
-                    }
+                    SpawnFbxExact("SM_1896_RecessedRehasAlcove_4m_V4", t1896, new Vector3(-38.00f, 0.36f, 11.40f), -90f, s_LayerDefault, true, 0.65f, 0, 0.48f, 0.26f);
+                    GameObject midBay = SpawnFbxExact(PickFbx("SM_1896_BahayNaBato_Std_4m_ImperfectB_V6", "SM_1896_BahayNaBato_Std_4m"),
+                        t1896, new Vector3(-38.00f, 0.36f, 15.40f), -90f, s_LayerDefault, true, 0.65f, 1, 0.54f, 0.26f);
+                    ApplyMaterialVariantOverride(midBay, "M_BRANCH_Tile_Stucco1896_V3", "M_BRANCH_Tile_StuccoSage_V4");
+                    SpawnFbxExact("SM_1896_RecessedRehasAlcove_4m_V4", t1896, new Vector3(-38.00f, 0.36f, 19.40f), -90f, s_LayerDefault, true, 0.65f, 2, 0.48f, 0.26f);
+                    SpawnFbxExact(PickFbx("SM_1896_BahayNaBato_Half_2m", "SM_1896_BahayNaBato_Std_4m"),
+                        t1896, new Vector3(-38.00f, 0.36f, 22.40f), -90f, s_LayerDefault, true, 0.65f, 3, 0.52f, 0.26f);
                 }
                 else
                 {
                     TileModularFacadeSpanZ(t1896, id + "_Upper1896", minZ + 0.4f, 23.4f, 0.36f, maxX + 0.04f, -90f, is1896: true, allowProtrudingColumns: true);
                 }
-                Spawn1896TejaRoofRun(tRoofs, id + "_Roof", -43.00f, -38.075f, 8.80f, 23.60f, 8.85f, preferMossy: true);
+                Spawn1896TejaRoofRun(tRoofs, id + "_Roof", -43.65f, -38.075f, 9.20f, 23.60f, 8.85f, preferMossy: true);
                 continue;
             }
 
@@ -1323,16 +1332,16 @@ public static class BranchV3WorldAssembler
                             SpawnFbxExact("SM_1896_CanalBalustrade_4m_V4", t1896, new Vector3(n2Xs[k], 0.0f, 37.50f), 0f, s_LayerDefault, true, 0.65f, k % 2, 0.50f, 0.22f);
                     }
 
-                    // N-3 (X=-11..+1) + V8.2 (R4): BackingBuilding strictly inside 8.48m Mossy Teja Roof (Z=[37.55..40.30], Y_top=8.30 < 8.48!)
+                    // N-3 (X=-11..+1) + V9 (#331/#332/#334 Defect #2): Push BackingBuilding North to Z=[39.78,41.30] behind all 3 RecessedRehasAlcoves (exposing real capiz/persiana colonial windows behind iron rejas!)
                     SpawnBakedBoxMesh("N3_QuayArcade_BackingBuilding", t1896,
-                        new Vector3(-5.00f, 4.15f, 38.925f), new Vector3(11.60f, 8.30f, 2.75f),
+                        new Vector3(-5.00f, 4.15f, 40.54f), new Vector3(11.60f, 8.30f, 1.52f),
                         GetMat("M_BRANCH_Tile_Stucco1896_V3"), 0.45f, 1, 0.26f, contributeGI: true, occluder: true);
                     if (HasFbx("SM_1896_RecessedRehasAlcove_4m_V4"))
                     {
                         SpawnFbxExact("SM_1896_RecessedRehasAlcove_4m_V4", t1896, new Vector3(-9.0f, 0.0f, 37.50f), 0f, s_LayerDefault, true, 0.65f, 0, 0.50f, 0.24f);
                         SpawnFbxExact("SM_1896_RecessedRehasAlcove_4m_V4", t1896, new Vector3(-5.0f, 0.0f, 37.50f), 0f, s_LayerDefault, true, 0.65f, 1, 0.52f, 0.22f);
                         SpawnFbxExact("SM_1896_RecessedRehasAlcove_4m_V4", t1896, new Vector3(-1.0f, 0.0f, 37.50f), 0f, s_LayerDefault, true, 0.65f, 2, 0.48f, 0.24f);
-                        Spawn1896TejaRoofRun(tRoofs, "N3_QuayArcade_Roof", -11.0f, 1.0f, 36.75f, 40.45f, 8.48f, preferMossy: true);
+                        Spawn1896TejaRoofRun(tRoofs, "N3_QuayArcade_Roof", -11.0f, 1.0f, 36.75f, 41.45f, 8.48f, preferMossy: true);
                     }
                     else
                     {
@@ -2057,11 +2066,11 @@ public static class BranchV3WorldAssembler
             if (gObj != null && (gz > 42f || gz < -20f)) ClearOccludeeStaticRecursive(gObj);
         }
 
-        // V6 (#234/#238) Unfinished Manila LRT-1 Extension Construction Termini (South & North Rebar Cages, Shoring Towers, Rebar Starter Pier, 2 Tower Cranes & Track Buffer!)
+        // V6/V9 (#234/#332 Defect #3): Offset LRT-1 UnfinishedTerminus -8mm Y & +-4cm Z clear of BoxGirder soffit (ZERO coplanar Z-fighting!)
         if (HasFbx("SM_2026_LRT1_UnfinishedTerminus_V6"))
         {
-            GameObject sTerm = SpawnFbxExact("SM_2026_LRT1_UnfinishedTerminus_V6", tLrt, new Vector3(23.80f, 6.65f, -30.00f), 180f, s_LayerDefault, false, 0f, 4, 0.50f, 0.24f);
-            GameObject nTerm = SpawnFbxExact("SM_2026_LRT1_UnfinishedTerminus_V6", tLrt, new Vector3(23.80f, 6.65f,  78.00f),   0f, s_LayerDefault, false, 0f, 4, 0.50f, 0.24f);
+            GameObject sTerm = SpawnFbxExact("SM_2026_LRT1_UnfinishedTerminus_V6", tLrt, new Vector3(23.80f, 6.642f, -30.04f), 180f, s_LayerDefault, false, 0f, 4, 0.50f, 0.24f);
+            GameObject nTerm = SpawnFbxExact("SM_2026_LRT1_UnfinishedTerminus_V6", tLrt, new Vector3(23.80f, 6.642f,  78.04f),   0f, s_LayerDefault, false, 0f, 4, 0.50f, 0.24f);
             ClearOccludeeStaticRecursive(sTerm);
             ClearOccludeeStaticRecursive(nTerm);
         }
@@ -2116,18 +2125,18 @@ public static class BranchV3WorldAssembler
         SpawnFbxExact(PickFbx("SM_2026_QuiapoUnderpass_TunnelBay_5p0m", "SM_2026_QuiapoUnderpass_TunnelBay"),
             tUnderpass, new Vector3(34.3f, -1.80f, 20.60f), 0f, s_LayerDefault, true, 1.15f, 5, 0.50f, 0.28f, allowSubwayTile: true);
 
-        // V6 exact millimeter alignment: center Y=-1.850f (topY = -1.800m, 0.0mm delta, extended -1.0m South to Z=9.60!)
+        // V9 (#331/#332 Defect #3): Raise AsphaltWalkway +15mm (topY=-1.785m) proud of TunnelBay/Stairwell sub-slabs & shift WestRetaining 2cm West (0 Underpass Z-fighting!)
         SpawnBakedBoxMesh("QuiapoUnderpass_AsphaltWalkway", tUnderpass,
-            new Vector3(34.3f, -1.850f, 15.20f), new Vector3(5.60f, 0.10f, 12.20f),
+            new Vector3(34.3f, -1.835f, 15.20f), new Vector3(5.60f, 0.10f, 12.20f),
             GetMat("M_BRANCH_Tile_Asphalt_V3"), 1.35f, 6, 0.24f, contributeGI: true, occluder: false);
 
         // Dedicated V3/V4 East Retaining Wall aligned 1:1 with East Underpass collider X=36.50m (zero walk-into-wall!)
         SpawnFbxExact("SM_2026_QuiapoUnderpass_RetainingWall_6p6m",
             tUnderpass, new Vector3(36.72f, -1.80f, 15.70f), 90f, s_LayerDefault, true, 1.10f, 5, 0.50f, 0.22f, allowSubwayTile: true);
 
-        // Sealed West Retaining Wall aligned 1:1 with West Underpass collider X=32.10m (closes Shot7 slit + zero walk-into-wall!)
+        // Sealed West Retaining Wall shifted 2cm West (X=31.84) clearing TunnelBay by 25mm (0 coplanar Z-fighting!)
         SpawnBakedBoxMesh("QuiapoUnderpass_WestSubwayRetaining_Mid", tUnderpass,
-            new Vector3(31.86f, -0.72f, 15.50f), new Vector3(0.48f, 2.26f, 12.20f),
+            new Vector3(31.84f, -0.72f, 15.50f), new Vector3(0.48f, 2.26f, 12.20f),
             GetMat("M_BRANCH_Tile_SubwayTile_V3"), 1.00f, 5, 0.24f, contributeGI: true, occluder: true);
 
         SpawnFbxExact("SM_2026_QuiapoUnderpass_PortalHood", tUnderpass, new Vector3(34.3f, 0.00f,  9.6f),   0f, s_LayerDefault, true, 1.0f, 4, 0.50f, 0.24f, allowSubwayTile: true);
@@ -2262,9 +2271,9 @@ public static class BranchV3WorldAssembler
         SpawnFbxExact("SM_Prop_KarinderyaCounter_3p0m_V3", tCovers, new Vector3(  7.80f, 0.00f, -6.45f),   0f, s_LayerDefault, true, 1.05f, 4, 0.50f, 0.20f, allowSubwayTile: true);
         SpawnFbxExact("SM_Prop_KarinderyaCounter_3p0m_V3", tCovers, new Vector3(  7.80f, 0.00f, -1.60f), 180f, s_LayerDefault, true, 1.05f, 4, 0.50f, 0.20f, allowSubwayTile: true);
 
-        // P-12 FIX: Shift Azotea StairShieldPier +0.40m East to X=-16.20 (100% seated inside X=-16.80 deck, zero 38cm air overhang!)
+        // P-12 + V9 (#332 §3A-4): Nudge Azotea StairShieldPier +0.38m North & +0.12m East to (-16.08, 3.80, 15.68) clearing Balustrade_6p2m_V8 South urn pier (0 overlap!)
         SpawnFbxExact(PickFbx("SM_1896_Azotea_StairShieldPier_2p48m", "SM_1896_Azotea_ShieldPier_V3"),
-            tCovers, new Vector3(-16.20f, 3.80f, 15.3f), 0f, s_LayerDefault, true, 1.0f, 1, 0.50f, 0.22f);
+            tCovers, new Vector3(-16.08f, 3.80f, 15.68f), 0f, s_LayerDefault, true, 1.0f, 1, 0.50f, 0.22f);
 
         // V8 (#298 Defect #9): Relocate ColonialCisternAnchor OUT of Baroque Fountain to (-28.40, 0.36, 8.78), yaw=180 flush against Pier_AChoke_WestJamb North wall!
         if (HasFbx("SM_Cover_A_ColonialCisternAnchor_2p45m_V5"))
@@ -2471,7 +2480,7 @@ public static class BranchV3WorldAssembler
             new Vector3(-34.2f, 3.15f, 18.6f),
             new Vector3(-15.7f, 4.10f,  2.4f),
             new Vector3(-13.6f, 4.25f, -5.1f), // V6: Raised cleanly under A Short Entresuelo vaulted narra ceiling!
-            new Vector3(-13.8f, 3.15f, 10.6f),
+            new Vector3(-13.8f, 2.78f, 17.9f), // V9 (#332 §2B-4): Relocated from open sky (Z=10.6) cleanly under A Hell 3.38m Narra joist soffit!
         };
         foreach (Vector3 fp in farols)
             SpawnFbxExact(farolFbx, tProps, fp, 0f, s_LayerSmallProps, false, 0f, 0, 0.5f, 0.05f);
@@ -2525,29 +2534,29 @@ public static class BranchV3WorldAssembler
 
     private static void PlaceManilaUrbanGritKitV3(Transform tProps)
     {
-        // V6.1/V6.2 (#252/#253): Pull BOTH BambooScaffolds clear of walls (0 merge!) with authentic slight Manila scaffold lean
-        ApplyOrganicTilt(SpawnFbxExact("SM_Prop_BambooScaffolding_4m_V3", tProps, new Vector3(29.85f, 0.36f, 21.80f), -90f, s_LayerDefault, true, 0.45f, 4, 0.5f, 0.25f), 0.7f, -0.5f);
+        // V6.1/V6.2/V9 (#252/#253/#336): Pull BOTH BambooScaffolds clear of walls (0 merge!) & BambooScaffold_01 clear of North Underpass exit throat!
+        ApplyOrganicTilt(SpawnFbxExact("SM_Prop_BambooScaffolding_4m_V3", tProps, new Vector3(29.95f, 0.36f, 20.95f), -90f, s_LayerDefault, true, 0.45f, 4, 0.5f, 0.25f), 0.7f, -0.5f);
         ApplyOrganicTilt(SpawnFbxExact("SM_Prop_BambooScaffolding_4m_V3", tProps, new Vector3(29.20f, 0.00f, -6.50f), -90f, s_LayerDefault, true, 0.45f, 4, 0.5f, 0.25f), -0.6f, 0.8f);
 
-        // V6.2: All rooftop tanks, drums, ballast & antennas seated solidly on real 8.6m+ roofs with subtle settled tilt
-        ApplyOrganicTilt(SpawnFbxExact("SM_Prop_RooftopWaterTank_Tripod_V3", tProps, new Vector3(15.10f, 8.62f, -10.80f),  22f, s_LayerDefault, true, 0.40f, 4, 0.5f, 0.22f),  0.9f, -0.7f);
-        ApplyOrganicTilt(SpawnFbxExact("SM_Prop_RooftopWaterTank_Tripod_V3", tProps, new Vector3(33.50f, 8.92f,   1.50f), -33f, s_LayerDefault, true, 0.40f, 4, 0.5f, 0.22f), -0.8f,  1.0f);
-        ApplyOrganicTilt(SpawnFbxExact("SM_Prop_RooftopWaterTank_Tripod_V3", tProps, new Vector3(12.20f, 8.75f,  24.20f),  73f, s_LayerDefault, true, 0.40f, 4, 0.5f, 0.22f),  0.7f,  0.8f);
+        // V9 (#332 §2B-3): Seat ALL 2026 rooftop tanks, drums, ballast & antennas flush at Y=8.41m on V8.2 lowered FlatTarRoofs (0 floating props!)
+        ApplyOrganicTilt(SpawnFbxExact("SM_Prop_RooftopWaterTank_Tripod_V3", tProps, new Vector3(15.10f, 8.41f, -10.80f),  22f, s_LayerDefault, true, 0.40f, 4, 0.5f, 0.22f),  0.9f, -0.7f);
+        ApplyOrganicTilt(SpawnFbxExact("SM_Prop_RooftopWaterTank_Tripod_V3", tProps, new Vector3(33.50f, 8.41f,   1.50f), -33f, s_LayerDefault, true, 0.40f, 4, 0.5f, 0.22f), -0.8f,  1.0f);
+        ApplyOrganicTilt(SpawnFbxExact("SM_Prop_RooftopWaterTank_Tripod_V3", tProps, new Vector3(12.20f, 8.41f,  24.20f),  73f, s_LayerDefault, true, 0.40f, 4, 0.5f, 0.22f),  0.7f,  0.8f);
 
-        ApplyOrganicTilt(SpawnFbxExact("SM_Prop_RooftopHDPE_Drums_V3", tProps, new Vector3( 8.40f, 8.62f,   3.80f),  17f, s_LayerSmallProps, true, 0.40f, 4, 0.5f, 0.20f),  0.8f, -0.9f);
+        ApplyOrganicTilt(SpawnFbxExact("SM_Prop_RooftopHDPE_Drums_V3", tProps, new Vector3( 8.40f, 8.41f,   3.80f),  17f, s_LayerSmallProps, true, 0.40f, 4, 0.5f, 0.20f),  0.8f, -0.9f);
         ApplyOrganicTilt(SpawnFbxExact("SM_Prop_RooftopHDPE_Drums_V3", tProps, new Vector3(28.50f, 0.00f,  -0.80f),  43f, s_LayerSmallProps, true, 0.55f, 4, 0.5f, 0.20f), -0.7f,  0.8f);
 
-        SpawnFbxExact("SM_Prop_TyphoonBallast_Kit_V3", tProps, new Vector3( 7.70f, 8.62f, -12.60f), 12f, s_LayerSmallProps, false, 0f, 4, 0.5f, 0.25f);
-        SpawnFbxExact("SM_Prop_TyphoonBallast_Kit_V3", tProps, new Vector3(33.00f, 8.62f, -33.50f), 55f, s_LayerSmallProps, false, 0f, 4, 0.5f, 0.25f);
-        SpawnFbxExact("SM_Prop_TyphoonBallast_Kit_V3", tProps, new Vector3(11.00f, 8.78f,  22.50f), 88f, s_LayerSmallProps, false, 0f, 4, 0.5f, 0.25f);
+        SpawnFbxExact("SM_Prop_TyphoonBallast_Kit_V3", tProps, new Vector3( 7.70f, 8.41f, -12.60f), 12f, s_LayerSmallProps, false, 0f, 4, 0.5f, 0.25f);
+        SpawnFbxExact("SM_Prop_TyphoonBallast_Kit_V3", tProps, new Vector3(33.00f, 8.41f, -33.50f), 55f, s_LayerSmallProps, false, 0f, 4, 0.5f, 0.25f);
+        SpawnFbxExact("SM_Prop_TyphoonBallast_Kit_V3", tProps, new Vector3(11.00f, 8.41f,  22.50f), 88f, s_LayerSmallProps, false, 0f, 4, 0.5f, 0.25f);
 
         // V6.1: Downspout #1 shifted +0.21m East to X=16.86 flush on widened Bldg_BShort_BLong_Divider_South (maxX=16.80)!
         SpawnFbxExact("SM_Prop_CrookedPVC_Downspout_V3", tProps, new Vector3(16.86f, 0.0f, -12.80f),  90f, s_LayerSmallProps, true, 0.45f, 4, 0.5f, 0.25f);
         SpawnFbxExact("SM_Prop_CrookedPVC_Downspout_V3", tProps, new Vector3(29.75f, 0.0f,  -2.40f), -90f, s_LayerSmallProps, true, 0.45f, 4, 0.5f, 0.25f);
         SpawnFbxExact("SM_Prop_CrookedPVC_Downspout_V3", tProps, new Vector3( 6.12f, 0.0f,   1.40f), -90f, s_LayerSmallProps, true, 0.45f, 4, 0.5f, 0.25f);
 
-        SpawnFbxExact("SM_Prop_RooftopAntenna_Dish_V3", tProps, new Vector3( 7.80f, 8.62f, -11.80f), -35f, s_LayerSmallProps, false, 0f, 4, 0.5f, 0.15f);
-        SpawnFbxExact("SM_Prop_RooftopAntenna_Dish_V3", tProps, new Vector3(31.50f, 8.92f,   1.20f), -50f, s_LayerSmallProps, false, 0f, 4, 0.5f, 0.15f);
+        SpawnFbxExact("SM_Prop_RooftopAntenna_Dish_V3", tProps, new Vector3( 7.80f, 8.41f, -11.80f), -35f, s_LayerSmallProps, false, 0f, 4, 0.5f, 0.15f);
+        SpawnFbxExact("SM_Prop_RooftopAntenna_Dish_V3", tProps, new Vector3(31.50f, 8.41f,   1.20f), -50f, s_LayerSmallProps, false, 0f, 4, 0.5f, 0.15f);
     }
 
     // -------------------------------------------------------------------------
@@ -2824,8 +2833,7 @@ public static class BranchV3WorldAssembler
             ("Decal_Rain_Escolta1",    new Vector3(-31.76f, 3.50f,  -7.5f),  90f, 1.6f, 2.2f, uvRain1),
             // V6.1 (P1-4): Removed square peeled-brick blob Decal_Peel_Escolta3 (-20.24, 1.35, -11.6) from Shot2 right stucco wall!
             ("Decal_Rain_Escolta2",    new Vector3(-20.24f, 3.60f, -11.5f), -90f, 1.6f, 2.2f, uvRain2),
-            ("Decal_Peel_Cloister",    new Vector3(-37.95f, 1.80f,  15.0f),  90f, 2.2f, 2.2f, uvPeelAdb),
-            ("Decal_Rain_Cloister",    new Vector3(-37.95f, 3.60f,  20.0f),  90f, 1.8f, 2.2f, uvRain1), // V6: uvRain3 repacked for V6 lane decals!
+            // V9 (#336): Removed Decal_Peel_Cloister (Z=15.0, sat across middle wooden door) & Decal_Rain_Cloister (Z=20.0, overlapped North Rehas stone arch)!
             ("Decal_Ghost_ImprentaN",  new Vector3(-10.20f, 3.20f,  11.24f),180f, 1.6f, 1.4f, uvGhostSign),
             // V8 (#298 Defect #1 & #10): PURGED Stencil_V6_AShort_Wall, Stencil_V6_BShort_Wall, Stencil_BawalUmihi_Pier & Stencil_LrtCode_BSitePier (ZERO LRT pier stickers/graffiti!)
             // 2026 CHB Peels & Olive Lumot AC Drip Streaks
@@ -2968,11 +2976,10 @@ public static class BranchV3WorldAssembler
     // -------------------------------------------------------------------------
     private static void PlaceV5DressingAndLightShafts(Transform t1896, Transform t2026, Transform tUnderpass, Transform tProps)
     {
-        // 1. Open Blind 1896 Colonial Arches with Warm Lit Parallax Shopfronts + Scalloped Canvas Awnings (V8.1: purged Escolta East (-20.22,-9.80) colliding arch & (-20.22,-13.20) foreground awning!)
+        // 1. Open Blind 1896 Colonial Arches with Warm Lit Parallax Shopfronts + Scalloped Canvas Awnings (V9 #332 §2B-5: purged backwards WestChicaneL arch insert!)
         if (HasFbx("SM_1896_ShopfrontArchInsert_Lit_V5"))
         {
             SpawnFbxExact("SM_1896_ShopfrontArchInsert_Lit_V5", t1896, new Vector3(-31.78f, 0.00f, -19.20f),  90f, s_LayerDefault, false, 0f, 1, 0.50f, 0.16f); // Escolta West Grand bay
-            SpawnFbxExact("SM_1896_ShopfrontArchInsert_Lit_V5", t1896, new Vector3( -5.80f, 0.00f,  -6.88f),   0f, s_LayerDefault, false, 0f, 1, 0.50f, 0.16f); // Shot1 center-back courtyard arch
         }
         if (HasFbx("SM_1896_ColonialAwning_Canvas_V5"))
         {
@@ -2989,17 +2996,17 @@ public static class BranchV3WorldAssembler
             if (kioskBack.TryGetComponent<MeshRenderer>(out var kbMr)) { kbMr.shadowCastingMode = ShadowCastingMode.Off; kbMr.receiveShadows = false; }
         }
 
-        // 2. Bare 2026 Rooftop Dressing (V6 #234: TankCradle moved to (34.5, 8.65, -31.5), ACRack onto solid V6 8.6m+ roofs!)
+        // 2. Bare 2026 Rooftop Dressing (V9 #332 §2B-3: ALL seated flush at Y=8.41m on lowered FlatTarRoofs -> 0 floating!)
         if (HasFbx("SM_2026_Rooftop_ACRack_Laundry_V5"))
         {
-            SpawnFbxExact("SM_2026_Rooftop_ACRack_Laundry_V5", t2026, new Vector3(31.50f, 8.62f, -29.00f),  15f, s_LayerDefault, false, 0f, 4, 0.50f, 0.22f);
-            SpawnFbxExact("SM_2026_Rooftop_ACRack_Laundry_V5", t2026, new Vector3(33.20f, 8.92f,  -0.60f), -90f, s_LayerDefault, false, 0f, 5, 0.50f, 0.22f);
-            SpawnFbxExact("SM_2026_Rooftop_ACRack_Laundry_V5", t2026, new Vector3( 9.00f, 8.62f,   6.20f), 180f, s_LayerDefault, false, 0f, 4, 0.50f, 0.22f);
+            SpawnFbxExact("SM_2026_Rooftop_ACRack_Laundry_V5", t2026, new Vector3(31.50f, 8.41f, -29.00f),  15f, s_LayerDefault, false, 0f, 4, 0.50f, 0.22f);
+            SpawnFbxExact("SM_2026_Rooftop_ACRack_Laundry_V5", t2026, new Vector3(33.20f, 8.41f,  -0.60f), -90f, s_LayerDefault, false, 0f, 5, 0.50f, 0.22f);
+            SpawnFbxExact("SM_2026_Rooftop_ACRack_Laundry_V5", t2026, new Vector3( 9.00f, 8.41f,   6.20f), 180f, s_LayerDefault, false, 0f, 4, 0.50f, 0.22f);
         }
         if (HasFbx("SM_2026_Rooftop_TankCradle_V5"))
         {
-            SpawnFbxExact("SM_2026_Rooftop_TankCradle_V5", t2026, new Vector3(34.50f, 8.65f, -31.50f),  25f, s_LayerDefault, false, 0f, 4, 0.50f, 0.22f);
-            SpawnFbxExact("SM_2026_Rooftop_TankCradle_V5", t2026, new Vector3(12.00f, 8.75f,  23.00f), -20f, s_LayerDefault, false, 0f, 5, 0.50f, 0.22f);
+            SpawnFbxExact("SM_2026_Rooftop_TankCradle_V5", t2026, new Vector3(34.50f, 8.41f, -31.50f),  25f, s_LayerDefault, false, 0f, 4, 0.50f, 0.22f);
+            SpawnFbxExact("SM_2026_Rooftop_TankCradle_V5", t2026, new Vector3(12.00f, 8.41f,  23.00f), -20f, s_LayerDefault, false, 0f, 5, 0.50f, 0.22f);
         }
 
         // 3. Quiapo Underpass Recessed Illuminated Display Niches (V6.1 P1-4: Seated flush into right tile wall X=36.56 & grounded on Y=-1.80 floor -> 0.000m floating gap in Shot7!)
