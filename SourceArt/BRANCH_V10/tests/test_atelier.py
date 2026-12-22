@@ -1,6 +1,8 @@
 """The painted surfaces, the leaves and the seam between the two years."""
 import json
+import math
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -74,6 +76,18 @@ class Atelier(unittest.TestCase):
         self.assertIn('"abyss"', cracks)
         setup = (ASSETS / "Scripts/Editor/BranchV10Corner.cs").read_text(encoding="utf-8")
         self.assertNotIn(" Rift(", setup)
+
+    def test_steps_have_no_buried_or_doubled_faces(self):
+        """A buried face bakes black and stains the riser; two faces in one place flicker."""
+        sys.path.insert(0, str(ROOT / "corner"))
+        import steps
+        for q in json.loads((ROOT / "branch_layout_spec_v3.json").read_text(encoding="utf-8-sig"))["stairs"]:
+            faces = steps.flight(q["from"], q["to"], q["y0"], q["y1"], q["width"])
+            seen = [(k, p, d) for k, p, d in faces if k != "side"]
+            lift = sum(max(c[2] for c in p) - min(c[2] for c in p) for _, p, d in seen if d[2] == 0)
+            self.assertAlmostEqual(lift, abs(q["y1"] - q["y0"]), 5, "each riser starts where the last tread ends")
+            run = sum(math.sqrt(max(0, math.dist(p[0][:2], p[2][:2]) ** 2 - q["width"] ** 2)) for _, p, d in seen if d[2] == 1)
+            self.assertAlmostEqual(run, math.dist(q["from"], q["to"]), 4, "treads cover the run once")
 
     def test_the_rift_stays_blue_beside_its_panels(self):
         looks = {k["name"]: k for k in json.loads((ROOT / "corner/looks.json").read_text(encoding="utf-8"))["looks"]}

@@ -20,6 +20,7 @@ GREY = {"ground": 0.30, "walk": 0.40, "track": 0.16, "water": 0.10, "stone": 0.5
         "capiz": 0.80, "tile": 0.34, "concrete": 0.50, "panel": 0.40, "dark": 0.08, "steel": 0.24, "canopy": 0.30,
         "cover": 0.62, "hero": 0.74, "leaf": 0.26, "far": 0.60, "sign": 0.74}
 parts = {}
+solid_steps = True  # whole blocks for collision; the finished art draws its own steps without buried faces
 
 
 # Mesh helpers ----------------------------------------------------------------
@@ -636,7 +637,7 @@ def platforms_and_stairs():
         f = Frame(tuple(a), tuple(b))
         w = s["width"] / 2
         side = "stone" if s["era"] == "1896" else "concrete"
-        for i in range(n):
+        for i in range(n if solid_steps else 0):
             u0, u1 = f.len * i / n, f.len * (i + 1) / n
             y = s["y0"] + rise * (i + (1 if rise > 0 else 0)) / n
             f.box("walk", u0, u1, min(s["y0"], s["y1"], 0) - 0.05, y, -w, w)

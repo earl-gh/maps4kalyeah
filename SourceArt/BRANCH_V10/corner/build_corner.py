@@ -19,6 +19,7 @@ import sculpt as C  # noqa: E402
 import signs as N  # noqa: E402
 import smart as Smart  # noqa: E402
 import look as L  # noqa: E402
+import steps  # noqa: E402
 import street as T  # noqa: E402
 import surroundings as S  # noqa: E402
 import lots as Y  # noqa: E402
@@ -954,7 +955,12 @@ def main():
     G.buildings()
     G.parts.pop("dark", None), G.parts.pop("hero", None)  # the greybox eatery sign, now a real one
     lintels = G.parts.pop("sign", ([], []))
+    G.solid_steps = False
     G.platforms_and_stairs()
+    for q in G.SPEC["stairs"]:
+        stone = "stone" if q["era"] == "1896" else "concrete"
+        for kind, face, _ in steps.flight(q["from"], q["to"], q["y0"], q["y1"], q["width"]):
+            G.put(stone if kind == "nose" else "walk", face, [(0, 1, 2, 3)])
     G.put("steel", *G.parts.pop("sign"))  # the beam under the footbridge is structure, not a sign
     G.put("steel", *lintels)
     G.put("sign", *road)
