@@ -106,7 +106,7 @@ namespace Branch.Editor
             Camera cam = Camera.main;
 
             // Cameras, standing in the open plaza.
-            var open = new Vector3(-31.5f, 0.05f, 21.5f);
+            var open = new Vector3(-29.6f, 0.05f, 12.6f);
             hero.TeleportTo(open, Quaternion.Euler(0f, 180f, 0f));
             yield return 0.8f;
             CheckTrue("hero stands on the ground", hero.IsGrounded);
@@ -196,6 +196,8 @@ namespace Branch.Editor
             hero.TeleportTo(from, Quaternion.Euler(0f, 180f, 0f));
             yield return 0.8f;
             float yaw = rig.Yaw, lag = 0f, wide = 0f;
+            hero.NotifyEliminationForSignatureReset(); // refills the dash
+            Vector3 start = hero.transform.position;
             CheckTrue(name + " starts", dash ? hero.TryUseSignatureAbility() : hero.TryStartSlide(Vector3.back));
             float end = Time.time + 0.5f;
             while (Time.time < end)
@@ -206,6 +208,7 @@ namespace Branch.Editor
                 lag = Mathf.Max(lag, pivot.magnitude);
                 wide = Mathf.Max(wide, cam.fieldOfView);
             }
+            Debug.Log($"[V10 CHECK] {name} moved {Vector3.Distance(start, hero.transform.position):F2} m from {start}");
             Check(name + " lets the hero pull ahead", lag, dash ? rig.dashLagMetres : rig.slideLagMetres, 0.05f);
             Check(name + " widens the view", wide, 56f + (dash ? rig.dashFovKick : rig.slideFovKick), 0.4f);
             Check(name + " never turns the aim", rig.Yaw, yaw, 0.001f);
@@ -263,7 +266,25 @@ namespace Branch.Editor
             File.WriteAllBytes($"{Out}/{id}.jpg", picture.EncodeToJPG(90));
             UnityEngine.Object.Destroy(picture);
             UnityEngine.Object.Destroy(target);
-            Debug.Log($"[V10 VIEW] {id}, triangles {UnityStats.triangles}, draw calls {UnityStats.drawCalls}");
+            Debug.Log($"[V10 VIEW] {id}, {Triangles(cam)} triangles in view");
+        }
+
+        /// <summary>Full-detail triangles of every renderer the camera can see. Mesh LOD and occlusion only lower this.</summary>
+        private static long Triangles(Camera cam)
+        {
+            Plane[] planes = GeometryUtility.CalculateFrustumPlanes(cam);
+            long sum = 0;
+            foreach (Renderer r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+            {
+                if (!r.enabled || !GeometryUtility.TestPlanesAABB(planes, r.bounds))
+                    continue;
+                Mesh mesh = r is SkinnedMeshRenderer skin ? skin.sharedMesh : r.TryGetComponent(out MeshFilter f) ? f.sharedMesh : null;
+                if (mesh == null)
+                    continue;
+                for (int i = 0; i < mesh.subMeshCount; i++)
+                    sum += mesh.GetIndexCount(i) / 3;
+            }
+            return sum;
         }
 
         /// <summary>Overlay HUDs are not in a camera picture, so they are hung in front of the camera for one frame.</summary>

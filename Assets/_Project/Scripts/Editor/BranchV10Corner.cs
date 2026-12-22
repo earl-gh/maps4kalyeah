@@ -39,6 +39,7 @@ namespace Branch.Editor
         [MenuItem("BRANCH/V10/Assemble corner test scene")]
         public static void Assemble()
         {
+            UseProbeGroups();
             Dictionary<string, Material> materials = MakeMaterials();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -49,6 +50,7 @@ namespace Branch.Editor
                 throw new InvalidOperationException("The approved collision mesh has no collider.");
             CheckPlace(art);
             Lighting();
+            Probes();
             Player();
 
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
@@ -101,6 +103,8 @@ namespace Branch.Editor
                     m.SetFloat("_EnvSpecIntensity", 0.5f);
                     m.SetFloat("_GrimeStrength", k.vary > 0f ? 1f : 0f); // vertex colour G is one tone per stone or the damp line
                     m.SetColor("_GrimeColor", new Color(0.66f, 0.62f, 0.58f));
+                    m.SetColor("_ShadowFloorColor", new Color(0.62f, 0.54f, 0.60f)); // the stock blue floor turns yellow lime wash teal
+                    m.SetFloat("_ShadowFloorStrength", 0.32f);
                 }
                 string path = $"{folder}/{m.name.Replace('@', '_')}.mat";
                 AssetDatabase.DeleteAsset(path);
@@ -127,8 +131,8 @@ namespace Branch.Editor
                 r.sharedMaterials = r.sharedMaterials.Select(m => Match(m, materials, r.name)).ToArray();
                 bool far = r.name == "GB_far";
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, far
-                    ? StaticEditorFlags.BatchingStatic
-                    : StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
+                    ? (StaticEditorFlags)0
+                    : StaticEditorFlags.ContributeGI | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
                 r.scaleInLightmap = lightmapScale;
                 r.receiveGI = ReceiveGI.Lightmaps;
                 r.shadowCastingMode = far ? ShadowCastingMode.Off : ShadowCastingMode.On;
@@ -175,15 +179,59 @@ namespace Branch.Editor
             AssetDatabase.CreateAsset(sky, Root + "/Materials/M_V10_Sky.mat");
             RenderSettings.skybox = sky;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.52f, 0.57f, 0.78f);
-            RenderSettings.ambientEquatorColor = new Color(0.62f, 0.54f, 0.56f);
-            RenderSettings.ambientGroundColor = new Color(0.40f, 0.36f, 0.38f);
+            // Bright enough that a narrow street, which sees little sky, still reads. Slightly violet above, warm below.
+            RenderSettings.ambientSkyColor = new Color(0.92f, 0.90f, 1.10f);
+            RenderSettings.ambientEquatorColor = new Color(1.02f, 0.88f, 0.84f);
+            RenderSettings.ambientGroundColor = new Color(0.80f, 0.66f, 0.58f);
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
             RenderSettings.customReflectionTexture = Need<Cubemap>(OldTextures + "T_Cubemap_ManilaSunset_HDR.exr");
 
             var volume = new GameObject("Volume").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = Need<VolumeProfile>("Assets/_Project/Settings/BRANCH_Volume_MedHigh.asset");
+        }
+
+        /// <summary>
+        /// The Medium and High tiers expect an Adaptive Probe Volume. This small scene has none, so anything
+        /// without a lightmap would read empty data. Classic probe groups give the hero real light instead.
+        /// </summary>
+        private static void UseProbeGroups()
+        {
+            foreach (string tier in new[] { "High", "Med" })
+            {
+                var asset = new SerializedObject(Need<RenderPipelineAsset>($"Assets/_Project/Settings/URP_Android_{tier}.asset"));
+                asset.FindProperty("m_LightProbeSystem").intValue = 0;
+                asset.ApplyModifiedPropertiesWithoutUndo();
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void Probes()
+        {
+            Physics.SyncTransforms();
+            var spots = new List<Vector3>();
+            for (float x = -36f; x <= -6f; x += 2.5f)
+                for (float z = -30f; z <= 26f; z += 2.5f)
+                    foreach (float y in new[] { 0.3f, 1.6f, 4.6f, 8f })
+                    {
+                        var at = new Vector3(x, y, z);
+                        if (!Physics.CheckSphere(at, 0.25f) && !InsideSolid(at))
+                            spots.Add(at);
+                    }
+            new GameObject("Light Probes").AddComponent<LightProbeGroup>().probePositions = spots.ToArray();
+            Debug.Log($"[V10] {spots.Count} light probes");
+        }
+
+        /// <summary>From inside a closed shape the nearest face above shows only its back.</summary>
+        private static bool InsideSolid(Vector3 at)
+        {
+            bool before = Physics.queriesHitBackfaces;
+            Physics.queriesHitBackfaces = false;
+            float front = Physics.Raycast(at, Vector3.up, out RaycastHit a, 60f) ? a.distance : 100f;
+            Physics.queriesHitBackfaces = true;
+            float any = Physics.Raycast(at, Vector3.up, out RaycastHit b, 60f) ? b.distance : 100f;
+            Physics.queriesHitBackfaces = before;
+            return any < front - 0.01f;
         }
 
         private static void Player()
@@ -265,6 +313,7 @@ namespace Branch.Editor
             rounds.liveRoundDuration = 600f;
             var hud = systems.AddComponent<BranchMobileHudOverlay>();
             hud.hudAtlasTexture = Need<Texture2D>("Assets/_Project/UI/Textures/T_UI_BRANCH_MobileHUD_Atlas.png");
+            hud.minimapTexture = Need<Texture2D>(Root + "/UI/T_V10_Radar.png");
             hud.hudFont = Need<Font>("Assets/_Project/UI/Fonts/Inter-SemiBold.ttf");
             systems.AddComponent<BranchSettingsPanel>().font = hud.hudFont;
         }
@@ -287,6 +336,8 @@ namespace Branch.Editor
                 indirectSampleCount = 160,
                 environmentSampleCount = 128,
                 maxBounces = 3,
+                albedoBoost = 1.4f,
+                indirectScale = 1.3f,
                 ao = true,
                 aoMaxDistance = 1.2f,
                 aoExponentIndirect = 1.4f,
@@ -298,6 +349,14 @@ namespace Branch.Editor
             if (!Lightmapping.Bake())
                 throw new InvalidOperationException("The light bake failed.");
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+            int dark = 0;
+            foreach (MeshRenderer m in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
+                if (GameObjectUtility.AreStaticEditorFlagsSet(m.gameObject, StaticEditorFlags.ContributeGI) && (m.lightmapIndex < 0 || m.lightmapIndex > 65000))
+                {
+                    dark++;
+                    Debug.Log("[V10] No lightmap on " + m.name);
+                }
+            Debug.Log($"[V10] {dark} static renderers without a lightmap");
             Debug.Log($"[V10] Baked {LightmapSettings.lightmaps.Length} lightmaps in {clock.Elapsed.TotalSeconds:F0} s");
         }
 
@@ -338,6 +397,7 @@ namespace Branch.Editor
         {
             PlayerSettings.productName = "BRANCH V10 corner";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.maps4kalyeah.branchv10corner");
+            UseProbeGroups();
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {

@@ -233,6 +233,10 @@ def main():
     d.rectangle([x + bar / 2, yb - 4 * S, x + bar, yb + 4 * S], fill=(70, 80, 98), outline=WHITE, width=S)
     for t, s in ((0, "0"), (0.5, "5"), (1, "10 m")):
         d.text((x + bar * t, yb - 20 * S), s, font=f, fill=WHITE, anchor="mm")
+    # HUD radar: same layout, no words, centred on the origin with 48 m each way as the HUD expects.
+    radar = HERE.parents[1] / "Assets/_Project/Maps/BRANCH_V10/UI/T_V10_Radar.png"
+    radar.parent.mkdir(parents=True, exist_ok=True)
+    draw_map(spec, 1024 / 96, (-48, 48, -48, 48), labels=False, detail=False).img.resize((512, 512), Image.LANCZOS).save(radar, optimize=True)
     out = HERE / "review" / "minimap.png"
     img.resize((W // S, H // S), Image.LANCZOS).save(out, optimize=True)
     print(out.name, img.size)
