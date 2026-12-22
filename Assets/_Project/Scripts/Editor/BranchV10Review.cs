@@ -1,0 +1,288 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Branch.Gameplay;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Branch.Editor
+{
+    /// <summary>
+    /// Plays the corner by itself: measures every camera, then photographs the key views through the phone shader.
+    /// Command line: -executeMethod Branch.Editor.BranchV10Review.Run (without -quit). Pictures land in Builds/Review.
+    /// </summary>
+    public static class BranchV10Review
+    {
+        private const string Running = "BranchV10Review.Running";
+        private const string Out = "Builds/Review";
+
+        private static readonly (string id, Vector3 at, Vector3 look)[] Views =
+        {
+            ("02_a_long", new Vector3(-28.9f, 0f, -14.2f), new Vector3(-29.2f, 1.8f, -2.6f)),
+            ("03_a_site", new Vector3(-29.8f, 0f, 6.4f), new Vector3(-26.0f, 2.9f, 18.0f)),
+            ("04_imprenta", new Vector3(-14.1f, 0f, -6.8f), new Vector3(-14.3f, 2.3f, 2.0f)),
+            ("06_azotea", new Vector3(-15.75f, 3.8f, 15.4f), new Vector3(-26.3f, 0.9f, 15.4f))
+        };
+
+        private static readonly (string id, Vector3 eye, Vector3 look, float fov)[] Closeups =
+        {
+            ("21_fountain", new Vector3(-23.6f, 1.5f, 11.6f), new Vector3(-26.2f, 1.75f, 16.6f), 44f),
+            ("22_sign", new Vector3(-13.6f, 1.5f, -4.6f), new Vector3(-13.6f, 3.2f, 0.6f), 56f),
+            ("23_street", new Vector3(-14.6f, 1.6f, -14.5f), new Vector3(-14.4f, 2.6f, 0f), 56f),
+            ("24_hell", new Vector3(-23.4f, 1.5f, 17.4f), new Vector3(-16.5f, 2.4f, 17.6f), 62f)
+        };
+
+        private static IEnumerator<float> s_Script;
+        private static double s_WakeAt;
+        private static int s_Bad;
+
+        public static void Run()
+        {
+            EditorSceneManager.OpenScene(BranchV10Corner.ScenePath);
+            SessionState.SetBool(Running, true);
+            EditorApplication.EnterPlaymode();
+        }
+
+        [InitializeOnLoadMethod]
+        private static void Resume()
+        {
+            if (!SessionState.GetBool(Running, false))
+                return;
+            EditorApplication.playModeStateChanged += change =>
+            {
+                if (change != PlayModeStateChange.EnteredPlayMode)
+                    return;
+                Directory.CreateDirectory(Out);
+                s_Script = Steps();
+                EditorApplication.update += Tick;
+            };
+        }
+
+        private static void Tick()
+        {
+            if (Time.timeAsDouble < s_WakeAt)
+                return;
+            try
+            {
+                if (s_Script.MoveNext())
+                {
+                    s_WakeAt = Time.timeAsDouble + s_Script.Current;
+                    return;
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                s_Bad++;
+            }
+            EditorApplication.update -= Tick;
+            SessionState.SetBool(Running, false);
+            Debug.Log($"[V10 CHECK] finished, {s_Bad} failed");
+            EditorApplication.Exit(s_Bad == 0 ? 0 : 1);
+        }
+
+        private static void Check(string what, float got, float want, float slack)
+        {
+            bool ok = Mathf.Abs(got - want) <= slack;
+            if (!ok)
+                s_Bad++;
+            Debug.Log($"[V10 CHECK] {(ok ? "ok  " : "FAIL")} {what}: {got:F3}, wanted {want:F3} within {slack:F3}");
+        }
+
+        private static void CheckTrue(string what, bool ok) => Check(what, ok ? 1f : 0f, 1f, 0f);
+
+        private static IEnumerator<float> Steps()
+        {
+            Time.captureFramerate = 60; // game time steps like a 60 FPS phone, however slow this machine is
+            QualitySettings.SetQualityLevel(1, true); // Android_Med, the phone tier the plan is judged on
+            var hero = UnityEngine.Object.FindAnyObjectByType<DeadlockHeroController>();
+            var rig = UnityEngine.Object.FindAnyObjectByType<DeadlockCameraRig>();
+            var rounds = UnityEngine.Object.FindAnyObjectByType<BranchRoundManager>();
+            BranchPlayerSettings.RightShoulder = true;
+            BranchPlayerSettings.ReducedCameraMotion = false;
+            yield return 0.6f;
+            Camera cam = Camera.main;
+
+            // Cameras, standing in the open plaza.
+            var open = new Vector3(-31.5f, 0.05f, 21.5f);
+            hero.TeleportTo(open, Quaternion.Euler(0f, 180f, 0f));
+            yield return 0.8f;
+            CheckTrue("hero stands on the ground", hero.IsGrounded);
+            Check("hip boom", rig.thirdPersonFollow.CameraDistance, 2.40f, 0.02f);
+            Check("hip view angle", cam.fieldOfView, 56f, 0.2f);
+            rig.SetShoulderAim(true);
+            yield return 0.5f;
+            Check("shoulder aim boom", rig.thirdPersonFollow.CameraDistance, 1.90f, 0.02f);
+            Check("shoulder aim view angle", cam.fieldOfView, 48f, 0.2f);
+            CheckTrue("shoulder aim is not ADS", rig.IsShoulderAim && !rig.IsAds);
+            rig.SetAds(true);
+            yield return 0.5f;
+            Check("ADS boom", rig.thirdPersonFollow.CameraDistance, 1.50f, 0.02f);
+            Check("ADS view angle", cam.fieldOfView, 40f, 0.2f);
+            rig.SetAds(false);
+            rig.SetShoulderAim(false);
+            yield return 0.5f;
+
+            // Shoulder side is saved at once but waits for the next round.
+            rounds.SkipBuyPhaseNow();
+            BranchPlayerSettings.RightShoulder = false;
+            yield return 0.4f;
+            CheckTrue("shoulder waits during a live round", rig.IsRightShoulder);
+            rounds.StartRound(2, false);
+            yield return 0.5f;
+            CheckTrue("shoulder changes next round", !rig.IsRightShoulder);
+            Check("camera is on the left", rig.CameraSide, 0f, 0.01f);
+            BranchPlayerSettings.RightShoulder = true;
+            yield return 0.5f;
+            Check("buy phase change is immediate", rig.CameraSide, 1f, 0.01f);
+            rounds.SkipBuyPhaseNow();
+
+            foreach (int fps in new[] { 60, 30 })
+            {
+                Time.captureFramerate = fps;
+                foreach (float step in Speed(hero, rig, cam, open, true, fps)) yield return step;
+                foreach (float step in Speed(hero, rig, cam, open, false, fps)) yield return step;
+            }
+            Time.captureFramerate = 60;
+            foreach (float step in Walls(hero, rig, cam)) yield return step;
+
+            // Key views through the real rig, in each aiming state.
+            foreach (var v in Views)
+            {
+                hero.TeleportTo(v.at + Vector3.up * 0.05f, Quaternion.identity);
+                Vector3 to = v.look - (v.at + Vector3.up * 1.18f);
+                rig.SetYawPitch(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg);
+                yield return 1.2f;
+                Shoot(cam, v.id);
+                if (v.id != "04_imprenta" && v.id != "03_a_site")
+                    continue;
+                rig.SetShoulderAim(true);
+                yield return 0.5f;
+                Shoot(cam, v.id + "_shoulder");
+                rig.SetAds(true);
+                yield return 0.5f;
+                Shoot(cam, v.id + "_ads");
+                ShootWithHud(cam, v.id + "_ads_hud");
+                rig.SetAds(false);
+                rig.SetShoulderAim(false);
+                yield return 0.5f;
+                ShootWithHud(cam, v.id + "_hud");
+            }
+
+            var panel = UnityEngine.Object.FindAnyObjectByType<BranchSettingsPanel>();
+            panel.Show(true);
+            yield return 0.2f;
+            ShootWithHud(cam, "30_settings");
+            panel.Show(false);
+
+            var brain = cam.GetComponent<Unity.Cinemachine.CinemachineBrain>();
+            brain.enabled = false;
+            hero.visualRoot.gameObject.SetActive(false);
+            foreach (var c in Closeups)
+            {
+                cam.transform.position = c.eye;
+                cam.transform.LookAt(c.look);
+                cam.fieldOfView = c.fov;
+                yield return 0.1f;
+                Shoot(cam, c.id);
+            }
+        }
+
+        private static IEnumerable<float> Speed(DeadlockHeroController hero, DeadlockCameraRig rig, Camera cam, Vector3 from, bool dash, int fps)
+        {
+            string name = (dash ? "dash" : "slide") + " at " + fps + " FPS";
+            hero.TeleportTo(from, Quaternion.Euler(0f, 180f, 0f));
+            yield return 0.8f;
+            float yaw = rig.Yaw, lag = 0f, wide = 0f;
+            CheckTrue(name + " starts", dash ? hero.TryUseSignatureAbility() : hero.TryStartSlide(Vector3.back));
+            float end = Time.time + 0.5f;
+            while (Time.time < end)
+            {
+                yield return 0f;
+                Vector3 pivot = rig.cameraPivot.position - hero.transform.position;
+                pivot.y = 0f;
+                lag = Mathf.Max(lag, pivot.magnitude);
+                wide = Mathf.Max(wide, cam.fieldOfView);
+            }
+            Check(name + " lets the hero pull ahead", lag, dash ? rig.dashLagMetres : rig.slideLagMetres, 0.05f);
+            Check(name + " widens the view", wide, 56f + (dash ? rig.dashFovKick : rig.slideFovKick), 0.4f);
+            Check(name + " never turns the aim", rig.Yaw, yaw, 0.001f);
+            yield return 1.2f;
+            Check(name + " camera catches up", rig.SpeedKick, 0f, 0.001f);
+        }
+
+        /// <summary>Turns the hero in tight places, from both shoulders: the camera must never sit in or behind a wall.</summary>
+        private static IEnumerable<float> Walls(DeadlockHeroController hero, DeadlockCameraRig rig, Camera cam)
+        {
+            int mask = DeadlockCameraRig.BuildCameraCollisionMask();
+            foreach (bool right in new[] { true, false })
+            {
+                rig.SetShoulder(right, bypassCooldown: true);
+                int bad = 0, seen = 0;
+                foreach (var v in Views)
+                {
+                    hero.TeleportTo(v.at + Vector3.up * 0.05f, Quaternion.identity);
+                    for (int yaw = 0; yaw < 360; yaw += 45)
+                    {
+                        rig.SetYawPitch(yaw, 4f);
+                        yield return 0.5f;
+                        seen++;
+                        Vector3 eye = cam.transform.position;
+                        if (Physics.CheckSphere(eye, 0.06f, mask, QueryTriggerInteraction.Ignore) ||
+                            Physics.Linecast(hero.transform.position + Vector3.up * 1.0f, eye, mask, QueryTriggerInteraction.Ignore))
+                        {
+                            bad++;
+                            Debug.Log($"[V10 CHECK] camera in a wall: {v.id}, yaw {yaw}, eye {eye}");
+                        }
+                    }
+                }
+                Check($"cameras in walls from the {(right ? "right" : "left")} shoulder, of {seen}", bad, 0f, 0f);
+            }
+            rig.SetShoulder(true, bypassCooldown: true);
+            yield return 0.5f;
+        }
+
+        private static void Shoot(Camera cam, string id)
+        {
+            var target = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            RenderTexture before = cam.targetTexture;
+            cam.targetTexture = target;
+            var request = new RenderPipeline.StandardRequest { destination = target };
+            if (RenderPipeline.SupportsRenderRequest(cam, request))
+                RenderPipeline.SubmitRenderRequest(cam, request);
+            else
+                cam.Render();
+            RenderTexture.active = target;
+            var picture = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+            picture.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+            picture.Apply();
+            RenderTexture.active = null;
+            cam.targetTexture = before;
+            File.WriteAllBytes($"{Out}/{id}.jpg", picture.EncodeToJPG(90));
+            UnityEngine.Object.Destroy(picture);
+            UnityEngine.Object.Destroy(target);
+            Debug.Log($"[V10 VIEW] {id}, triangles {UnityStats.triangles}, batches {UnityStats.batches}");
+        }
+
+        /// <summary>Overlay HUDs are not in a camera picture, so they are hung in front of the camera for one frame.</summary>
+        private static void ShootWithHud(Camera cam, string id)
+        {
+            var moved = new List<Canvas>();
+            foreach (Canvas c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude))
+            {
+                if (!c.isRootCanvas || c.renderMode != RenderMode.ScreenSpaceOverlay)
+                    continue;
+                c.renderMode = RenderMode.ScreenSpaceCamera;
+                c.worldCamera = cam;
+                c.planeDistance = 0.2f;
+                moved.Add(c);
+            }
+            Canvas.ForceUpdateCanvases();
+            Shoot(cam, id);
+            foreach (Canvas c in moved)
+                c.renderMode = RenderMode.ScreenSpaceOverlay;
+        }
+    }
+}

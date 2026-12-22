@@ -18,7 +18,9 @@ namespace Branch.Gameplay
     /// - Pivot y_p = 1.02m + s_y 0.16m (Crouch 0.72m + 0.14m); lateral s_x = +-0.48m Hip / +-0.46m ADS.
     /// - Pitch-Adaptive Boom: L = lerp(2.40, 1.50, ads); downward +12..+48 deg -> 1.22m,
     ///   upward -15..-48 deg -> 1.40m; clamp [-48, +56] deg so standing y_cam <= 2.13m ALWAYS.
-    /// - Zero yaw/pitch SmoothDamp input lag; Manual Shoulder-Swap (Q / ToggleShoulder, 0.18s ease, 0.35s CD).
+    /// - V10 shoulder aim: 1.90m / 48 deg on held right mouse, left trigger or the AIM button. V or the scope button is ADS.
+    /// - V10 speed feel: on dash or slide the hero pulls ahead and the camera catches up. Aim never lags.
+    /// - Zero yaw/pitch SmoothDamp input lag. The shoulder side comes from BranchPlayerSettings, never from a key or HUD button.
     /// - Tight-wall Hero RSUV b3..7 Bayer 4x4 fade (1.15m -> 0.55m, full clip < 0.45m) via RendererUserValueAuthoring.
     /// </summary>
     [DisallowMultipleComponent]
@@ -49,7 +51,19 @@ namespace Branch.Gameplay
         public float adsEaseDuration = 0.14f;
         public float adsSensitivityMultiplier = 0.685f;
 
-        [Header("Manual Shoulder-Swap (Q / Mobile Swap)")]
+        [Header("V10 Shoulder Aim")]
+        public float shoulderAimBoomDistance = 1.90f;
+        public float shoulderAimFieldOfView = 48.0f;
+
+        [Header("V10 Dash and Slide Speed Feel")]
+        public float dashLagMetres = 0.60f;
+        public float dashFovKick = 5.0f;
+        public float slideLagMetres = 0.30f;
+        public float slideFovKick = 3.0f;
+        public float kickAttackSeconds = 0.08f;
+        public float kickReleaseSeconds = 0.22f;
+
+        [Header("Shoulder Side Ease (set in Settings)")]
         public float shoulderSwapDuration = 0.18f;
         public float shoulderSwapCooldown = 0.35f;
         public float shoulderSwapAudioRadius = 6.0f;
@@ -90,6 +104,21 @@ namespace Branch.Gameplay
         private bool m_ExternalAdsHeld;
         private float m_AdsBlend;
 
+        // Shoulder aim state
+        private bool m_IsShoulderAim;
+        private bool m_ExternalShoulderAimHeld;
+        private bool m_KeyboardAdsToggled;
+        private float m_ShoulderAimBlend;
+
+        // Dash and slide feel: kick runs 0..1, the rest is what it is worth right now
+        private DeadlockHeroController m_Hero;
+        private BranchRoundManager m_BoundRoundManager;
+        private float m_Kick;
+        private float m_KickLag;
+        private float m_KickFov;
+        private Vector3 m_KickDirection;
+        private Vector3 m_LastHeroPosition;
+
         // Shoulder swap state (1.0 = Right, 0.0 = Left)
         private bool m_TargetRightShoulder = true;
         private float m_CameraSide = 1.0f;
@@ -109,6 +138,10 @@ namespace Branch.Gameplay
         public float Pitch => m_Pitch;
         public bool IsAds => m_IsAds;
         public float AdsBlend => m_AdsBlend;
+        public bool IsShoulderAim => m_IsShoulderAim && !m_IsAds;
+        public bool IsAiming => m_IsAds || m_IsShoulderAim;
+        public float ShoulderAimBlend => m_ShoulderAimBlend;
+        public float SpeedKick => m_Kick;
         public float CameraSide => m_CameraSide;
         public bool IsRightShoulder => m_TargetRightShoulder;
         public float ShoulderSign => Mathf.Lerp(-1.0f, 1.0f, m_CameraSide);
@@ -168,10 +201,10 @@ namespace Branch.Gameplay
             m_CurrentShoulderY = shoulderYStanding;
             m_Yaw = transform.eulerAngles.y;
             m_Pitch = 4.0f;
-            m_CameraSide = 1.0f;
-            m_SwapStartSide = 1.0f;
+            m_TargetRightShoulder = BranchPlayerSettings.RightShoulder;
+            m_CameraSide = m_SwapStartSide = m_TargetRightShoulder ? 1.0f : 0.0f;
             m_SwapElapsed = shoulderSwapDuration;
-            m_TargetRightShoulder = true;
+            m_Hero = GetComponent<DeadlockHeroController>();
 
             if (heroRsuvAuthoring == null)
                 heroRsuvAuthoring = GetComponentInChildren<RendererUserValueAuthoring>();
@@ -182,6 +215,7 @@ namespace Branch.Gameplay
         private void OnEnable()
         {
             BindInput();
+            BranchPlayerSettings.Changed += HandleSettingsChanged;
             if (lockCursorOnPlay && Application.isPlaying)
             {
                 Cursor.lockState = CursorLockMode.Locked;
@@ -191,6 +225,10 @@ namespace Branch.Gameplay
 
         private void OnDisable()
         {
+            BranchPlayerSettings.Changed -= HandleSettingsChanged;
+            if (m_BoundRoundManager != null)
+                m_BoundRoundManager.OnPhaseChanged -= HandlePhaseChanged;
+            m_BoundRoundManager = null;
             if (lockCursorOnPlay && Application.isPlaying)
             {
                 Cursor.lockState = CursorLockMode.None;
@@ -208,8 +246,10 @@ namespace Branch.Gameplay
 
             ReadKeyboardShoulderAndAds();
             ReadLookInput(dt);
+            BindRoundManager();
             UpdateAds(dt);
             UpdateShoulderSwap(dt);
+            UpdateSpeedKick(dt);
 
             if (smartWallCornerAssist && !m_IsAds && !m_IsFiring && m_SwapCooldownTimer <= 0f)
                 EvaluateSmartWallCornerAssist();
@@ -221,6 +261,7 @@ namespace Branch.Gameplay
             m_CurrentShoulderY = Mathf.Lerp(m_CurrentShoulderY, targetShoulderY, dampT);
 
             cameraPivot.localPosition = new Vector3(0f, m_CurrentPivotHeight, 0f);
+            ApplySpeedLag();
             cameraPivot.rotation = Quaternion.Euler(m_Pitch, m_Yaw, 0f);
 
             ApplyRigDynamicMetrics();
@@ -247,9 +288,68 @@ namespace Branch.Gameplay
             m_ExternalAdsHeld = !m_ExternalAdsHeld;
         }
 
-        public bool ToggleShoulder()
+        public void SetShoulderAim(bool active)
         {
-            return SetShoulder(!m_TargetRightShoulder);
+            m_ExternalShoulderAimHeld = active;
+        }
+
+        private void HandleSettingsChanged()
+        {
+            // During a live round the choice is saved and waits, so nobody can use it as a peek button.
+            BranchRoundManager rounds = BranchRoundManager.Instance;
+            if (rounds == null || rounds.CurrentPhase == BranchRoundPhase.BuyPhase)
+                SetShoulder(BranchPlayerSettings.RightShoulder, bypassCooldown: true);
+        }
+
+        private void HandlePhaseChanged(BranchRoundPhase phase, float seconds)
+        {
+            if (phase == BranchRoundPhase.BuyPhase)
+                SetShoulder(BranchPlayerSettings.RightShoulder, bypassCooldown: true);
+        }
+
+        private void BindRoundManager()
+        {
+            BranchRoundManager rounds = BranchRoundManager.Instance;
+            if (rounds == m_BoundRoundManager)
+                return;
+            if (m_BoundRoundManager != null)
+                m_BoundRoundManager.OnPhaseChanged -= HandlePhaseChanged;
+            m_BoundRoundManager = rounds;
+            if (rounds != null)
+                rounds.OnPhaseChanged += HandlePhaseChanged;
+        }
+
+        private void UpdateSpeedKick(float dt)
+        {
+            bool dashing = m_Hero != null && m_Hero.IsSignatureDashing;
+            bool sliding = m_Hero != null && m_Hero.IsSliding;
+            bool wanted = (dashing || sliding) && !IsAiming && !BranchPlayerSettings.ReducedCameraMotion;
+            if (wanted)
+            {
+                Vector3 step = transform.position - m_LastHeroPosition;
+                step.y = 0f;
+                if (step.sqrMagnitude > 1e-6f)
+                    m_KickDirection = step.normalized;
+                m_KickLag = dashing ? dashLagMetres : slideLagMetres;
+                m_KickFov = dashing ? dashFovKick : slideFovKick;
+            }
+            m_LastHeroPosition = transform.position;
+            m_Kick = BranchCameraFraming.StepKick(m_Kick, wanted ? 1f : 0f, dt, kickAttackSeconds, kickReleaseSeconds);
+        }
+
+        /// <summary>
+        /// Holds the pivot back along the hero's path, never through a wall. Rotation is untouched, so aim cannot lag.
+        /// </summary>
+        private void ApplySpeedLag()
+        {
+            float lag = m_KickLag * BranchCameraFraming.Ease(m_Kick);
+            if (lag < 0.001f)
+                return;
+            Vector3 from = cameraPivot.position;
+            Vector3 back = -m_KickDirection;
+            if (Physics.SphereCast(from, 0.12f, back, out RaycastHit hit, lag, BuildCameraCollisionMask(), QueryTriggerInteraction.Ignore))
+                lag = Mathf.Max(0f, hit.distance - 0.02f);
+            cameraPivot.position = from + back * lag;
         }
 
         public bool SetShoulder(bool rightShoulder, bool bypassCooldown = false)
@@ -312,9 +412,9 @@ namespace Branch.Gameplay
         /// <summary>
         /// Analytical pitch-adaptive boom length for any pitch angle & ADS blend (used at runtime and in Gate-1 verification).
         /// </summary>
-        public float ComputePitchAdaptiveBoom(float pitchDeg, float adsBlend)
+        public float ComputePitchAdaptiveBoom(float pitchDeg, float adsBlend, float aimBlend = 0f)
         {
-            float baseL = Mathf.Lerp(hipBoomDistance, adsBoomDistance, Mathf.Clamp01(adsBlend));
+            float baseL = BranchCameraFraming.Blend(hipBoomDistance, shoulderAimBoomDistance, adsBoomDistance, aimBlend, adsBlend);
 
             // Downward look (+12..+48 deg): pull boom inward to <= 1.22m so standing y_cam <= 2.13m ALWAYS.
             if (pitchDeg > 12.0f)
@@ -442,7 +542,8 @@ namespace Branch.Gameplay
             if (cinemachineCamera != null)
             {
                 var lens = cinemachineCamera.Lens;
-                lens.FieldOfView = Mathf.Lerp(hipFieldOfView, adsFieldOfView, m_AdsBlend);
+                lens.FieldOfView = BranchCameraFraming.Blend(hipFieldOfView, shoulderAimFieldOfView, adsFieldOfView, m_ShoulderAimBlend, m_AdsBlend)
+                    + m_KickFov * BranchCameraFraming.Ease(m_Kick);
                 cinemachineCamera.Lens = lens;
             }
 
@@ -452,26 +553,28 @@ namespace Branch.Gameplay
                 thirdPersonFollow.ShoulderOffset = new Vector3(sx, 0.0f, 0f);
                 thirdPersonFollow.VerticalArmLength = m_CurrentShoulderY;
                 thirdPersonFollow.CameraSide = m_CameraSide;
-                thirdPersonFollow.CameraDistance = ComputePitchAdaptiveBoom(m_Pitch, m_AdsBlend);
+                thirdPersonFollow.CameraDistance = ComputePitchAdaptiveBoom(m_Pitch, m_AdsBlend, m_ShoulderAimBlend);
                 thirdPersonFollow.Damping = followDamping;
             }
         }
 
         private void UpdateAds(float dt)
         {
-            bool pcAds = false;
+            bool aimHeld = m_ExternalShoulderAimHeld;
             Mouse mouse = Mouse.current;
             if (mouse != null && mouse.rightButton.isPressed)
-                pcAds = true;
+                aimHeld = true;
 
             Gamepad pad = Gamepad.current;
             if (pad != null && pad.leftTrigger.ReadValue() > 0.35f)
-                pcAds = true;
+                aimHeld = true;
 
-            m_IsAds = m_ExternalAdsHeld || pcAds;
+            m_IsShoulderAim = aimHeld;
+            m_IsAds = m_ExternalAdsHeld || m_KeyboardAdsToggled;
             float target = m_IsAds ? 1f : 0f;
             float rate = adsEaseDuration > 0.001f ? (1f / adsEaseDuration) : 100f;
             m_AdsBlend = Mathf.MoveTowards(m_AdsBlend, target, rate * dt);
+            m_ShoulderAimBlend = Mathf.MoveTowards(m_ShoulderAimBlend, aimHeld ? 1f : 0f, rate * dt);
         }
 
         private void UpdateShoulderSwap(float dt)
@@ -517,7 +620,7 @@ namespace Branch.Gameplay
         private void UpdateHeroTightWallFade()
         {
             Camera cam = GetMainCamera();
-            Vector3 camPos = cam != null ? cam.transform.position : cameraPivot.position - ActiveCameraForward * ComputePitchAdaptiveBoom(m_Pitch, m_AdsBlend);
+            Vector3 camPos = cam != null ? cam.transform.position : cameraPivot.position - ActiveCameraForward * ComputePitchAdaptiveBoom(m_Pitch, m_AdsBlend, m_ShoulderAimBlend);
             m_ActualCameraDistance = Vector3.Distance(camPos, cameraPivot.position);
 
             float fadeAlpha;
@@ -555,9 +658,8 @@ namespace Branch.Gameplay
             Keyboard kb = Keyboard.current;
             if (kb != null)
             {
-                // V6 (#236/#241): Rebind PC shoulder swap from Q -> V so Q fires Skill 1 cleanly!
                 if (kb.vKey.wasPressedThisFrame)
-                    ToggleShoulder();
+                    m_KeyboardAdsToggled = !m_KeyboardAdsToggled;
 
                 if (kb.escapeKey.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked)
                 {
@@ -650,7 +752,8 @@ namespace Branch.Gameplay
 
         private float GetCurrentSensitivityMultiplier()
         {
-            return Mathf.Lerp(1.0f, adsSensitivityMultiplier, m_AdsBlend);
+            float shoulder = BranchCameraFraming.Sensitivity(hipFieldOfView, shoulderAimFieldOfView);
+            return BranchCameraFraming.Blend(1.0f, shoulder, adsSensitivityMultiplier, m_ShoulderAimBlend, m_AdsBlend);
         }
 
         private void EnsurePivot()

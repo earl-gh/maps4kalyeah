@@ -126,7 +126,7 @@ namespace Branch.Gameplay
             get
             {
                 float moveMult = heroController != null ? heroController.CurrentSpreadMultiplier : 1f;
-                float adsMult = cameraRig != null && cameraRig.IsAds ? 0.72f : 1f;
+                float adsMult = cameraRig == null ? 1f : cameraRig.IsAds ? 0.72f : cameraRig.IsShoulderAim ? 0.86f : 1f;
                 float drawTighten = Mathf.Lerp(1.0f, 0.84f, m_SlingshotDraw01);
                 return (baseCrosshairSpreadPx * moveMult + m_RecoilBloomPx) * adsMult * drawTighten;
             }
@@ -206,7 +206,7 @@ namespace Branch.Gameplay
             }
 
             // Smooth rubber-band pouch draw animation while pulling trigger or aiming down focus (locked to 0 during Buy Phase / Splitter!)
-            float targetDraw = !canLaunchPebble ? 0.0f : (wantsFire ? 1.0f : (cameraRig != null && cameraRig.IsAds ? 0.45f : 0.0f));
+            float targetDraw = !canLaunchPebble ? 0.0f : (wantsFire ? 1.0f : (cameraRig != null && cameraRig.IsAiming ? 0.45f : 0.0f));
             m_SlingshotDraw01 = Mathf.MoveTowards(m_SlingshotDraw01, targetDraw, slingshotDrawSpeed * dt);
 
             if (cameraRig != null)
@@ -409,6 +409,8 @@ namespace Branch.Gameplay
             float spreadDeg = (moveMult <= 1.01f ? 0.06f : (moveMult - 1.0f) * 1.15f) + (m_RecoilBloomPx * 0.03f);
             if (cameraRig != null && cameraRig.IsAds)
                 spreadDeg *= 0.62f;
+            else if (cameraRig != null && cameraRig.IsShoulderAim)
+                spreadDeg *= 0.80f;
 
             if (spreadDeg <= 0.04f)
                 return baseDir;

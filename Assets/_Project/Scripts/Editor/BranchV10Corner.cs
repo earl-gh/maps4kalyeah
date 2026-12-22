@@ -1,0 +1,355 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Branch.Gameplay;
+using Branch.Rendering;
+using Unity.Cinemachine;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Branch.Editor
+{
+    /// <summary>
+    /// Assembles the Review 2 corner: painted art, approved collision, late light and a playable hero.
+    /// Materials come from SourceArt/BRANCH_V10/corner/looks.json, the same file Blender reads.
+    /// </summary>
+    public static class BranchV10Corner
+    {
+        public const string Root = "Assets/_Project/Maps/BRANCH_V10";
+        public const string ScenePath = Root + "/Scenes/Test_BRANCH_V10_Corner.unity";
+        private const string LooksPath = "SourceArt/BRANCH_V10/corner/looks.json";
+        private const string OldTextures = "Assets/_Project/Maps/BRANCH/Textures_V3/";
+        private const string Hero = "C06_Paeng";
+        private static readonly Vector3 FountainCentre = new Vector3(-26.2f, 0f, 16.6f);
+
+        [Serializable] private class Looks { public Look[] looks; }
+
+        [Serializable]
+        private class Look
+        {
+            public string name, tex, tint;
+            public float tile, rough, metal, bump, vary, glow;
+        }
+
+        [MenuItem("BRANCH/V10/Assemble corner test scene")]
+        public static void Assemble()
+        {
+            Dictionary<string, Material> materials = MakeMaterials();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            GameObject art = Place("SM_V10_Corner", materials, 1f);
+            Place("SM_V10_Around", materials, 0.3f);
+            GameObject solid = Place("SM_V10_NoAutoLOD_COL", materials, 0f);
+            if (solid.GetComponentInChildren<MeshCollider>() == null)
+                throw new InvalidOperationException("The approved collision mesh has no collider.");
+            CheckPlace(art);
+            Lighting();
+            Player();
+
+            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            AssetDatabase.SaveAssets();
+            Debug.Log("[V10] Assembled " + ScenePath);
+        }
+
+        private static Dictionary<string, Material> MakeMaterials()
+        {
+            var made = new Dictionary<string, Material>();
+            string folder = Root + "/Materials";
+            Directory.CreateDirectory(folder);
+            Shader lit = Shader.Find("BRANCH/Env/StylizedLit");
+            Shader glow = Shader.Find("Universal Render Pipeline/Simple Lit");
+            if (lit == null || glow == null)
+                throw new InvalidOperationException("Phone shader not found.");
+
+            foreach (Look k in JsonUtility.FromJson<Looks>(File.ReadAllText(LooksPath)).looks)
+            {
+                ColorUtility.TryParseHtmlString("#" + k.tint, out Color tint);
+                var m = new Material(k.glow > 0f ? glow : lit) { name = "M_" + k.name };
+                m.SetColor("_BaseColor", tint);
+                if (!string.IsNullOrEmpty(k.tex))
+                {
+                    var colour = Need<Texture2D>($"{Root}/Textures/T_V10_{k.tex}_BC.png");
+                    var normal = Need<Texture2D>($"{Root}/Textures/T_V10_{k.tex}_N.png");
+                    m.SetTexture("_BaseMap", colour);
+                    m.SetTexture("_BumpMap", normal);
+                    m.SetFloat("_BumpScale", k.bump);
+                    m.EnableKeyword("_NORMALMAP");
+                    if (k.glow > 0f)
+                        m.SetTexture("_EmissionMap", colour);
+                }
+                if (k.glow > 0f)
+                {
+                    m.EnableKeyword("_EMISSION");
+                    m.SetColor("_EmissionColor", tint.linear * k.glow);
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+                    m.SetFloat("_Smoothness", 1f - k.rough);
+                }
+                else
+                {
+                    m.SetFloat("_UseNormalMap", string.IsNullOrEmpty(k.tex) ? 0f : 1f);
+                    m.SetFloat("_Smoothness", 1f - k.rough);
+                    m.SetFloat("_Metallic", k.metal);
+                    m.SetFloat("_DielectricMinRoughness", Mathf.Clamp(k.rough, 0.08f, 0.96f));
+                    m.SetFloat("_SpecIntensity", 0.35f);
+                    m.SetFloat("_EnvSpecIntensity", 0.5f);
+                    m.SetFloat("_GrimeStrength", k.vary > 0f ? 1f : 0f); // vertex colour G is one tone per stone or the damp line
+                    m.SetColor("_GrimeColor", new Color(0.66f, 0.62f, 0.58f));
+                }
+                string path = $"{folder}/{m.name.Replace('@', '_')}.mat";
+                AssetDatabase.DeleteAsset(path);
+                AssetDatabase.CreateAsset(m, path);
+                made[k.name] = m;
+            }
+            return made;
+        }
+
+        private static T Need<T>(string path) where T : UnityEngine.Object
+        {
+            T asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset == null)
+                throw new FileNotFoundException("Missing asset", path);
+            return asset;
+        }
+
+        private static GameObject Place(string model, Dictionary<string, Material> materials, float lightmapScale)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(Need<GameObject>($"{Root}/Models/{model}.fbx"));
+            go.name = model;
+            go.transform.rotation = Quaternion.Euler(0f, 180f, 0f) * go.transform.rotation; // the FBX axes put north at -z
+            foreach (MeshRenderer r in go.GetComponentsInChildren<MeshRenderer>())
+            {
+                r.sharedMaterials = r.sharedMaterials.Select(m => Match(m, materials, r.name)).ToArray();
+                bool far = r.name == "GB_far";
+                GameObjectUtility.SetStaticEditorFlags(r.gameObject, far
+                    ? StaticEditorFlags.BatchingStatic
+                    : StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
+                r.scaleInLightmap = lightmapScale;
+                r.receiveGI = ReceiveGI.Lightmaps;
+                r.shadowCastingMode = far ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            }
+            return go;
+        }
+
+        private static Material Match(Material from, Dictionary<string, Material> materials, string owner)
+        {
+            string key = from != null && from.name.StartsWith("M_") ? from.name.Substring(2) : string.Empty;
+            if (materials.TryGetValue(key, out Material found))
+                return found;
+            throw new InvalidOperationException($"{owner} uses '{key}', which looks.json does not list.");
+        }
+
+        /// <summary>Stops a mirrored or turned import: the fountain must stand where the layout spec puts it.</summary>
+        private static void CheckPlace(GameObject art)
+        {
+            Renderer stone = art.GetComponentsInChildren<MeshRenderer>().First(r => r.name == "V10_fountain__marble");
+            Vector3 miss = stone.bounds.center - FountainCentre;
+            miss.y = 0f;
+            if (miss.magnitude > 0.3f || stone.bounds.min.y < -0.1f || stone.bounds.size.y < 3.5f)
+                throw new InvalidOperationException($"Fountain is at {stone.bounds}, not at {FountainCentre}.");
+        }
+
+        private static void Lighting()
+        {
+            var sunGo = new GameObject("Sun_LateAfternoon");
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1.00f, 0.80f, 0.56f);
+            sun.intensity = 2.1f;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 1f;
+            sun.lightmapBakeType = LightmapBakeType.Mixed;
+            sunGo.transform.rotation = Quaternion.LookRotation(new Vector3(0.402f, -0.695f, 0.596f)); // same sun as the Blender views
+            RenderSettings.sun = sun;
+
+            var sky = new Material(Shader.Find("BRANCH/Env/DuskSkybox")) { name = "M_V10_Sky" };
+            sky.SetTexture("_MainTex", Need<Texture2D>(OldTextures + "T_Sky_ManilaDusk_Painted.png"));
+            sky.EnableKeyword("_USE_PANORAMA");
+            sky.SetVector("_SunDirection", -sunGo.transform.forward);
+            AssetDatabase.DeleteAsset(Root + "/Materials/M_V10_Sky.mat");
+            AssetDatabase.CreateAsset(sky, Root + "/Materials/M_V10_Sky.mat");
+            RenderSettings.skybox = sky;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.52f, 0.57f, 0.78f);
+            RenderSettings.ambientEquatorColor = new Color(0.62f, 0.54f, 0.56f);
+            RenderSettings.ambientGroundColor = new Color(0.40f, 0.36f, 0.38f);
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+            RenderSettings.customReflectionTexture = Need<Cubemap>(OldTextures + "T_Cubemap_ManilaSunset_HDR.exr");
+
+            var volume = new GameObject("Volume").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = Need<VolumeProfile>("Assets/_Project/Settings/BRANCH_Volume_MedHigh.asset");
+        }
+
+        private static void Player()
+        {
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            var cam = camGo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.Skybox;
+            camGo.AddComponent<AudioListener>();
+            camGo.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
+            camGo.AddComponent<CinemachineBrain>();
+            var cmGo = new GameObject("CM_V10");
+            var cm = cmGo.AddComponent<CinemachineCamera>();
+            var follow = cmGo.AddComponent<CinemachineThirdPersonFollow>();
+
+            int layer = LayerMask.NameToLayer("Player");
+            var player = new GameObject("Player_Hero_V10") { tag = "Player" };
+            if (layer >= 0)
+                player.layer = layer;
+            Vector3 spawn = new Vector3(-14.1f, 0.05f, -17.5f); // mouth of A Short, looking at the Imprenta sign
+            player.transform.position = spawn;
+            var body = player.AddComponent<CharacterController>();
+            body.height = 1.30f;
+            body.radius = 0.30f;
+            body.center = new Vector3(0f, 0.65f, 0f);
+            body.stepOffset = 0.32f;
+            body.slopeLimit = 46f;
+            body.skinWidth = 0.03f;
+            body.minMoveDistance = 0f;
+
+            var rig = player.AddComponent<DeadlockCameraRig>();
+            rig.cinemachineCamera = cm;
+            rig.thirdPersonFollow = follow;
+            var hero = player.AddComponent<DeadlockHeroController>();
+            hero.cameraRig = rig;
+            hero.signatureAbilityEnabled = true; // E is the dash here, so its camera can be felt
+
+            var visual = new GameObject("VisualRoot").transform;
+            visual.SetParent(player.transform, false);
+            hero.visualRoot = visual;
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(Need<GameObject>($"Assets/_Project/Characters/Models/{Hero}.fbx"), visual);
+            foreach (Transform t in model.GetComponentsInChildren<Transform>(true))
+                t.gameObject.layer = Mathf.Max(0, layer);
+            var look = Need<Material>($"Assets/_Project/Characters/Materials/M_{Hero}_LocalFade.mat");
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
+                r.sharedMaterials = r.sharedMaterials.Select(_ => look).ToArray();
+            var fade = model.GetComponent<RendererUserValueAuthoring>();
+            if (fade == null)
+                fade = model.AddComponent<RendererUserValueAuthoring>();
+            fade.SetHeroState(HeroTeamRimPreset.LocalWarm);
+            var animator = model.GetComponentInChildren<Animator>();
+            if (animator != null)
+                animator.runtimeAnimatorController = Need<RuntimeAnimatorController>($"Assets/_Project/Characters/Animators/AOC_{Hero}.overrideController");
+            hero.heroVisualInstances = new[] { model };
+            rig.heroRsuvAuthoring = fade;
+            rig.ConfigureCinemachine();
+
+            var weapon = player.AddComponent<BranchWeaponConvergence>();
+            weapon.heroController = hero;
+            weapon.cameraRig = rig;
+            var flash = player.AddComponent<BranchFlashEvaluator>();
+            flash.heroController = hero;
+            flash.cameraRig = rig;
+            var touch = player.AddComponent<BranchTouchInputRouter>();
+            touch.cameraRig = rig;
+            touch.heroController = hero;
+            touch.weaponConvergence = weapon;
+            touch.flashEvaluator = flash;
+
+            var systems = new GameObject("Branch_GameSystems");
+            systems.AddComponent<BranchSceneBootstrap>().macroWashMap = Need<Texture2D>(OldTextures + "T_BRANCH_MacroPainterlyWash_V4.png");
+            var spawnPoint = new GameObject("Spawn_Test").transform;
+            spawnPoint.position = spawn;
+            var rounds = systems.AddComponent<BranchRoundManager>();
+            rounds.attackerSpawns = new[] { spawnPoint };
+            rounds.defenderSpawns = new[] { spawnPoint };
+            rounds.localHero = hero;
+            rounds.localWeapon = weapon;
+            rounds.buyPhaseDuration = 3f; // a short freeze, then free walking
+            rounds.liveRoundDuration = 600f;
+            var hud = systems.AddComponent<BranchMobileHudOverlay>();
+            hud.hudAtlasTexture = Need<Texture2D>("Assets/_Project/UI/Textures/T_UI_BRANCH_MobileHUD_Atlas.png");
+            hud.hudFont = Need<Font>("Assets/_Project/UI/Fonts/Inter-SemiBold.ttf");
+            systems.AddComponent<BranchSettingsPanel>().font = hud.hudFont;
+        }
+
+        [MenuItem("BRANCH/V10/Bake corner light")]
+        public static void Bake()
+        {
+            var s = new LightingSettings
+            {
+                name = "V10_Corner",
+                lightmapper = LightingSettings.Lightmapper.ProgressiveCPU,
+                bakedGI = true,
+                realtimeGI = false,
+                mixedBakeMode = MixedLightingMode.Shadowmask,
+                directionalityMode = LightmapsMode.NonDirectional,
+                lightmapResolution = 10f,
+                lightmapMaxSize = 2048,
+                lightmapPadding = 3,
+                directSampleCount = 16,
+                indirectSampleCount = 160,
+                environmentSampleCount = 128,
+                maxBounces = 3,
+                ao = true,
+                aoMaxDistance = 1.2f,
+                aoExponentIndirect = 1.4f,
+                filteringMode = LightingSettings.FilterMode.Auto,
+                lightmapCompression = LightmapCompression.NormalQuality
+            };
+            Lightmapping.lightingSettings = s;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            if (!Lightmapping.Bake())
+                throw new InvalidOperationException("The light bake failed.");
+            EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+            Debug.Log($"[V10] Baked {LightmapSettings.lightmaps.Length} lightmaps in {clock.Elapsed.TotalSeconds:F0} s");
+        }
+
+        // Command line entry points -------------------------------------------------
+
+        public static void AssembleAndBake()
+        {
+            Assemble();
+            Bake();
+        }
+
+        public static void BuildAndroid() => Build(BuildTarget.Android, "Builds/Android/BRANCH_V10_Corner.apk");
+
+        public static void BuildWeb()
+        {
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true; // plays from any plain file host
+            PlayerSettings.WebGL.dataCaching = false;
+            UseMediumOnWeb();
+            Build(BuildTarget.WebGL, "Builds/Web");
+        }
+
+        /// <summary>The web page shows the same Medium tier as the phone build, so both can be judged alike.</summary>
+        private static void UseMediumOnWeb()
+        {
+            var settings = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0]);
+            SerializedProperty tiers = settings.FindProperty("m_PerPlatformDefaultQuality");
+            for (int i = 0; i < tiers.arraySize; i++)
+            {
+                SerializedProperty tier = tiers.GetArrayElementAtIndex(i);
+                if (tier.FindPropertyRelative("first").stringValue == "WebGL")
+                    tier.FindPropertyRelative("second").intValue = 1;
+            }
+            settings.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void Build(BuildTarget target, string output)
+        {
+            PlayerSettings.productName = "BRANCH V10 corner";
+            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.maps4kalyeah.branchv10corner");
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                target = target,
+                locationPathName = output,
+                options = BuildOptions.CompressWithLz4HC
+            });
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new InvalidOperationException($"{target} build failed with {report.summary.totalErrors} errors.");
+            Debug.Log($"[V10] Built {target}: {report.summary.totalSize / 1e6:F1} MB");
+        }
+    }
+}

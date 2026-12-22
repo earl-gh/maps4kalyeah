@@ -15,7 +15,7 @@ namespace Branch.Gameplay
     /// - Left-screen virtual thumbstick (0..60% = Silent Walk 3.0 m/s, > 65% = Sprint 5.2 m/s).
     /// - Right-screen free drag-to-aim look pad -> routed directly to DeadlockCameraRig.AddLookDelta.
     /// - Drag-to-aim Slingshot Pull/Release Primary Fire button hooks.
-    /// - Clean public hooks for BranchMobileHudOverlay: ADS/Focus, Shoulder-Swap, Crouch/Slide,
+    /// - Clean public hooks for BranchMobileHudOverlay: ADS/Focus, Shoulder Aim, Crouch/Slide,
     ///   Jump/Slide-Jump (ZERO climbing/vaulting, ZERO gun reload!), Spike Plant/Defuse,
     ///   and EXACTLY 3 Skills (0 = Skill 1 [Q], 1 = Skill 2 [E], 2 = Ultimate [X]).
     /// </summary>
@@ -49,6 +49,7 @@ namespace Branch.Gameplay
         private int m_ActiveLookFingerIndex = -1;
         private int m_ActiveFireDragPointerId = int.MinValue;
         private bool m_AdsToggled;
+        private bool m_ShoulderAimToggled;
 
         public bool HasActiveLookTouch => m_ActiveLookFingerIndex >= 0;
         public bool IsAdsToggled => m_AdsToggled;
@@ -144,10 +145,12 @@ namespace Branch.Gameplay
                 cameraRig.SetAds(held);
         }
 
-        public void OnShoulderSwapPressed()
+        /// <summary>V10 AIM button: tap to raise shoulder aim, tap again to lower it.</summary>
+        public void OnShoulderAimPressed()
         {
+            m_ShoulderAimToggled = !m_ShoulderAimToggled;
             if (cameraRig != null)
-                cameraRig.ToggleShoulder();
+                cameraRig.SetShoulderAim(m_ShoulderAimToggled);
         }
 
         /// <summary>

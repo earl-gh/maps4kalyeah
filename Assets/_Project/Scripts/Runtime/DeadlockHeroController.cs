@@ -1540,7 +1540,7 @@ namespace Branch.Gameplay
             if (m_HasAnimSilentWalk)
                 m_ActiveAnimator.SetBool(AnimIsSilentWalkHash, m_IsSilentWalking);
             if (m_HasAnimAds)
-                m_ActiveAnimator.SetBool(AnimIsAdsHash, cameraRig != null && cameraRig.IsAds);
+                m_ActiveAnimator.SetBool(AnimIsAdsHash, cameraRig != null && cameraRig.IsAiming);
             if (m_HasAnimVaulting)
                 m_ActiveAnimator.SetBool(AnimIsVaultingHash, false);
             if (m_HasAnimPlanting)

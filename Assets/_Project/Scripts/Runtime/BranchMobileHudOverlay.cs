@@ -24,7 +24,7 @@ namespace Branch.Gameplay
     ///     1. EXACTLY 3 SKILL BUTTONS ONLY: Skill 1 (Q), Skill 2 (E), Ultimate (X golden orb w/ 5 charge pips) — 4th skill DELETED!
     ///     2. ZERO GUNS / ZERO RIFLE SILHOUETTE / ZERO 25/75 MAGAZINE / ZERO RELOAD / ZERO CLIMB BUTTON!
     ///     3. Bottom weapon pill displays crisp VALORANT-styled Guava Slingshot (Tirador) icon + river-pebble (Bato) pouch readout.
-    ///     4. Ergonomic right-thumb movement cluster: Fire (Slingshot Pull/Release), ADS/Focus, Shoulder-Swap,
+    ///     4. Ergonomic right-thumb movement cluster: Fire (Slingshot Pull/Release), ADS/Focus, Shoulder Aim,
     ///        Jump (shows JUMP / SLIDE JUMP), and Crouch/Slide (dynamically swaps SLIDE icon+label while sprinting & CROUCH while walking!).
     /// </summary>
     [DisallowMultipleComponent]
@@ -236,11 +236,8 @@ namespace Branch.Gameplay
         private Image m_ClawFireBtnBg;
         private RectTransform m_ClawFireIconRt;
         private Image m_AdsBtnBg;
-        private Image m_SwapBtnBg;
-        private Image m_SwapLeftPip;
-        private Image m_SwapRightPip;
-        private Text m_SwapLeftLabel;
-        private Text m_SwapRightLabel;
+        private Image m_AimBtnBg;
+        private Text m_AimLabel;
         private Image m_JumpBtnBg;
         private Image m_JumpIconImg;
         private Text m_JumpLabel;
@@ -928,30 +925,16 @@ namespace Branch.Gameplay
                     else if (cameraRig != null) cameraRig.ToggleAds();
                 });
 
-            // 3. SHOULDER-SWAP <-> CAPSULE PILL (98x46)
-            m_SwapBtnBg = CreatePillImage("Btn_ShoulderSwap", arcRoot,
+            // 3. V10 SHOULDER AIM PILL (112x56). The shoulder side is a Settings choice and has no button here.
+            m_AimBtnBg = CreatePillImage("Btn_ShoulderAim", arcRoot,
                 new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0.5f),
-                new Vector2(-186f, 314f), new Vector2(98f, 46f), ColGlassNormal, raycast: true);
-            CreateAtlasImage("Icon_Swap", m_SwapBtnBg.transform, "Icon_Shoulder_Swap",
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(34f, 24f), ColIvory, raycast: false);
-
-            m_SwapLeftPip = CreateAtlasImage("Pip_L", m_SwapBtnBg.transform, "Pip_Shoulder_LR",
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(-28f, -8f), new Vector2(7f, 7f), ColSubtleText, raycast: false);
-            m_SwapRightPip = CreateAtlasImage("Pip_R", m_SwapBtnBg.transform, "Pip_Shoulder_LR",
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(28f, -8f), new Vector2(7f, 7f), ColTeal, raycast: false);
-            WirePointerClick(m_SwapBtnBg.gameObject, () =>
+                new Vector2(-186f, 314f), new Vector2(112f, 56f), ColGlassNormal, raycast: true);
+            WirePointerClick(m_AimBtnBg.gameObject, () =>
             {
-                if (touchInputRouter != null) touchInputRouter.OnShoulderSwapPressed();
-                else if (cameraRig != null) cameraRig.ToggleShoulder();
+                if (touchInputRouter != null) touchInputRouter.OnShoulderAimPressed();
             });
-
-            m_SwapLeftLabel = CreateStyledText("Lbl_L", arcTextRoot, font, 11, FontStyle.Normal, TextAnchor.MiddleCenter, ColSubtleText,
-                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0.5f), new Vector2(-214f, 320f), new Vector2(18f, 18f), "L");
-            m_SwapRightLabel = CreateStyledText("Lbl_R", arcTextRoot, font, 11, FontStyle.Normal, TextAnchor.MiddleCenter, ColTealSoft,
-                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0.5f), new Vector2(-158f, 320f), new Vector2(18f, 18f), "R");
+            m_AimLabel = CreateStyledText("Lbl_ShoulderAim", arcTextRoot, font, 16, FontStyle.Bold, TextAnchor.MiddleCenter, ColIvory,
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0.5f), new Vector2(-186f, 314f), new Vector2(100f, 30f), "AIM");
 
             // 4. JUMP / SLIDE-JUMP (76x76 — ZERO climb/vault!)
             Vector2 jumpPos = new Vector2(-64f, 206f);
@@ -1573,16 +1556,9 @@ namespace Branch.Gameplay
             if (m_SplitterLabel != null)
                 m_SplitterLabel.color = holdingSplitter ? ColAmberGold : ColSubtleText;
 
-            if (m_SwapLeftPip != null && m_SwapRightPip != null)
-            {
-                m_SwapLeftPip.color  = !isRightShoulder ? ColTeal : new Color(0.55f, 0.62f, 0.72f, 0.45f);
-                m_SwapRightPip.color =  isRightShoulder ? ColTeal : new Color(0.55f, 0.62f, 0.72f, 0.45f);
-            }
-            if (m_SwapLeftLabel != null && m_SwapRightLabel != null)
-            {
-                m_SwapLeftLabel.color  = !isRightShoulder ? ColTealSoft : ColSubtleText;
-                m_SwapRightLabel.color =  isRightShoulder ? ColTealSoft : ColSubtleText;
-            }
+            bool shoulderAim = cameraRig != null && cameraRig.IsShoulderAim;
+            if (m_AimBtnBg != null) m_AimBtnBg.color = shoulderAim ? ColGlassActive : ColGlassNormal;
+            if (m_AimLabel != null) m_AimLabel.color = shoulderAim ? ColTealSoft : ColIvory;
         }
 
         private void UpdateLocalSkillTimers(float dt)
