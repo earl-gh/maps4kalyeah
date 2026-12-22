@@ -167,9 +167,9 @@
 ],
 "mid": {"poly":[[-6,-21.5],[13,-21.5],[13,4],[3,4],[3,19.5],[-6,19.5]], "contact":[-1.5,2.0]},
 "callouts": [
- ["Attacker Spawn",0,-31.5],["Sangang-Daan",0,-24.6],["A Long",-28.6,-14.5],["A Short",-14.4,-14],["Imprenta",-15,3.6],["Zaguan",-8.3,-4.2],
- ["Mid South",10,-16],["Mid",-1.5,0.2],["Mid Bridge",-1.5,15.2],["A Site",-26.2,11.4],["Azotea",-10,16.4],["A Hell",-14,15],["Estero",-22,29.5],
- ["Bridge Gate",0,22.8],["Defender Spawn",0,35.8],["LRT Ramp",20,29.5],["Concourse",9.4,16.4],["B Hell",17.2,22.6],["B Site",26.5,14],["Karinderya",18.2,2.6],
- ["B Short",21.4,-13],["B Long",30.6,-14.5],["Underpass",37.2,7]
+ ["Attacker Spawn", -0.8, -35.2],["Sangang-Daan", -0.6, -31.4],["A Long",-28.6,-14.5],["A Short",-14.4,-14],["Imprenta",-15,3.6],["Zaguan",-8.3,-4.2],
+ ["Mid South",10,-16],["Mid",-1.5,0.2],["Mid Bridge",-1.5,15.2],["A Site", -32.0, 15.2],["Azotea", -9.2, 18.5],["A Hell", -14, 16],["Estero",-22,29.5],
+ ["Bridge Gate",0,22.8],["Defender Spawn",0,35.8],["LRT Ramp",20,29.5],["Concourse",9.4,16.4],["B Hell",17.2,22.6],["B Site", 31.2, 22.6],["Karinderya", 18.6, -3.4],
+ ["B Short",21.4,-13],["B Long",30.6,-14.5],["Underpass", 37.25, 7]
 ]
 }

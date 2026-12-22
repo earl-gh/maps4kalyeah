@@ -24,8 +24,15 @@ PLAYS = {
     "Late group A": ("A", [["A Long"], ["A Short"], ["A Short"], ["A Long"], ["A Short"]], 14),
     "Late group B": ("B", [["B Long"], ["B Short"], ["B Long"], ["B Long"], ["Underpass"]], 14),
 }
-VIA = {"A Long": (-28.5, 6.8), "A Short": (-19, 7.4), "Zaguan": (-8.3, -4.4), "Mid": (0.5, 1.5), "Bridge W": (-10, 16, 3.8),
-       "Bridge E": (10, 16, 3.8), "B Long": (25.2, 7), "B Short": (15.8, 8.2), "Underpass": (37.2, 7)}
+# Every point a route must pass, so the shortest path cannot leave the lane it names.
+VIA = {"A Long": [(-30.5, -8), (-28.5, 6.8)], "A Short": [(-14.2, -10), (-19, 7.4)], "Zaguan": [(-8.3, -4.4)], "Mid": [(0.5, 1.5)],
+       "Bridge W": [(-10, 16, 3.8)], "Bridge E": [(10, 16, 3.8)], "B Long": [(31, -10), (25.2, 7)],
+       "B Short": [(21.6, -12), (15.8, 8.2)], "Underpass": [(37.2, 7)]}
+
+
+def stops(route):
+    """Waypoints of a route. After Mid, a lane is joined at its site end only."""
+    return [p for i, name in enumerate(route) for p in (VIA[name][-1:] if i else VIA[name])]
 
 
 class Sim:
@@ -71,7 +78,7 @@ class Sim:
         for r in range(n):
             goal = plants[plant[r]]
             for i, route in enumerate(routes):
-                tr = self.track([tuple(starts[i])] + [VIA[v] for v in route] + [goal])
+                tr = self.track([tuple(starts[i])] + stops(route) + [goal])
                 delay = int((rng.uniform(0, 1.5) + wait * (i > 1 if wait > 5 else 1) * rng.uniform(0.5, 1)) / DT)
                 line = np.concatenate([np.full(delay, tr[0]), tr])[:T]
                 pos[r, i, :len(line)] = line
