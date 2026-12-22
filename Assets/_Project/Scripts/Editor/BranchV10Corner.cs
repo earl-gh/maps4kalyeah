@@ -670,6 +670,8 @@ namespace Branch.Editor
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException($"{target} build failed with {report.summary.totalErrors} errors.");
             Debug.Log($"[V10] Built {target}: {report.summary.totalSize / 1e6:F1} MB");
+            foreach (BuildStep step in report.steps.OrderByDescending(t => t.duration).Take(12)) // shows what makes a build slow
+                Debug.Log($"[V10] {step.duration.TotalSeconds:F0} s in {step.name}");
         }
     }
 }

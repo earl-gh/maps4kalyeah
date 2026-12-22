@@ -366,9 +366,18 @@ namespace Branch.Editor
             const int Side = 8;
             var off = new int[(width / Side + 1) * (a.Length / width / Side + 1)];
             int worst = 0;
+            Vector2Int at = default;
             for (int i = 0; i < a.Length; i++)
                 if (Differs(a[i], b[i]))
-                    worst = Mathf.Max(worst, ++off[i / width / Side * (width / Side + 1) + i % width / Side]);
+                {
+                    int block = i / width / Side * (width / Side + 1) + i % width / Side;
+                    if (++off[block] <= worst)
+                        continue;
+                    worst = off[block];
+                    at = new Vector2Int(i % width, i / width);
+                }
+            if (worst > 0)
+                Debug.Log($"[V10 CHECK] worst block has {worst} pixels off near x {at.x}, y {at.y} from the bottom left");
             return worst * 100f / (Side * Side);
         }
 
