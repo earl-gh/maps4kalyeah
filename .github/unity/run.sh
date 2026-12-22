@@ -30,6 +30,9 @@ for job in "$@"; do
   grep -A5 "Exception: " /tmp/run.log | grep -viE "licen|serial|username|password|token" | head -14
   echo "== $method exit code $code after ${SECONDS}s"
   if [ $code -ne 0 ]; then
+    # Gradle hides its cause above the Unity stack trace, so print that block first.
+    grep -E -A8 "What went wrong|FAILURE: Build|Could not (resolve|download|GET)" /tmp/run.log \
+      | grep -viE "licen|serial|username|password|token|entitle" | sed -E "s/[A-Za-z0-9_=-]{32,}/<long>/g" | head -60
     grep -viE "licen|serial|username|password|token|entitle" /tmp/run.log | sed -E "s/[A-Za-z0-9_=-]{32,}/<long>/g" | tail -80
     exit $code
   fi
