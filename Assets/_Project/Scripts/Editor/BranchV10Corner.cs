@@ -161,6 +161,7 @@ namespace Branch.Editor
                     if (k.cut)
                     {
                         m.SetFloat("_AlphaClip", 1f);
+                        m.SetFloat("_AlphaToMask", 1f); // leaf edges blend instead of stepping
                         m.SetFloat("_Cutoff", 0.42f);
                         m.EnableKeyword("_ALPHATEST_ON");
                         m.renderQueue = (int)RenderQueue.AlphaTest;
@@ -253,7 +254,7 @@ namespace Branch.Editor
             sun.type = LightType.Directional;
             sun.color = new Color(1.00f, 0.88f, 0.70f);
             sun.intensity = 2.2f;
-            sun.shadowAngle = 1f;
+            sun.shadowAngle = 3f; // the soft edge is wider than a lightmap pixel, so no steps show
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 1f;
             sun.lightmapBakeType = LightmapBakeType.Mixed;
@@ -537,7 +538,7 @@ namespace Branch.Editor
                 lightmapResolution = 16f,
                 lightmapMaxSize = 2048,
                 lightmapPadding = 3,
-                directSampleCount = 16,
+                directSampleCount = 64,
                 indirectSampleCount = 160,
                 environmentSampleCount = 128,
                 maxBounces = 3,
@@ -647,7 +648,18 @@ namespace Branch.Editor
             PlayerSettings.WebGL.decompressionFallback = true; // plays from any plain file host
             PlayerSettings.WebGL.dataCaching = false;
             UseMediumOnWeb();
+            DrawFullSizeOnWeb();
             Build(BuildTarget.WebGL, "Builds/Web");
+        }
+
+        /// <summary>A computer screen has far larger pixels than a phone, so the web page draws every one of them.</summary>
+        private static void DrawFullSizeOnWeb()
+        {
+            var tier = new SerializedObject(Need<RenderPipelineAsset>("Assets/_Project/Settings/URP_Android_Med.asset"));
+            tier.FindProperty("m_RenderScale").floatValue = 1f;
+            tier.FindProperty("m_UpscalingFilter").intValue = 0;
+            tier.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
         }
 
         /// <summary>The web page shows the same Medium tier as the phone build, so both can be judged alike.</summary>

@@ -90,7 +90,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Make room on the disk
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+        run: nohup sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 & # beside the next steps, it takes over a minute
       - uses: actions/checkout@v4
       - run: bash .github/unity/fetch.sh
       - uses: actions/cache/restore@v4
@@ -126,7 +126,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Make room on the disk
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+        run: nohup sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 & # beside the next steps, it takes over a minute
       - uses: actions/checkout@v4
       - run: bash .github/unity/fetch.sh
       - uses: actions/cache/restore@v4

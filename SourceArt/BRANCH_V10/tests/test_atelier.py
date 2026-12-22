@@ -30,6 +30,31 @@ class Atelier(unittest.TestCase):
             self.assertLess(low, 20)
             self.assertGreater(high, 230)
 
+    def test_doubled_surfaces_part(self):
+        """The trim moves, not the wall. A corner of two faces that look the same way moves once."""
+        import lift
+        self.assertEqual(lift.order(0.2, 9.0, 3, 1), (3, 1))
+        self.assertEqual(lift.order(9.0, 0.2, 3, 1), (1, 3))
+        self.assertEqual(lift.order(1.0, 1.0, 3, 1), (3, 1))
+        self.assertEqual(len(set(lift.parts(7, [(0, 1, 2), (2, 1, 3), (4, 5, 6)]))), 2)
+        pushes = []
+        lift.add_push(pushes, (0, 0, 1))
+        lift.add_push(pushes, (0, 0, 1))
+        lift.add_push(pushes, (1, 0, 0))
+        self.assertEqual(len(pushes), 2)
+        box = ((0, 0, 2), (1, 1, 2))
+        planes = [(0, 0, 1, 2.0), (0, 0, 1, 2.001), (0, 0, 1, 3.0), (0, 0, -1, 2.0), (0, 0, 1, 2.0)]
+        self.assertEqual(lift.twins(planes, [box] * 4 + [((50, 50, 2), (51, 51, 2))]), {0, 1})
+
+    def test_edges_are_smoothed_on_every_tier(self):
+        """No stair steps: leaves blend at the edge, and no tier draws small and then sharpens what is left."""
+        shader = (ASSETS / "Shaders/SH_Env_StylizedLit.shader").read_text(encoding="utf-8")
+        self.assertIn("AlphaToMask [_AlphaToMask]", shader)
+        for tier, samples, scale in (("Med", 4, 0.9), ("High", 4, 1.0)):
+            text = (ASSETS / f"Settings/URP_Android_{tier}.asset").read_text(encoding="utf-8")
+            self.assertGreaterEqual(int(re.search(r"m_MSAA: (\d+)", text)[1]), samples, tier)
+            self.assertGreaterEqual(float(re.search(r"m_RenderScale: ([\d.]+)", text)[1]), scale, tier)
+
     def test_far_posts_stand_in_the_open(self):
         spec = json.loads((ROOT / "branch_layout_spec_v3.json").read_text(encoding="utf-8-sig"))
         line = re.search(r"FAR_POSTS = \{(.*?)\}", (ROOT / "corner/street.py").read_text(encoding="utf-8"))[1]

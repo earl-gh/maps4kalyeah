@@ -240,6 +240,7 @@ def plank_door(w, line, d, rng, straps=True):
     y0, y1 = min(q[1] for q in line), max(q[1] for q in line)
     head = lambda u: max(top_at(line, u) - 0.03, y0 + 0.4)
     n = max(4, round((u1 - u0) / 0.23))
+    w.panel("joinery", line, [], d - 0.03)   # ledgers behind the planks: the wall must not shine through the gaps
     for k in range(n):
         a, b = u0 + (u1 - u0) * k / n + 0.008, u0 + (u1 - u0) * (k + 1) / n - 0.008
         w.slab("joinery", [(a, y0 + 0.03), (b, y0 + 0.03), (b, head(b)), (a, head(a))], d - 0.05, d + rng.uniform(-0.008, 0.008), 0.014)

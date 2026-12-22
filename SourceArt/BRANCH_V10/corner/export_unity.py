@@ -4,6 +4,7 @@ Run: blender -b build/corner.blend --python-exit-code 1 -P corner/export_unity.p
 The collision shape is the greybox from Review 1, so detail can never change where a player may walk.
 The only addition is the low bridge plate on each plant site.
 """
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -14,6 +15,7 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bridge import PIT  # noqa: E402
 from cull import cull  # noqa: E402
+from lift import lift  # noqa: E402
 import visible  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,8 +81,51 @@ def block_size(o):
     return 16 if long > 26 and heavy > 400 else 0
 
 
+def culled():
+    """The build without its unseen parts. Kept from the last time when neither the build nor the rule has changed: it takes minutes."""
+    keep, stamp = ROOT / "build/culled.blend", ROOT / "build/culled.txt"
+    now = hashlib.sha256((ROOT / "build/corner.blend").read_bytes() + (ROOT / "corner/cull.py").read_bytes()).hexdigest()
+    if keep.exists() and stamp.exists() and stamp.read_text() == now:
+        bpy.ops.wm.open_mainfile(filepath=str(keep))
+        print("CULL kept from the last export")
+        return
+    art = [o for o in bpy.data.objects if o.name.startswith("V10_")]
+    empty = [o.name for o in art if not o.data.polygons]
+    if empty:
+        sys.exit(f"No shape: {empty}")
+    cull(art)
+    for o in [o for o in art if not o.data.polygons]:   # nothing of it can be seen
+        bpy.data.objects.remove(o)
+    bpy.ops.wm.save_as_mainfile(filepath=str(keep), copy=True)
+    stamp.write_text(now)
+
+
+def boxes(objects):
+    return {o.name: [len(o.data.polygons), *(round(c, 4) for i in (0, 6) for c in o.bound_box[i])] for o in objects}
+
+
+def same_place(old, new, slack=0.013):
+    """True when no model came, went, changed its faces or moved more than a lift."""
+    return old.keys() == new.keys() and all(a[0] == b[0] and all(abs(p - q) <= slack for p, q in zip(a[1:], b[1:])) for a, b in ((old[k], new[k]) for k in new))
+
+
+def table(objects):
+    """Who can be seen from where. The old answer stays when nothing moved, and check_visible.py proves it every time."""
+    path, kept = OUT.parent / "V10_Visibility.json", ROOT / "build/table_boxes.json"
+    rule = hashlib.sha256((ROOT / "corner/visible.py").read_bytes()).hexdigest()
+    now = boxes(objects)
+    if path.exists() and kept.exists():
+        old = json.loads(kept.read_text())
+        if old["rule"] == rule and same_place(old["boxes"], now):
+            print("VISIBLE table kept from the last export")
+            return
+    visible.write(objects, path)
+    kept.write_text(json.dumps({"rule": rule, "boxes": now}))
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    culled()
     art = [o for o in bpy.data.objects if o.name.startswith("V10_")]
     around = [o for o in bpy.data.objects if o.name.startswith("GB_")]
     if not art or not around:
@@ -89,17 +134,15 @@ def main():
     wrong = [o.name for o in art + around if not o.data.polygons or not o.data.materials or o.data.materials[0].name.removeprefix("M_") not in looks]
     if wrong:  # found here in seconds, not on the runner after five minutes
         sys.exit(f"No shape or unknown material: {wrong}")
-    cull(art)
-    for o in [o for o in art if not o.data.polygons]:
-        art.remove(o)
-        bpy.data.objects.remove(o)
+    lift([o for o in art if not o.name.startswith(("V10_vista", "V10_rift_plate"))]   # the plate is fitted tight already
+          + [o for o in around if o.name != "GB_far"])
     whole = art
     art = []
     for o in whole:   # a mesh that spans half the map would be drawn from everywhere
         size = block_size(o)
         art += in_blocks(o, size) if size else [o]
     around = [part for o in around for part in (in_blocks(o, 16) if o.name != "GB_far" else [o])]  # small enough that every block gets a lightmap
-    visible.write(art + around, OUT.parent / "V10_Visibility.json")
+    table(art + around)
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "build/export.blend"), copy=True)   # check_visible.py looks at exactly what the game gets
     save("SM_V10_Corner.fbx", art)
     save("SM_V10_Around.fbx", around)

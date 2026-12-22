@@ -77,6 +77,7 @@ Shader "BRANCH/Env/StylizedLit"
         [Header(Optional Alpha Cutout and Shadow Receive)]
         [Toggle(_ALPHATEST_ON)] _AlphaClip("Alpha Clipping", Float) = 0.0
         _Cutoff("Alpha Cutoff", Range(0, 1)) = 0.5
+        [Toggle] _AlphaToMask("Smooth Cut Edges With MSAA", Float) = 0.0
         [Toggle(_RECEIVE_SHADOWS_OFF)] _ReceiveShadowsOff("Disable Receive Shadows", Float) = 0.0
 
         // Required for Unity 6 GPU Resident Drawer Lightmap Texture Arrays
@@ -174,6 +175,7 @@ Shader "BRANCH/Env/StylizedLit"
 
             ZWrite On
             Cull Back
+            AlphaToMask [_AlphaToMask]
 
             HLSLPROGRAM
             #pragma target 3.5
@@ -404,8 +406,9 @@ Shader "BRANCH/Env/StylizedLit"
                 #endif
             #endif
 
+                half coverage = 1.0h;
             #if defined(_ALPHATEST_ON)
-                clip(baseTex.a * _BaseColor.a - _Cutoff);
+                coverage = AlphaDiscard(baseTex.a * _BaseColor.a, _Cutoff); // part of a pixel with MSAA, all or nothing without
             #endif
                 half3 albedo = baseTex.rgb * _BaseColor.rgb;
 
@@ -687,7 +690,7 @@ Shader "BRANCH/Env/StylizedLit"
                 finalRGB = BranchApplyHeightFogWithVistaHaze(finalRGB, input.positionWS, _VistaHazeStrength);
                 finalRGB = BranchApplyEra(finalRGB, input.positionWS);
 
-                return half4(finalRGB, 1.0h);
+                return half4(finalRGB, coverage);
             }
             ENDHLSL
         }
