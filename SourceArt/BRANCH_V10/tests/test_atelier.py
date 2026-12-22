@@ -65,6 +65,13 @@ class Atelier(unittest.TestCase):
         for gone in ("def grating", "def hatch", "def girder", "gusset"):
             self.assertNotIn(gone, code)
 
+    def test_the_rift_stays_blue_beside_its_panels(self):
+        looks = {k["name"]: k for k in json.loads((ROOT / "corner/looks.json").read_text(encoding="utf-8"))["looks"]}
+        tint = [int(looks["deckmetal"]["tint"][i:i + 2], 16) for i in (0, 2, 4)]
+        self.assertLess(max(tint), 180, "a pale panel makes the rift look white")
+        glow = (ROOT.parents[1] / "Assets/_Project/Shaders/SH_Env_RiftGlow.shader").read_text(encoding="utf-8")
+        self.assertIn("Blend One OneMinusSrcAlpha", glow)
+
     def test_1896_is_warm_and_clear(self):
         """The past has a warm grade and a slight vignette. No haze and no blur."""
         setup = (ASSETS / "Scripts/Editor/BranchV10Corner.cs").read_text(encoding="utf-8")

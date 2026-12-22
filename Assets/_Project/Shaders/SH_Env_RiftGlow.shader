@@ -17,7 +17,7 @@ Shader "BRANCH/Env/RiftGlow"
         {
             Name "RiftGlow"
             Tags { "LightMode" = "UniversalForward" }
-            Blend One One
+            Blend One OneMinusSrcAlpha   // it also covers a little, so it stays blue in front of sunlit metal
             ZWrite Off
             Cull Off
 
@@ -50,7 +50,7 @@ Shader "BRANCH/Env/RiftGlow"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
-                half3 light : TEXCOORD1;
+                half4 light : TEXCOORD1;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -65,14 +65,15 @@ Shader "BRANCH/Env/RiftGlow"
                 float wave = 0.5 + 0.5 * sin(p.x * 0.85 + p.z * 0.55 + 0.8 * sin(p.z * 0.7) + _Time.y * 0.25);
                 half cyan = half(smoothstep(0.10, 0.02, wave)), violet = half(smoothstep(0.955, 0.99, wave));   // about 15 and 10 parts in 100
                 half breath = half(0.88 + 0.12 * sin(_Time.y * 1.1 + p.x * 0.6 - p.z * 0.5));
-                output.light = lerp(lerp(_Sky.rgb, _Cyan.rgb, cyan), _Violet.rgb, violet) * (_Glow * breath * half(saturate((distance(p, GetCameraPositionWS()) - 0.8) * 0.8)));
+                half near = half(saturate((distance(p, GetCameraPositionWS()) - 0.8) * 0.8));
+                output.light = half4(lerp(lerp(_Sky.rgb, _Cyan.rgb, cyan), _Violet.rgb, violet) * (_Glow * breath * near), 0.85h * near);
                 return output;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 half a = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a;
-                return half4(input.light * a, 1);
+                return input.light * a;
             }
             ENDHLSL
         }

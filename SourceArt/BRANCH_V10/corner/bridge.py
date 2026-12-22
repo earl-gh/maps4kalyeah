@@ -19,7 +19,7 @@ import smart
 
 PIT = {"A": (-30.84, -19.56, 10.54, 22.26), "B": (20.75, 31.25, 10.7, 22.1)}
 VOID = -0.016   # the liquid presses against the panels, so a seam shows it even at a flat angle
-GAP = 0.042     # half the width of a seam
+GAP = 0.055     # half the width of a seam
 TOP = 0.018
 SEAMS = {"A": [], "B": []}   # every line that lets light through, for the painted glow on the plates
 
@@ -121,7 +121,7 @@ def deck(site):
                 break
         old = cuts
         for p, q in zip([a0] + cuts, cuts + [a1]):
-            cells.append((p, q, z, z_, "steel" if n % 2 else "silver"))   # every second course is darker, so the deck reads as bands
+            cells.append((p, q, z, z_, "steel" if n % 2 else "deckmetal"))   # every second course is darker, so the deck reads as bands
         seams += [((u, z), (u, z_)) for u in cuts]
         z = z_
     stands = [shape(c) for c in G.COVERS if c.get("base", 0) < 0.5 and c["kind"] != "pole"]
@@ -153,10 +153,10 @@ def deck(site):
         for k in range(int(w.len / 0.5) if site == "B" else 0):   # the city painted a warning before it gave up
             if k % 2:
                 K.face("lrtyellow", [w.p(0.5 * k, 0.0275, 0.0), w.p(0.5 * k + 0.4, 0.0275, 0.0), w.p(0.5 * k + 0.3, 0.0275, 0.115), w.p(0.5 * k - 0.1, 0.0275, 0.115)], (0, 0, 1))
-        w.run("silver", -0.1, w.len + 0.1, [(-0.05, -0.2), (0.16, -0.2), (0.16, 0.012), (0.12, 0.025), (0.0, 0.026), (-0.05, 0.02)])
+        w.run("deckmetal", -0.1, w.len + 0.1, [(-0.05, -0.2), (0.16, -0.2), (0.16, 0.012), (0.12, 0.025), (0.0, 0.026), (-0.05, 0.02)])
         for k in range(int(w.len / 0.55)):
             c = w.at(0.3 + 0.55 * k, 0.07)
-            K.turned("iron", c, [(0.03, 0.02), (0.026, 0.032), (0.01, 0.036)], 8)
+            K.turned("iron", c, [(0.03, 0.02), (0.0, 0.036)], 7)
 
 
 def clear_of(p, boxes, gap):
@@ -213,7 +213,7 @@ def slabbed(x0, x1, z0, z1, m):
         k = max(2, round(math.dist(a, b) / 0.52))
         for j in range(k):
             s = j / k
-            K.turned("iron", (a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s), [(0.034, TOP - 0.002), (0.020, TOP + 0.011), (0.0, TOP + 0.013)], 8)
+            K.turned("iron", (a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s), [(0.034, TOP - 0.002), (0.018, TOP + 0.011), (0.0, TOP + 0.013)], 6)
 
 
 def fractures(site, box, stands, rng):

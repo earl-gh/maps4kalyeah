@@ -90,6 +90,7 @@ def main():
         art += in_blocks(o, 16) if long > 26 and len(o.data.polygons) > 400 and not o.name.startswith("V10_vista") else [o]
     around = [part for o in around for part in (in_blocks(o) if o.name != "GB_far" else [o])]
     visible.write(art + around, OUT.parent / "V10_Visibility.json")
+    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "build/export.blend"), copy=True)   # check_visible.py looks at exactly what the game gets
     save("SM_V10_Corner.fbx", art)
     save("SM_V10_Around.fbx", around)
     with bpy.data.libraries.load(str(ROOT / "build/greybox.blend")) as (src, dst):

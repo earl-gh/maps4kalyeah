@@ -6,6 +6,7 @@ any of its faces. Large shapes stay, because they still throw shadows and stop l
 import math
 import random
 import time
+from collections import Counter
 
 import bpy
 import numpy as np
@@ -61,29 +62,64 @@ def cull(objects):
         stone = [d.value for d in me.attributes["stone"].data]
         parts = {}
         for i, s in enumerate(stone):
-            parts.setdefault((s, i if sky else 0), []).append(i)
-        gone = []
+            parts.setdefault(s, []).append(i)
+        if sky:
+            drop(ob, unseen_skyline(me, see, world, rng))
+            after += sum(len(p.vertices) - 2 for p in me.polygons)
+            continue
+        gone, found = [], []
         for ids in parts.values():
-            if not sky:
-                q = np.array([me.vertices[j].co for i in ids for j in me.polygons[i].vertices])
-                if np.linalg.norm(q.max(0) - q.min(0)) > SMALL:
-                    continue
+            q = np.array([me.vertices[j].co for i in ids for j in me.polygons[i].vertices])
+            if np.linalg.norm(q.max(0) - q.min(0)) > SMALL:
+                continue
             if len(ids) > 24:
                 ids_ = [ids[k] for k in rng.choice(len(ids), 24, replace=False)]
             else:
                 ids_ = ids
-            if not any(visible(me.polygons[i], see, world, rng, max(12, RAYS // max(1, len(ids_) // 3))) for i in ids_):
-                gone += ids
+            if not any(visible(me, me.polygons[i], see, world, rng, max(60, RAYS // max(1, len(ids_) // 3)), found) for i in ids_):
+                gone.append(ids)
+        spots = favourites(found)   # a hidden-looking part gets a second chance from the places that saw its neighbours
+        gone = [i for ids in gone if not (len(spots) and any(visible(me, me.polygons[i], spots, world, rng, len(spots), every=True) for i in ids)) for i in ids]
         after += tri - sum(len(me.polygons[i].vertices) - 2 for i in gone)
         if gone:
             drop(ob, gone)
     print(f"CULL {len(see)} eyes, {before} triangles before, {after} after, {time.time() - t0:.0f} s")
 
 
-def visible(p, see, world, rng, rays):
-    n = np.array(p.normal)
-    c = np.array(p.center) + n * 0.02
-    d = see - c
+def favourites(found, most=40):
+    """The places that saw this model most often."""
+    return np.array([e for e, _ in Counter(found).most_common(most)])
+
+
+def unseen_skyline(me, see, world, rng):
+    """The skyline is cut face by face. A face also stays when it touches one that is seen, so a missed look never opens a hole."""
+    found = []
+    high = see[see[:, 2] > 4]   # the skyline shows most from the decks, and those are few among all eyes
+    shown, at = np.zeros(len(me.polygons), bool), {}
+    for p in me.polygons:
+        for j in p.vertices:   # by place, because parts are split where the shading breaks
+            at.setdefault(tuple(round(c, 2) for c in me.vertices[j].co), []).append(p.index)
+        shown[p.index] = visible(me, p, high, world, rng, 90, found) or visible(me, p, see, world, rng, 90, found)
+    spots = favourites(found)
+    for i in np.flatnonzero(~shown) if len(spots) else ():
+        shown[i] = visible(me, me.polygons[int(i)], spots, world, rng, len(spots), every=True)
+    safe = shown.copy()
+    for ids in at.values():
+        if shown[ids].any():
+            safe[ids] = True
+    return np.flatnonzero(~safe).tolist()
+
+
+def places(me, p):
+    """The middle of a face and a spot near each corner, because a wall with a covered middle can still show its edge."""
+    n, c = np.array(p.normal), np.array(p.center)
+    return [c + n * 0.02] + [c + (np.array(me.vertices[j].co) - c) * 0.9 + n * 0.02 for j in p.vertices]
+
+
+def visible(me, p, see, world, rng, rays, found=None, every=False):
+    """True when an eye has a clear line to the face. found collects the eyes that did. every tries each spot of the face from each eye."""
+    n, spots = np.array(p.normal), places(me, p)
+    d = see - spots[0]
     dist = np.linalg.norm(d, axis=1)
     front = np.flatnonzero((d @ n) > 0.02 * dist)
     if not len(front):
@@ -91,15 +127,20 @@ def visible(p, see, world, rng, rays):
     if len(front) > rays:
         w = front[np.argsort(dist[front])[: rays // 2]]
         front = np.concatenate([w, rng.choice(front, rays - len(w), replace=False)])
-    o = Vector(c)
-    for i in front:
-        if world.ray_cast(o, Vector(d[i] / dist[i]), dist[i] - 0.05)[0] is None:
-            return True
+    for k, i in enumerate(front):
+        for c in spots if every else (spots[k % len(spots)],):
+            look = Vector(see[i] - c)
+            if world.ray_cast(Vector(c), look.normalized(), look.length - 0.05)[0] is None:
+                if found is not None:
+                    found.append(tuple(see[i]))
+                return True
     return False
 
 
 def drop(ob, ids):
     import bmesh
+    if not ids:
+        return
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     bm.faces.ensure_lookup_table()

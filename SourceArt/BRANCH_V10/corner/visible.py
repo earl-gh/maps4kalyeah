@@ -14,7 +14,8 @@ from mathutils.bvhtree import BVHTree
 
 from kit import G
 
-CELL, SPLIT_Y, LOOKS, SMALL = 4.0, 3.35, 1800, 5.0
+CELL, SPLIT_Y, LOOKS, SMALL = 4.0, 3.35, 700, 5.0
+AIMED, AGAIN = 10, 60   # looks sent straight at a model that the looks all round did not meet
 HEIGHTS = ((0.35, 1.0, 1.7, 2.5, 3.2), (3.5, 4.4, 5.4, 6.6))
 CLEAR = ("foliage", "glass", "cable", "spark", "aura")   # a look goes on behind these
 
@@ -65,6 +66,49 @@ def high_places():
     return lambda x, z: any(a < x < b and c < z < d for a, b, c, d in boxes)
 
 
+def targets(v, f, own, count):
+    """For each model: corners and normals of its faces, and how likely each face is picked (by the root of its size, so small ones count too)."""
+    v, own = np.array(v, "f8"), np.array(own)
+    a, b, c = (v[[p[k] for p in f]] for k in (0, 1, 2))
+    n = np.cross(b - a, c - a)
+    size = np.sqrt(np.linalg.norm(n, axis=1)) + 1e-9
+    out = []
+    for k in range(count):
+        at = np.nonzero(own == k)[0]
+        out.append((a[at], b[at], c[at], n[at], np.cumsum(size[at]) / size[at].sum()) if len(at) else None)
+    return out
+
+
+def aim(world, own, clear, faces, spots, got, rng, only=None, looks=AIMED):
+    """Looks round a cell miss what shows through a narrow gap. So each model not met yet is looked at directly, from many eyes."""
+    spots, rays = np.array(spots), 0
+    for k, face in enumerate(faces):
+        if k in got or face is None or (only is not None and k not in only):
+            continue
+        a, b, c, n, share = face
+        pick = np.minimum(np.searchsorted(share, rng.random(looks * 3)), len(share) - 1)
+        s, t = rng.random((2, len(pick), 1))
+        over = s + t > 1
+        s, t = np.where(over, 1 - s, s), np.where(over, 1 - t, t)
+        at = a[pick] + (b[pick] - a[pick]) * s + (c[pick] - a[pick]) * t
+        eye = spots[rng.integers(len(spots), size=len(pick))]
+        front = np.nonzero(((eye - at) * n[pick]).sum(1) > 0)[0][:looks]
+        for e, q in zip(eye[front].tolist(), at[front].tolist()):
+            o, d, left = Vector(e), Vector(q) - Vector(e), 5
+            while left:
+                hit, _, m, _ = world.ray_cast(o, d)
+                rays += 1
+                if hit is None:
+                    break
+                got.add(own[m])
+                if not clear[own[m]]:
+                    break
+                o, left = hit + d.normalized() * 0.01, left - 1
+            if k in got:
+                break
+    return rays
+
+
 def table(objects):
     t0 = time.time()
     v, f, own, clear = [], [], [], []
@@ -77,10 +121,11 @@ def table(objects):
         own += [k] * len(ob.data.polygons)
         clear.append(any(w in ob.name for w in CLEAR))
     world = BVHTree.FromPolygons(v, f)
+    faces = targets(v, f, own, len(objects))
     x0, z0, nx, nz = grid()
     ball, near_floor = sphere(LOOKS), high_places()
     rng = np.random.default_rng(3)
-    seen = {}
+    seen, places = {}, {}
     cast, rays = world.ray_cast, 0
     for level in (0, 1):
         for i in range(nx):
@@ -105,13 +150,19 @@ def table(objects):
                             if not clear[k]:
                                 break
                             o, left = at + d * 0.01, left - 1
-                seen[level, i, j] = got
-    small = {k for k, o in enumerate(objects) if max(o.dimensions) < SMALL}
+                rays += aim(world, own, clear, faces, spots, got, rng)
+                seen[level, i, j], places[level, i, j] = got, spots
+    for (l, i, j), got in seen.items():   # what a neighbour cell sees is the most likely gap, so it gets many more looks
+        near = set().union(*(seen.get((l, i + a, j + b), ()) for a in (-1, 0, 1) for b in (-1, 0, 1)))
+        rays += aim(world, own, clear, faces, places[l, i, j], got, rng, near - got, AGAIN)
+    tris = np.array([sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects])
+    small = {k for k, o in enumerate(objects) if max(o.dimensions) < SMALL or tris[k] < 2000}
+    cheap = set(np.flatnonzero(tris < 600).tolist())   # these cost almost nothing, so they stay on from two cells away
     wide = {}
     for (l, i, j), got in seen.items():
         near = set().union(*(seen.get((l, i + a, j + b), ()) for a in (-1, 0, 1) for b in (-1, 0, 1)))
-        wide[l, i, j] = got | (near & small)
-    tris = np.array([sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects])
+        far = set().union(*(seen.get((l, i + a, j + b), ()) for a in range(-2, 3) for b in range(-2, 3)))
+        wide[l, i, j] = got | (near & small) | (far & cheap)
     print(f"VISIBLE {len(seen)} cells, {rays / 1e6:.1f} million looks, {time.time() - t0:.0f} s;",
           "never seen:", sum(1 for k in range(len(objects)) if not any(k in s for s in wide.values())))
     budget(objects, tris, wide)

@@ -328,9 +328,10 @@ namespace Branch.Editor
         {
             var table = UnityEngine.Object.FindAnyObjectByType<BranchVisibility>();
             var small = new RenderTexture(480, 270, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            Color32[] Take(Vector3 eye)
+            Color32[] Take(bool everything)
             {
-                table.Refresh(eye);
+                table.hideNothing = everything;
+                table.Redraw(cam.transform.position);
                 RenderTexture before = cam.targetTexture;
                 cam.targetTexture = small;
                 var request = new RenderPipeline.StandardRequest { destination = small };
@@ -344,13 +345,27 @@ namespace Branch.Editor
                 UnityEngine.Object.Destroy(p);
                 return c;
             }
-            Color32[] all = Take(new Vector3(9999f, 0f, 0f)), some = Take(cam.transform.position);
+            Take(true); // the first request after a jump may still hold old data
+            Color32[] all = Take(true), some = Take(false);
+            float middle = table.middle, far = table.far;
+            table.middle = table.far = 9999f;
+            Color32[] full = Take(false);
+            table.middle = middle;
+            table.far = far;
+            Take(false);
+            Debug.Log($"[V10 CHECK] detail levels change {Different(full, some):F2} percent of {id}");
             UnityEngine.Object.Destroy(small);
+            Check($"parts missing from {id}, percent of the picture", Different(all, some), 0f, 0.05f);
+        }
+
+        /// <summary>Share of the pixels that clearly differ between two pictures, in percent.</summary>
+        private static float Different(Color32[] a, Color32[] b)
+        {
             int off = 0;
-            for (int i = 0; i < all.Length; i++)
-                if (Mathf.Abs(all[i].r - some[i].r) + Mathf.Abs(all[i].g - some[i].g) + Mathf.Abs(all[i].b - some[i].b) > 36)
+            for (int i = 0; i < a.Length; i++)
+                if (Mathf.Abs(a[i].r - b[i].r) + Mathf.Abs(a[i].g - b[i].g) + Mathf.Abs(a[i].b - b[i].b) > 36)
                     off++;
-            Check($"parts missing from {id}, percent of the picture", off * 100f / all.Length, 0f, 0.05f);
+            return off * 100f / a.Length;
         }
 
         private static void Shoot(Camera cam, string id)
@@ -375,11 +390,11 @@ namespace Branch.Editor
             File.WriteAllBytes($"{Out}/{id}.jpg", picture.EncodeToJPG(90));
             UnityEngine.Object.Destroy(picture);
             UnityEngine.Object.Destroy(target);
-            Debug.Log($"[V10 VIEW] {id}, {count} triangles in view");
+            Debug.Log($"[V10 VIEW] {id}, {count} triangles in view, {Triangles(cam, true)} at full detail");
         }
 
-        /// <summary>Full-detail triangles of every renderer the camera can see. Mesh LOD only lowers this.</summary>
-        private static long Triangles(Camera cam)
+        /// <summary>Triangles of every renderer the camera can see, at the detail level that the visibility table sets. Near models count in full.</summary>
+        private static long Triangles(Camera cam, bool fullDetail = false)
         {
             Plane[] planes = GeometryUtility.CalculateFrustumPlanes(cam);
             long sum = 0;
@@ -390,8 +405,9 @@ namespace Branch.Editor
                 Mesh mesh = r is SkinnedMeshRenderer skin ? skin.sharedMesh : r.TryGetComponent(out MeshFilter f) ? f.sharedMesh : null;
                 if (mesh == null)
                     continue;
+                int level = fullDetail ? 0 : r.forceMeshLod;
                 for (int i = 0; i < mesh.subMeshCount; i++)
-                    sum += mesh.GetIndexCount(i) / 3;
+                    sum += (mesh.lodCount > 1 ? mesh.GetLod(i, Mathf.Max(level, 0)).indexCount : mesh.GetIndexCount(i)) / 3;
             }
             return sum;
         }

@@ -387,10 +387,10 @@ namespace Branch.Editor
             {
                 float t = (i + 0.5f) / 4f;
                 foreach (Vector3 at in new[] { new Vector3(Mathf.Lerp(x0, x1, t), 0.35f, z0 + 0.4f), new Vector3(Mathf.Lerp(x0, x1, t), 0.35f, z1 - 0.4f) })
-                    Lamp(at, 4.2f, 1.1f).color = Next();
+                    Lamp(at, 3.6f, 0.55f).color = Next();
                 foreach (Vector3 at in new[] { new Vector3(x0 + 0.4f, 0.35f, Mathf.Lerp(z0, z1, t)), new Vector3(x1 - 0.4f, 0.35f, Mathf.Lerp(z0, z1, t)) })
-                    Lamp(at, 4.2f, 1.1f).color = Next();
-                Lamp(new Vector3(Mathf.Lerp(x0, x1, i % 2 == 0 ? 0.27f : 0.73f), 0.45f, Mathf.Lerp(z0, z1, i < 2 ? 0.27f : 0.73f)), 4.5f, 0.9f).color = Next();
+                    Lamp(at, 3.6f, 0.55f).color = Next();
+                Lamp(new Vector3(Mathf.Lerp(x0, x1, i % 2 == 0 ? 0.27f : 0.73f), 0.45f, Mathf.Lerp(z0, z1, i < 2 ? 0.27f : 0.73f)), 3.6f, 0.4f).color = Next();
             }
         }
 

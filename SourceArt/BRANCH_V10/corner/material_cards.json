@@ -440,6 +440,10 @@
     "chbwall": {
       "grey": 0.55,
       "is": "A laid wall of raw hollow blocks with its mortar joints"
+    },
+    "deckmetal": {
+      "grey": 0.6,
+      "is": "Brushed silver steel of the bridge plate, also chrome"
     }
   },
   "cards": {
@@ -686,7 +690,7 @@
     },
     "rift_plate": {
       "allow": [
-        "silver",
+        "deckmetal",
         "iron",
         "steel",
         "abyss",
