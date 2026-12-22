@@ -198,7 +198,8 @@ namespace Branch.Editor
                     ? (StaticEditorFlags)0
                     : StaticEditorFlags.ContributeGI);
                 // Small carved faces get less than one lightmap pixel each and look chipped. The fountain and balusters read probes instead.
-                bool carved = r.name.StartsWith("V10_fountain") || r.name.StartsWith("V10_azotea__stone") || r.name.StartsWith("V10_jeepney")
+                // The plaster between the arcade stones reads them too: its own lightmap came out dark beside the bright stone.
+                bool carved = r.name.StartsWith("V10_fountain") || r.name.StartsWith("V10_azotea__stone") || r.name.StartsWith("V10_azotea__plaster") || r.name.StartsWith("V10_jeepney")
                     || r.name.EndsWith("__foliage") || r.name.StartsWith("V10_tranvia") || r.name.StartsWith("V10_flower_stall") || r.name.StartsWith("V10_cart") || r.name.StartsWith("V10_planter") || r.name.StartsWith("V10_pole")
                     || (holed && !r.name.EndsWith("__silver") && !r.name.EndsWith("__adobe") && !r.name.EndsWith("__rock"));
                 // The first finished area keeps sharp baked shadows. Streets further off and the church get coarser ones, to save memory.
@@ -679,6 +680,11 @@ namespace Branch.Editor
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException($"{target} build failed with {report.summary.totalErrors} errors.");
             Debug.Log($"[V10] Built {target}: {report.summary.totalSize / 1e6:F1} MB");
+            var sizes = report.packedAssets.SelectMany(p => p.contents).ToArray(); // shows what makes a build big
+            foreach (var kind in sizes.GroupBy(a => a.type.Name).OrderByDescending(g => g.Sum(a => (long)a.packedSize)).Take(6))
+                Debug.Log($"[V10] {kind.Sum(a => (long)a.packedSize) / 1e6:F1} MB of {kind.Key} before compression");
+            foreach (var file in sizes.GroupBy(a => a.sourceAssetPath).OrderByDescending(g => g.Sum(a => (long)a.packedSize)).Take(12))
+                Debug.Log($"[V10] {file.Sum(a => (long)a.packedSize) / 1e6:F1} MB from {file.Key}");
             foreach (BuildStep step in report.steps.OrderByDescending(t => t.duration).Take(12)) // shows what makes a build slow
                 Debug.Log($"[V10] {step.duration.TotalSeconds:F0} s in {step.name}");
         }
