@@ -263,7 +263,7 @@ namespace Branch.Editor
             File.WriteAllBytes($"{Out}/{id}.jpg", picture.EncodeToJPG(90));
             UnityEngine.Object.Destroy(picture);
             UnityEngine.Object.Destroy(target);
-            Debug.Log($"[V10 VIEW] {id}, triangles {UnityStats.triangles}, batches {UnityStats.batches}");
+            Debug.Log($"[V10 VIEW] {id}, triangles {UnityStats.triangles}, draw calls {UnityStats.drawCalls}");
         }
 
         /// <summary>Overlay HUDs are not in a camera picture, so they are hung in front of the camera for one frame.</summary>

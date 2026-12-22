@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash .github/unity/fetch.sh
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: Library
           key: library-review-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.sha }}
@@ -40,6 +40,11 @@ jobs:
           docker run --rm --shm-size=1025m -v "$PWD:/project" -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD \
             -e SOFTWARE_GL=1 -e GRAPHICS=-force-glcore "unityci/editor:ubuntu-$UNITY_VERSION-base-4.0.0" \
             bash /project/.github/unity/run.sh BranchV10Corner.AssembleAndBake BranchV10Review.Run:play
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: Library
+          key: library-review-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.sha }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

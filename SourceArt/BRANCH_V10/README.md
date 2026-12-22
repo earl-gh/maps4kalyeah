@@ -30,6 +30,10 @@ Imprenta passage, A Site entrance and fountain, built over the greybox. Current 
 - `material_cards.json`: locked materials. `kit.py` stops the build when a piece uses a material that is not on its card.
 - `sh corner/draft.sh key` or `close`: build, render one set of views, join them in `build/corner/sheet.jpg`. Add a size and `keep` to skip the build.
 - `blender -b build/corner.blend --python-exit-code 1 -P corner/check_footprint.py`: proves that new detail stays out of the approved walking space.
-- Pictures: `review/corner_grey/`.
+- `python corner/paint_textures.py`: paints the tileable textures into `Assets/_Project/Maps/BRANCH_V10/Textures`.
+- `corner/looks.json`: one look file, read by Blender (`corner/look.py`) and by Unity (`BranchV10Corner.cs`).
+- `blender -b build/corner.blend --python-exit-code 1 -P corner/export_unity.py`: writes the corner, its surroundings and the approved collision shape as FBX.
+- Unity runs on GitHub (`.github/workflows/v10-corner.yml`): each push assembles the test scene, bakes the light, checks the cameras and takes pictures. Put `[build]` in the commit message to also make the Android and web builds.
+- Pictures: `review/corner_grey/`, `review/corner_painted/`.
 
 Materials wait for the Unity licence test (`.github/workflows/unity-licence-test.yml`), as the plan requires.
