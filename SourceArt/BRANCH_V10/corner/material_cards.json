@@ -1,0 +1,39 @@
+{
+  "note": "Locked materials from Docs/BRANCH_V10_PLAN.md section 4. A piece that uses a material not on its card stops the build. 'dark' is the unlit inside of an opening.",
+  "materials": {
+    "marble": {"grey": 0.80, "is": "Smooth carved cream stone, marble-like"},
+    "adobe": {"grey": 0.50, "is": "Volcanic tuff blocks, tool-dressed"},
+    "stone": {"grey": 0.60, "is": "Dressed tuff trim: arches, sills, bands"},
+    "plaster": {"grey": 0.70, "is": "Matte lime plaster"},
+    "hardwood": {"grey": 0.19, "is": "Dark satin Philippine hardwood"},
+    "joinery": {"grey": 0.27, "is": "The same hardwood, planed doors and window frames"},
+    "capiz": {"grey": 0.84, "is": "Translucent capiz shell panes"},
+    "teja": {"grey": 0.40, "is": "Curved clay roof tile"},
+    "iron": {"grey": 0.12, "is": "Wrought or cast iron"},
+    "granite": {"grey": 0.36, "is": "Piedra china paving slabs"},
+    "gilt": {"grey": 0.88, "is": "Gold leaf on carved letters"},
+    "paper": {"grey": 0.90, "is": "Printed sheets hung to dry"},
+    "water": {"grey": 0.10, "is": "Basin water"},
+    "leaf": {"grey": 0.28, "is": "Living plants"},
+    "canvas": {"grey": 0.56, "is": "Cotton awning"},
+    "crate": {"grey": 0.46, "is": "Rough sawn packing wood"},
+    "dark": {"grey": 0.05, "is": "Unlit opening"}
+  },
+  "cards": {
+    "fountain": {"allow": ["marble", "water"], "never": "Wood, terracotta, painted tile, Mexican look, stucco",
+      "facts": "Inspired by Manila's 1880s waterworks fountains. The original stone type is not confirmed by the sources found; cream stone is the owner's choice. Carved anahaw leaves and sampaguita buds are this map's own design."},
+    "house_lower": {"allow": ["adobe", "stone", "plaster", "joinery", "iron", "dark", "paper", "gilt"], "never": "Mud brick, exposed concrete",
+      "facts": "Bahay na bato: stone ground floor, zaguan doors, iron grilles."},
+    "house_upper": {"allow": ["hardwood", "joinery", "capiz", "plaster", "stone", "dark", "iron"], "never": "Orange pine, clear glass",
+      "facts": "Overhanging timber floor, sliding capiz windows, ventanillas under the sill, calado tracery above."},
+    "roof_1896": {"allow": ["teja", "hardwood"], "never": "Metal sheet"},
+    "paving_1896": {"allow": ["granite", "stone"], "never": "Asphalt",
+      "facts": "Piedra china: granite blocks that came as ship ballast and were reused as paving."},
+    "imprenta_sign": {"allow": ["hardwood", "gilt", "iron"], "never": "Printed plastic, stock font"},
+    "print_shop": {"allow": ["hardwood", "joinery", "paper", "iron", "dark"], "never": "Modern machine"},
+    "azotea": {"allow": ["adobe", "stone", "plaster", "granite", "dark"], "never": "Steel, concrete"},
+    "lamp": {"allow": ["iron", "capiz"], "never": "Chrome"},
+    "cargo": {"allow": ["crate", "iron"], "never": "Plastic, metal container"},
+    "flower_stall": {"allow": ["joinery", "canvas", "leaf"], "never": "Plastic"}
+  }
+}

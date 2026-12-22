@@ -1,0 +1,57 @@
+"""Prove that the finished corner keeps the approved walking space.
+
+Run: blender -b build/corner.blend -P corner/check_footprint.py
+Every new vertex between 3 cm and head height must lie inside, or within LIMIT of, a solid from the layout spec.
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+import bpy
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = json.loads((ROOT / "branch_layout_spec_v3.json").read_text(encoding="utf-8-sig"))
+HEAD, LIMIT = 2.6, 0.15
+LOWER = {"V10_flower_stall__canvas": 2.0}  # the awning height approved in the greybox; the hero is 1.30 m tall
+
+
+def outline(c):
+    if "poly" in c:
+        return c["poly"]
+    x, z = c["center"]
+    if "radius" in c:
+        n = c.get("sides", 16)
+        return [[x + c["radius"] * math.cos(2 * math.pi * (i + 0.5) / n), z + c["radius"] * math.sin(2 * math.pi * (i + 0.5) / n)] for i in range(n)]
+    a = math.radians(c.get("yaw", 0))
+    w, d = c["size"]
+    return [[x + u * w / 2 * math.cos(a) + v * d / 2 * math.sin(a), z - u * w / 2 * math.sin(a) + v * d / 2 * math.cos(a)] for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+
+def outside(p, poly):
+    """Distance from p to the outline, zero inside."""
+    odd, best = False, 9e9
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]:
+            odd = not odd
+        L = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
+        t = max(0, min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L)) if L else 0
+        best = min(best, math.dist(p, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))))
+    return 0 if odd else best
+
+
+solids = [(b["id"], b["poly"]) for b in SPEC["buildings"]] + [(p["id"], p["poly"]) for p in SPEC["platforms"]] + [(c["id"], outline(c)) for c in SPEC["covers"] if c.get("base", 0) < 1]
+bad, worst, count = {}, 0, 0
+for ob in bpy.data.objects:
+    if not ob.name.startswith("V10_"):
+        continue
+    for p in {(round(v.co.x, 2), round(v.co.y, 2)) for v in ob.data.vertices if 0.03 < v.co.z < LOWER.get(ob.name, HEAD)}:
+        count += 1
+        d = min(outside(p, q) for _, q in solids)
+        worst = max(worst, d)
+        if d > LIMIT:
+            bad.setdefault(ob.name, []).append((round(d, 2), p))
+print(f"FOOTPRINT {count} points, worst reach {worst:.3f} m, limit {LIMIT} m")
+for name, items in bad.items():
+    print("  OUT", name, len(items), max(items))
+sys.exit(1 if bad else 0)

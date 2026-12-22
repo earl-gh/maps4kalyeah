@@ -23,3 +23,13 @@ Needs Python with numpy, scipy and Pillow, and Blender 5.3. `build/` and the pac
 - Bots compare plays with each other. They do not measure real balance.
 - Widths have a 0.1 m tolerance (the grid is 0.1 m) and the longest sightline has 0.5 m.
 - The walk page allows a 0.88 m jump, so a player can stand on the 0.85 m rails.
+
+## Phase 2: the finished corner (`corner/`)
+Imprenta passage, A Site entrance and fountain, built over the greybox. Current stage: grey sculpt, no final materials.
+
+- `material_cards.json`: locked materials. `kit.py` stops the build when a piece uses a material that is not on its card.
+- `sh corner/draft.sh key` or `close`: build, render one set of views, join them in `build/corner/sheet.jpg`. Add a size and `keep` to skip the build.
+- `blender -b build/corner.blend --python-exit-code 1 -P corner/check_footprint.py`: proves that new detail stays out of the approved walking space.
+- Pictures: `review/corner_grey/`.
+
+Materials wait for the Unity licence test (`.github/workflows/unity-licence-test.yml`), as the plan requires.

@@ -1,0 +1,751 @@
+"""Build the finished corner (Imprenta passage, A Site entrance, fountain) over the approved greybox.
+
+Run: blender -b --factory-startup -P corner/build_corner.py
+Writes build/corner.blend. The rest of the map stays as greybox so every view keeps its real surroundings.
+"""
+import math
+import random
+import sys
+from pathlib import Path
+
+import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kit as K  # noqa: E402
+from kit import G, Wall, piece  # noqa: E402
+
+TAKEN = {"ForkA_Imprenta", "ForkA_Kiosko", "MidA_Core", "MidW_Sastreria", "W_Casa3", "W_Convento", "NA_Arcade",
+         "Imprenta_Passage", "Zaguan", "Fountain_Basin", "Fountain_Core", "A_Cargo", "A_FlowerStall", "Azotea_StairWall", "Azotea_RailS", "Azotea_RailW"}
+SPEC = {k: {i["id"]: i for i in G.SPEC[k] if i["id"] in TAKEN} for k in ("buildings", "roofs", "covers")}
+for key in SPEC:
+    G.SPEC[key] = [i for i in G.SPEC[key] if i["id"] not in TAKEN]
+
+
+# 1896 house ------------------------------------------------------------------
+def spread(length, weights, margin):
+    total = sum(weights)
+    at, out = margin, []
+    for w in weights:
+        out.append((at, at + (length - 2 * margin) * w / total))
+        at = out[-1][1]
+    return out
+
+
+def lower_floor(poly, flags, sill, bays, rng):
+    n = len(poly)
+    for i in range(n):
+        if not flags[i]:
+            continue
+        w = Wall(poly[i], poly[(i + 1) % n])
+        kinds = bays.get(i) or (["G", "D", "G", "D"][: max(1, round(w.len / 3.2))])
+        margin = min(0.35, w.len * 0.12)
+        cells = spread(w.len, [{"D": 1.0, "S": 1.35, "G": 0.95, "B": 0.6}[k] for k in kinds], margin)
+        piece("house_lower")
+        solid = []
+        w.panel("plaster", [(0, 0), (margin, 0), (margin, sill), (0, sill)], [], 0)
+        w.panel("plaster", [(w.len - margin, 0), (w.len, 0), (w.len, sill), (w.len - margin, sill)], [], 0)
+        cut = 0.0
+        for kind, (u0, u1) in zip(kinds, cells):
+            m, size = (u0 + u1) / 2, u1 - u0
+            box = [(u0, 0), (u1, 0), (u1, sill), (u0, sill)]
+            if size < 1.1 or kind == "B":
+                w.panel("plaster", box, [], 0)
+                if size > 0.9:  # tuff shows where rain has washed the plaster off, low on the wall
+                    for r in range(3):
+                        a = m - size * 0.34 + rng.uniform(0, 0.15)
+                        while a < m + size * (0.32 - 0.09 * r):
+                            b = a + rng.uniform(0.32, 0.5)
+                            w.block("adobe", a, b - 0.02, 0.62 + r * 0.27, 0.87 + r * 0.27, -0.02, 0.022 + rng.uniform(0, 0.012), 0.018)
+                            a = b
+                continue
+            if kind == "D":
+                r = min(size * 0.33, 0.98)
+                line = K.arch_line(m - r, m + r, 0, min(sill - 0.55, 2.95), rise=r)
+            elif kind == "S":
+                r = min(size * 0.39, 1.55)
+                line = K.arch_line(m - r, m + r, 0.92, min(sill - 0.6, 2.85), rise=0.42)
+            else:
+                r = min(size * 0.30, 0.78)
+                line = K.arch_line(m - r, m + r, 1.12, min(sill - 0.65, 2.72), rise=0.2)
+            top = max(q[1] for q in line)
+            if kind == "D":
+                arch = line[1:] + line[:1]  # right foot, over the head, left foot
+                w.panel("plaster", [(u0, 0)] + arch[::-1] + [(u1, 0), (u1, sill), (u0, sill)], [], 0)
+                w.reveal("stone", arch, 0, -0.3, closed=False)
+                K.plank_door(w, line, -0.2, rng)
+                K.surround(w, m - r, m + r, 0, top, r, rng)
+                w.block("stone", m - r - 0.12, m + r + 0.12, 0, 0.05, -0.3, 0.1, 0.015)
+                solid.append((cut, m - r - 0.34))
+                cut = m + r + 0.34
+            else:
+                w.panel("plaster", box, [line], 0)
+                w.reveal("stone", line, 0, -0.32)
+                w.panel("dark", line, [], -0.34)
+                K.surround(w, m - r, m + r, line[0][1], top, 0.42 if kind == "S" else 0.2, rng, width=0.2)
+                w.run("stone", m - r - 0.3, m + r + 0.3, [(-0.05, line[0][1] - 0.17), (0.09, line[0][1] - 0.17), (0.13, line[0][1] - 0.08), (0.13, line[0][1]), (-0.05, line[0][1])])
+                if kind == "G":
+                    K.grille(w, m - r, m + r, line[0][1], line, -0.05)
+                    for s in (-1, 1):  # inner shutters folded half open
+                        w.block("joinery", m + s * r * 0.98 - (0.3 if s > 0 else 0), m + s * r * 0.98 + (0 if s > 0 else 0.3), line[0][1] + 0.03, top - 0.22, -0.3, -0.24, 0.02)
+                else:
+                    shop_window(w, m - r, m + r, line[0][1], top, rng)
+        solid.append((cut, w.len))
+        for a, b in solid:  # tuff plinth, block by block, stops at the doors
+            for c in range(2):
+                u = a
+                while u < b - 0.05:
+                    e = min(u + rng.uniform(0.42, 0.78), b)
+                    if b - e < 0.25:
+                        e = b
+                    w.block("adobe", u + 0.006, e - 0.006, 0.285 * c + 0.004, 0.285 * (c + 1) - 0.004, -0.02, 0.065 + rng.uniform(-0.012, 0.012), 0.024)
+                    u = e
+            if b - a > 0.1:
+                w.run("stone", a, b, [(-0.02, 0.57), (0.1, 0.57), (0.1, 0.62), (0.04, 0.68), (-0.02, 0.68)])
+        k, y = 0, 0.68  # quoins climb the free corners
+        while y < sill - 0.45:
+            for u, s in ((0, 1), (w.len, -1)):
+                if flags[i - 1] if u == 0 else flags[(i + 1) % n]:
+                    q = 0.42 if (k + (u > 0)) % 2 else 0.27
+                    w.block("stone", min(u, u + s * q), max(u, u + s * q), y + 0.006, y + 0.324, -0.02, 0.05, 0.022)
+            y += 0.33
+            k += 1
+
+
+def shop_window(w, u0, u1, y0, y1, rng):
+    """Print shop counter: type cases, a hand press in the shade, prints pinned to a line."""
+    piece("print_shop")
+    m = (u0 + u1) / 2
+    w.block("hardwood", u0 + 0.02, u1 - 0.02, y0, y0 + 0.07, -0.33, 0.02, 0.02)
+    for k in range(3):  # shutters slid aside
+        w.block("joinery", u0 + 0.03 + 0.15 * k, u0 + 0.15 + 0.15 * k, y0 + 0.08, y1 - 0.38, -0.3 + 0.03 * k, -0.25 + 0.03 * k, 0.012)
+    for s in (-0.32, 0.32):
+        w.block("iron", m + 0.25 + s - 0.05, m + 0.25 + s + 0.05, y0 + 0.07, y1 - 0.42, -0.33, -0.24, 0.015)
+    w.block("iron", m - 0.15, m + 0.65, y1 - 0.62, y1 - 0.46, -0.33, -0.22, 0.02)
+    w.block("iron", m + 0.19, m + 0.31, y0 + 0.45, y1 - 0.5, -0.31, -0.24, 0.015)
+    w.block("iron", m - 0.02, m + 0.52, y0 + 0.36, y0 + 0.46, -0.33, -0.2, 0.015)
+    for k in range(3):
+        w.block("paper", u0 + 0.55 + 0.02 * k, u0 + 0.9 + 0.02 * k, y0 + 0.08 + 0.04 * k, y0 + 0.115 + 0.04 * k, -0.28, -0.05 - 0.015 * k, 0.004)
+    w.bar("iron", (u0, y1 - 0.3, -0.12), (u1, y1 - 0.3, -0.12), 0.008, 4)
+    piece("house_lower")
+
+
+def bracket(w, u, y, reach, h=0.55, t=0.13):
+    """Carved support under the overhang: a scroll seen from the side."""
+    d = reach
+    w.run("hardwood", u - t / 2, u + t / 2, [(-0.02, y - h), (d * 0.18, y - h * 0.97), (d * 0.34, y - h * 0.80), (d * 0.38, y - h * 0.55), (d * 0.62, y - h * 0.46),
+                                            (d * 0.86, y - h * 0.34), (d * 0.93, y - h * 0.14), (d * 0.93, y), (-0.02, y)])
+
+
+def upper_floor(poly, flags, y0, y1, rng, want=2.35, open_share=0.45, base=True):
+    """Timber gallery floor: posts, ventanillas, grooved sill, sliding capiz panels, calado tracery."""
+    n = len(poly)
+    h = y1 - y0
+    s0, s1, t1 = y0 + 0.35 * h, y0 + 0.77 * h, y0 + 0.91 * h
+    piece("house_upper")
+    core = G.offset(poly, [-0.24 if f else 0 for f in flags])
+    K.prism("dark", core, y0, y1)
+    if base:
+        K.band("hardwood", poly, flags, [(-0.24, y0), (0.02, y0), (0.06, y0 + 0.05), (0.06, y0 + 0.13), (0.02, y0 + 0.17), (-0.24, y0 + 0.17)])
+    K.band("hardwood", poly, flags, [(-0.24, s0 - 0.13), (0.03, s0 - 0.13), (0.12, s0 - 0.07), (0.12, s0), (-0.24, s0)])
+    K.band("hardwood", poly, flags, [(-0.24, s1), (0.05, s1), (0.05, s1 + 0.07), (0.02, s1 + 0.1), (-0.24, s1 + 0.1)])
+    K.band("hardwood", poly, flags, [(-0.24, t1), (0.03, t1), (0.07, t1 + 0.05), (0.07, y1 - 0.09), (0.15, y1 - 0.03), (0.15, y1), (-0.24, y1)])
+    for i in range(n):
+        if not flags[i]:
+            continue
+        w = Wall(poly[i], poly[(i + 1) % n])
+        k = max(1, round(w.len / want))
+        cells = spread(w.len, [rng.uniform(0.92, 1.08) for _ in range(k)], 0.09)
+        for u in [c[0] for c in cells] + [cells[-1][1]]:
+            w.block("hardwood", u - 0.095, u + 0.095, y0 + 0.17, y1 - 0.09, -0.24, 0.045, 0.024)
+            for y in (s0 + 0.04, s1 - 0.16):  # carved collars on the posts
+                w.block("hardwood", u - 0.12, u + 0.12, y, y + 0.09, -0.05, 0.075, 0.02)
+        for u0, u1 in cells:
+            a, b = u0 + 0.095, u1 - 0.095
+            if b - a < 0.45:
+                w.block("joinery", a, b, y0 + 0.17, t1, -0.2, -0.08, 0.02)
+                continue
+            ventanilla(w, a, b, y0 + 0.17, s0 - 0.13, rng)
+            capiz_window(w, a, b, s0, s1, rng, open_share)
+            calado(w, a, b, s1 + 0.1, t1)
+
+
+FAR = False  # houses players never stand beside keep the outline and drop the hidden edges
+
+
+def cut(w, line, d0, d1):
+    if FAR:
+        w.panel("hardwood", line, [], d1)
+    else:
+        w.slab("hardwood", line, d0, d1, 0)
+
+
+def ventanilla(w, a, b, y0, y1, rng):
+    """Low vents behind flat carved balusters."""
+    n = max(4, round((b - a) / 0.2))
+    h = y1 - y0
+    shut = rng.random() < 0.5
+    w.panel("joinery" if shut else "dark", [(a, y0), (b, y0), (b, y1), (a, y1)], [], -0.12)
+    for k in range(n):
+        u = a + (b - a) * (k + 0.5) / n
+        out = [(0.035, 0), (0.04, 0.12), (0.072, 0.32), (0.03, 0.58), (0.055, 0.8), (0.035, 1)]
+        line = [(u + r, y0 + t * h) for r, t in out] + [(u - r, y0 + t * h) for r, t in out[::-1]]
+        cut(w, line, -0.1, -0.03)
+
+
+def capiz_window(w, a, b, y0, y1, rng, open_share):
+    """Two or three sliding frames on a grooved sill, each a grid of small shell panes."""
+    n = 3 if b - a > 2.1 else 2
+    pw = (b - a) / n
+    gone = rng.randrange(n) if rng.random() < open_share else None
+    for k in range(n):
+        u0, u1, d = a + pw * k, a + pw * (k + 1), -0.09 - 0.045 * (k % 2)
+        if k == gone:  # this frame is slid behind its neighbour, the room behind is dark
+            continue
+        w.panel("capiz", [(u0, y0), (u1, y0), (u1, y1), (u0, y1)], [], d - 0.02)
+        for x0, x1, z0, z1 in ((u0, u0 + 0.055, y0, y1), (u1 - 0.055, u1, y0, y1), (u0 + 0.055, u1 - 0.055, y0, y0 + 0.065), (u0 + 0.055, u1 - 0.055, y1 - 0.065, y1)):
+            w.block("joinery", x0, x1, z0, z1, d - 0.03, d + 0.02, 0.01)
+        cols, rows = max(3, round((pw - 0.11) / 0.17)), max(4, round((y1 - y0 - 0.13) / 0.19))
+        for c in range(1, cols):
+            u = u0 + 0.055 + (pw - 0.11) * c / cols
+            w.strip("joinery", u - 0.012, u + 0.012, y0 + 0.065, y1 - 0.065, d - 0.012)
+        for r in range(1, rows):
+            y = y0 + 0.065 + (y1 - y0 - 0.13) * r / rows
+            w.strip("joinery", u0 + 0.055, u1 - 0.055, y - 0.012, y + 0.012, d - 0.011)
+
+
+def calado(w, a, b, y0, y1):
+    """Fretwork over the windows: interlaced leaves cut from one board."""
+    h = y1 - y0
+    n = max(3, round((b - a) / (h * 1.05)))
+    s = (b - a) / n
+    for k in range(n):
+        m, y = a + s * (k + 0.5), (y0 + y1) / 2
+        for q in (0, 1, 2, 3):  # four pointed leaves around a bud
+            t = math.pi / 4 + q * math.pi / 2
+            c, e = math.cos(t), math.sin(t)
+            L, g = min(s, h) * 0.66, min(s, h) * 0.17
+            sx = s / min(s, h)
+            sy = h / min(s, h)
+            pt = lambda f, o: (m + (c * f * L - e * o * g) * sx * 0.98, y + (e * f * L + c * o * g) * sy * 0.98)
+            cut(w, [pt(0.12, 0), pt(0.5, -1), pt(1.0, 0), pt(0.5, 1)], -0.1, -0.05)
+        r = min(s, h) * 0.11
+        w.slab("hardwood", [(m + r, y), (m, y + r), (m - r, y), (m, y - r)], -0.1, -0.02, 0.012)
+        if k:
+            w.block("hardwood", a + s * k - 0.013, a + s * k + 0.013, y0, y1, -0.1, -0.055, 0)
+
+
+def house(bid, sill, jut, rise, seed, bays=None, floors=1, attic=0.0, open_share=0.45, roof=True, far=False):
+    global FAR
+    FAR = far
+    b = SPEC["buildings"][bid]
+    poly, top = G.ccw(b["poly"]), b["top"]
+    flags = G.exposed(poly, bid)
+    rng = random.Random(seed)
+    lower_floor(poly, flags, sill, bays or {}, rng)
+    piece("house_lower")
+    K.prism("plaster", G.offset(poly, [-0.36 if f else 0 for f in flags]), 0, sill)
+    K.band("stone", poly, flags, [(-0.05, sill - 0.34), (0.05, sill - 0.34), (0.05, sill - 0.26), (0.13, sill - 0.2), (0.13, sill - 0.12), (0.2, sill - 0.05), (0.2, sill), (-0.05, sill)])
+    piece("house_upper")
+    upper = G.offset(poly, [jut if f else 0 for f in flags])
+    K.prism("hardwood", upper, sill - 0.02, sill + 0.1)
+    n = len(poly)
+    for i in range(n):
+        if flags[i]:
+            w = Wall(poly[i], poly[(i + 1) % n])
+            k = max(1, round(w.len / (2.0 if far else 1.3)))
+            for q in range(k + 1):
+                bracket(w, 0.12 + (w.len - 0.24) * q / k, sill, jut)
+    y0, y1 = sill + 0.1, top - attic
+    for f in range(floors):
+        upper_floor(upper, flags, y0 + (y1 - y0) * f / floors, y0 + (y1 - y0) * (f + 1) / floors, rng, open_share=open_share)
+    if attic:  # plain boarded frieze with vents: a calm band below the eave
+        K.prism("hardwood", upper, y1, top)
+        for i in range(n):
+            if not flags[i]:
+                continue
+            w = Wall(upper[i], upper[(i + 1) % n])
+            u = 0.0
+            while u < w.len - 0.05:
+                e = min(u + rng.uniform(0.2, 0.3), w.len)
+                w.block("joinery", u + 0.006, e - 0.006, y1, top - 0.1, -0.02, 0.03 + rng.uniform(-0.006, 0.006), 0.012)
+                u = e
+    if roof:
+        piece("roof_1896")
+        K.teja_roof(upper, top, rise, [0.85 if f else 0.1 for f in flags], rafters=True)
+    return poly, upper, flags
+
+
+# Imprenta --------------------------------------------------------------------
+def passage():
+    r = SPEC["roofs"]["Imprenta_Passage"]
+    p = G.ccw(r["poly"])
+    y, top = r["y"], r["top"]
+    flags = [Wall(p[i], p[(i + 1) % 4]).len > 5.2 for i in range(4)]
+    piece("house_upper")
+    K.prism("hardwood", p, y - 0.02, y + 0.14)
+    upper_floor(p, flags, y + 0.98, top, random.Random(5), want=1.85, open_share=0.7)
+    piece("roof_1896")
+    K.teja_roof(p, top, 1.7, [0.75 if f else 0.05 for f in flags], rafters=True)
+    piece("house_upper")
+    for i in range(4):
+        if not flags[i]:
+            continue
+        w = Wall(p[i], p[(i + 1) % 4])
+        w.block("hardwood", 0, w.len, y - 0.32, y + 0.02, -0.3, 0.05, 0.035, back=True)  # carrying beam
+        u = 0.0
+        while u < w.len - 0.05:  # boards behind the sign
+            e = min(u + 0.26, w.len)
+            w.block("joinery", u + 0.006, e - 0.006, y + 0.02, y + 0.98, -0.1, 0.0, 0.014)
+            u = e
+        for u, s in ((0.1, 1), (w.len - 0.1, -1)):  # knee braces frame the way through, above head height
+            t = 0.17
+            a, b = (u, 2.62), (u + s * 0.95, y - 0.3)
+            w.slab("hardwood", [(a[0], a[1]), (a[0] + s * t, a[1]), (b[0] + s * t, b[1]), (b[0], b[1])], -0.22, 0.0, 0.03, back=True)
+    south = min((i for i in range(4) if flags[i]), key=lambda i: p[i][1] + p[(i + 1) % 4][1])
+    w = Wall(p[south], p[(south + 1) % 4])
+    beams = Wall(p[south], p[south - 1], outward=w.u)
+    for k in range(1, 5):  # ceiling joists and strings of drying prints
+        z = -4.2 * k / 5
+        w.block("hardwood", -0.4 if k > 2 else 0, w.len, y - 0.2, y, z - 0.07, z + 0.07, 0.02, back=True)
+    sign(w, y)
+    piece("print_shop")
+    rng = random.Random(8)
+    for d in (-1.25, -2.95):
+        w.bar("iron", (0.2, y - 0.34, d), (w.len - 0.2, y - 0.34, d), 0.008, 4)
+        u = 0.7
+        while u < w.len - 0.9:
+            q = rng.uniform(0.26, 0.36)
+            if rng.random() < 0.8:
+                f = rng.uniform(-0.03, 0.03)
+                a, h = y - 0.34, rng.uniform(0.38, 0.44)
+                for s in (1, -1):
+                    K.face("paper", [w.p(u, a, d), w.p(u + q, a, d), w.p(u + q, a - h, d + f), w.p(u, a - h, d + f)], w.dir(0, 0, s))
+            u += q + rng.uniform(0.07, 0.2)
+
+
+def sign(w, y):
+    """A carved hardwood board hung from iron straps: the focal point of A Short."""
+    piece("imprenta_sign")
+    h = 0.43
+    width = K.text_width("IMPRENTA", h)
+    m = w.len / 2 + 0.42  # centred in the gap a player sees between the two overhangs
+    a, b = m - width / 2 - 0.28, m + width / 2 + 0.28
+    y0, y1 = y + 0.08, y + 0.86
+    c = 0.16
+    line = [(a + c, y0), (b - c, y0), (b, y0 + c), (b, y1 - c), (b - c, y1), (a + c, y1), (a, y1 - c), (a, y0 + c)]
+    w.slab("hardwood", line, 0.0, 0.1, 0.03)
+    inner = K.inset(line, 0.08)
+    for i in range(8):  # raised gilt bead inside the edge
+        K.ridge(w, "gilt", inner[i], inner[(i + 1) % 8], 0.035, 0.1, proud=0.012)
+    K.letters(w, "IMPRENTA", m - width / 2, (y0 + y1) / 2 - h / 2, h, 0.1)
+    for u in (a + 0.42, b - 0.42):
+        w.block("iron", u - 0.035, u + 0.035, y1 - 0.12, y1 + 0.14, 0.1, 0.125, 0.008)
+        K.turned_out(w, "iron", u, y1 - 0.06, 0.12, 0.028, 0.03)
+
+
+def lamp(w, u, y, reach=0.55):
+    """Iron bracket lantern with capiz panes, hung above head height."""
+    piece("lamp")
+    w.block("iron", u - 0.05, u + 0.05, y - 0.1, y + 0.5, 0, 0.03, 0.01)
+    pts = [(0.02, y + 0.42), (reach * 0.4, y + 0.56), (reach * 0.85, y + 0.5), (reach, y + 0.36)]
+    for p, q in zip(pts, pts[1:]):
+        w.bar("iron", (u, p[1], p[0]), (u, q[1], q[0]), 0.017, 5)
+    c = w.at(u, reach)
+    K.turned("iron", c, [(0.02, y + 0.36), (0.05, y + 0.3), (0.17, y + 0.2), (0.16, y + 0.17)], 6)
+    K.turned("capiz", c, [(0.10, y - 0.16), (0.145, y + 0.17)], 6)
+    K.turned("iron", c, [(0.01, y - 0.25), (0.05, y - 0.2), (0.115, y - 0.17), (0.115, y - 0.14)], 6)
+    for i in range(6):
+        t = 2 * math.pi * i / 6
+        K.tube("iron", (c[0] + 0.105 * math.cos(t), c[1] + 0.105 * math.sin(t), y - 0.16), (c[0] + 0.15 * math.cos(t), c[1] + 0.15 * math.sin(t), y + 0.17), 0.01, 4)
+
+
+# Fountain --------------------------------------------------------------------
+def fountain():
+    """Eight-sided cream stone basin, a stem wrapped in anahaw leaves, two fluted bowls, a sampaguita bud on top."""
+    basin, core = SPEC["covers"]["Fountain_Basin"], SPEC["covers"]["Fountain_Core"]
+    c, R = basin["center"], basin["radius"]
+    piece("fountain")
+    K.prism("marble", G.ring(c, R + 0.13, 8), 0, 0.1, 0.03)
+    oct_ = G.ring(c, R - 0.13, 8)
+    side = [True] * 8
+    K.band("marble", oct_, side, [(0.06, 0.1), (0.06, 0.2), (0.0, 0.27), (0.0, 0.6), (0.05, 0.66), (0.13, 0.7), (0.15, 0.76), (0.13, 0.83), (0.08, 0.85), (-0.24, 0.85), (-0.3, 0.8), (-0.32, 0.4)])
+    for i in range(8):
+        w = Wall(oct_[i], oct_[(i + 1) % 8])
+        for u, s in ((0, 1), (w.len, -1)):  # folded pilaster on each corner
+            w.block("marble", min(u, u + s * 0.17), max(u, u + s * 0.17), 0.22, 0.64, -0.02, 0.055, 0.02)
+        a, b = 0.27, w.len - 0.27
+        for x0, x1, y0, y1 in ((a, b, 0.3, 0.335), (a, b, 0.565, 0.6), (a, a + 0.035, 0.335, 0.565), (b - 0.035, b, 0.335, 0.565)):
+            w.block("marble", x0, x1, y0, y1, -0.01, 0.03, 0.01)
+        m = w.len / 2
+        flower(w, m, 0.45, 0.095)
+        for s in (-1, 1):  # sampaguita garland: leaves shrink towards the ends
+            for k in range(4):
+                x, r = m + s * (0.19 + 0.135 * k), 0.085 - 0.012 * k
+                y = 0.45 + (0.022 if k % 2 else -0.022)
+                w.slab("marble", [(x - s * r, y), (x, y - r * 0.55), (x + s * r * 1.1, y + (0.02 if k % 2 else -0.02)), (x, y + r * 0.55)], -0.01, 0.035, 0.022)
+    K.prism("water", G.ring(c, R - 0.44, 8), 0.5, 0.66)
+    top = core["top"]
+    # Stem foot: eight lobes, then a bell of anahaw leaves carrying the great bowl.
+    lobes = lambda n, amp: (lambda a, k, r: r * (1 + amp * abs(math.sin(a * n / 2)) - amp * 0.5))
+    K.turned("marble", c, [(0.98, 0.5), (0.98, 0.72), (0.9, 0.8), (0.72, 0.86), (0.62, 0.96), (0.56, 1.1)], 32, lobes(8, 0.1))
+    K.turned("marble", c, [(0.56, 1.08), (0.40, 1.12), (0.30, 1.2), (0.27, 1.32), (0.27, 1.6), (0.34, 1.74), (0.6, 1.82)], 32, lobes(8, 0.12))
+    K.turned("marble", c, [(0.30, 1.27), (0.35, 1.29), (0.35, 1.34), (0.30, 1.36)], 24, cap=False)
+    for k in range(8):
+        anahaw(c, 2 * math.pi * k / 8, [(0.30, 1.3), (0.36, 1.45), (0.46, 1.6), (0.62, 1.73), (0.82, 1.79), (0.98, 1.74)], [0.03, 0.09, 0.17, 0.235, 0.22, 0.12], 0.02)
+    # Great bowl: gadroons below, a rolled lip that dips where the water falls.
+    gad = lambda a, k, r: r * (1 + (0.09 if 1 <= k <= 4 else 0.0) * (abs(math.cos(a * 12)) ** 0.6 - 0.5))
+    K.turned("marble", c, [(0.5, 1.76), (0.78, 1.84), (1.08, 1.96), (1.25, 2.09), (1.31, 2.18)], 96, gad, cap=False)
+    lip = lambda a, k, r: (r, 2.18 + (0.0, 0.03, 0.09, 0.12, 0.10, 0.02)[k] - 0.035 * max(0, math.cos(a * 8)) ** 6)
+    K.turned("marble", c, [(1.31, 0), (1.38, 0), (1.40, 0), (1.35, 0), (1.29, 0), (1.22, 0)], 64, lip, cap=False)
+    K.turned("water", c, [(1.24, 2.22), (0.02, 2.225)], 24)
+    # Upper stem: a slim baluster with a leaf collar.
+    K.turned("marble", c, [(0.42, 2.18), (0.42, 2.27), (0.3, 2.33), (0.22, 2.4), (0.27, 2.5), (0.29, 2.6), (0.2, 2.74), (0.17, 2.86), (0.24, 2.93)], 20)
+    for k in range(6):
+        anahaw(c, 2 * math.pi * k / 6, [(0.19, 2.56), (0.23, 2.68), (0.31, 2.79), (0.43, 2.87), (0.56, 2.86)], [0.02, 0.07, 0.13, 0.13, 0.06], 0.014)
+    small = lambda a, k, r: r * (1 + (0.09 if 1 <= k <= 3 else 0.0) * (abs(math.cos(a * 8)) ** 0.6 - 0.5))
+    K.turned("marble", c, [(0.2, 2.9), (0.45, 2.98), (0.68, 3.1), (0.76, 3.18), (0.80, 3.24), (0.78, 3.29), (0.72, 3.3), (0.68, 3.24)], 64, small, cap=False)
+    K.turned("water", c, [(0.7, 3.26), (0.02, 3.265)], 16)
+    # Sampaguita bud finial, kept above the spec's solid top because nobody can stand there.
+    K.turned("marble", c, [(0.24, 3.22), (0.22, 3.32), (0.12, 3.4), (0.1, 3.5), (0.17, 3.56), (0.12, 3.6)], 16)
+    bud = lambda a, k, r: r * (1 + 0.16 * (abs(math.cos(a * 2.5)) - 0.5) * min(k, 3) / 3)
+    K.turned("marble", c, [(0.08, 3.58), (0.18, 3.68), (0.22, 3.8), (0.19, 3.94), (0.1, 4.06), (0.02, 4.14)], 30, bud)
+
+
+def flower(w, u, y, r):
+    for k in range(6):
+        t = 2 * math.pi * k / 6
+        c, s = math.cos(t), math.sin(t)
+        pt = lambda f, o: (u + (c * f - s * o) * r, y + (s * f + c * o) * r)
+        w.slab("marble", [pt(0.15, 0), pt(0.65, -0.34), pt(1.15, 0), pt(0.65, 0.34)], -0.01, 0.045, 0.018)
+    K.turned_out(w, "marble", u, y, 0.03, r * 0.3, 0.035)
+
+
+def anahaw(c, a, spine, widths, pleat):
+    """A fan-palm leaf carved in deep pleats. It climbs the stem on a stalk, opens, and bends out under the bowl."""
+    n = 8
+    rows = []
+    for k, ((r, y), wide) in enumerate(zip(spine, widths)):
+        p, q = spine[max(k - 1, 0)], spine[min(k + 1, len(spine) - 1)]
+        L = math.dist(p, q)
+        nr, ny = (q[1] - p[1]) / L, -(q[0] - p[0]) / L  # outward from the leaf's face
+        row = []
+        for i in range(n + 1):
+            f = 2 * i / n - 1
+            lift = (pleat if i % 2 else -pleat) * min(1, wide / max(widths) * 1.1) - 0.32 * wide * f * f
+            slide = -0.30 * wide * f * f - (0.05 if k == len(spine) - 1 and i % 2 == 0 else 0)  # rounded, split tip
+            tr, ty = (q[0] - p[0]) / L, (q[1] - p[1]) / L
+            rr, yy, side = r + nr * lift + tr * slide, y + ny * lift + ty * slide, f * wide
+            row.append((c[0] + rr * math.cos(a) - side * math.sin(a), c[1] + rr * math.sin(a) + side * math.cos(a), yy))
+        rows.append(row)
+    for p, q in zip(rows, rows[1:]):
+        for i in range(n):
+            K.face("marble", [p[i], p[i + 1], q[i + 1], q[i]], (math.cos(a), math.sin(a), -0.4))
+            K.face("marble", [p[i], p[i + 1], q[i + 1], q[i]], (-math.cos(a), -math.sin(a), 0.4))
+
+
+# Azotea, ground and cover ----------------------------------------------------
+def azotea():
+    """Terrace over A Hell: tuff retaining wall, wide dressed arch, turned stone balusters."""
+    piece("azotea")
+    rng = random.Random(21)
+    w = Wall((-16.5, 21.2), (-16.5, 12.5))  # faces west, onto the site
+    lo, hi = 21.2 - 18.5, 21.2 - 13.5
+    for a, b in ((0.0, lo - 0.02), (hi + 0.02, w.len)):
+        for r in range(10):
+            y, u = 0.33 * r, a - (0.2 if r % 2 else 0)
+            while u < b - 0.01:
+                e = u + rng.uniform(0.5, 0.82)
+                x0, x1 = max(u, a), min(e, b)
+                if x1 - x0 > 0.06:
+                    w.block("adobe", x0 + 0.005, x1 - 0.005, y + 0.005, y + 0.325, -0.02, 0.035 + rng.uniform(-0.012, 0.014), 0.022)
+                u = e
+    for u, s in ((lo, -1), (hi, 1)):  # portal jambs
+        for k in range(8):
+            q = 0.5 if k % 2 == 0 else 0.34
+            w.block("stone", min(u, u + s * q), max(u, u + s * q), 0.34 * k + 0.006, 0.34 * (k + 1) - 0.006, -0.35, 0.085, 0.026)
+    r, m, n = (hi - lo) / 2, (lo + hi) / 2, 15
+    for k in range(n):  # flat arch: every wedge leans toward one centre
+        f = lambda t: lo + (hi - lo) * t
+        t0, t1 = k / n, (k + 1) / n
+        lean = lambda t: (t - 0.5) * 0.55
+        key = k == n // 2
+        head = lambda t: 2.76 + 0.22 * math.sin(math.pi * t)
+        up = 3.42 + (0.1 if key else 0)
+        w.slab("stone", [(f(t0) + 0.006, head(t0)), (f(t1) - 0.006, head(t1)), (f(t1) + lean(t1) - 0.006, up), (f(t0) + lean(t0) + 0.006, up)], -0.35, 0.12 if key else 0.08, 0.024, back=True)
+    w.run("stone", 0, w.len, [(-0.05, 3.42), (0.06, 3.42), (0.1, 3.5), (0.18, 3.56), (0.18, 3.68), (0.24, 3.74), (0.24, 3.8), (-0.05, 3.8)])
+    for a, b, outer in (((-16.5, 12.5), (-6, 12.5), 1), ((-16.5, 20.6), (-16.5, 12.5), 1)):
+        balustrade(a, b, rng)
+
+
+def stair_wall():
+    """The wall that hides the Azotea stair. Tuff below, calm plaster above, one lit niche."""
+    c = SPEC["covers"]["Azotea_StairWall"]
+    p = G.ccw(c["poly"])
+    piece("azotea")
+    rng = random.Random(77)
+    K.prism("plaster", G.offset(p, [-0.02] * 4), 0, 4.72)
+    for i in range(4):
+        w = Wall(p[i], p[(i + 1) % 4])
+        for r in range(4 if w.len > 1 else 14):
+            u = -(0.3 if r % 2 else 0)
+            while u < w.len - 0.01:
+                e = u + rng.uniform(0.55, 0.85)
+                if min(e, w.len) - max(u, 0) > 0.06:
+                    w.block("adobe", max(u, 0) + 0.005, min(e, w.len) - 0.005, 0.33 * r + 0.005, 0.33 * (r + 1) - 0.005, -0.02, 0.03 + rng.uniform(-0.01, 0.012), 0.022)
+                u = e
+        w.run("stone", 0, w.len, [(-0.05, 1.33), (0.06, 1.33), (0.06, 1.4), (0.0, 1.46), (-0.05, 1.46)])
+        w.run("stone", -0.1, w.len + 0.1, [(-0.2, 4.6), (0.04, 4.6), (0.1, 4.7), (0.12, 4.86), (0.02, 5.0), (-0.2, 5.0)])
+        if i == 0:
+            for m in (1.0, 2.95, 4.9):
+                line = K.arch_line(m - 0.52, m + 0.52, 1.75, 3.5, rise=0.52)
+                w.panel("adobe", line, [], 0.004)
+                K.surround(w, m - 0.52, m + 0.52, 1.75, 3.5, 0.52, rng, width=0.17, d=0.075)
+                w.run("stone", m - 0.8, m + 0.8, [(-0.02, 1.6), (0.09, 1.6), (0.13, 1.68), (0.13, 1.75), (-0.02, 1.75)])
+            for m in (1.97, 3.93):
+                w.block("stone", m - 0.16, m + 0.16, 1.46, 4.6, -0.02, 0.05, 0.022)
+            lamp(w, 2.95, 2.88, 0.42)
+            piece("azotea")
+
+
+def balustrade(a, b, rng):
+    w = Wall(a, b)
+    y = 3.8
+    w.block("stone", 0, w.len, y, y + 0.12, -0.3, 0.0, 0.02, back=True)
+    w.run("stone", -0.02, w.len + 0.02, [(-0.33, y + 0.73), (0.03, y + 0.73), (0.05, y + 0.77), (0.05, y + 0.82), (0.02, y + 0.85), (-0.32, y + 0.85), (-0.35, y + 0.82), (-0.35, y + 0.77)])
+    k = max(1, round(w.len / 2.7))
+    for q in range(k + 1):
+        u = min(max(w.len * q / k, 0.17), w.len - 0.17)
+        w.block("stone", u - 0.17, u + 0.17, y + 0.12, y + 0.73, -0.3, 0.0, 0.03, back=True)
+    for q in range(k):
+        u0, u1 = w.len * q / k + 0.17, w.len * (q + 1) / k - 0.17
+        n = max(3, round((u1 - u0) / 0.27))
+        for i in range(n):
+            c = w.at(u0 + (u1 - u0) * (i + 0.5) / n, -0.15)
+            K.turned("stone", c, [(0.085, y + 0.12), (0.085, y + 0.17), (0.05, y + 0.21), (0.1, y + 0.33), (0.095, y + 0.4), (0.045, y + 0.55), (0.05, y + 0.62), (0.085, y + 0.67), (0.085, y + 0.73)], 7, cap=False)
+
+
+def paving():
+    """Piedra china: worn granite slabs in courses, with rings around the fountain. Flat to one centimetre."""
+    piece("paving_1896")
+    rng = random.Random(33)
+    c = SPEC["covers"]["Fountain_Basin"]["center"]
+    for r0, r1, n in ((2.74, 3.4, 26), (3.42, 4.1, 30)):
+        for i in range(n):
+            a0, a1 = 2 * math.pi * i / n + 0.006, 2 * math.pi * (i + 1) / n - 0.006
+            tile([(c[0] + r * math.cos(a), c[1] + r * math.sin(a)) for r, a in ((r0, a0), (r1, a0), (r1, a1), (r0, a1))], rng, "stone" if r0 < 3 else "granite")
+
+    def field(x0, x1, z0, z1, ok, size=1.0):
+        z, row = z0, 0
+        while z < z1 - 0.05:
+            d = rng.uniform(0.62, 0.8) * size
+            x = x0 - rng.uniform(0, 0.7)
+            while x < x1:
+                q = rng.uniform(0.8, 1.35) * size
+                p = [(max(x, x0) + 0.01, z + 0.01), (min(x + q, x1) - 0.01, z + 0.01), (min(x + q, x1) - 0.01, min(z + d, z1) - 0.01), (max(x, x0) + 0.01, min(z + d, z1) - 0.01)]
+                if p[1][0] - p[0][0] > 0.12 and any(ok(v) for v in p + [((p[0][0] + p[2][0]) / 2, (p[0][1] + p[2][1]) / 2)]):
+                    tile(p, rng, "granite")
+                x += q
+            z += d
+            row += 1
+    solid = [G.ccw(b["poly"]) for g in ("buildings",) for b in SPEC["buildings"].values()] + [q for i, q, base, _ in G.BLOCKS if base < 1]
+    free = lambda v: not any(G.inside(v, q) for q in solid)
+    away = lambda v: math.dist(v, c) > 4.12
+    field(-35.5, -16.5, 8.2, 25, lambda v: free(v) and away(v))
+    field(-30.8, -26.2, 4.6, 8.2, free)
+    short = lambda v: free(v) and v[1] > -21 and (v[0] > -27)
+    field(-24.0, -10.2, -20.5, 8.2, short)
+
+
+def tile(p, rng, m):
+    y = 0.006 + rng.uniform(0, 0.005)
+    q = K.inset(p, 0.012) if len(p) == 4 else p
+    K.face(m, [(x, z, y) for x, z in q], (0, 0, 1))
+    for i in range(len(p)):
+        j = (i + 1) % len(p)
+        K.face(m, [(*p[i], -0.002), (*p[j], -0.002), (*q[j], y), (*q[i], y)], (p[i][0] + p[j][0] - p[0][0] - p[2][0], p[i][1] + p[j][1] - p[0][1] - p[2][1], 1.0))
+
+
+def cargo():
+    """Shipping crates off the river boats: framed sides, rope-worn corners, stacked by hand."""
+    piece("cargo")
+    c = SPEC["covers"]["A_Cargo"]
+    (W, D), (x, z) = c["size"], c["center"]
+    u = -W / 2
+    for cw, hs in ((1.55, (1.3, 1.2)), (1.3, (0.9, 1.6)), (1.65, (1.45, 1.05)), (1.5, (1.0, 1.5))):
+        y = 0
+        for h in hs:
+            crate(x + u + cw / 2, z, cw - 0.03, D, y, h - 0.02)
+            y += h
+        u += cw
+
+
+def crate(x, z, w, d, y, h):
+    p = G.rect((x, z), (w - 0.07, d - 0.07))
+    K.prism("crate", p, y, y + h, 0.02)
+    q = G.rect((x, z), (w - 0.07, d - 0.07))
+    for i in range(4):
+        f = Wall(q[i], q[(i + 1) % 4])
+        n = max(3, round(h / 0.24))
+        for k in range(1, n):
+            f.block("iron", 0.12, f.len - 0.12, y + h * k / n - 0.006, y + h * k / n + 0.006, -0.01, 0.002, 0)
+        for a, b, y0, y1 in ((0, 0.13, y, y + h), (f.len - 0.13, f.len, y, y + h), (0.13, f.len - 0.13, y, y + 0.13), (0.13, f.len - 0.13, y + h - 0.13, y + h)):
+            f.block("crate", a, b, y0 + 0.004, y1 - 0.004, 0, 0.035, 0.012)
+        t = 0.055
+        a, b = (0.15, y + 0.15), (f.len - 0.15, y + h - 0.15)
+        k = math.dist(a, b)
+        nx, ny = -(b[1] - a[1]) / k * t, (b[0] - a[0]) / k * t
+        f.slab("crate", [(a[0] - nx, a[1] - ny), (b[0] - nx, b[1] - ny), (b[0] + nx, b[1] + ny), (a[0] + nx, a[1] + ny)], 0, 0.028, 0.01)
+
+
+def flower_stall():
+    c = SPEC["covers"]["A_FlowerStall"]
+    piece("flower_stall")
+    p = G.rect(c["center"], c["size"], c["yaw"])
+    rng = random.Random(4)
+    K.prism("joinery", G.offset(G.ccw(p), [-0.08] * 4), 0, 2.0)
+    q = G.ccw(p)
+    for i in range(4):
+        f = Wall(q[i], q[(i + 1) % 4])
+        u = 0.0
+        while u < f.len - 0.02:
+            e = min(u + rng.uniform(0.18, 0.26), f.len)
+            f.block("joinery", u + 0.005, e - 0.005, 0.05, 0.86, -0.08, -0.02, 0.014)
+            u = e
+        f.block("joinery", -0.02, f.len + 0.02, 0.86, 0.95, -0.2, 0.03, 0.02, back=True)
+        for u in (0.05, f.len - 0.05):
+            f.block("joinery", u - 0.05, u + 0.05, 0.95, 2.3, -0.1, 0, 0.015, back=True)
+        for k in range(max(2, round(f.len / 0.42))):
+            m = f.len * (k + 0.5) / max(2, round(f.len / 0.42))
+            ctr = f.at(m, -0.12)
+            K.turned("joinery", ctr, [(0.09, 0.95), (0.13, 1.16)], 7)
+            for s in range(7):
+                a, r = rng.uniform(0, 6.28), rng.uniform(0.08, 0.2)
+                tip = (ctr[0] + r * math.cos(a), ctr[1] + r * math.sin(a), rng.uniform(1.32, 1.62))
+                K.tube("leaf", (*ctr, 1.12), tip, 0.012, 3)
+                K.turned("leaf", tip[:2], [(0.02, tip[2] - 0.04), (0.06, tip[2]), (0.02, tip[2] + 0.05)], 5)
+    n = 7
+    for i in range(4):  # scalloped cotton awning
+        f = Wall(q[i], q[(i + 1) % 4])
+        a, b = -0.34, f.len + 0.34
+        top0, top1 = f.p(0.25, 2.72, -0.55), f.p(f.len - 0.25, 2.72, -0.55)
+        K.face("canvas", [f.p(a, 2.3, 0.34), f.p(b, 2.3, 0.34), top1, top0], f.dir(0, 1, 1))
+        for k in range(n):
+            u0, u1 = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
+            f.slab("canvas", [(u0, 2.31), (u0, 2.16), ((u0 * 3 + u1) / 4, 2.10), ((u0 + u1) / 2, 2.08), ((u0 + 3 * u1) / 4, 2.10), (u1, 2.16), (u1, 2.31)], 0.33, 0.345, 0, back=True)
+
+
+def arcade():
+    """Cloister that closes the site to the north, low enough to show the church."""
+    b = SPEC["buildings"]["NA_Arcade"]
+    p = G.ccw(b["poly"])
+    piece("azotea")
+    K.prism("plaster", G.offset(p, [-0.45] * 4), 0, b["top"])
+    for i in range(4):
+        w = Wall(p[i], p[(i + 1) % 4])
+        rng = random.Random(60 + i)
+        n = max(1, round(w.len / 2.9))
+        for k in range(n):
+            u0, u1 = w.len * k / n, w.len * (k + 1) / n
+            m, r = (u0 + u1) / 2, min((u1 - u0) * 0.34, 1.0)
+            if w.len < 3:
+                w.panel("plaster", [(u0, 0), (u1, 0), (u1, 3.9), (u0, 3.9)], [], 0)
+                continue
+            line = K.arch_line(m - r, m + r, 0, 3.05, rise=r)
+            arch = line[1:] + line[:1]
+            w.panel("plaster", [(u0, 0)] + arch[::-1] + [(u1, 0), (u1, 3.9), (u0, 3.9)], [], 0)
+            w.reveal("stone", arch, 0, -0.42, closed=False)
+            w.panel("dark", line, [], -0.42)
+            K.surround(w, m - r, m + r, 0, 3.05, r, rng, width=0.2)
+        for k in range(n + 1):
+            u = min(max(w.len * k / n, 0.14), w.len - 0.14)
+            w.block("stone", u - 0.14, u + 0.14, 0, 3.62, -0.02, 0.085, 0.025)
+            w.block("stone", u - 0.19, u + 0.19, 0, 0.5, -0.02, 0.11, 0.03)
+        w.run("stone", 0, w.len, [(-0.45, 3.62), (0.05, 3.62), (0.1, 3.72), (0.16, 3.8), (0.24, 3.86), (0.24, 3.98), (-0.45, 3.98)])
+        w.block("plaster", 0, w.len, 3.98, b["top"] - 0.1, -0.45, 0.02, 0.01)
+        w.run("stone", 0, w.len, [(-0.5, b["top"] - 0.1), (0.07, b["top"] - 0.1), (0.07, b["top"] - 0.03), (0.02, b["top"]), (-0.5, b["top"])])
+
+
+def zaguan():
+    r = SPEC["roofs"]["Zaguan"]
+    p = G.ccw(r["poly"])
+    piece("house_upper")
+    K.prism("hardwood", p, r["y"], r["y"] + 0.14)
+    flags = [G.inside(((p[i][0] + p[(i + 1) % 4][0]) / 2 + dx, (p[i][1] + p[(i + 1) % 4][1]) / 2), p) is False and abs(p[i][0] - p[(i + 1) % 4][0]) < 1.0 for i, dx in zip(range(4), (0.0,) * 4)]
+    flags = [abs(p[i][0] - p[(i + 1) % 4][0]) < 1.0 for i in range(4)]
+    upper_floor(p, flags, r["y"] + 0.14, r["top"], random.Random(12))
+    piece("roof_1896")
+    K.teja_roof(p, r["top"], 1.3, [0.5 if f else 0.05 for f in flags], rafters=True)
+
+
+# Output ----------------------------------------------------------------------
+def make():
+    for (name, m), (v, f) in K.parts.items():
+        me = bpy.data.meshes.new(f"{name}__{m}")
+        me.from_pydata(v, [], f)
+        me.validate()
+        me.update()
+        ob = bpy.data.objects.new(f"V10_{name}__{m}", me)
+        bpy.context.scene.collection.objects.link(ob)
+        if name == "fountain":  # carved stone reads as one soft surface
+            import bmesh
+            bm = bmesh.new()
+            bm.from_mesh(me)
+            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0004)
+            for e in bm.edges:
+                e.smooth = len(e.link_faces) == 2 and e.calc_face_angle(0) < math.radians(38)
+            for q in bm.faces:
+                q.smooth = True
+            bm.to_mesh(me)
+            bm.free()
+        mat = bpy.data.materials.get("M_" + m)
+        if not mat:
+            grey = K.DATA["materials"][m]["grey"]
+            mat = bpy.data.materials.new("M_" + m)
+            try:
+                mat.use_nodes = True
+            except AttributeError:
+                pass
+            s = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            s.inputs["Base Color"].default_value = (grey ** 1.6,) * 3 + (1,)
+            s.inputs["Roughness"].default_value = 0.25 if m == "water" else 0.8
+        me.materials.append(mat)
+
+
+def main():
+    house("ForkA_Imprenta", 3.9, 0.5, 2.3, 3, attic=1.35, bays={1: ["D", "G", "S"], 2: ["B", "D", "G"], 4: ["G", "D", "G"]})
+    house("ForkA_Kiosko", 3.4, 0.45, 1.6, 6)
+    house("MidA_Core", 3.5, 0.45, 2.2, 9)
+    house("MidW_Sastreria", 3.8, 0.6, 2.2, 14, far=True)
+    house("W_Casa3", 3.7, 0.65, 2.3, 17, far=True)
+    house("W_Convento", 3.6, 0.5, 1.9, 23, far=True)
+    global FAR
+    FAR = False
+    passage()
+    zaguan()
+    for bid, i, u, y in (("ForkA_Imprenta", 1, 5.55, 2.88), ("ForkA_Imprenta", 4, 0.5, 2.88), ("W_Casa3", 3, 0.4, 2.88)):
+        p = G.ccw(SPEC["buildings"][bid]["poly"])
+        lamp(Wall(p[i], p[(i + 1) % len(p)]), u, y)
+    fountain()
+    azotea()
+    stair_wall()
+    arcade()
+    paving()
+    cargo()
+    flower_stall()
+    G.ground(); G.buildings(); G.platforms_and_stairs()
+    for item in G.SPEC["covers"]:
+        G.cover(item)
+    G.church(); G.viaduct(); G.dress()
+    G.make()
+    make()
+    tris = K.triangles()
+    by = {}
+    for (name, _), n in tris.items():
+        by[name] = by.get(name, 0) + n
+    G.OUT.mkdir(exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(G.OUT / "corner.blend"), compress=True)
+    print("CORNER", sum(by.values()), "triangles", dict(sorted(by.items(), key=lambda q: -q[1])))
+
+
+if __name__ == "__main__":
+    main()

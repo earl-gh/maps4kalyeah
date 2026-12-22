@@ -1,0 +1,81 @@
+# Proves that a Unity Personal licence works on GitHub before any final art is made.
+# It opens an empty project only: no map files, no build, no artifacts.
+# Secrets are read by name. Add them under Settings > Secrets and variables > Actions:
+#   UNITY_LICENSE   full text of Unity_lic.ulf
+#   UNITY_EMAIL     Unity account email
+#   UNITY_PASSWORD  Unity account password
+name: Unity licence test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/tender-heisenberg-fh7v62]
+    paths: [.github/workflows/unity-licence-test.yml]
+
+permissions: {}
+
+concurrency:
+  group: unity-licence
+  cancel-in-progress: false
+
+jobs:
+  licence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      IMAGE: unityci/editor:ubuntu-6000.7.1f1-base-4.0.0
+    steps:
+      - name: Check that the secrets exist
+        id: secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::Licence not tested. Missing secrets:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Activate, open an empty project, return the seat
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The licence file holds the serial as base64 with four leading bytes.
+          UNITY_SERIAL=$(python3 - <<'PY'
+          import base64, os, re, sys
+          found = re.search(r'<DeveloperData Value="([^"]+)"', os.environ["UNITY_LICENSE"])
+          if not found:
+              sys.exit("UNITY_LICENSE holds no DeveloperData field. Copy the whole .ulf file.")
+          print(base64.b64decode(found.group(1))[4:].decode("ascii"))
+          PY
+          )
+          echo "::add-mask::$UNITY_SERIAL"
+          export UNITY_SERIAL
+          docker run --rm --shm-size=1025m -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD "$IMAGE" bash -c '
+            set -uo pipefail
+            back() {
+              unity-editor -batchmode -nographics -quit -logFile /dev/null \
+                -returnlicense -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" || echo "Seat return failed"
+            }
+            trap back EXIT
+            unity-editor -batchmode -nographics -quit -logFile /tmp/a.log \
+              -serial "$UNITY_SERIAL" -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD"
+            echo "Activation exit code: $?"
+            grep -iE "licen[sc]|entitle|two.?factor" /tmp/a.log | tail -20
+            unity-editor -batchmode -nographics -quit -logFile /tmp/b.log -createProject /tmp/empty
+            code=$?
+            grep -iE "licen[sc]|entitle|error" /tmp/b.log | tail -20
+            echo "Empty project exit code: $code"
+            exit $code
+          '

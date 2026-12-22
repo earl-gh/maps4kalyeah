@@ -1,6 +1,6 @@
 """Render the key views from the greybox through the real game cameras.
 
-Run: blender -b build/greybox.blend -P render_views.py -- [--only 03,06] [--cams hip,ads] [--size 1280x720] [--top]
+Run: blender -b build/greybox.blend -P render_views.py -- [--only 03,06] [--cams hip,ads] [--size 1280x720] [--top] [--ao]
 The camera rig is the plan's: pivot 1.18 m, shoulder 0.48 m, boom and FOV from the spec, shortened by walls.
 """
 import json
@@ -14,12 +14,14 @@ from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 SPEC = json.loads((HERE / "branch_layout_spec_v3.json").read_text(encoding="utf-8-sig"))
-VIEWS = json.loads((HERE / "key_views.json").read_text(encoding="utf-8"))
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 
 def arg(name, default=None):
     return ARGS[ARGS.index(name) + 1] if name in ARGS else default
+
+
+VIEWS = json.loads((HERE / arg("--views", "key_views.json")).read_text(encoding="utf-8"))
 
 
 def grey(name, value):
@@ -68,7 +70,7 @@ def setup():
     r.image_settings.file_format = "JPEG"
     r.image_settings.quality = 88
     sc.eevee.taa_render_samples = int(arg("--samples", "24"))
-    for k, v in (("use_shadows", True), ("use_raytracing", False), ("use_fast_gi", True), ("fast_gi_distance", 4.0)):
+    for k, v in (("use_shadows", True), ("use_raytracing", "--ao" in ARGS), ("use_fast_gi", True), ("fast_gi_distance", 4.0)):
         if hasattr(sc.eevee, k):
             setattr(sc.eevee, k, v)
     sc.view_settings.view_transform = "Standard"
@@ -163,12 +165,18 @@ def main():
             continue
         for kind in arg("--cams", "hip").split(","):
             t = time.time()
-            rig(sc, v, kind, hero, side)
+            if "eye" in v:  # a free close-up for judging detail, no hero in front
+                cam.location = v["eye"]
+                cam.data.angle_y = math.radians(v.get("fov", 40))
+                aim(cam, v["look"])
+                hero.location = (0, 0, -50)
+            else:
+                rig(sc, v, kind, hero, side)
             e = v["enemy"]
             foe.hide_render = e is None
             e = e or [0, 0]
             foe.location = (e[0], e[1], 0)
-            d = Vector(v["at"][:2]) - Vector(e[:2])
+            d = Vector(v.get("at", [0, 0])[:2]) - Vector(e[:2])
             foe.rotation_euler = (0, 0, math.atan2(-d.x, d.y))
             name = v["id"] if kind == "hip" and side == 1 else f"{v['id']}_{kind}{'_left' if side < 0 else ''}"
             sc.render.filepath = str(out / (name + ".jpg"))

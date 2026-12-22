@@ -1,0 +1,6 @@
+[
+ {"id": "21_fountain", "name": "Fountain, near", "eye": [-23.6, 11.6, 1.5], "look": [-26.2, 16.6, 1.75], "fov": 44, "enemy": null},
+ {"id": "22_sign", "name": "Imprenta sign and print shop", "eye": [-13.6, -4.6, 1.5], "look": [-13.6, 0.6, 3.2], "fov": 56, "enemy": null},
+ {"id": "23_street", "name": "A Short from its mouth", "eye": [-14.6, -14.5, 1.6], "look": [-14.4, 0, 2.6], "fov": 56, "enemy": null},
+ {"id": "24_hell", "name": "Azotea wall and A Hell", "eye": [-23.4, 17.4, 1.5], "look": [-16.5, 17.6, 2.4], "fov": 62, "enemy": null}
+]
