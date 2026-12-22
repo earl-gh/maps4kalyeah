@@ -1,0 +1,450 @@
+{
+ "rules": [
+  {
+   "rule": "Outer wall is sealed",
+   "ok": true,
+   "value": "0 gaps",
+   "want": "0"
+  },
+  {
+   "rule": "Every plant spot is reachable",
+   "ok": true,
+   "value": "all",
+   "want": "all"
+  },
+  {
+   "rule": "Width: A Long",
+   "ok": true,
+   "value": "narrowest 4.5 m, typical 7.0 m",
+   "want": "4.4 / 7.0 m"
+  },
+  {
+   "rule": "Width: A Long Mouth",
+   "ok": true,
+   "value": "narrowest 4.3 m, typical 4.4 m",
+   "want": "4.4 / 4.4 m"
+  },
+  {
+   "rule": "Width: B Long Mouth",
+   "ok": true,
+   "value": "narrowest 4.3 m, typical 4.6 m",
+   "want": "4.4 / 4.4 m"
+  },
+  {
+   "rule": "Width: A Short",
+   "ok": true,
+   "value": "narrowest 4.3 m, typical 5.0 m",
+   "want": "4.4 / 5.0 m"
+  },
+  {
+   "rule": "Width: Mid South",
+   "ok": true,
+   "value": "narrowest 4.5 m, typical 6.1 m",
+   "want": "4.4 / 6.0 m"
+  },
+  {
+   "rule": "Width: Mid Corner",
+   "ok": true,
+   "value": "narrowest 4.6 m, typical 4.6 m",
+   "want": "4.4 / 4.4 m"
+  },
+  {
+   "rule": "Width: Mid North",
+   "ok": true,
+   "value": "narrowest 9.1 m, typical 9.1 m",
+   "want": "5.0 / 9.0 m"
+  },
+  {
+   "rule": "Width: Mid Under Bridge",
+   "ok": true,
+   "value": "narrowest 5.6 m, typical 7.3 m",
+   "want": "4.4 / 5.0 m"
+  },
+  {
+   "rule": "Width: Mid Gate",
+   "ok": true,
+   "value": "narrowest 4.6 m, typical 4.6 m",
+   "want": "4.4 / 4.4 m"
+  },
+  {
+   "rule": "Width: B Short",
+   "ok": true,
+   "value": "narrowest 4.7 m, typical 4.8 m",
+   "want": "4.4 / 4.4 m"
+  },
+  {
+   "rule": "Width: Eatery",
+   "ok": true,
+   "value": "narrowest 4.6 m, typical 4.6 m",
+   "want": "4.4 / 4.4 m"
+  },
+  {
+   "rule": "Width: B Short Exit",
+   "ok": true,
+   "value": "narrowest 4.6 m, typical 4.6 m",
+   "want": "4.4 / 4.4 m"
+  },
+  {
+   "rule": "Width: B Long",
+   "ok": true,
+   "value": "narrowest 4.8 m, typical 7.0 m",
+   "want": "4.4 / 7.0 m"
+  },
+  {
+   "rule": "Width: Underpass",
+   "ok": true,
+   "value": "narrowest 4.6 m, typical 4.6 m",
+   "want": "4.4 / 4.5 m"
+  },
+  {
+   "rule": "Width: Estero",
+   "ok": true,
+   "value": "narrowest 5.1 m, typical 5.1 m",
+   "want": "4.4 / 5.0 m"
+  },
+  {
+   "rule": "Width: LRT Ramp",
+   "ok": true,
+   "value": "narrowest 4.7 m, typical 5.1 m",
+   "want": "4.4 / 5.0 m"
+  },
+  {
+   "rule": "Stair: St_MidBridge",
+   "ok": true,
+   "value": "3.5 m wide, 29 deg",
+   "want": ">= 3.5 m, <= 30 deg"
+  },
+  {
+   "rule": "Stair: St_AzoteaSite",
+   "ok": true,
+   "value": "3.5 m wide, 29 deg",
+   "want": ">= 3.5 m, <= 30 deg"
+  },
+  {
+   "rule": "Stair: St_AzoteaRear",
+   "ok": true,
+   "value": "3.5 m wide, 28 deg",
+   "want": ">= 3.5 m, <= 30 deg"
+  },
+  {
+   "rule": "Stair: St_ConcourseSite",
+   "ok": true,
+   "value": "3.5 m wide, 29 deg",
+   "want": ">= 3.5 m, <= 30 deg"
+  },
+  {
+   "rule": "Stair: St_ConcourseRear",
+   "ok": true,
+   "value": "3.5 m wide, 28 deg",
+   "want": ">= 3.5 m, <= 30 deg"
+  },
+  {
+   "rule": "Stair: St_UnderpassS",
+   "ok": true,
+   "value": "4.5 m wide, 27 deg",
+   "want": ">= 3.5 m, <= 30 deg"
+  },
+  {
+   "rule": "Stair: St_UnderpassN",
+   "ok": true,
+   "value": "4.5 m wide, 27 deg",
+   "want": ">= 3.5 m, <= 30 deg"
+  },
+  {
+   "rule": "Cover is 0.85 m or at least 2.45 m",
+   "ok": true,
+   "value": "28 pieces",
+   "want": "none between"
+  },
+  {
+   "rule": "Longest sightline",
+   "ok": true,
+   "value": "35.4 m, [14.0, 23.0] to [34.0, -6.0], 5 pairs over",
+   "want": "<= 35 m"
+  },
+  {
+   "rule": "Longest sightline in Mid",
+   "ok": true,
+   "value": "26.9 m, [-6.0, 13.0] to [13.0, -6.0], 0 pairs over",
+   "want": "<= 28 m"
+  },
+  {
+   "rule": "No view from attacker spawn into a site",
+   "ok": true,
+   "value": "0 sightlines",
+   "want": "0"
+  },
+  {
+   "rule": "Defender lead at A",
+   "ok": true,
+   "value": "3.6 s (attack 8.6, defend 5.0)",
+   "want": "3.0 to 4.5 s"
+  },
+  {
+   "rule": "Defender lead at B",
+   "ok": true,
+   "value": "4.5 s (attack 8.9, defend 4.4)",
+   "want": "3.0 to 4.5 s"
+  },
+  {
+   "rule": "Defender lead at Mid",
+   "ok": true,
+   "value": "1.4 s (attack 6.1, defend 4.7)",
+   "want": "1.0 to 2.0 s"
+  },
+  {
+   "rule": "Smokes at A",
+   "ok": true,
+   "value": "2 smokes; A Long 4.6 m, A Short 4.3 m",
+   "want": "one 8.2 m smoke per door, 2 or 3 doors"
+  },
+  {
+   "rule": "Smokes at B",
+   "ok": true,
+   "value": "3 smokes; B Long 4.6 m, B Short 4.6 m, Underpass exit 4.6 m",
+   "want": "one 8.2 m smoke per door, 2 or 3 doors"
+  },
+  {
+   "rule": "Hold: Azotea edge (A)",
+   "ok": true,
+   "value": "attacked from angles 180 deg apart, safety 0.4 m away",
+   "want": ">= 45 deg, <= 7 m"
+  },
+  {
+   "rule": "Hold: Fountain north (A)",
+   "ok": true,
+   "value": "attacked from angles 180 deg apart, safety 0.4 m away",
+   "want": ">= 45 deg, <= 7 m"
+  },
+  {
+   "rule": "Hold: Cargo (A)",
+   "ok": true,
+   "value": "attacked from angles 178 deg apart, safety 0.4 m away",
+   "want": ">= 45 deg, <= 7 m"
+  },
+  {
+   "rule": "Hold: A Hell (A)",
+   "ok": true,
+   "value": "attacked from angles 71 deg apart, safety 0.8 m away",
+   "want": ">= 45 deg, <= 7 m"
+  },
+  {
+   "rule": "Hold: Estero gate (A)",
+   "ok": true,
+   "value": "attacked from angles 180 deg apart, safety 0.6 m away",
+   "want": ">= 45 deg, <= 7 m"
+  },
+  {
+   "rule": "Hold: Concourse edge (B)",
+   "ok": true,
+   "value": "attacked from angles 180 deg apart, safety 3.6 m away",
+   "want": ">= 45 deg, <= 7 m"
+  },
+  {
+   "rule": "Hold: Kiosk north (B)",
+   "ok": true,
+   "value": "attacked from angles 180 deg apart, safety 0.6 m away",
+   "want": ">= 45 deg, <= 7 m"
+  },
+  {
+   "rule": "Hold: LRT pier (B)",
+   "ok": true,
+   "value": "attacked from angles 180 deg apart, safety 3.2 m away",
+   "want": ">= 45 deg, <= 7 m"
+  },
+  {
+   "rule": "Hold: B Hell (B)",
+   "ok": true,
+   "value": "attacked from angles 82 deg apart, safety 5.2 m away",
+   "want": ">= 45 deg, <= 7 m"
+  },
+  {
+   "rule": "Hold: LRT gate (B)",
+   "ok": true,
+   "value": "attacked from angles 180 deg apart, safety 0.6 m away",
+   "want": ">= 45 deg, <= 7 m"
+  },
+  {
+   "rule": "Hold: Footbridge (Mid)",
+   "ok": true,
+   "value": "attacked from angles 180 deg apart, safety 0.0 m away",
+   "want": ">= 45 deg, <= 7 m"
+  },
+  {
+   "rule": "Hold: Mid gate (Mid)",
+   "ok": true,
+   "value": "attacked from angles 180 deg apart, safety 0.0 m away",
+   "want": ">= 45 deg, <= 7 m"
+  },
+  {
+   "rule": "Slowest retake plus defuse",
+   "ok": true,
+   "value": "13.9 + 7 = 20.9 s",
+   "want": "< 45 s"
+  },
+  {
+   "rule": "Hidden pockets are only A Hell and B Hell",
+   "ok": true,
+   "value": "0 known",
+   "want": "none extra"
+  },
+  {
+   "rule": "A Hell clears from one angle",
+   "ok": true,
+   "value": "100 % seen",
+   "want": ">= 95 %"
+  },
+  {
+   "rule": "B Hell clears from one angle",
+   "ok": true,
+   "value": "100 % seen",
+   "want": ">= 95 %"
+  },
+  {
+   "rule": "Left or right view at A Site",
+   "ok": true,
+   "value": "left share: attack 44 %, defend 50 %",
+   "want": "42 to 58 %"
+  },
+  {
+   "rule": "Left or right view at B Site",
+   "ok": true,
+   "value": "left share: attack 55 %, defend 52 %",
+   "want": "42 to 58 %"
+  },
+  {
+   "rule": "Left or right view at Mid",
+   "ok": true,
+   "value": "left share: attack 47 %, defend 46 %",
+   "want": "42 to 58 %"
+  },
+  {
+   "rule": "Ground used by attacker spawn",
+   "ok": true,
+   "value": "13 %",
+   "want": "<= 22 %"
+  }
+ ],
+ "data": {
+  "points": 3073,
+  "lanes": {
+   "A Long": [
+    4.45,
+    6.95
+   ],
+   "A Long Mouth": [
+    4.3,
+    4.4
+   ],
+   "B Long Mouth": [
+    4.35,
+    4.55
+   ],
+   "A Short": [
+    4.3,
+    5.0
+   ],
+   "Mid South": [
+    4.45,
+    6.05
+   ],
+   "Mid Corner": [
+    4.55,
+    4.55
+   ],
+   "Mid North": [
+    9.05,
+    9.05
+   ],
+   "Mid Under Bridge": [
+    5.55,
+    7.3
+   ],
+   "Mid Gate": [
+    4.55,
+    4.55
+   ],
+   "B Short": [
+    4.65,
+    4.75
+   ],
+   "Eatery": [
+    4.55,
+    4.55
+   ],
+   "B Short Exit": [
+    4.55,
+    4.55
+   ],
+   "B Long": [
+    4.75,
+    6.95
+   ],
+   "Underpass": [
+    4.55,
+    4.55
+   ],
+   "Estero": [
+    5.05,
+    5.05
+   ],
+   "LRT Ramp": [
+    4.7,
+    5.05
+   ]
+  },
+  "Longest sightline": {
+   "m": 35.4,
+   "from": [
+    13.8,
+    23.0
+   ],
+   "to": [
+    33.9,
+    -6.1
+   ]
+  },
+  "Longest sightline in Mid": {
+   "m": 26.9,
+   "from": [
+    -5.8,
+    13.5
+   ],
+   "to": [
+    12.7,
+    -6.1
+   ]
+  },
+  "timing": {
+   "A": [
+    8.6,
+    5.0
+   ],
+   "B": [
+    8.9,
+    4.4
+   ],
+   "Mid": [
+    6.1,
+    4.7
+   ]
+  },
+  "retake_s": 13.9,
+  "shoulder": {
+   "A Site": [
+    43.8,
+    49.5
+   ],
+   "B Site": [
+    55.1,
+    51.6
+   ],
+   "Mid": [
+    47.1,
+    46.4
+   ]
+  },
+  "dead_space": 12.6,
+  "median_sight": 9.7
+ }
+}

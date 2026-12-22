@@ -1,0 +1,274 @@
+{
+ "rules": [
+  {
+   "rule": "Outer wall is sealed",
+   "ok": true,
+   "value": "0 gaps",
+   "want": "0"
+  },
+  {
+   "rule": "Every plant spot is reachable",
+   "ok": true,
+   "value": "all",
+   "want": "all"
+  },
+  {
+   "rule": "Width: A Long",
+   "ok": true,
+   "value": "narrowest 4.7 m, typical 13.4 m",
+   "want": "4.4 / 7 m"
+  },
+  {
+   "rule": "Width: Zaguan",
+   "ok": true,
+   "value": "narrowest 4.9 m, typical 7.2 m",
+   "want": "4.4 / 5.0 m"
+  },
+  {
+   "rule": "Width: Imprenta",
+   "ok": false,
+   "value": "narrowest 4.2 m, typical 13.7 m",
+   "want": "4.4 / 5.0 m"
+  },
+  {
+   "rule": "Width: Mid Escolta",
+   "ok": true,
+   "value": "narrowest 4.3 m, typical 14.2 m",
+   "want": "4.4 / 9 m"
+  },
+  {
+   "rule": "Width: Mid Arcade",
+   "ok": true,
+   "value": "narrowest 10.9 m, typical 10.9 m",
+   "want": "4.4 / 9 m"
+  },
+  {
+   "rule": "Width: Karinderya",
+   "ok": true,
+   "value": "narrowest 4.5 m, typical 5.6 m",
+   "want": "4.4 / 5.0 m"
+  },
+  {
+   "rule": "Width: B Long",
+   "ok": false,
+   "value": "narrowest 3.8 m, typical 12.1 m",
+   "want": "4.4 / 7 m"
+  },
+  {
+   "rule": "Width: Underpass",
+   "ok": true,
+   "value": "narrowest 7.1 m, typical 7.1 m",
+   "want": "4.4 / 4.5 m"
+  },
+  {
+   "rule": "Stair: Stair_ASite_To_AAzotea",
+   "ok": false,
+   "value": "2.6 m wide, 29 deg",
+   "want": ">= 3.5 m, <= 30 deg"
+  },
+  {
+   "rule": "Stair: Stair_MidArcade_To_Footbridge",
+   "ok": false,
+   "value": "2.6 m wide, 29 deg",
+   "want": ">= 3.5 m, <= 30 deg"
+  },
+  {
+   "rule": "Stair: Stair_BSite_To_BConcourse",
+   "ok": false,
+   "value": "2.6 m wide, 29 deg",
+   "want": ">= 3.5 m, <= 30 deg"
+  },
+  {
+   "rule": "Stair: Stair_BUnderpass_North",
+   "ok": true,
+   "value": "3.8 m wide, 28 deg",
+   "want": ">= 3.5 m, <= 30 deg"
+  },
+  {
+   "rule": "Stair: Stair_BUnderpass_South",
+   "ok": true,
+   "value": "3.8 m wide, 28 deg",
+   "want": ">= 3.5 m, <= 30 deg"
+  },
+  {
+   "rule": "Cover is 0.85 m or at least 2.45 m",
+   "ok": false,
+   "value": "HeroVehicle_Jeepney_Sarao 2.40",
+   "want": "none between"
+  },
+  {
+   "rule": "Longest sightline",
+   "ok": false,
+   "value": "68.4 m, [-33.0, 27.0] to [-11.0, -38.0], 201396 pairs over",
+   "want": "<= 35 m"
+  },
+  {
+   "rule": "Longest sightline in Mid",
+   "ok": false,
+   "value": "29.7 m, [-4.0, 17.0] to [6.0, -11.0], 30 pairs over",
+   "want": "<= 28 m"
+  },
+  {
+   "rule": "No view from attacker spawn into a site",
+   "ok": false,
+   "value": "661 sightlines",
+   "want": "0"
+  },
+  {
+   "rule": "Defender lead at A",
+   "ok": false,
+   "value": "4.5 s (attack 8.2, defend 3.6)",
+   "want": "3.0 to 4.5 s"
+  },
+  {
+   "rule": "Defender lead at B",
+   "ok": true,
+   "value": "4.2 s (attack 8.1, defend 3.9)",
+   "want": "3.0 to 4.5 s"
+  },
+  {
+   "rule": "Defender lead at Mid",
+   "ok": true,
+   "value": "1.1 s (attack 5.9, defend 4.8)",
+   "want": "1.0 to 2.0 s"
+  },
+  {
+   "rule": "Smokes at A",
+   "ok": true,
+   "value": "2 smokes; A Long 4.7 m, Imprenta 4.2 m",
+   "want": "one 8.2 m smoke per door, 2 or 3 doors"
+  },
+  {
+   "rule": "Smokes at B",
+   "ok": false,
+   "value": "2 smokes; B Long 4.7 m, Underpass exit 13.0 m",
+   "want": "one 8.2 m smoke per door, 2 or 3 doors"
+  },
+  {
+   "rule": "Slowest retake plus defuse",
+   "ok": true,
+   "value": "13.8 + 7 = 20.8 s",
+   "want": "< 45 s"
+  },
+  {
+   "rule": "Hidden pockets are only A Hell and B Hell",
+   "ok": false,
+   "value": "A [-29, 25] 14 m2; B [27, 15] 26 m2",
+   "want": "none extra"
+  },
+  {
+   "rule": "Left or right view at A Site",
+   "ok": true,
+   "value": "left share: attack 55 %, defend 46 %",
+   "want": "42 to 58 %"
+  },
+  {
+   "rule": "Left or right view at B Site",
+   "ok": false,
+   "value": "left share: attack 66 %, defend 37 %",
+   "want": "42 to 58 %"
+  },
+  {
+   "rule": "Left or right view at Mid",
+   "ok": false,
+   "value": "left share: attack 49 %, defend 40 %",
+   "want": "42 to 58 %"
+  },
+  {
+   "rule": "Ground used by attacker spawn",
+   "ok": false,
+   "value": "33 %",
+   "want": "<= 22 %"
+  }
+ ],
+ "data": {
+  "points": 3794,
+  "lanes": {
+   "A Long": [
+    4.7,
+    13.38
+   ],
+   "Zaguan": [
+    4.85,
+    7.2
+   ],
+   "Imprenta": [
+    4.25,
+    13.7
+   ],
+   "Mid Escolta": [
+    4.35,
+    14.15
+   ],
+   "Mid Arcade": [
+    10.9,
+    10.9
+   ],
+   "Karinderya": [
+    4.45,
+    5.55
+   ],
+   "B Long": [
+    3.75,
+    12.05
+   ],
+   "Underpass": [
+    7.05,
+    7.05
+   ]
+  },
+  "Longest sightline": {
+   "m": 68.4,
+   "from": [
+    -33.0,
+    27.0
+   ],
+   "to": [
+    -11.0,
+    -37.8
+   ]
+  },
+  "Longest sightline in Mid": {
+   "m": 29.7,
+   "from": [
+    -4.1,
+    17.1
+   ],
+   "to": [
+    5.9,
+    -11.0
+   ]
+  },
+  "timing": {
+   "A": [
+    8.2,
+    3.6
+   ],
+   "B": [
+    8.1,
+    3.9
+   ],
+   "Mid": [
+    5.9,
+    4.8
+   ]
+  },
+  "retake_s": 13.8,
+  "shoulder": {
+   "A Site": [
+    54.7,
+    46.1
+   ],
+   "B Site": [
+    65.7,
+    37.1
+   ],
+   "Mid": [
+    49.3,
+    40.0
+   ]
+  },
+  "dead_space": 33.4,
+  "median_sight": 18.5
+ }
+}
