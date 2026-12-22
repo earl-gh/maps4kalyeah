@@ -62,6 +62,21 @@ def dummy(name, material):
     return ob
 
 
+def dusk(world, bg):
+    """Peach near the horizon, soft blue above."""
+    t = world.node_tree
+    co, sep, ramp = t.nodes.new("ShaderNodeTexCoord"), t.nodes.new("ShaderNodeSeparateXYZ"), t.nodes.new("ShaderNodeValToRGB")
+    e = ramp.color_ramp.elements
+    e[0].position, e[0].color = 0.0, (0.95, 0.62, 0.42, 1)
+    e[1].position, e[1].color = 0.75, (0.20, 0.27, 0.52, 1)
+    m = e.new(0.24)
+    m.color = (0.62, 0.50, 0.60, 1)
+    t.links.new(co.outputs["Generated"], sep.inputs[0])
+    t.links.new(sep.outputs["Z"], ramp.inputs[0])
+    t.links.new(ramp.outputs[0], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = 0.95
+
+
 def setup():
     sc = bpy.context.scene
     r = sc.render
@@ -83,11 +98,16 @@ def setup():
     bg = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
     bg.inputs["Color"].default_value = (0.62, 0.66, 0.72, 1)
     bg.inputs["Strength"].default_value = 0.75
+    if "--look" in ARGS:
+        dusk(world, bg)
     sun = bpy.data.lights.new("Sun", "SUN")
     sun.energy, sun.angle = 3.4, math.radians(1.5)
     so = bpy.data.objects.new("Sun", sun)
     so.rotation_euler = (math.radians(38), 0, math.radians(-28))  # low sun from the south-west
     sc.collection.objects.link(so)
+    if "--look" in ARGS:  # late Manila afternoon: gold where the sun lands, violet-blue where it does not
+        sun.energy, sun.color = 5.2, (1.0, 0.76, 0.50)
+        so.rotation_euler = (math.radians(46), 0, math.radians(-34))
     cam = bpy.data.cameras.new("Cam")
     cam.sensor_fit = "VERTICAL"
     cam.clip_start, cam.clip_end = 0.05, 400

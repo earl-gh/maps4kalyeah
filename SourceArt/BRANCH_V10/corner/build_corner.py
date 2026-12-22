@@ -12,6 +12,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kit as K  # noqa: E402
+import look as L  # noqa: E402
 from kit import G, Wall, piece  # noqa: E402
 
 TAKEN = {"ForkA_Imprenta", "ForkA_Kiosko", "MidA_Core", "MidW_Sastreria", "W_Casa3", "W_Convento", "NA_Arcade",
@@ -237,6 +238,7 @@ def calado(w, a, b, y0, y1):
 def house(bid, sill, jut, rise, seed, bays=None, floors=1, attic=0.0, open_share=0.45, roof=True, far=False):
     global FAR
     FAR = far
+    K.zone = bid
     b = SPEC["buildings"][bid]
     poly, top = G.ccw(b["poly"]), b["top"]
     flags = G.exposed(poly, bid)
@@ -477,6 +479,33 @@ def azotea():
         balustrade(a, b, rng)
 
 
+def hell():
+    """The room under the terrace: tuff below, lime wash above, three blind arches and heavy joists."""
+    piece("azotea")
+    rng = random.Random(41)
+    for a, b, out in (((-16.4, 13.5), (-11.5, 13.5), (0, 1)), ((-11.5, 13.5), (-11.5, 18.5), (-1, 0)), ((-11.5, 18.5), (-16.4, 18.5), (0, -1))):
+        w = Wall(a, b, outward=out)
+        w.panel("plaster", [(0, 1.3), (w.len, 1.3), (w.len, 3.4), (0, 3.4)], [], 0.012)
+        for r in range(4):
+            u = -(0.3 if r % 2 else 0)
+            while u < w.len - 0.01:
+                e = u + rng.uniform(0.55, 0.85)
+                if min(e, w.len) - max(u, 0) > 0.06:
+                    w.block("adobe", max(u, 0) + 0.005, min(e, w.len) - 0.005, 0.33 * r + 0.005, 0.33 * (r + 1) - 0.005, -0.01, 0.035 + rng.uniform(-0.01, 0.012), 0.022)
+                u = e
+        w.run("stone", 0, w.len, [(-0.01, 1.32), (0.07, 1.32), (0.07, 1.39), (0.0, 1.46), (-0.01, 1.46)])
+        if out == (-1, 0):
+            for m in (0.95, 2.5, 4.05):
+                line = K.arch_line(m - 0.5, m + 0.5, 1.62, 2.92, rise=0.5)
+                w.panel("adobe", line, [], 0.02)
+                K.surround(w, m - 0.5, m + 0.5, 1.62, 2.92, 0.5, rng, width=0.15, d=0.075)
+    piece("house_upper")
+    beam = Wall((-16.2, 13.5), (-11.5, 13.5), outward=(0, 1))
+    for k in range(6):
+        u = 0.35 + k * 0.82
+        beam.block("hardwood", u - 0.09, u + 0.09, 3.12, 3.4, 0, 5.0, 0.02, back=True)
+
+
 def stair_wall():
     """The wall that hides the Azotea stair. Tuff below, calm plaster above, one lit niche."""
     c = SPEC["covers"]["Azotea_StairWall"]
@@ -557,6 +586,7 @@ def paving():
 
 
 def tile(p, rng, m):
+    K.stone()
     y = 0.006 + rng.uniform(0, 0.005)
     q = K.inset(p, 0.012) if len(p) == 4 else p
     K.face(m, [(x, z, y) for x, z in q], (0, 0, 1))
@@ -618,11 +648,18 @@ def flower_stall():
             m = f.len * (k + 0.5) / max(2, round(f.len / 0.42))
             ctr = f.at(m, -0.12)
             K.turned("joinery", ctr, [(0.09, 0.95), (0.13, 1.16)], 7)
-            for s in range(7):
-                a, r = rng.uniform(0, 6.28), rng.uniform(0.08, 0.2)
-                tip = (ctr[0] + r * math.cos(a), ctr[1] + r * math.sin(a), rng.uniform(1.32, 1.62))
+            for s in range(6):  # broad leaves hang over the rim
+                a = 2 * math.pi * s / 6 + rng.uniform(-0.3, 0.3)
+                co, si, far, h = math.cos(a), math.sin(a), rng.uniform(0.17, 0.24), rng.uniform(1.24, 1.4)
+                pt = lambda f, o, y: (ctr[0] + f * co - o * si, ctr[1] + f * si + o * co, y)
+                K.stone()
+                for side in (1, -1):
+                    K.face("leaf", [pt(0.02, 0, 1.13), pt(far * 0.6, 0.06, h), pt(far, 0, h - 0.05), pt(far * 0.6, -0.06, h)], (0, 0, side))
+            for s in range(9):
+                a, r = rng.uniform(0, 6.28), rng.uniform(0.02, 0.17)
+                tip = (ctr[0] + r * math.cos(a), ctr[1] + r * math.sin(a), rng.uniform(1.34, 1.62))
                 K.tube("leaf", (*ctr, 1.12), tip, 0.012, 3)
-                K.turned("leaf", tip[:2], [(0.02, tip[2] - 0.04), (0.06, tip[2]), (0.02, tip[2] + 0.05)], 5)
+                K.turned(rng.choice(("petal", "petal", "petal_red", "leaf")), tip[:2], [(0.015, tip[2] - 0.03), (0.062, tip[2] + 0.015), (0.045, tip[2] + 0.035), (0.012, tip[2] + 0.02)], 6)
     n = 7
     for i in range(4):  # scalloped cotton awning
         f = Wall(q[i], q[(i + 1) % 4])
@@ -679,11 +716,14 @@ def zaguan():
 
 # Output ----------------------------------------------------------------------
 def make():
-    for (name, m), (v, f) in K.parts.items():
+    for key, (v, f) in K.parts.items():
+        name, m = key
         me = bpy.data.meshes.new(f"{name}__{m}")
         me.from_pydata(v, [], f)
-        me.validate()
+        if me.validate():
+            raise ValueError(f"Broken faces in {key}")
         me.update()
+        L.dress(me, m, K.groups[key])
         ob = bpy.data.objects.new(f"V10_{name}__{m}", me)
         bpy.context.scene.collection.objects.link(ob)
         if name == "fountain":  # carved stone reads as one soft surface
@@ -697,18 +737,11 @@ def make():
                 q.smooth = True
             bm.to_mesh(me)
             bm.free()
-        mat = bpy.data.materials.get("M_" + m)
-        if not mat:
-            grey = K.DATA["materials"][m]["grey"]
-            mat = bpy.data.materials.new("M_" + m)
-            try:
-                mat.use_nodes = True
-            except AttributeError:
-                pass
-            s = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-            s.inputs["Base Color"].default_value = (grey ** 1.6,) * 3 + (1,)
-            s.inputs["Roughness"].default_value = 0.25 if m == "water" else 0.8
-        me.materials.append(mat)
+        me.materials.append(L.material(L.name_for(m, name)))
+    for ob in bpy.data.objects:  # the greybox around the corner: flat colours only, so it reads as unfinished
+        if ob.name.startswith("GB_"):
+            ob.data.materials.clear()
+            ob.data.materials.append(L.material("gb_" + ob.name[3:]))
 
 
 def main():
@@ -720,6 +753,7 @@ def main():
     house("W_Convento", 3.6, 0.5, 1.9, 23, far=True)
     global FAR
     FAR = False
+    K.zone = ""
     passage()
     zaguan()
     for bid, i, u, y in (("ForkA_Imprenta", 1, 5.55, 2.88), ("ForkA_Imprenta", 4, 0.5, 2.88), ("W_Casa3", 3, 0.4, 2.88)):
@@ -727,6 +761,7 @@ def main():
         lamp(Wall(p[i], p[(i + 1) % len(p)]), u, y)
     fountain()
     azotea()
+    hell()
     stair_wall()
     arcade()
     paving()

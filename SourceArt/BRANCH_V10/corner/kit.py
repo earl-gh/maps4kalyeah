@@ -16,8 +16,11 @@ from mathutils.geometry import tessellate_polygon  # noqa: E402
 
 DATA = json.loads((HERE / "material_cards.json").read_text(encoding="utf-8"))
 HEAD = 2.6
-parts = {}   # (piece, material) -> (verts, faces)
+parts = {}   # (piece@house, material) -> (verts, faces)
+groups = {}  # same key -> one number per face: faces of one stone or board share it
 _card = None
+zone = ""     # the house being built, so each can have its own lime wash
+_stone = 0
 
 
 class CardError(ValueError):
@@ -31,10 +34,18 @@ def piece(name):
     _card = name
 
 
+def stone():
+    """Start a new stone, board or tile: it gets its own tone and its own place on the texture."""
+    global _stone
+    _stone += 1
+
+
 def put(material, verts, faces):
     if material not in DATA["cards"][_card]["allow"]:
         raise CardError(f"'{material}' is not on the card of '{_card}'")
-    v, f = parts.setdefault((_card, material), ([], []))
+    key = (f"{_card}@{zone}" if zone else _card, material)
+    v, f = parts.setdefault(key, ([], []))
+    groups.setdefault(key, []).extend([_stone] * len(faces))
     n = len(v)
     v.extend(tuple(p) for p in verts)
     f.extend(tuple(i + n for i in q) for q in faces)
@@ -60,6 +71,7 @@ class Wall(G.Frame):
 
     def slab(self, m, line, d0, d1, c=0.02, back=False):
         """A flat stone or board of any outline in (u, y), with a chamfered front edge."""
+        stone()
         cu, cy = sum(q[0] for q in line) / len(line), sum(q[1] for q in line) / len(line)
         if c:
             size = max(max(abs(q[0] - cu), abs(q[1] - cy)) for q in line)
@@ -88,6 +100,7 @@ class Wall(G.Frame):
 
     def run(self, m, u0, u1, profile):
         """Sweep a (d, y) profile along the wall, closed at both ends."""
+        stone()
         a, b = [self.p(u0, y, d) for d, y in profile], [self.p(u1, y, d) for d, y in profile]
         cd, cy = sum(q[0] for q in profile) / len(profile), sum(q[1] for q in profile) / len(profile)
         n = len(profile)
@@ -130,6 +143,7 @@ def inset(line, c):
 
 
 def tube(m, a, b, r, sides=6, r2=None):
+    stone()
     a, b = Vector(a), Vector(b)
     ax = (b - a).normalized()
     s = ax.cross(Vector((0, 0, 1)) if abs(ax.z) < 0.9 else Vector((1, 0, 0))).normalized()
@@ -146,6 +160,7 @@ def tube(m, a, b, r, sides=6, r2=None):
 
 def turned(m, ctr, profile, n=8, shape=None, cap=True):
     """A lathe whose radius may ripple: shape(angle, step, r) returns the carved radius."""
+    stone()
     v = []
     for k, (r, h) in enumerate(profile):
         for i in range(n):
@@ -160,6 +175,7 @@ def turned(m, ctr, profile, n=8, shape=None, cap=True):
 
 
 def prism(m, poly, y0, y1, c=0.0):
+    stone()
     p = G.ccw(poly)
     n = len(p)
     q = G.offset(p, [-c] * n) if c else p
@@ -421,6 +437,7 @@ def barrel(o, y0, e, y1, t, r, rng):
         a, b = k / n, (k + 1) / n
         p, q = o.lerp(e, a), o.lerp(e, b)
         ya, yb = y0 + (y1 - y0) * a, y0 + (y1 - y0) * b
+        stone()
         j = rng.uniform(-0.012, 0.012)
         rows = []
         for (c, h, rad) in ((p, ya + 0.03, r * 1.12), (q, yb, r * 0.92)):

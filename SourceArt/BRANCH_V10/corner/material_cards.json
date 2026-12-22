@@ -15,6 +15,8 @@
     "paper": {"grey": 0.90, "is": "Printed sheets hung to dry"},
     "water": {"grey": 0.10, "is": "Basin water"},
     "leaf": {"grey": 0.28, "is": "Living plants"},
+    "petal": {"grey": 0.86, "is": "Sampaguita flowers"},
+    "petal_red": {"grey": 0.40, "is": "Gumamela flowers"},
     "canvas": {"grey": 0.56, "is": "Cotton awning"},
     "crate": {"grey": 0.46, "is": "Rough sawn packing wood"},
     "dark": {"grey": 0.05, "is": "Unlit opening"}
@@ -34,6 +36,6 @@
     "azotea": {"allow": ["adobe", "stone", "plaster", "granite", "dark"], "never": "Steel, concrete"},
     "lamp": {"allow": ["iron", "capiz"], "never": "Chrome"},
     "cargo": {"allow": ["crate", "iron"], "never": "Plastic, metal container"},
-    "flower_stall": {"allow": ["joinery", "canvas", "leaf"], "never": "Plastic"}
+    "flower_stall": {"allow": ["joinery", "canvas", "leaf", "petal", "petal_red"], "never": "Plastic"}
   }
 }
