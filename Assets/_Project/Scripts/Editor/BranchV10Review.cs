@@ -37,6 +37,7 @@ namespace Branch.Editor
         private static IEnumerator<float> s_Script;
         private static double s_WakeAt;
         private static int s_Bad;
+        private static Unity.Profiling.ProfilerRecorder s_Drawn, s_Calls;
 
         public static void Run()
         {
@@ -95,6 +96,8 @@ namespace Branch.Editor
 
         private static IEnumerator<float> Steps()
         {
+            s_Drawn = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
+            s_Calls = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "SetPass Calls Count");
             Time.captureFramerate = 60; // game time steps like a 60 FPS phone, however slow this machine is
             QualitySettings.SetQualityLevel(1, true); // Android_Med, the phone tier the plan is judged on
             var hero = UnityEngine.Object.FindAnyObjectByType<DeadlockHeroController>();
@@ -266,7 +269,7 @@ namespace Branch.Editor
             File.WriteAllBytes($"{Out}/{id}.jpg", picture.EncodeToJPG(90));
             UnityEngine.Object.Destroy(picture);
             UnityEngine.Object.Destroy(target);
-            Debug.Log($"[V10 VIEW] {id}, {Triangles(cam)} triangles in view");
+            Debug.Log($"[V10 VIEW] {id}, {Triangles(cam)} triangles in view before culling; last frame drew {s_Drawn.LastValue} with shadows, {s_Calls.LastValue} set-pass calls");
         }
 
         /// <summary>Full-detail triangles of every renderer the camera can see. Mesh LOD and occlusion only lower this.</summary>
@@ -276,7 +279,7 @@ namespace Branch.Editor
             long sum = 0;
             foreach (Renderer r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
             {
-                if (!r.enabled || !GeometryUtility.TestPlanesAABB(planes, r.bounds))
+                if (r.name.EndsWith("_LOD1") || r.name.EndsWith("_LOD2") || !r.enabled || !GeometryUtility.TestPlanesAABB(planes, r.bounds))
                     continue;
                 Mesh mesh = r is SkinnedMeshRenderer skin ? skin.sharedMesh : r.TryGetComponent(out MeshFilter f) ? f.sharedMesh : null;
                 if (mesh == null)

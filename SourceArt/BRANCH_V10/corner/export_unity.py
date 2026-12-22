@@ -19,7 +19,7 @@ def save(name, objects):
         ob.select_set(True)
     bpy.context.view_layer.objects.active = objects[0]
     bpy.ops.export_scene.fbx(filepath=str(OUT / name), use_selection=True, object_types={"MESH"}, axis_forward="-Z", axis_up="Y",
-                             apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", use_tspace=False, use_triangles=True,
+                             apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="OFF", use_tspace=False, use_triangles=True,
                              colors_type="LINEAR", bake_anim=False, add_leaf_bones=False)
     print("EXPORTED", name, len(objects), "objects", sum(len(o.data.polygons) for o in objects), "faces", round((OUT / name).stat().st_size / 1e6, 2), "MB")
 

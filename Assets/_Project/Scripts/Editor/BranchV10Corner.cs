@@ -44,7 +44,7 @@ namespace Branch.Editor
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             GameObject art = Place("SM_V10_Corner", materials, 1f);
-            Place("SM_V10_Around", materials, 0.3f);
+            Place("SM_V10_Around", materials, 0.1f);
             GameObject solid = Place("SM_V10_NoAutoLOD_COL", materials, 0f);
             if (solid.GetComponentInChildren<MeshCollider>() == null)
                 throw new InvalidOperationException("The approved collision mesh has no collider.");
@@ -133,8 +133,10 @@ namespace Branch.Editor
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, far
                     ? (StaticEditorFlags)0
                     : StaticEditorFlags.ContributeGI | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
-                r.scaleInLightmap = lightmapScale;
-                r.receiveGI = ReceiveGI.Lightmaps;
+                // Small carved faces get less than one lightmap pixel each and look chipped. The fountain reads probes, the balusters get a finer map.
+                bool carved = r.name.StartsWith("V10_fountain");
+                r.scaleInLightmap = r.name.StartsWith("V10_azotea__stone") ? lightmapScale * 2.5f : lightmapScale;
+                r.receiveGI = carved ? ReceiveGI.LightProbes : ReceiveGI.Lightmaps;
                 r.shadowCastingMode = far ? ShadowCastingMode.Off : ShadowCastingMode.On;
             }
             return go;
@@ -171,6 +173,13 @@ namespace Branch.Editor
             sunGo.transform.rotation = Quaternion.LookRotation(new Vector3(0.402f, -0.695f, 0.596f)); // same sun as the Blender views
             RenderSettings.sun = sun;
 
+            // Baked only, so they cost nothing on the phone: the print shop and the street lanterns.
+            Lamp(new Vector3(-14.95f, 2.25f, -2.45f), 4.5f, 2.4f);
+            Lamp(new Vector3(-14.75f, 2.75f, -4.0f), 4f, 1.0f);
+            Lamp(new Vector3(-27.4f, 2.75f, 0.4f), 4f, 1.0f);
+            Lamp(new Vector3(-30.2f, 2.75f, 6.0f), 4f, 1.0f);
+            Lamp(new Vector3(-19.5f, 2.75f, 20.6f), 4f, 1.0f);
+
             var sky = new Material(Shader.Find("BRANCH/Env/DuskSkybox")) { name = "M_V10_Sky" };
             sky.SetTexture("_MainTex", Need<Texture2D>(OldTextures + "T_Sky_ManilaDusk_Painted.png"));
             sky.EnableKeyword("_USE_PANORAMA");
@@ -181,7 +190,7 @@ namespace Branch.Editor
             RenderSettings.ambientMode = AmbientMode.Trilight;
             // Bright enough that a narrow street, which sees little sky, still reads. Slightly violet above, warm below.
             RenderSettings.ambientSkyColor = new Color(0.92f, 0.90f, 1.10f);
-            RenderSettings.ambientEquatorColor = new Color(1.02f, 0.88f, 0.84f);
+            RenderSettings.ambientEquatorColor = new Color(1.00f, 0.92f, 0.86f);
             RenderSettings.ambientGroundColor = new Color(0.80f, 0.66f, 0.58f);
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
             RenderSettings.customReflectionTexture = Need<Cubemap>(OldTextures + "T_Cubemap_ManilaSunset_HDR.exr");
@@ -189,6 +198,18 @@ namespace Branch.Editor
             var volume = new GameObject("Volume").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = Need<VolumeProfile>("Assets/_Project/Settings/BRANCH_Volume_MedHigh.asset");
+        }
+
+        private static void Lamp(Vector3 at, float range, float intensity)
+        {
+            var lamp = new GameObject("Lamp_Baked").AddComponent<Light>();
+            lamp.transform.position = at;
+            lamp.type = LightType.Point;
+            lamp.color = new Color(1f, 0.70f, 0.40f);
+            lamp.range = range;
+            lamp.intensity = intensity;
+            lamp.shadows = LightShadows.Soft;
+            lamp.lightmapBakeType = LightmapBakeType.Baked;
         }
 
         /// <summary>
@@ -348,10 +369,13 @@ namespace Branch.Editor
             var clock = System.Diagnostics.Stopwatch.StartNew();
             if (!Lightmapping.Bake())
                 throw new InvalidOperationException("The light bake failed.");
+            StaticOcclusionCulling.smallestOccluder = 2f;
+            StaticOcclusionCulling.smallestHole = 0.2f;
+            Debug.Log("[V10] Hidden parts baked: " + StaticOcclusionCulling.Compute() + ", " + StaticOcclusionCulling.umbraDataSize + " bytes");
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
             int dark = 0;
             foreach (MeshRenderer m in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
-                if (GameObjectUtility.AreStaticEditorFlagsSet(m.gameObject, StaticEditorFlags.ContributeGI) && (m.lightmapIndex < 0 || m.lightmapIndex > 65000))
+                if (GameObjectUtility.AreStaticEditorFlagsSet(m.gameObject, StaticEditorFlags.ContributeGI) && m.receiveGI == ReceiveGI.Lightmaps && (m.lightmapIndex < 0 || m.lightmapIndex > 65000))
                 {
                     dark++;
                     Debug.Log("[V10] No lightmap on " + m.name);
