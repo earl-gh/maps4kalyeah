@@ -122,7 +122,6 @@ namespace Branch.Editor
         {
             var go = (GameObject)PrefabUtility.InstantiatePrefab(Need<GameObject>($"{Root}/Models/{model}.fbx"));
             go.name = model;
-            go.transform.rotation = Quaternion.Euler(0f, 180f, 0f) * go.transform.rotation; // the FBX axes put north at -z
             foreach (MeshRenderer r in go.GetComponentsInChildren<MeshRenderer>())
             {
                 r.sharedMaterials = r.sharedMaterials.Select(m => Match(m, materials, r.name)).ToArray();
