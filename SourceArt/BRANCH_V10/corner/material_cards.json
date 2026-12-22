@@ -1,108 +1,683 @@
 {
   "note": "Locked materials from Docs/BRANCH_V10_PLAN.md section 4. A piece that uses a material not on its card stops the build. 'dark' is the unlit inside of an opening.",
   "materials": {
-    "marble": {"grey": 0.8, "is": "Smooth carved cream stone, marble-like"},
-    "adobe": {"grey": 0.5, "is": "Volcanic tuff blocks, tool-dressed"},
-    "stone": {"grey": 0.6, "is": "Dressed tuff trim: arches, sills, bands"},
-    "plaster": {"grey": 0.7, "is": "Matte lime plaster"},
-    "hardwood": {"grey": 0.19, "is": "Dark satin Philippine hardwood"},
-    "joinery": {"grey": 0.27, "is": "The same hardwood, planed doors and window frames"},
-    "capiz": {"grey": 0.84, "is": "Translucent capiz shell panes"},
-    "teja": {"grey": 0.4, "is": "Curved clay roof tile"},
-    "iron": {"grey": 0.12, "is": "Wrought or cast iron"},
-    "granite": {"grey": 0.36, "is": "Piedra china paving slabs"},
-    "gilt": {"grey": 0.88, "is": "Gold leaf on carved letters"},
-    "paper": {"grey": 0.9, "is": "Printed sheets hung to dry"},
-    "water": {"grey": 0.1, "is": "Basin water"},
-    "leaf": {"grey": 0.28, "is": "Living plants"},
-    "petal": {"grey": 0.86, "is": "Sampaguita flowers"},
-    "petal_red": {"grey": 0.4, "is": "Gumamela flowers"},
-    "canvas": {"grey": 0.56, "is": "Cotton awning"},
-    "crate": {"grey": 0.46, "is": "Rough sawn packing wood"},
-    "dark": {"grey": 0.05, "is": "Unlit opening"},
-    "concrete": {"grey": 0.5, "is": "Cast concrete, plain and matte"},
-    "paint": {"grey": 0.6, "is": "Painted cement, one colour per building"},
-    "paint2": {"grey": 0.45, "is": "Second paint, for gates"},
-    "rolap": {"grey": 0.45, "is": "Roll-up steel shutter"},
-    "tin": {"grey": 0.4, "is": "Corrugated yero sheet"},
-    "tarp": {"grey": 0.35, "is": "Blue trapal"},
-    "steel": {"grey": 0.25, "is": "Painted steel"},
-    "glass": {"grey": 0.15, "is": "Solid dark window glass, nobody sees through"},
-    "white": {"grey": 0.85, "is": "White enamel"},
-    "signboard": {"grey": 0.4, "is": "Painted sign board"},
-    "plastic": {"grey": 0.5, "is": "Stacked drink crates"},
-    "silver": {"grey": 0.6, "is": "Brushed silver steel of the bridge plate, also chrome"},
-    "rift": {"grey": 0.8, "is": "Cyan light inside the torn plate"},
-    "bronze": {"grey": 0.35, "is": "Cast bronze bells and lamps"},
-    "tram": {"grey": 0.3, "is": "Green tram paint"},
-    "teal": {"grey": 0.35, "is": "Tram roof paint"},
-    "rubber": {"grey": 0.08, "is": "Tyres"},
-    "red": {"grey": 0.35, "is": "Jeepney red"},
-    "blue": {"grey": 0.3, "is": "Jeepney blue"},
-    "yellow": {"grey": 0.65, "is": "Jeepney and crane yellow"},
-    "lrtblue": {"grey": 0.35, "is": "LRT blue"},
-    "lrtyellow": {"grey": 0.65, "is": "LRT yellow"},
-    "far": {"grey": 0.6, "is": "Hazy skyline"},
-    "haze": {"grey": 0.7, "is": "Mountains in haze"},
-    "shutter": {"grey": 0.4, "is": "Painted persiana leaves"},
-    "jute": {"grey": 0.55, "is": "Woven rice sacks"},
-    "curtain": {"grey": 0.7, "is": "Duck canvas curtains"},
-    "chb": {"grey": 0.5, "is": "Raw hollow block"},
-    "poster": {"grey": 0.7, "is": "Printed bills"},
-    "tile": {"grey": 0.8, "is": "White glazed tile"},
-    "groove": {"grey": 0.1, "is": "Shadow line beside a rail"},
-    "slab": {"grey": 0.45, "is": "Road and pavement slabs"},
-    "ink_red": {"grey": 0.39, "is": "Sign lettering, red"},
-    "ink_yellow": {"grey": 0.62, "is": "Sign lettering, yellow"},
-    "ink_white": {"grey": 0.93, "is": "Sign lettering, white"},
-    "ink_black": {"grey": 0.16, "is": "Sign lettering, black"},
-    "ink_blue": {"grey": 0.39, "is": "Sign lettering, blue"},
-    "ink_green": {"grey": 0.33, "is": "Sign lettering, green"},
-    "ink_orange": {"grey": 0.51, "is": "Sign lettering, orange"},
-    "ink_pink": {"grey": 0.58, "is": "Sign lettering, pink"},
-    "ink_cyan": {"grey": 0.65, "is": "Sign lettering, cyan"},
-    "ink_brown": {"grey": 0.27, "is": "Sign lettering, brown"},
-    "ink_cream": {"grey": 0.84, "is": "Sign lettering, cream"},
-    "bd_red": {"grey": 0.36, "is": "Sign board, red"},
-    "bd_yellow": {"grey": 0.62, "is": "Sign board, yellow"},
-    "bd_white": {"grey": 0.86, "is": "Sign board, white"},
-    "bd_black": {"grey": 0.21, "is": "Sign board, black"},
-    "bd_blue": {"grey": 0.41, "is": "Sign board, blue"},
-    "bd_green": {"grey": 0.36, "is": "Sign board, green"},
-    "bd_orange": {"grey": 0.49, "is": "Sign board, orange"},
-    "bd_pink": {"grey": 0.58, "is": "Sign board, pink"},
-    "bd_cyan": {"grey": 0.63, "is": "Sign board, cyan"},
-    "bd_navy": {"grey": 0.28, "is": "Sign board, navy"},
-    "bd_wine": {"grey": 0.27, "is": "Sign board, wine"},
-    "bd_brown": {"grey": 0.29, "is": "Sign board, brown"},
-    "bd_tan": {"grey": 0.56, "is": "Sign board, tan"}
+    "marble": {
+      "grey": 0.8,
+      "is": "Smooth carved cream stone, marble-like"
+    },
+    "adobe": {
+      "grey": 0.5,
+      "is": "Volcanic tuff blocks, tool-dressed"
+    },
+    "stone": {
+      "grey": 0.6,
+      "is": "Dressed tuff trim: arches, sills, bands"
+    },
+    "plaster": {
+      "grey": 0.7,
+      "is": "Matte lime plaster"
+    },
+    "hardwood": {
+      "grey": 0.19,
+      "is": "Dark satin Philippine hardwood"
+    },
+    "joinery": {
+      "grey": 0.27,
+      "is": "The same hardwood, planed doors and window frames"
+    },
+    "capiz": {
+      "grey": 0.84,
+      "is": "Translucent capiz shell panes"
+    },
+    "teja": {
+      "grey": 0.4,
+      "is": "Curved clay roof tile"
+    },
+    "iron": {
+      "grey": 0.12,
+      "is": "Wrought or cast iron"
+    },
+    "granite": {
+      "grey": 0.36,
+      "is": "Piedra china paving slabs"
+    },
+    "gilt": {
+      "grey": 0.88,
+      "is": "Gold leaf on carved letters"
+    },
+    "paper": {
+      "grey": 0.9,
+      "is": "Printed sheets hung to dry"
+    },
+    "water": {
+      "grey": 0.1,
+      "is": "Basin water"
+    },
+    "leaf": {
+      "grey": 0.28,
+      "is": "Living plants"
+    },
+    "petal": {
+      "grey": 0.86,
+      "is": "Sampaguita flowers"
+    },
+    "petal_red": {
+      "grey": 0.4,
+      "is": "Gumamela flowers"
+    },
+    "canvas": {
+      "grey": 0.56,
+      "is": "Cotton awning"
+    },
+    "crate": {
+      "grey": 0.46,
+      "is": "Rough sawn packing wood"
+    },
+    "dark": {
+      "grey": 0.05,
+      "is": "Unlit opening"
+    },
+    "concrete": {
+      "grey": 0.5,
+      "is": "Cast concrete, plain and matte"
+    },
+    "paint": {
+      "grey": 0.6,
+      "is": "Painted cement, one colour per building"
+    },
+    "paint2": {
+      "grey": 0.45,
+      "is": "Second paint, for gates"
+    },
+    "rolap": {
+      "grey": 0.45,
+      "is": "Roll-up steel shutter"
+    },
+    "tin": {
+      "grey": 0.4,
+      "is": "Corrugated yero sheet"
+    },
+    "tarp": {
+      "grey": 0.35,
+      "is": "Blue trapal"
+    },
+    "steel": {
+      "grey": 0.25,
+      "is": "Painted steel"
+    },
+    "glass": {
+      "grey": 0.15,
+      "is": "Solid dark window glass, nobody sees through"
+    },
+    "white": {
+      "grey": 0.85,
+      "is": "White enamel"
+    },
+    "signboard": {
+      "grey": 0.4,
+      "is": "Painted sign board"
+    },
+    "plastic": {
+      "grey": 0.5,
+      "is": "Stacked drink crates"
+    },
+    "silver": {
+      "grey": 0.6,
+      "is": "Brushed silver steel of the bridge plate, also chrome"
+    },
+    "rift": {
+      "grey": 0.8,
+      "is": "Cyan light inside the torn plate"
+    },
+    "bronze": {
+      "grey": 0.35,
+      "is": "Cast bronze bells and lamps"
+    },
+    "tram": {
+      "grey": 0.3,
+      "is": "Green tram paint"
+    },
+    "teal": {
+      "grey": 0.35,
+      "is": "Tram roof paint"
+    },
+    "rubber": {
+      "grey": 0.08,
+      "is": "Tyres"
+    },
+    "red": {
+      "grey": 0.35,
+      "is": "Jeepney red"
+    },
+    "blue": {
+      "grey": 0.3,
+      "is": "Jeepney blue"
+    },
+    "yellow": {
+      "grey": 0.65,
+      "is": "Jeepney and crane yellow"
+    },
+    "lrtblue": {
+      "grey": 0.35,
+      "is": "LRT blue"
+    },
+    "lrtyellow": {
+      "grey": 0.65,
+      "is": "LRT yellow"
+    },
+    "far": {
+      "grey": 0.6,
+      "is": "Hazy skyline"
+    },
+    "haze": {
+      "grey": 0.7,
+      "is": "Mountains in haze"
+    },
+    "shutter": {
+      "grey": 0.4,
+      "is": "Painted persiana leaves"
+    },
+    "jute": {
+      "grey": 0.55,
+      "is": "Woven rice sacks"
+    },
+    "curtain": {
+      "grey": 0.7,
+      "is": "Duck canvas curtains"
+    },
+    "chb": {
+      "grey": 0.5,
+      "is": "Raw hollow block"
+    },
+    "poster": {
+      "grey": 0.7,
+      "is": "Printed bills"
+    },
+    "tile": {
+      "grey": 0.8,
+      "is": "White glazed tile"
+    },
+    "groove": {
+      "grey": 0.1,
+      "is": "Shadow line beside a rail"
+    },
+    "slab": {
+      "grey": 0.45,
+      "is": "Road and pavement slabs"
+    },
+    "ink_red": {
+      "grey": 0.39,
+      "is": "Sign lettering, red"
+    },
+    "ink_yellow": {
+      "grey": 0.62,
+      "is": "Sign lettering, yellow"
+    },
+    "ink_white": {
+      "grey": 0.93,
+      "is": "Sign lettering, white"
+    },
+    "ink_black": {
+      "grey": 0.16,
+      "is": "Sign lettering, black"
+    },
+    "ink_blue": {
+      "grey": 0.39,
+      "is": "Sign lettering, blue"
+    },
+    "ink_green": {
+      "grey": 0.33,
+      "is": "Sign lettering, green"
+    },
+    "ink_orange": {
+      "grey": 0.51,
+      "is": "Sign lettering, orange"
+    },
+    "ink_pink": {
+      "grey": 0.58,
+      "is": "Sign lettering, pink"
+    },
+    "ink_cyan": {
+      "grey": 0.65,
+      "is": "Sign lettering, cyan"
+    },
+    "ink_brown": {
+      "grey": 0.27,
+      "is": "Sign lettering, brown"
+    },
+    "ink_cream": {
+      "grey": 0.84,
+      "is": "Sign lettering, cream"
+    },
+    "bd_red": {
+      "grey": 0.36,
+      "is": "Sign board, red"
+    },
+    "bd_yellow": {
+      "grey": 0.62,
+      "is": "Sign board, yellow"
+    },
+    "bd_white": {
+      "grey": 0.86,
+      "is": "Sign board, white"
+    },
+    "bd_black": {
+      "grey": 0.21,
+      "is": "Sign board, black"
+    },
+    "bd_blue": {
+      "grey": 0.41,
+      "is": "Sign board, blue"
+    },
+    "bd_green": {
+      "grey": 0.36,
+      "is": "Sign board, green"
+    },
+    "bd_orange": {
+      "grey": 0.49,
+      "is": "Sign board, orange"
+    },
+    "bd_pink": {
+      "grey": 0.58,
+      "is": "Sign board, pink"
+    },
+    "bd_cyan": {
+      "grey": 0.63,
+      "is": "Sign board, cyan"
+    },
+    "bd_navy": {
+      "grey": 0.28,
+      "is": "Sign board, navy"
+    },
+    "bd_wine": {
+      "grey": 0.27,
+      "is": "Sign board, wine"
+    },
+    "bd_brown": {
+      "grey": 0.29,
+      "is": "Sign board, brown"
+    },
+    "bd_tan": {
+      "grey": 0.56,
+      "is": "Sign board, tan"
+    },
+    "asphalt": {
+      "grey": 0.3,
+      "is": "Rolled asphalt, one sheet, no joints"
+    },
+    "rock": {
+      "grey": 0.35,
+      "is": "Raw rock in the rift"
+    },
+    "spark": {
+      "grey": 0.8,
+      "is": "Light of the rift"
+    },
+    "abyss": {
+      "grey": 0.6,
+      "is": "Light at the bottom of the rift"
+    },
+    "sign_A": {
+      "grey": 0.5,
+      "is": "Painted signs"
+    },
+    "roadpaint": {
+      "grey": 0.75,
+      "is": "Road paint"
+    },
+    "sign_B": {
+      "grey": 0.5,
+      "is": "Painted signs, second sheet"
+    }
   },
   "cards": {
-    "fountain": {"allow": ["marble", "water"], "never": "Wood, terracotta, painted tile, Mexican look, stucco", "facts": "Inspired by Manila's 1880s waterworks fountains. The original stone type is not confirmed by the sources found; cream stone is the owner's choice. Carved anahaw leaves and sampaguita buds are this map's own design."},
-    "house_lower": {"allow": ["adobe", "stone", "plaster", "joinery", "iron", "dark", "paper", "gilt", "shutter"], "never": "Mud brick, exposed concrete", "facts": "Bahay na bato: stone ground floor, zaguan doors, iron grilles."},
-    "house_upper": {"allow": ["hardwood", "joinery", "capiz", "plaster", "stone", "dark", "iron", "shutter"], "never": "Orange pine, clear glass", "facts": "Overhanging timber floor, sliding capiz windows, ventanillas under the sill, calado tracery above."},
-    "roof_1896": {"allow": ["teja", "hardwood"], "never": "Metal sheet"},
-    "paving_1896": {"allow": ["granite", "stone"], "never": "Asphalt", "facts": "Piedra china: granite blocks that came as ship ballast and were reused as paving."},
-    "imprenta_sign": {"allow": ["hardwood", "gilt", "iron"], "never": "Printed plastic, stock font"},
-    "print_shop": {"allow": ["hardwood", "joinery", "paper", "iron", "dark"], "never": "Modern machine"},
-    "azotea": {"allow": ["adobe", "stone", "plaster", "granite", "dark"], "never": "Steel, concrete"},
-    "lamp": {"allow": ["iron", "capiz"], "never": "Chrome"},
-    "cargo": {"allow": ["crate", "iron"], "never": "Plastic, metal container"},
-    "flower_stall": {"allow": ["joinery", "canvas", "leaf", "petal", "petal_red"], "never": "Plastic"},
-    "blockers": {"allow": ["crate", "iron", "canvas", "joinery", "plastic", "jute"], "never": "Anything that looks breakable or passable"},
-    "shop_2026": {"allow": ["concrete", "paint", "paint2", "rolap", "tin", "tarp", "steel", "iron", "glass", "white", "signboard", "chb", "poster"], "never": "Capiz, clay tile, open doorway"},
-    "civic": {"allow": ["plaster", "stone", "joinery", "steel", "signboard", "white", "shutter"], "never": "Open doorway, plastic"},
-    "church": {"allow": ["plaster", "stone", "joinery", "capiz", "teja", "iron", "bronze", "shutter"], "never": "Metal roof, clear glass", "facts": "Baroque front inspired by Binondo and its eight-sided tower, not a copy."},
-    "lrt": {"allow": ["concrete", "steel", "lrtblue", "lrtyellow", "white", "silver", "glass", "iron"], "never": "Stone, wood"},
-    "tranvia": {"allow": ["hardwood", "tram", "teal", "gilt", "iron", "canvas", "capiz", "bronze", "curtain"], "never": "Steel panels, rubber"},
-    "jeepney": {"allow": ["silver", "red", "blue", "yellow", "white", "glass", "iron", "rubber"], "never": "Wood"},
-    "planter": {"allow": ["adobe", "stone", "leaf", "petal", "petal_red"], "never": "Plastic"},
-    "paving_2026": {"allow": ["slab"], "never": "Granite"},
-    "rift_plate": {"allow": ["silver", "iron", "rift"], "never": "Purple light", "facts": "The V9 bridge plate: it holds 1896 and 2026 together under each plant site."},
-    "vista": {"allow": ["plaster", "hardwood", "capiz", "joinery", "stone", "teja", "concrete", "paint", "paint2", "glass", "tin", "steel", "iron", "canvas", "crate", "far", "haze", "yellow", "white", "lrtblue", "lrtyellow"], "never": "Detail that competes with a player"},
-    "booth": {"allow": ["concrete", "tile", "steel", "rolap", "lrtblue", "lrtyellow", "white", "crate", "rubber", "iron", "silver"], "never": "Open counter, clear glass"},
-    "newsstand": {"allow": ["joinery", "hardwood", "shutter", "tarp"], "never": "Open shelf that shows a player"},
-    "tram_track": {"allow": ["iron", "groove"], "never": "Raised rail that trips a player"},
-    "signs": {"allow": ["ink_red", "ink_yellow", "ink_white", "ink_black", "ink_blue", "ink_green", "ink_orange", "ink_pink", "ink_cyan", "ink_brown", "ink_cream", "bd_red", "bd_yellow", "bd_white", "bd_black", "bd_blue", "bd_green", "bd_orange", "bd_pink", "bd_cyan", "bd_navy", "bd_wine", "bd_brown", "bd_tan", "gilt", "steel", "iron"], "never": "Lettering that repeats a neighbour"}
+    "fountain": {
+      "allow": [
+        "marble",
+        "water"
+      ],
+      "never": "Wood, terracotta, painted tile, Mexican look, stucco",
+      "facts": "Inspired by Manila's 1880s waterworks fountains. The original stone type is not confirmed by the sources found; cream stone is the owner's choice. Carved anahaw leaves and sampaguita buds are this map's own design."
+    },
+    "house_lower": {
+      "allow": [
+        "adobe",
+        "stone",
+        "plaster",
+        "joinery",
+        "iron",
+        "dark",
+        "paper",
+        "gilt",
+        "shutter"
+      ],
+      "never": "Mud brick, exposed concrete",
+      "facts": "Bahay na bato: stone ground floor, zaguan doors, iron grilles."
+    },
+    "house_upper": {
+      "allow": [
+        "hardwood",
+        "joinery",
+        "capiz",
+        "plaster",
+        "stone",
+        "dark",
+        "iron",
+        "shutter"
+      ],
+      "never": "Orange pine, clear glass",
+      "facts": "Overhanging timber floor, sliding capiz windows, ventanillas under the sill, calado tracery above."
+    },
+    "roof_1896": {
+      "allow": [
+        "teja",
+        "hardwood"
+      ],
+      "never": "Metal sheet"
+    },
+    "paving_1896": {
+      "allow": [
+        "granite",
+        "stone"
+      ],
+      "never": "Asphalt",
+      "facts": "Piedra china: granite blocks that came as ship ballast and were reused as paving."
+    },
+    "imprenta_sign": {
+      "allow": [
+        "hardwood",
+        "gilt",
+        "iron"
+      ],
+      "never": "Printed plastic, stock font"
+    },
+    "print_shop": {
+      "allow": [
+        "hardwood",
+        "joinery",
+        "paper",
+        "iron",
+        "dark"
+      ],
+      "never": "Modern machine"
+    },
+    "azotea": {
+      "allow": [
+        "adobe",
+        "stone",
+        "plaster",
+        "granite",
+        "dark"
+      ],
+      "never": "Steel, concrete"
+    },
+    "lamp": {
+      "allow": [
+        "iron",
+        "capiz"
+      ],
+      "never": "Chrome"
+    },
+    "cargo": {
+      "allow": [
+        "crate",
+        "iron",
+        "jute",
+        "hardwood"
+      ],
+      "never": "Plastic, metal container"
+    },
+    "flower_stall": {
+      "allow": [
+        "joinery",
+        "canvas",
+        "leaf",
+        "petal",
+        "petal_red",
+        "hardwood",
+        "iron",
+        "bronze"
+      ],
+      "never": "Plastic"
+    },
+    "blockers": {
+      "allow": [
+        "crate",
+        "iron",
+        "canvas",
+        "joinery",
+        "plastic",
+        "jute"
+      ],
+      "never": "Anything that looks breakable or passable"
+    },
+    "shop_2026": {
+      "allow": [
+        "concrete",
+        "paint",
+        "paint2",
+        "rolap",
+        "tin",
+        "tarp",
+        "steel",
+        "iron",
+        "glass",
+        "white",
+        "signboard",
+        "chb",
+        "poster"
+      ],
+      "never": "Capiz, clay tile, open doorway"
+    },
+    "civic": {
+      "allow": [
+        "plaster",
+        "stone",
+        "joinery",
+        "steel",
+        "signboard",
+        "white",
+        "shutter"
+      ],
+      "never": "Open doorway, plastic"
+    },
+    "church": {
+      "allow": [
+        "plaster",
+        "stone",
+        "joinery",
+        "capiz",
+        "teja",
+        "iron",
+        "bronze",
+        "shutter"
+      ],
+      "never": "Metal roof, clear glass",
+      "facts": "Baroque front inspired by Binondo and its eight-sided tower, not a copy."
+    },
+    "lrt": {
+      "allow": [
+        "concrete",
+        "steel",
+        "lrtblue",
+        "lrtyellow",
+        "white",
+        "silver",
+        "glass",
+        "iron"
+      ],
+      "never": "Stone, wood"
+    },
+    "tranvia": {
+      "allow": [
+        "hardwood",
+        "tram",
+        "teal",
+        "gilt",
+        "iron",
+        "canvas",
+        "capiz",
+        "bronze",
+        "curtain"
+      ],
+      "never": "Steel panels, rubber"
+    },
+    "jeepney": {
+      "allow": [
+        "silver",
+        "red",
+        "blue",
+        "yellow",
+        "white",
+        "glass",
+        "iron",
+        "rubber"
+      ],
+      "never": "Wood"
+    },
+    "planter": {
+      "allow": [
+        "adobe",
+        "stone",
+        "leaf",
+        "petal",
+        "petal_red"
+      ],
+      "never": "Plastic"
+    },
+    "paving_2026": {
+      "allow": [
+        "slab",
+        "asphalt",
+        "concrete",
+        "iron",
+        "roadpaint"
+      ],
+      "never": "Granite"
+    },
+    "rift_plate": {
+      "allow": [
+        "silver",
+        "iron",
+        "steel",
+        "spark",
+        "abyss",
+        "adobe",
+        "granite",
+        "concrete",
+        "asphalt",
+        "rock",
+        "hardwood",
+        "lrtyellow"
+      ],
+      "never": "Purple light",
+      "facts": "A broken silver bridge over the rift between 1896 and 2026, under each plant site."
+    },
+    "vista": {
+      "allow": [
+        "plaster",
+        "hardwood",
+        "capiz",
+        "joinery",
+        "stone",
+        "teja",
+        "concrete",
+        "paint",
+        "paint2",
+        "glass",
+        "tin",
+        "steel",
+        "iron",
+        "canvas",
+        "crate",
+        "far",
+        "haze",
+        "yellow",
+        "white",
+        "lrtblue",
+        "lrtyellow"
+      ],
+      "never": "Detail that competes with a player"
+    },
+    "booth": {
+      "allow": [
+        "concrete",
+        "tile",
+        "steel",
+        "rolap",
+        "lrtblue",
+        "lrtyellow",
+        "white",
+        "crate",
+        "rubber",
+        "iron",
+        "silver",
+        "asphalt"
+      ],
+      "never": "Open counter, clear glass"
+    },
+    "newsstand": {
+      "allow": [
+        "joinery",
+        "hardwood",
+        "shutter",
+        "tarp",
+        "canvas",
+        "iron",
+        "steel",
+        "paper"
+      ],
+      "never": "Open shelf that shows a player"
+    },
+    "tram_track": {
+      "allow": [
+        "iron",
+        "groove"
+      ],
+      "never": "Raised rail that trips a player"
+    },
+    "signs": {
+      "allow": [
+        "ink_red",
+        "ink_yellow",
+        "ink_white",
+        "ink_black",
+        "ink_blue",
+        "ink_green",
+        "ink_orange",
+        "ink_pink",
+        "ink_cyan",
+        "ink_brown",
+        "ink_cream",
+        "bd_red",
+        "bd_yellow",
+        "bd_white",
+        "bd_black",
+        "bd_blue",
+        "bd_green",
+        "bd_orange",
+        "bd_pink",
+        "bd_cyan",
+        "bd_navy",
+        "bd_wine",
+        "bd_brown",
+        "bd_tan",
+        "gilt",
+        "steel",
+        "iron",
+        "sign_A",
+        "hardwood",
+        "silver",
+        "sign_B"
+      ],
+      "never": "Lettering that repeats a neighbour"
+    },
+    "tree": {
+      "allow": [
+        "hardwood",
+        "leaf"
+      ],
+      "never": "A crown made of plain balls"
+    }
   }
 }

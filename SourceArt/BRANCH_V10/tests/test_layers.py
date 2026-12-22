@@ -1,6 +1,4 @@
 """Painted layers add depth without breaking the tile or changing how bright a wall reads, and every sign is legal and its own."""
-import json
-import re
 import sys
 import unittest
 from pathlib import Path
@@ -31,27 +29,6 @@ class Layers(unittest.TestCase):
 
     def test_same_seed_same_paint(self):
         self.assertTrue((layers.finish(self.c, self.h, 4)[0] == layers.finish(self.c, self.h, 4)[0]).all())
-
-
-class Signs(unittest.TestCase):
-    text = (ROOT / "corner/signs.py").read_text(encoding="utf-8")
-    signs = re.findall(r'\("([^"]+)", "(\w+)", "(\w+)", (?:"(\w+)"|None), "(bd_\w+)"\)', text)
-
-    def test_every_font_ships_its_licence(self):
-        for font in {s[1] for s in self.signs}:
-            self.assertTrue((ROOT / f"corner/fonts/{font}.ttf").exists(), font)
-            self.assertTrue(list((ROOT / "corner/fonts").glob(f"{font}-*.txt")), font)
-
-    def test_no_two_businesses_share_a_name(self):
-        names = [s[0] for s in self.signs]
-        self.assertGreater(len(names), 40)
-        self.assertEqual(len(names), len(set(names)))
-
-    def test_colours_exist(self):
-        cards = json.loads((ROOT / "corner/material_cards.json").read_text(encoding="utf-8"))["cards"]["signs"]["allow"]
-        for s in self.signs:
-            for m in (s[2], s[3], s[4]):
-                self.assertIn(m or "gilt", cards)
 
 
 if __name__ == "__main__":

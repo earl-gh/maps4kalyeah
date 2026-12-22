@@ -107,6 +107,11 @@ def dress(me, m, groups):
         else:
             u = Vector((0, 0, 1)).cross(n).normalized()
             v = n.cross(u)
+        if m.startswith("sign_"):  # painted signs know their own place
+            import signs
+            for i, c in zip(q.loop_indices, p):
+                uv[i].uv, col[i].color = signs.uv(g, c), (0, 0, 0, 1)
+            continue
         if k["sheet"] and len(p) == 4:  # one whole printed page on each sheet
             for i, c in zip(q.loop_indices, ((0, 1), (1, 1), (1, 0), (0, 0)) if n.dot(SOUTH) > 0 else ((1, 0), (0, 0), (0, 1), (1, 1))):
                 uv[i].uv, col[i].color = c, (0, 0, 0, 1)
@@ -178,5 +183,7 @@ def material(name):
         e = s.inputs["Emission Color"]
         if isinstance(colour, bpy.types.NodeSocket):
             t.links.new(colour, e)
+        else:
+            e.default_value = tint
         s.inputs["Emission Strength"].default_value = k["glow"]
     return mat

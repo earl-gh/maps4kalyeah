@@ -72,13 +72,10 @@ class Canvas:
 
 
 def plaster(k):
-    """Lime wash brushed on by hand: broad, calm, a few old repairs."""
+    """Fresh lime wash brushed on by hand: broad and calm. No cracks: those belong to plaster_worn and its kin."""
     k.wash(260, 74, 40, ["EFE3CB", "E6D6B8", "F4EBD8", "E9DCC2"], 0.34, lift=0.15)
     k.wash(16, 60, 30, ["DCC7A2", "F6EFE0"], 0.34, lift=0.3)
-    k.wash(180, 34, 7, ["F6EEDD", "E2D1B0"], 0.22, (-0.5, 0.5), 0.35)
-    for _ in range(3):
-        x, y = k.r.uniform(0, S, 2)
-        k.line(k.wander(x, y, k.r.uniform(0, 6.3), 7, 13, 0.7), 0.9, rgb("C2AB87"), 0.3, -0.5)
+    k.wash(120, 70, 24, ["F6EEDD", "E2D1B0"], 0.16, (-0.5, 0.5), 0.06)
 
 
 def tuff(k):

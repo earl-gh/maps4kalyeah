@@ -155,7 +155,7 @@ def wash_of(colour):
     """Lime wash in another pigment: ochre, indigo, brick dust, copper green."""
     def f(k):
         k.wash(260, 74, 40, tones(colour, 0.06), 0.4, lift=0.15)
-        k.wash(180, 34, 7, tones(colour, 0.12), 0.22, (-0.5, 0.5), 0.35)
+        k.wash(120, 70, 24, tones(colour, 0.10), 0.16, (-0.5, 0.5), 0.06)
     return f
 
 
@@ -190,8 +190,9 @@ def hollow(k):
 
 
 def asphalt(k):
-    k.wash(240, 60, 34, ["6C6A6C", "747173", "626165", "7B7776"], 0.42, lift=0.2)
-    k.wash(1100, 2.6, 2.0, ["8C8886", "57565B"], 0.45, lift=0.5, bristle=0)
+    """Rolled asphalt: an even warm grey with fine stone. No patches, so no tile shows."""
+    k.wash(300, 70, 44, ["767375", "7A7778", "737072", "787678"], 0.3, lift=0.08)
+    k.wash(2600, 1.8, 1.5, ["8F8B89", "646267"], 0.42, lift=0.45, bristle=0)
 
 
 def terrazzo(k):
@@ -302,7 +303,7 @@ V = {
     "shutter_green": (HAND(painted_wood("5F7F67"), "5F7F67", 1.0), [], "Persiana in verde paint"),
     "shutter_green_peeled": (HAND(painted_wood("64836B"), "64836B", 1.0), [peel(0.12, "8A6A4C", 34, 1.2)], "The same, ten summers later"),
     "shutter_blue": (HAND(painted_wood("6A8798"), "6A8798", 1.0), [scuffs(50, "A9BEC6", 0.25, (-0.03, 0.03), 30)], "Blue grey oil paint"),
-    "shutter_cream": (HAND(painted_wood("CDBB96"), "CDBB96", 1.0), [peel(0.08, "8A6A4C", 30, 1.2)], "Cream oil paint"),
+    "shutter_cream": (HAND(painted_wood("CDBB96"), "CDBB96", 1.0), [], "Cream oil paint, looked after"),
     "shutter_oxide": (HAND(painted_wood("8F4F3D"), "8F4F3D", 1.0), [scuffs(50, "B97C67", 0.25, (-0.03, 0.03), 30)], "Red oxide primer paint"),
     "tram_green": (HAND(painted_wood("4C7059"), "4C7059", 0.6), [scuffs(30, "88A48E", 0.2, (-0.03, 0.03), 30)], "Tranvia side panels"),
     "crate_old": ("crate", [soot(0.4, "6B5136", 0.32), cracks(2, "5B4028", 9, 1.0)], "Cases that crossed the sea twice"),
@@ -360,6 +361,9 @@ V = {
     "steel_painted": (HAND(enamel("6E8494"), "6E8494", 0.4), [], "Blue grey rail paint"),
     "steel_chipped": (HAND(enamel("6E8494"), "6E8494", 0.6), [rust(0.09, 22, 8)], "Rail paint at the joints"),
     "gate_green": (HAND(enamel("6F9088"), "6F9088", 0.4), [rust(0.05, 24, 6), scuffs(40, "A3BBB4", 0.2)], "Sheeted gate"),
+    "enamel_green": (HAND(enamel("6F9088"), "6F9088", 0.3), [], "Sheeted gate, looked after"),
+    "enamel_oxide": (HAND(enamel("9C5F54"), "9C5F54", 0.3), [], "Primer red gate, looked after"),
+    "tin_green": (HAND(sheet("7E9C8B"), "7E9C8B", 0.5), [], "Green roof paint, looked after"),
     "gate_red": (HAND(enamel("9C5F54"), "9C5F54", 0.4), [rust(0.06, 24, 6), fade(0.12)], "Primer red gate"),
     "tarp_blue": (HAND(weave("4F83B4"), "4F83B4", 0.7), [], "Trapal"),
     "tarp_faded": (HAND(weave("7A9DB8"), "7A9DB8", 0.7), [patches(2, ("4F83B4", "9CB4C4"), 0.3), fade(0.2)], "Patched trapal"),

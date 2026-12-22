@@ -149,12 +149,14 @@ namespace Branch.Editor
             foreach (MeshRenderer r in go.GetComponentsInChildren<MeshRenderer>())
             {
                 r.sharedMaterials = r.sharedMaterials.Select(m => Match(m, materials, r.name)).ToArray();
-                bool far = r.name.StartsWith("GB_far") || r.name.StartsWith("V10_vista") || r.name.EndsWith("__rift");
+                bool far = r.name.StartsWith("GB_far") || r.name.StartsWith("V10_vista") || r.name.EndsWith("__spark") || r.name.EndsWith("__abyss");
+                bool holed = r.name.StartsWith("V10_rift_plate"); // players look through it, so it must not hide what is below
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, far
                     ? (StaticEditorFlags)0
-                    : StaticEditorFlags.ContributeGI | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
+                    : StaticEditorFlags.ContributeGI | StaticEditorFlags.OccludeeStatic | (holed ? 0 : StaticEditorFlags.OccluderStatic));
                 // Small carved faces get less than one lightmap pixel each and look chipped. The fountain and balusters read probes instead.
-                bool carved = r.name.StartsWith("V10_fountain") || r.name.StartsWith("V10_azotea__stone");
+                bool carved = r.name.StartsWith("V10_fountain") || r.name.StartsWith("V10_azotea__stone") || r.name.StartsWith("V10_jeepney")
+                    || (holed && !r.name.EndsWith("__silver") && !r.name.EndsWith("__adobe") && !r.name.EndsWith("__rock"));
                 // The first finished area keeps sharp baked shadows. Streets further off and the church get coarser ones, to save memory.
                 Vector3 c = r.bounds.center;
                 bool near = c.x < -4f && c.z > -22f && c.z < 29f;
@@ -297,8 +299,8 @@ namespace Branch.Editor
         {
             Physics.SyncTransforms();
             var spots = new List<Vector3>();
-            for (float x = -36f; x <= -6f; x += 2.5f)
-                for (float z = -30f; z <= 26f; z += 2.5f)
+            for (float x = -42f; x <= 42f; x += 3f)
+                for (float z = -42f; z <= 48f; z += 3f)
                     foreach (float y in new[] { 0.3f, 1.6f, 4.6f, 8f })
                     {
                         var at = new Vector3(x, y, z);
@@ -444,6 +446,7 @@ namespace Branch.Editor
             if (!Lightmapping.Bake())
                 throw new InvalidOperationException("The light bake failed.");
             CaptureReflections();
+            HealProbes();
             StaticOcclusionCulling.smallestOccluder = 2f;
             StaticOcclusionCulling.smallestHole = 0.2f;
             Debug.Log("[V10] Hidden parts baked: " + StaticOcclusionCulling.Compute() + ", " + StaticOcclusionCulling.umbraDataSize + " bytes");
@@ -453,10 +456,40 @@ namespace Branch.Editor
                 if (GameObjectUtility.AreStaticEditorFlagsSet(m.gameObject, StaticEditorFlags.ContributeGI) && m.receiveGI == ReceiveGI.Lightmaps && (m.lightmapIndex < 0 || m.lightmapIndex > 65000))
                 {
                     dark++;
-                    Debug.Log("[V10] No lightmap on " + m.name);
+                    m.receiveGI = ReceiveGI.LightProbes; // still lit like its neighbours
                 }
-            Debug.Log($"[V10] {dark} static renderers without a lightmap");
+            EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+            Debug.Log($"[V10] {dark} static renderers without a lightmap, lit by probes");
             Debug.Log($"[V10] Baked {LightmapSettings.lightmaps.Length} lightmaps in {clock.Elapsed.TotalSeconds:F0} s");
+        }
+
+        /// <summary>A probe caught inside a wall is black or not a number, and turns a hero into a shadow. It takes the light of its nearest good neighbours.</summary>
+        private static void HealProbes()
+        {
+            LightProbes probes = LightmapSettings.lightProbes;
+            if (probes == null || probes.count == 0)
+                throw new InvalidOperationException("No light probes were baked.");
+            Vector3[] at = probes.positions;
+            SphericalHarmonicsL2[] sh = probes.bakedProbes;
+            float[] level = sh.Select(p => p[0, 0] + p[1, 0] + p[2, 0]).ToArray();
+            float[] real = level.Where(v => !float.IsNaN(v) && !float.IsInfinity(v)).OrderBy(v => v).ToArray();
+            float floor = real[real.Length / 2] * 0.3f;
+            int[] good = Enumerable.Range(0, sh.Length).Where(i => level[i] >= floor && !float.IsInfinity(level[i])).ToArray();
+            int healed = 0;
+            for (int i = 0; i < sh.Length; i++)
+            {
+                if (level[i] >= floor && !float.IsInfinity(level[i]))
+                    continue;
+                var sum = new SphericalHarmonicsL2();
+                foreach (int k in good.OrderBy(g => (at[g] - at[i]).sqrMagnitude).Take(4))
+                    sum += sh[k] * 0.25f;
+                sh[i] = sum;
+                healed++;
+            }
+            probes.bakedProbes = sh;
+            EditorUtility.SetDirty(probes);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[V10] {healed} of {sh.Length} light probes were dark and took their neighbours' light");
         }
 
         /// <summary>Highlights come from a picture of this very plaza, so stone and metal reflect their own street.</summary>

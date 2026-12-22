@@ -14,6 +14,8 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kit as K  # noqa: E402
+import bridge as R  # noqa: E402
+import sculpt as C  # noqa: E402
 import signs as N  # noqa: E402
 import smart as Smart  # noqa: E402
 import look as L  # noqa: E402
@@ -289,7 +291,14 @@ def house(bid, sill, jut, rise, seed, bays=None, floors=1, attic=0.0, open_share
         walls = sorted((Wall(poly[i], poly[(i + 1) % n]) for i in range(n) if flags[i]), key=lambda q: -q.len)
         for w in walls[:2]:
             if w.len > 3:
-                N.hanging(w, w.len * 0.24, 2.64, N.TRADES[bid])
+                if N.TRADES[bid]["make"] == "mural":
+                    m = min(w.len * 0.46, 2.3)
+                    N.mural(w, w.len / 2 - m, w.len / 2 + m, sill - 0.62, sill - 0.12, N.TRADES[bid])
+                else:
+                    N.hanging(w, w.len * (0.62 if bid == "MidA_Core" else 0.24), 2.64, N.TRADES[bid])
+    if bid in N.FIGURES:
+        w = max((Wall(poly[i], poly[(i + 1) % n]) for i in range(n) if flags[i]), key=lambda q: q.len)
+        N.figure(w, w.len * 0.72, 2.66, N.FIGURES[bid])
     return poly, upper, flags
 
 
@@ -588,7 +597,8 @@ def paving():
                 q = rng.uniform(0.8, 1.35) * size
                 p = [(max(x, x0) + 0.01, z + 0.01), (min(x + q, x1) - 0.01, z + 0.01), (min(x + q, x1) - 0.01, min(z + d, z1) - 0.01), (max(x, x0) + 0.01, min(z + d, z1) - 0.01)]
                 if p[1][0] - p[0][0] > 0.12 and any(ok(v) for v in p + [((p[0][0] + p[2][0]) / 2, (p[0][1] + p[2][1]) / 2)]):
-                    tile(p, rng, m, base)
+                    for part in R.outside(p) if base < 1 else [p]:
+                        tile(part, rng, m, base)
                 x += q
             z += d
             row += 1
@@ -605,10 +615,53 @@ def paving():
     for x0, x1, z0, z1 in ((-16.2, -6.3, 12.8, 20.0), (-16.2, -13.0, 20.0, 25.0)):
         field(x0, x1, z0, z1, lambda v: True, 1.1, 3.8)
     piece("paving_2026")
-    for x0, x1, z0, z1 in ((7, 20, -26, -5), (20, 35, -23, -5), (20, 35, -5, 8), (13.5, 35, 8, 25), (-5, 5, -21, 0), (-6, 3, 0, 20), (-14, 6, -37, -21)):
+    for x0, x1, z0, z1 in ((13.5, 35, 8, 25), (-5, 5, -21, 0), (-6, 3, 0, 20)):  # squares that people walk on
         K.zone = f"new{x0}_{z0}"
-        field(x0, x1, z0, z1, free, 2.1, 0.0, "slab")
+        field(x0, x1, z0, z1, free, 1.5, 0.0, "slab")
+    roads(free)
     K.zone = ""
+
+
+ROADS = ((7, 20, -26, -5), (20, 35, -23, -5), (20, 35, -5, 8), (-14, 6, -37, -21))
+
+
+def roads(free):
+    """Rolled asphalt is one sheet, without joints. Along the houses runs a poured concrete walk with a low kerb."""
+    for x0, x1, z0, z1 in ROADS:
+        K.zone = f"road{x0}_{z0}"
+        nx, nz = round((x1 - x0) / 1.4), round((z1 - z0) / 1.4)
+        K.stone()
+        for i in range(nx):
+            for j in range(nz):
+                a, b = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx
+                c, d = z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz
+                p = [(a, c), (b, c), (b, d), (a, d)]
+                if any(free(v) for v in p + [((a + b) / 2, (c + d) / 2)]):
+                    K.face("asphalt", [(x, z, 0.006) for x, z in p], (0, 0, 1))
+    here = lambda v: any(x0 < v[0] < x1 and z0 < v[1] < z1 for x0, x1, z0, z1 in ROADS)
+    for bid, poly, base, _ in G.BLOCKS:
+        if base > 0.1:
+            continue
+        q = G.ccw(poly)
+        flags = G.exposed(q, bid)
+        for i in range(len(q)):
+            w = Wall(q[i], q[(i + 1) % len(q)])
+            if not flags[i] or w.len < 1.6 or not here(w.at(w.len / 2, 0.5)):
+                continue
+            K.zone = "walk"
+            n = max(1, round(w.len / 1.6))
+            h = 0.022 + 0.004 * (i % 2)
+            for k in range(n):
+                u0, u1 = w.len * k / n, w.len * (k + 1) / n
+                if here(w.at((u0 + u1) / 2, 0.95)) and free(w.at((u0 + u1) / 2, 0.95)):
+                    w.block("slab", u0 + 0.006, u1 - 0.006, -0.05, h, -0.05, 0.82, 0.006)
+                    w.block("concrete", u0 + 0.003, u1 - 0.003, -0.05, h + 0.002, 0.83, 0.98, 0.008)
+    K.zone = "covers"
+    for x, z in ((12.5, -17.5), (28.0, -14.5), (31.0, 2.6), (-4.5, -28.5)):  # cast manholes, one per street
+        K.turned("iron", (x, z), [(0.42, 0.004), (0.42, 0.014), (0.36, 0.016), (0.355, 0.010), (0.32, 0.010), (0.315, 0.016), (0.02, 0.016)], 28)
+        for a in range(8):
+            t = math.pi * a / 4
+            K.turned("iron", (x + 0.2 * math.cos(t), z + 0.2 * math.sin(t)), [(0.035, 0.014), (0.03, 0.021), (0.005, 0.021)], 8)
 
 
 def tile(p, rng, m, base=0.0):
@@ -646,6 +699,11 @@ def crate(x, z, w, d, y, h):
             f.block("iron", 0.12, f.len - 0.12, y + h * k / n - 0.006, y + h * k / n + 0.006, -0.01, 0.002, 0)
         for a, b, y0, y1 in ((0, 0.13, y, y + h), (f.len - 0.13, f.len, y, y + h), (0.13, f.len - 0.13, y, y + 0.13), (0.13, f.len - 0.13, y + h - 0.13, y + h)):
             f.block("crate", a, b, y0 + 0.004, y1 - 0.004, 0, 0.035, 0.012)
+        for u in (0.0, f.len):  # corner irons and nails
+            for v in (y + 0.02, y + h - 0.18):
+                a, b = (0.0, 0.15) if u == 0 else (f.len - 0.15, f.len)
+                f.slab("iron", [(a, v), (b, v), (b, v + 0.05), (a + 0.05, v + 0.16), (a, v + 0.16)] if u == 0 else [(a, v), (b, v), (b, v + 0.16), (b - 0.05, v + 0.16), (a, v + 0.05)], 0.034, 0.042, 0)
+                K.turned_out(f, "iron", (a + b) / 2, v + 0.028, 0.042, 0.011, 0.007, 6)
         t = 0.055
         a, b = (0.15, y + 0.15), (f.len - 0.15, y + h - 0.15)
         k = math.dist(a, b)
@@ -668,8 +726,7 @@ def flower_stall():
             f.block("joinery", u + 0.005, e - 0.005, 0.05, 0.86, -0.08, -0.02, 0.014)
             u = e
         f.block("joinery", -0.02, f.len + 0.02, 0.86, 0.95, -0.2, 0.03, 0.02, back=True)
-        for u in (0.05, f.len - 0.05):
-            f.block("joinery", u - 0.05, u + 0.05, 0.95, 2.3, -0.1, 0, 0.015, back=True)
+        C.post("joinery", *f.at(0.05, -0.05), 0.95, 2.36, 0.05)
         for k in range(max(2, round(f.len / 0.42))):
             m = f.len * (k + 0.5) / max(2, round(f.len / 0.42))
             ctr = f.at(m, -0.12)
@@ -686,15 +743,8 @@ def flower_stall():
                 tip = (ctr[0] + r * math.cos(a), ctr[1] + r * math.sin(a), rng.uniform(1.34, 1.62))
                 K.tube("leaf", (*ctr, 1.12), tip, 0.012, 3)
                 K.turned(rng.choice(("petal", "petal", "petal_red", "leaf")), tip[:2], [(0.015, tip[2] - 0.03), (0.062, tip[2] + 0.015), (0.045, tip[2] + 0.035), (0.012, tip[2] + 0.02)], 6)
-    n = 7
-    for i in range(4):  # scalloped cotton awning
-        f = Wall(q[i], q[(i + 1) % 4])
-        a, b = -0.34, f.len + 0.34
-        top0, top1 = f.p(0.25, 2.72, -0.55), f.p(f.len - 0.25, 2.72, -0.55)
-        K.face("canvas", [f.p(a, 2.3, 0.34), f.p(b, 2.3, 0.34), top1, top0], f.dir(0, 1, 1))
-        for k in range(n):
-            u0, u1 = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
-            f.slab("canvas", [(u0, 2.31), (u0, 2.16), ((u0 * 3 + u1) / 4, 2.10), ((u0 + u1) / 2, 2.08), ((u0 + 3 * u1) / 4, 2.10), (u1, 2.16), (u1, 2.31)], 0.33, 0.345, 0, back=True)
+    C.canopy(q, 2.32, 0.62, 0.34, 0.55, ["canvas"], 4)
+    K.turned("joinery", c["center"], [(0.62, 2.80), (0.5, 2.90), (0.2, 2.97), (0.09, 3.03), (0.12, 3.09), (0.04, 3.17), (0.01, 3.24)], 16)
 
 
 def arcade():
@@ -761,10 +811,10 @@ def make():
             ob.data.materials.clear()
             L.dress(ob.data, "gb_" + ob.name[3:], [0] * len(ob.data.polygons))
             ob.data.materials.append(L.material("gb_" + ob.name[3:]))
-    S.bridges()
     print("CLOCK meshes:", round(time.time() - t0))
-    every = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("V10_", "GB_")) and "Col" in o.data.color_attributes and not o.name.endswith("__rift")]
+    every = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("V10_", "GB_")) and "Col" in o.data.color_attributes]
     Smart.paint(every, [not COOL.search(o.name) for o in every])
+    every = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("V10_", "GB_"))]
     by = {}
     for o in every:
         key = o.name.split("__")[0].split("@")[0]
@@ -825,9 +875,11 @@ def main():
         elif c["id"] in S.GUARDS:
             S.guard(c)
     S.undercroft()
+    S.stairs()
     S.eatery_sign()
     S.rails()
     S.vista()
+    S.bridges()
     for site in G.SPEC["sites"].values():
         site["plants"] = {}  # the bridge plate marks the site now
     G.ground(); G.parts.pop("track", None)
@@ -841,9 +893,12 @@ def main():
     G.put("sign", *road)
     for item in G.SPEC["covers"]:
         G.cover(item)
+    G.tree, G.palm = S.tree, S.palm  # same places as the greybox, finished shapes
     G.dress()
     G.make()
+    R.open_ground()
     make()
+    (G.HERE / "build/sign_sizes.json").write_text(json.dumps(sorted(N.SIZES), ensure_ascii=False), encoding="utf-8")
     (G.HERE / "build/pairs.json").write_text(json.dumps(sorted({(m, name.split("@")[1]) for name, m in K.parts if "@" in name})))
     tris = K.triangles()
     by = {}

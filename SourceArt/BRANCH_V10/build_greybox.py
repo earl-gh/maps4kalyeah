@@ -704,32 +704,35 @@ def ground():
             prism("walk", ring(p, 1.32, 24), 0, 0.016)
 
 
+def tree(x, z, h, r, seed):
+    rng = random.Random(seed)
+    lathe("wood", (x, z), [(0.42, 0), (0.24, 0.8), (0.18, h * 0.55), (0.1, h * 0.75)], 8)
+    for _ in range(7):
+        a, d = rng.uniform(0, 6.28), rng.uniform(0.2, 0.75) * r
+        cx, cz, q = x + d * math.cos(a), z + d * math.sin(a), rng.uniform(0.45, 0.7) * r
+        y = h * rng.uniform(0.7, 0.95)
+        lathe("leaf", (cx, cz), [(q * 0.3, y - q * 0.5), (q * 0.9, y - q * 0.25), (q, y), (q * 0.75, y + q * 0.35), (q * 0.2, y + q * 0.55)], 9)
+
+
+def palm(x, z, h, seed):
+    rng = random.Random(seed)
+    lathe("wood", (x, z), [(0.2, -1), (0.14, h * 0.5), (0.11, h)], 8)
+    for i in range(11):
+        a = 2 * math.pi * i / 11 + rng.uniform(-0.2, 0.2)
+        L = rng.uniform(1.9, 2.5)
+        pts = [(0, 0), (0.45, 0.35), (0.8, 0.15), (1.0, -0.45)]
+        ca, sa = math.cos(a), math.sin(a)
+        v = []
+        for k, (t, y) in enumerate(pts):
+            w = (0.08, 0.34, 0.28, 0.03)[k]
+            for s in (-1, 1):
+                v.append((x + ca * t * L - sa * w * s, z + sa * t * L + ca * w * s, h + y * L * 0.55 - abs(s) * w * 0.3))
+        put("leaf", v, [f for k in range(3) for f in ((2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2), (2 * k + 2, 2 * k + 3, 2 * k + 1, 2 * k))])
+
+
 def dress():
     """Large silhouettes only: trees, posts and wires, banners, distance."""
-    def tree(x, z, h, r, seed):
-        rng = random.Random(seed)
-        lathe("wood", (x, z), [(0.42, 0), (0.24, 0.8), (0.18, h * 0.55), (0.1, h * 0.75)], 8)
-        for _ in range(7):
-            a, d = rng.uniform(0, 6.28), rng.uniform(0.2, 0.75) * r
-            cx, cz, q = x + d * math.cos(a), z + d * math.sin(a), rng.uniform(0.45, 0.7) * r
-            y = h * rng.uniform(0.7, 0.95)
-            lathe("leaf", (cx, cz), [(q * 0.3, y - q * 0.5), (q * 0.9, y - q * 0.25), (q, y), (q * 0.75, y + q * 0.35), (q * 0.2, y + q * 0.55)], 9)
     tree(-46, 29, 10, 3.4, 1); tree(-46, 12, 12, 3.4, 3); tree(47, 20, 13, 3.4, 4); tree(-35.6, 42.5, 9.5, 3.0, 2)
-
-    def palm(x, z, h, seed):
-        rng = random.Random(seed)
-        lathe("wood", (x, z), [(0.2, -1), (0.14, h * 0.5), (0.11, h)], 8)
-        for i in range(11):
-            a = 2 * math.pi * i / 11 + rng.uniform(-0.2, 0.2)
-            L = rng.uniform(1.9, 2.5)
-            pts = [(0, 0), (0.45, 0.35), (0.8, 0.15), (1.0, -0.45)]
-            ca, sa = math.cos(a), math.sin(a)
-            v = []
-            for k, (t, y) in enumerate(pts):
-                w = (0.08, 0.34, 0.28, 0.03)[k]
-                for s in (-1, 1):
-                    v.append((x + ca * t * L - sa * w * s, z + sa * t * L + ca * w * s, h + y * L * 0.55 - abs(s) * w * 0.3))
-            put("leaf", v, [f for k in range(3) for f in ((2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2), (2 * k + 2, 2 * k + 3, 2 * k + 1, 2 * k))])
     for x, z, h, s in ((-34.6, 38.6, 8, 1), (-33.2, 38.0, 9.5, 2), (-17.6, 38.8, 10, 3), (47, -8, 13, 5)):
         palm(x, z, h, s)
 

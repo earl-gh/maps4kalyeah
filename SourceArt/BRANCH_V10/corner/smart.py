@@ -137,7 +137,7 @@ def paint(objects, warm, samples=16):
     up = n[f][:, 2]
     z = p[:, 2].astype(float)
     # Cavities first: complementary colour, never black.
-    shade = np.clip((1 - near) * 0.42 + np.clip(0.72 - wide, 0, 1) * 0.5, 0, 0.75)  # a plain street wall is half open, and that counts as no shade
+    shade = np.clip((1 - near) * 0.42 + np.clip(0.72 - wide, 0, 1) * 0.5, 0, 0.75) * np.array([0.45 if o.name.endswith(("__plaster", "__paint")) else 1.0 for o in objects])[a["ob"]]  # large plain walls stay calm, so no rays show. A plain street wall is half open, and that counts as no shade
     col = lerp(np.ones((len(p), 3)), np.where(np.asarray(warm)[a["ob"]][:, None], WARM, COOL), shade)
     # Edges: light and broken, only where the shape really turns.
     edge = bevels(a, p, f, nxt, n, mid, area)[f] * np.clip(0.62 + 0.55 * wave(p, 0.7, 5), 0.1, 1) * np.clip(0.45 + 0.8 * near, 0, 1)
@@ -160,6 +160,10 @@ def paint(objects, warm, samples=16):
     col *= lerp(np.ones(3), np.array([0.84, 0.78, 0.74]), foot)
     col *= np.where(up[:, None] > 0.6, np.array([1.05, 1.04, 1.0]), np.where(up[:, None] < -0.6, np.array([0.84, 0.80, 0.90]), 1.0))
     col *= lerp(np.ones(3), np.array([0.40, 0.34, 0.30]), np.clip(a["wear"], 0, 1) * 0.55)
+    # The rift swallows daylight, then its own light climbs back up the rock.
+    rift = np.array(["rift_plate@pit" in o.name or "rift_plate@deck" in o.name for o in objects])[a["ob"]]
+    deep = np.where(rift, np.clip(-z - 0.15, 0, 10), 0)[:, None]
+    col *= np.where(deep < 3.5, lerp(np.ones(3), np.array([0.30, 0.36, 0.46]), deep[:, 0] / 3.5), lerp(np.array([0.30, 0.36, 0.46]), np.array([0.34, 1.05, 1.45]), np.clip((deep[:, 0] - 3.5) / 5.5, 0, 1)))
     col = np.concatenate([np.clip(col / 2, 0.02, 1), np.ones((len(col), 1))], 1).astype("f4")
     at = 0
     for ob in objects:
@@ -263,4 +267,6 @@ def clean(objects, gone):
     for ob in objects:
         if len(ob.data.polygons):
             soften(ob)
+        else:  # Unity cannot light an object without a shape
+            bpy.data.objects.remove(ob)
     print("CLEAN", int(gone.sum()), "buried faces removed")
