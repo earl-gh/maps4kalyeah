@@ -1,7 +1,7 @@
 """Work out what a camera can see from each part of the map, so the phone never draws what stands behind a wall.
 
 The map is cut in cells of 4 m on two levels. Many eyes in each cell look in all directions; whatever a look meets is visible there.
-The eyes stand a little past the borders too, and small things also count when a neighbour sees them, so nothing pops in. A cell without eyes has no list, and the game then draws all.
+The eyes stand a little past the borders too, and what a neighbour cell sees counts too, so nothing pops in. A cell without eyes has no list, and the game then draws all.
 """
 import base64
 import json
@@ -14,7 +14,7 @@ from mathutils.bvhtree import BVHTree
 
 from kit import G
 
-CELL, SPLIT_Y, LOOKS, SMALL = 4.0, 3.35, 700, 5.0
+CELL, SPLIT_Y, LOOKS = 4.0, 3.35, 700
 AIMED, AGAIN = 10, 60   # looks sent straight at a model that the looks all round did not meet
 HEIGHTS = ((0.35, 1.0, 1.7, 2.5, 3.2), (3.5, 4.4, 5.4, 6.6))
 CLEAR = ("foliage", "glass", "cable", "spark", "aura")   # a look goes on behind these
@@ -156,13 +156,13 @@ def table(objects):
         near = set().union(*(seen.get((l, i + a, j + b), ()) for a in (-1, 0, 1) for b in (-1, 0, 1)))
         rays += aim(world, own, clear, faces, places[l, i, j], got, rng, near - got, AGAIN)
     tris = np.array([sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects])
-    small = {k for k, o in enumerate(objects) if max(o.dimensions) < SMALL or tris[k] < 2000}
-    cheap = set(np.flatnonzero(tris < 600).tolist())   # these cost almost nothing, so they stay on from two cells away
+    # Cheap models stay on from two cells away. So do leaves, glass and the skyline: they show through narrow gaps that looks can miss.
+    cheap = {k for k, o in enumerate(objects) if tris[k] < 600 or clear[k] or o.name.startswith("V10_vista")}
     wide = {}
     for (l, i, j), got in seen.items():
         near = set().union(*(seen.get((l, i + a, j + b), ()) for a in (-1, 0, 1) for b in (-1, 0, 1)))
         far = set().union(*(seen.get((l, i + a, j + b), ()) for a in range(-2, 3) for b in range(-2, 3)))
-        wide[l, i, j] = got | (near & small) | (far & cheap)
+        wide[l, i, j] = got | near | (far & cheap)
     print(f"VISIBLE {len(seen)} cells, {rays / 1e6:.1f} million looks, {time.time() - t0:.0f} s;",
           "never seen:", sum(1 for k in range(len(objects)) if not any(k in s for s in wide.values())))
     budget(objects, tris, wide)

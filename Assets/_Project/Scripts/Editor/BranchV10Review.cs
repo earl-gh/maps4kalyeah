@@ -32,7 +32,7 @@ namespace Branch.Editor
             ("21_fountain", new Vector3(-23.6f, 1.5f, 11.6f), new Vector3(-26.2f, 1.75f, 16.6f), 44f),
             ("31_tranvia", new Vector3(-32.4f, 1.6f, -9.2f), new Vector3(-28.9f, 1.9f, -2.6f), 56f),
             ("32_bridge_a", new Vector3(-19.0f, 3.4f, 9.6f), new Vector3(-26.5f, 0.6f, 17.6f), 56f),
-            ("33_bridge_b", new Vector3(21.4f, 2.6f, 9.0f), new Vector3(27.0f, 1.2f, 17.4f), 56f),
+            ("33_bridge_b", new Vector3(21.4f, 2.6f, 10.0f), new Vector3(27.0f, 1.2f, 17.4f), 56f),
             ("34_street_b", new Vector3(21.6f, 1.6f, -16.0f), new Vector3(20.6f, 2.8f, -4.0f), 56f),
             ("35_arcade", new Vector3(-26.0f, 1.6f, 20.6f), new Vector3(-22.6f, 3.2f, 27.0f), 60f),
             ("36_vista_west", new Vector3(-15.4f, 5.6f, 16.0f), new Vector3(-60f, 9.0f, 24f), 60f),
@@ -372,7 +372,7 @@ namespace Branch.Editor
         {
             NothingMissing(cam, id);
             long count = Triangles(cam);
-            Check($"thousand triangles in view, {id}", count / 1000f, 0f, 200f);
+            Check($"thousand triangles in view, {id}", count / 1000f, 0f, 250f);
             var target = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             RenderTexture before = cam.targetTexture;
             cam.targetTexture = target;

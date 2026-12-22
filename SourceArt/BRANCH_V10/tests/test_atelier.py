@@ -38,15 +38,15 @@ class Atelier(unittest.TestCase):
                 self.assertFalse(inside((float(x), float(z)), b["poly"]), (x, z, b["id"]))
 
     def test_the_rift_keeps_its_three_colours(self):
-        """75 parts sky blue, 15 bluish cyan, 10 violet, and nothing dark."""
+        """75 parts sky blue, 15 bluish cyan, 10 greenish cyan, and nothing dark."""
         im = Image.open(TEXTURES / "T_V10_rift_void_BC.png").convert("RGB").resize((256, 256), Image.NEAREST)
-        near = {"sky": (0x5C, 0xBD, 0xFF), "cyan": (0x16, 0xE0, 0xF2), "violet": (0x8E, 0x55, 0xFF)}
+        near = {"sky": (0x5C, 0xBD, 0xFF), "cyan": (0x16, 0xE0, 0xF2), "green": (0x1C, 0xEB, 0xCE)}
         count = dict.fromkeys(near, 0)
         dots = [im.getpixel((x, y)) for y in range(256) for x in range(256)]
         for p in dots:
             count[min(near, key=lambda n: sum((a - b) ** 2 for a, b in zip(p, near[n])))] += 1
             self.assertGreater(max(p), 200)
-        for name, share in (("sky", 0.75), ("cyan", 0.15), ("violet", 0.10)):
+        for name, share in (("sky", 0.75), ("cyan", 0.15), ("green", 0.10)):
             self.assertAlmostEqual(count[name] / len(dots), share, delta=0.03, msg=name)
 
     def test_the_rising_light_fades_evenly(self):
@@ -64,6 +64,16 @@ class Atelier(unittest.TestCase):
         code = (ROOT / "corner/bridge.py").read_text(encoding="utf-8")
         for gone in ("def grating", "def hatch", "def girder", "gusset"):
             self.assertNotIn(gone, code)
+
+    def test_only_the_cracks_glow(self):
+        """The panels meet without a gap, so light is made in one place: where a crack is drawn."""
+        code = (ROOT / "corner/bridge.py").read_text(encoding="utf-8")
+        before, cracks = code.split("def fractures", 1)
+        self.assertNotIn('"abyss"', before)
+        self.assertNotIn("K.piece(\"rift_glow\")", before)
+        self.assertIn('"abyss"', cracks)
+        setup = (ASSETS / "Scripts/Editor/BranchV10Corner.cs").read_text(encoding="utf-8")
+        self.assertNotIn(" Rift(", setup)
 
     def test_the_rift_stays_blue_beside_its_panels(self):
         looks = {k["name"]: k for k in json.loads((ROOT / "corner/looks.json").read_text(encoding="utf-8"))["looks"]}

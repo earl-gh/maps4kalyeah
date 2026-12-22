@@ -1,8 +1,8 @@
 """The plant sites: thick metal panels that hold the rift between 1896 and 2026 shut.
 
 The breakers come here to break it, so at the start of a round it still holds. There are only large forged panels, their nails and the
-cracks that the strain has opened. The rift is a thick liquid of sky blue, some bluish cyan and a little violet. It presses against the
-underside of the panels, so every seam and every crack looks straight into it, and a clear light rises from there and fades.
+cracks that the strain has opened. The rift is a thick liquid of sky blue, some bluish cyan and a little greenish cyan. It presses against the
+underside of the panels. The panels meet without a gap, so only the cracks look into it, and a clear light rises from those and fades.
 The walking surface stays flat and solid, exactly as approved.
 """
 import math
@@ -18,10 +18,8 @@ import sculpt as C
 import smart
 
 PIT = {"A": (-30.84, -19.56, 10.54, 22.26), "B": (20.75, 31.25, 10.7, 22.1)}
-VOID = -0.016   # the liquid presses against the panels, so a seam shows it even at a flat angle
-GAP = 0.055     # half the width of a seam
 TOP = 0.018
-SEAMS = {"A": [], "B": []}   # every line that lets light through, for the painted glow on the plates
+CRACKS = {"A": [], "B": []}   # every line that lets light through, for the painted glow on the plates
 
 
 def away(p, a, b):
@@ -96,22 +94,19 @@ def build():
 
 
 def deck(site):
-    """Staggered courses of large panels. The seams between them are open slots over the rift."""
+    """Staggered courses of large panels, pressed tight against each other and the kerb. No light passes between them."""
     K.piece("rift_plate")
     K.zone = f"deck_{site}"
     x0, x1, z0, z1 = PIT[site]
     rng = random.Random("deck" + site)
-    # The bridge runs with the site: along x. The kerb stands on the street, then comes a lit joint, then the plates.
-    a0, a1, b0, b1 = x0 + 0.04, x1 - 0.04, z0 + 0.04, z1 - 0.04
-    seams = SEAMS[site]
-    seams[:] = [((a0, b0), (a1, b0)), ((a1, b0), (a1, b1)), ((a1, b1), (a0, b1)), ((a0, b1), (a0, b0))]
+    # The bridge runs with the site: along x. The kerb stands on the street, and the plates start where it ends.
+    a0, a1, b0, b1 = x0 + 0.05, x1 - 0.05, z0 + 0.05, z1 - 0.05
+    CRACKS[site].clear()
     wide = [2.55, 3.05, 3.05, 2.55]
     k = (b1 - b0) / sum(wide)
     cells, old, z = [], [], b0
     for n, w in enumerate(wide):
         z_ = z + w * k
-        if n:
-            seams.append(((a0, z), (a1, z)))
         while True:   # joints never line up with the course before
             cuts, u = [], a0 + rng.uniform(2.6, 4.6)
             while u < a1 - 2.3:
@@ -122,31 +117,11 @@ def deck(site):
         old = cuts
         for p, q in zip([a0] + cuts, cuts + [a1]):
             cells.append((p, q, z, z_, "steel" if n % 2 else "deckmetal"))   # every second course is darker, so the deck reads as bands
-        seams += [((u, z), (u, z_)) for u in cuts]
         z = z_
     stands = [shape(c) for c in G.COVERS if c.get("base", 0) < 0.5 and c["kind"] != "pole"]
-    K.stone()
-    K.face("abyss", [(x0 - 0.02, z0 - 0.02, VOID), (x1 + 0.02, z0 - 0.02, VOID), (x1 + 0.02, z1 + 0.02, VOID), (x0 - 0.02, z1 + 0.02, VOID)], (0, 0, 1))
     for c in cells:
         slabbed(*c)
-    joints = list(seams)
     fractures(site, (a0, a1, b0, b1), stands, rng)
-    K.piece("rift_glow")
-    for a, b in joints:   # light rises out of every seam, but not through what stands on it
-        n = max(1, round(math.dist(a, b) / 0.5))
-        at = [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n + 1)]
-        inside = lambda k, t: (at[k][0] + (at[k + 1][0] - at[k][0]) * t, at[k][1] + (at[k + 1][1] - at[k][1]) * t)
-        open_ = [all(clear_of(inside(k, t), stands, 0.06) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)) for k in range(n)]
-        for k in range(n):
-            if open_[k]:   # the light sinks before it meets a stall, so it never ends in a cut
-                p, q = at[k], at[k + 1]
-                if k + 1 < n and not open_[k + 1]:
-                    aura(p, q, 0.40, VOID + 0.004, last=True)
-                elif k and not open_[k - 1]:
-                    aura(q, p, 0.40, VOID + 0.004, last=True)
-                else:
-                    aura(p, q, 0.40, VOID + 0.004)
-    K.piece("rift_plate")
     # A kerb of silver holds the plates to the street
     for a, b in (((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))):
         w = K.Wall(a, b)
@@ -193,11 +168,11 @@ def shape(c):
     return x - a, x + a, z - b, z + b
 
 
-SKY, CYAN, VIOLET = (0.62, 1.20, 1.62), (0.46, 1.46, 1.58), (1.08, 0.80, 1.80)   # the light of the rift on metal, as painted tints
+SKY, CYAN, GREEN = (0.62, 1.20, 1.62), (0.46, 1.46, 1.58), (0.50, 1.54, 1.30)   # the light of the rift on metal, as painted tints
 
 
 def hue(x, z):
-    """Share of cyan and of violet in the light at a place. Over a whole site it is about 75 sky blue, 15 cyan and 10 violet."""
+    """Share of cyan and of greenish cyan in the light at a place. Over a whole site it is about 75 sky blue, 15 cyan and 10 greenish cyan."""
     w = 0.5 + 0.5 * np.sin(x * 0.85 + z * 0.55 + 0.8 * np.sin(z * 0.7))
     ease = lambda a, b: np.clip((w - a) / (b - a), 0, 1) ** 2
     return ease(0.10, 0.02), ease(0.955, 0.99)
@@ -208,7 +183,7 @@ def slabbed(x0, x1, z0, z1, m):
     box = lambda i: [(x0 + i, z0 + i), (x1 - i, z0 + i), (x1 - i, z1 - i), (x0 + i, z1 - i)]
     ring = lambda i, y: [(x, z, y) for x, z in box(i)]
     e = 0.21
-    C.skin(m, [ring(GAP, -0.03), ring(GAP, -0.004), ring(GAP + 0.007, TOP - 0.008), ring(GAP + 0.022, TOP), ring(e, TOP), ring(e + 0.012, TOP - 0.007), ring(e + 0.10, TOP - 0.007)], caps=(False, True))
+    C.skin(m, [ring(0, TOP - 0.009), ring(0.012, TOP), ring(e, TOP), ring(e + 0.012, TOP - 0.007), ring(e + 0.10, TOP - 0.007)], caps=(False, True))
     for a, b in zip(box(0.125), box(0.125)[1:] + box(0.125)[:1]):
         k = max(2, round(math.dist(a, b) / 0.52))
         for j in range(k):
@@ -248,7 +223,7 @@ def fractures(site, box, stands, rng):
             K.stone()
             for i in range(n):
                 K.face("steel" if w else "abyss", [(*left[i], y), (*right[i], y), (*right[i + 1], y), (*left[i + 1], y)], (0, 0, 1))
-        SEAMS[site].extend((tuple(p), tuple(q)) for p, q in zip(pts, pts[1:]))
+        CRACKS[site].extend((tuple(p), tuple(q)) for p, q in zip(pts, pts[1:]))
         K.piece("rift_glow")
         for i, (p, q) in enumerate(zip(pts, pts[1:])):
             tall = lambda j: (0.36 if fork else 0.24) * (1 - (j / n) ** 2)
@@ -262,11 +237,13 @@ def fractures(site, box, stands, rng):
                 d = Vector((d.x * math.cos(t) - d.y * math.sin(t), d.x * math.sin(t) + d.y * math.cos(t)))
                 run(pts[i], pts[i] + d * rng.uniform(0.7, 1.4), wide * 0.55, False)
     for k, h in enumerate(hearts):   # some are stars, some a single long split
+        c, g = (float(v) for v in hue(*h))   # its light falls on the plates and on what stands near
+        K.LAMPS.append(((h[0], 0.35, h[1]), "16E0F2" if c > 0.5 else "1CEBCE" if g > 0.5 else "5CBDFF", 3.0, 0.6))
         turn, rays = rng.uniform(0, 6.28), (5, 2, 4, 2, 3, 2)[k]
         for r in range(rays):
             t = turn + 6.283 * r / rays + rng.uniform(-0.35, 0.35)
             reach = rng.uniform(1.3, 2.7) * (1.2 if k == 0 else 1)
-            run(h, (h[0] + reach * math.cos(t), h[1] + reach * math.sin(t)), 0.085 if k < 3 else 0.065, True)
+            run(h, (h[0] + reach * math.cos(t), h[1] + reach * math.sin(t)), 0.105 if k < 3 else 0.08, True)
 
 
 def glow(p):
@@ -278,15 +255,15 @@ def glow(p):
             continue
         q = p[near]
         d = np.full(len(q), 9.0)
-        for a, b in SEAMS[site]:
+        for a, b in CRACKS[site]:
             a, e = np.array(a), np.array(b) - np.array(a)
             t = np.clip(((q[:, :2] - a) @ e) / max(e @ e, 1e-9), 0, 1)
             d = np.minimum(d, np.hypot(*(q[:, :2] - a - t[:, None] * e).T))
-        flat = np.clip(1 - d / 0.15, 0, 1) * (q[:, 2] < 0.03)            # a halo beside every joint
-        rise = np.clip(1 - q[:, 2] / 1.0, 0, 1) ** 1.7 * (q[:, 2] >= 0.03) * 0.75   # and light that climbs the things that stand here
+        flat = np.clip(1 - d / 0.15, 0, 1) * (q[:, 2] < 0.03)            # a halo beside every crack
+        rise = np.clip(1 - q[:, 2] / 1.0, 0, 1) ** 1.7 * (q[:, 2] >= 0.03) * np.clip(1 - d / 0.9, 0, 1) * 0.75   # and light that climbs the things that stand here
         k = np.maximum(flat, rise)[:, None]
         c, v = (h[:, None] for h in hue(q[:, 0], q[:, 1]))
-        tint = np.array(SKY) * (1 - c - v) + np.array(CYAN) * c + np.array(VIOLET) * v
+        tint = np.array(SKY) * (1 - c - v) + np.array(CYAN) * c + np.array(GREEN) * v
         out[near] = 1 + k * (tint - 1)
     return out
 

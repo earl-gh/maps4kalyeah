@@ -274,8 +274,6 @@ namespace Branch.Editor
                 ColorUtility.TryParseHtmlString("#" + l.tint, out Color c);
                 Lamp(new Vector3(l.at[0], l.at[1], l.at[2]), l.range, l.power).color = c;
             }
-            Rift(-30.84f, -19.56f, 10.54f, 22.26f);
-            Rift(20.75f, 31.25f, 10.7f, 22.1f);
 
             var sky = new Material(Shader.Find("BRANCH/Env/DuskSkybox")) { name = "M_V10_Sky" };
             sky.SetTexture("_MainTex", Need<Texture2D>(Root + "/Textures/T_V10_Sky.png"));
@@ -373,25 +371,6 @@ namespace Branch.Editor
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
             return profile;
-        }
-
-        /// <summary>The rift lights its bridge from below and washes the stone around it. All of it is baked, so it costs the phone nothing.</summary>
-        private static void Rift(float x0, float x1, float z0, float z1)
-        {
-            var sky = new Color(0.36f, 0.74f, 1f);
-            var cyan = new Color(0.09f, 0.88f, 0.95f);
-            var violet = new Color(0.56f, 0.34f, 1f);
-            int n = 0;
-            Color Next() => (n++ % 10) switch { 3 => cyan, 7 => violet, _ => sky };
-            for (int i = 0; i < 4; i++)
-            {
-                float t = (i + 0.5f) / 4f;
-                foreach (Vector3 at in new[] { new Vector3(Mathf.Lerp(x0, x1, t), 0.35f, z0 + 0.4f), new Vector3(Mathf.Lerp(x0, x1, t), 0.35f, z1 - 0.4f) })
-                    Lamp(at, 3.6f, 0.55f).color = Next();
-                foreach (Vector3 at in new[] { new Vector3(x0 + 0.4f, 0.35f, Mathf.Lerp(z0, z1, t)), new Vector3(x1 - 0.4f, 0.35f, Mathf.Lerp(z0, z1, t)) })
-                    Lamp(at, 3.6f, 0.55f).color = Next();
-                Lamp(new Vector3(Mathf.Lerp(x0, x1, i % 2 == 0 ? 0.27f : 0.73f), 0.45f, Mathf.Lerp(z0, z1, i < 2 ? 0.27f : 0.73f)), 3.6f, 0.4f).color = Next();
-            }
         }
 
         private static Light Lamp(Vector3 at, float range, float intensity)

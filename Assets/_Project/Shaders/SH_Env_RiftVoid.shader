@@ -1,6 +1,6 @@
 Shader "BRANCH/Env/RiftVoid"
 {
-    // The rift under the bridge panels: a thick liquid of sky blue, some bluish cyan and a little violet. The painted picture holds the
+    // The rift under the bridge panels: a thick liquid of sky blue, some bluish cyan and a little greenish cyan. The painted picture holds the
     // measured shares of the three colours. It is read once to bend itself and once for its colour, so no mix ever turns dark.
     // One texture, two reads, no lighting: cheaper on a phone than any lit surface.
     Properties

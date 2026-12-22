@@ -823,22 +823,22 @@ def block_wall(t):
     t.g[:] = 0.1
 
 
-RIFT = {"sky": ("5CBDFF", 0.75), "cyan": ("16E0F2", 0.15), "violet": ("8E55FF", 0.10)}   # colour and share. There is no black in the rift
+RIFT = {"sky": ("5CBDFF", 0.75), "cyan": ("16E0F2", 0.15), "green": ("1CEBCE", 0.10)}   # colour and share. There is no black in the rift
 
 
 def rift_void(t):
-    """The rift itself, a thick bright liquid: a sky blue body, folds of bluish cyan and thin currents of violet, in measured shares."""
+    """The rift itself, a thick bright liquid: a sky blue body, folds of bluish cyan and thin currents of greenish cyan, in measured shares."""
     x, y = liquid(t)
     a, b = np.sin(x * 2 + y), np.sin(y - x + 1.3) + 0.35 * np.sin(x + 2.1)
     rank = lambda f: (np.argsort(np.argsort(f.ravel(), kind="stable"), kind="stable") / (N * N)).reshape(N, N)
-    violet = rank(a)
-    cyan = rank(np.where(violet > 0.88, -9.0, b + 0.0001 * a))
+    green = rank(a)
+    cyan = rank(np.where(green > 0.88, -9.0, b + 0.0001 * a))
     t.c[:] = rgb(RIFT["sky"][0])
     fold = nd.gaussian_filter(np.sin(x * 3 + 0.6 * y), 1.5, mode="wrap")
     t.mul(1 + 0.055 * fold)                                              # thick paint: soft light on every fold, never dark
     t.mix(step(0.55, 1.0, fold) * 0.30, "A9E0FF")
     t.mix(step(1 - RIFT["cyan"][1] - 0.012, 1 - RIFT["cyan"][1] + 0.012, cyan), RIFT["cyan"][0])
-    t.mix(step(1 - RIFT["violet"][1] - 0.012, 1 - RIFT["violet"][1] + 0.012, violet), RIFT["violet"][0])
+    t.mix(step(1 - RIFT["green"][1] - 0.012, 1 - RIFT["green"][1] + 0.012, green), RIFT["green"][0])
 
 
 def lerp3(a, b, k):
@@ -853,7 +853,7 @@ def rift_aura(t):
     t.c[:] = rgb(RIFT["sky"][0])
     near = lambda m, w: step(w / 2 + 0.03, w / 2 - 0.03, np.abs(x - m))
     t.mix(near(0.28, RIFT["cyan"][1]), RIFT["cyan"][0])
-    t.mix(near(0.74, RIFT["violet"][1]), RIFT["violet"][0])
+    t.mix(near(0.74, RIFT["green"][1]), RIFT["green"][0])
 
 
 # The list --------------------------------------------------------------------

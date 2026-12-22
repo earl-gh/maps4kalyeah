@@ -149,7 +149,7 @@ Measured from the layout file, V9 collision script, textures and models. I have 
 
 **Meshes are clean before they are dense.** Points of one stone are joined, bevels take their light direction from the large faces, buried faces are removed, and round things get enough sides to read as round.
 
-**Both plant sites cover the rift** (`corner/bridge.py`, changed at the user's request): thick nailed metal panels, six cracks at random places, and nothing else. At round start the bridge is mostly whole, because breaking it is the goal of the breakers. Directly under the panels lies the rift, a bright liquid of 75% sky blue, 15% bluish cyan and 10% violet, never black. It shows in every seam and crack, and a clear light rises from it and fades within 0.4 m. The floor stays flat and solid.
+**Both plant sites cover the rift** (`corner/bridge.py`, changed at the user's request): thick nailed metal panels, six cracks at random places, and nothing else. At round start the bridge is mostly whole, because breaking it is the goal of the breakers. Directly under the panels lies the rift, a bright liquid of 75% sky blue, 15% bluish cyan and 10% greenish cyan, never black. The panels meet without a gap, so it shows only in the cracks, and a clear light rises from them and fades within 0.4 m. The floor stays flat and solid.
 
 **The seam between the years is a colour change only**: 1896 is warm with a slight vignette, 2026 is neutral. No blur and no fog.
 
@@ -212,7 +212,7 @@ About 60 pieces, built in this order:
 
 If time or FPS runs short, cut from priority 4 upward, never from gameplay or heroes.
 
-**Budget on Medium*:** under 200k triangles in view: buildings 90k, landmarks 35k, cover and props 30k, ground 15k, plants 15k, skyline 5k, spare 10k. Target 60 FPS mid-range, at least 30 FPS low-end.
+**Budget on Medium*:** aim for 200k triangles in view, up to 250k where the view needs it (the user's choice, December 2026): buildings 90k, landmarks 35k, cover and props 30k, ground 15k, plants 15k, skyline 5k, spare 10k. Target 60 FPS mid-range, at least 30 FPS low-end.
 
 ---
 

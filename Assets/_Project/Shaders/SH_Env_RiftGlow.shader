@@ -7,7 +7,7 @@ Shader "BRANCH/Env/RiftGlow"
         [MainTexture] _BaseMap("Fade, clear at the top", 2D) = "white" {}
         [HDR] _Sky("Sky blue", Color) = (0.107, 0.509, 1, 1)
         [HDR] _Cyan("Bluish cyan", Color) = (0.02, 0.745, 0.888, 1)
-        [HDR] _Violet("Violet", Color) = (0.27, 0.091, 1, 1)
+        [HDR] _Green("Greenish cyan", Color) = (0.012, 0.831, 0.617, 1)
         _Glow("Brightness", Range(0, 3)) = 1.0
     }
     SubShader
@@ -35,7 +35,7 @@ Shader "BRANCH/Env/RiftGlow"
                 float4 _BaseMap_ST;
                 half4 _Sky;
                 half4 _Cyan;
-                half4 _Violet;
+                half4 _Green;
                 half _Glow;
             CBUFFER_END
 
@@ -63,10 +63,10 @@ Shader "BRANCH/Env/RiftGlow"
                 output.positionCS = TransformWorldToHClip(p);
                 output.uv = input.uv;
                 float wave = 0.5 + 0.5 * sin(p.x * 0.85 + p.z * 0.55 + 0.8 * sin(p.z * 0.7) + _Time.y * 0.25);
-                half cyan = half(smoothstep(0.10, 0.02, wave)), violet = half(smoothstep(0.955, 0.99, wave));   // about 15 and 10 parts in 100
+                half cyan = half(smoothstep(0.10, 0.02, wave)), green = half(smoothstep(0.955, 0.99, wave));   // about 15 and 10 parts in 100
                 half breath = half(0.88 + 0.12 * sin(_Time.y * 1.1 + p.x * 0.6 - p.z * 0.5));
                 half near = half(saturate((distance(p, GetCameraPositionWS()) - 0.8) * 0.8));
-                output.light = half4(lerp(lerp(_Sky.rgb, _Cyan.rgb, cyan), _Violet.rgb, violet) * (_Glow * breath * near), 0.85h * near);
+                output.light = half4(lerp(lerp(_Sky.rgb, _Cyan.rgb, cyan), _Green.rgb, green) * (_Glow * breath * near), 0.85h * near);
                 return output;
             }
 

@@ -100,7 +100,7 @@
   {"name": "signboard@SE_Hardware", "tex": "", "tile": 1, "tint": "C08A34", "rough": 0.7, "metal": 0.0, "bump": 0.5, "vary": 0.0, "grain": false, "loose": false, "glow": 0.0, "sheet": false},
   {"name": "plastic", "tex": "plastic_red", "tile": 0.8, "tint": "FFFFFF", "rough": 0.7, "metal": 0.0, "bump": 0.5, "vary": 0, "grain": false, "loose": false, "glow": 0.0, "sheet": false},
   {"name": "silver", "tex": "silver", "tile": 2.6, "tint": "FFFFFF", "rough": 0.38, "metal": 0.15, "bump": 0.3, "vary": 0.0, "grain": false, "loose": false, "glow": 0.0, "sheet": false},
-  {"name": "deckmetal", "tex": "silver", "tile": 2.6, "tint": "8793A3", "rough": 0.38, "metal": 0.15, "bump": 0.3, "vary": 0.0, "grain": false, "loose": false, "glow": 0.0, "sheet": false},
+  {"name": "deckmetal", "tex": "silver", "tile": 2.6, "tint": "5E6C7E", "rough": 0.38, "metal": 0.15, "bump": 0.3, "vary": 0.0, "grain": false, "loose": false, "glow": 0.0, "sheet": false},
   {"name": "rift", "tex": "", "tile": 1, "tint": "0B9FCE", "rough": 0.4, "metal": 0.0, "bump": 0.5, "vary": 0.0, "grain": false, "loose": false, "glow": 0.55, "sheet": false},
   {"name": "bronze", "tex": "bronze_green", "tile": 0.8, "tint": "FFFFFF", "rough": 0.45, "metal": 0.6, "bump": 0.5, "vary": 0.0, "grain": false, "loose": false, "glow": 0.0, "sheet": false},
   {"name": "tram", "tex": "tram_ochre", "tile": 1.5, "tint": "FFFFFF", "rough": 0.55, "metal": 0.0, "bump": 0.25, "vary": 0.3, "grain": true, "loose": true, "glow": 0.0, "sheet": false},

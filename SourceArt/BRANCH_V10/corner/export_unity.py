@@ -69,6 +69,16 @@ def in_blocks(ob, size=24):
     return out
 
 
+def block_size(o):
+    """Metres of the blocks for a mesh, or 0 to leave it whole. A big house in one piece would draw its hidden back walls with its front."""
+    long, heavy = max(o.dimensions[:2]), len(o.data.polygons)
+    if o.name.startswith("V10_vista"):
+        return 90 if heavy > 2500 and long > 120 else 0
+    if heavy > 1800 and long > 7:
+        return 6
+    return 16 if long > 26 and heavy > 400 else 0
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     art = [o for o in bpy.data.objects if o.name.startswith("V10_")]
@@ -86,8 +96,8 @@ def main():
     whole = art
     art = []
     for o in whole:   # a mesh that spans half the map would be drawn from everywhere
-        long = max(o.dimensions[:2])
-        art += in_blocks(o, 16) if long > 26 and len(o.data.polygons) > 400 and not o.name.startswith("V10_vista") else [o]
+        size = block_size(o)
+        art += in_blocks(o, size) if size else [o]
     around = [part for o in around for part in (in_blocks(o) if o.name != "GB_far" else [o])]
     visible.write(art + around, OUT.parent / "V10_Visibility.json")
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "build/export.blend"), copy=True)   # check_visible.py looks at exactly what the game gets
