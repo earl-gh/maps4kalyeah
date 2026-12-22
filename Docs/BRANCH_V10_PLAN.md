@@ -138,15 +138,22 @@ Measured from the layout file, V9 collision script, textures and models. I have 
 - Fill, cavities, worn edges, hue drift, light gradient, painted shine. `corner/layers.py` does this for tiles; `corner/smart.py` does it for models from baked shade, bevels, height and facing.
 - Shade moves towards wine on old materials and towards blue on new ones. It is never grey or black.
 - Large walls and floors stay calm behind players. Small props and worn wood may be rich.
-- Every variant exists for a reason in Manila, written beside it in `corner/paint_variants.py`.
+- Every variant exists for a reason in Manila, written beside it in `corner/atelier.py`.
 
 **Openings are shut, and props fill recesses.** Doors, shutters, block walls, crates and sacks close every opening a player cannot use. Hanging boards stay above 2.6 m.
 
-**Every business has its own name, lettering and colours** (`corner/signs.py`). Fonts are open licence and stay in `corner/fonts`; the game ships only shapes.
+**Signs belong to their year, and many shops have none** (`corner/sign_specs.py`):
+- 1896: most houses have no sign. The rest hang the thing they sell (watch, scissors, mortar, hat), carve a plank, limewash a wall or nail up an enamel plate. Never a printed look.
+- 2026: mostly painted by brush, some tarpaulin, a few light boxes, station panels. Layouts differ: one word, a list of goods, a store name between sponsor panels, an arrow, a cardboard note. A second line is the exception.
+- Small vendors have no board. Fonts are open licence and stay in `corner/fonts`; the game ships only painted sheets.
 
 **Meshes are clean before they are dense.** Points of one stone are joined, bevels take their light direction from the large faces, buried faces are removed, and round things get enough sides to read as round.
 
-**The V9 bridge plates mark both plant sites**: brushed silver with cyan cracks, a lip of about 4 cm.
+**Both plant sites hang over the rift** (`corner/bridge.py`): broken silver plates, see-through grating, loose planks or road plates, girders and cables, and a ten metre drop that ends in cyan light. It looks dangerous but it is solid: the floor stays flat, with a lip of about 3 cm, and nobody can fall.
+
+**Clean is normal.** Damage needs a named place and a cause (`WORN` in `corner/assign_variants.py`): estero damp, the tyre shop, the old bodega. Roads are one sheet of asphalt, without joints.
+
+**Curved things are curved** (`corner/sculpt.py`): bodies, cloth and posts are one bent skin, never stacked boxes.
 
 **Light and shade follow VALORANT's published method** (added at the user's request, from Riot's "VALORANT Shaders and Gameplay Clarity" and "The Art of VALORANT Map Environments"):
 - Every map shadow is baked, so all phones show the same fight; no moving shadows in play

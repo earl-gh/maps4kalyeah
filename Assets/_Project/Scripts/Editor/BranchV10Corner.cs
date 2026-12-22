@@ -34,6 +34,7 @@ namespace Branch.Editor
         {
             public string name, tex, tint;
             public float tile, rough, metal, bump, vary, glow;
+            public bool cut; // leaves: the picture's alpha cuts the outline
         }
 
         [MenuItem("BRANCH/V10/Assemble corner test scene")]
@@ -125,6 +126,13 @@ namespace Branch.Editor
                     m.SetFloat("_EnvSpecIntensity", 0.5f);
                     m.SetColor("_ShadowFloorColor", new Color(0.56f, 0.55f, 0.62f)); // the stock blue floor turns yellow lime wash teal
                     m.SetFloat("_ShadowFloorStrength", 0.32f);
+                    if (k.cut)
+                    {
+                        m.SetFloat("_AlphaClip", 1f);
+                        m.SetFloat("_Cutoff", 0.42f);
+                        m.EnableKeyword("_ALPHATEST_ON");
+                        m.renderQueue = (int)RenderQueue.AlphaTest;
+                    }
                 }
                 string path = $"{folder}/{m.name.Replace('@', '_')}.mat";
                 AssetDatabase.DeleteAsset(path);
@@ -156,6 +164,7 @@ namespace Branch.Editor
                     : StaticEditorFlags.ContributeGI | StaticEditorFlags.OccludeeStatic | (holed ? 0 : StaticEditorFlags.OccluderStatic));
                 // Small carved faces get less than one lightmap pixel each and look chipped. The fountain and balusters read probes instead.
                 bool carved = r.name.StartsWith("V10_fountain") || r.name.StartsWith("V10_azotea__stone") || r.name.StartsWith("V10_jeepney")
+                    || r.name.EndsWith("__foliage") || r.name.StartsWith("V10_tranvia") || r.name.StartsWith("V10_flower_stall") || r.name.StartsWith("V10_cart") || r.name.StartsWith("V10_planter") || r.name.StartsWith("V10_pole")
                     || (holed && !r.name.EndsWith("__silver") && !r.name.EndsWith("__adobe") && !r.name.EndsWith("__rock"));
                 // The first finished area keeps sharp baked shadows. Streets further off and the church get coarser ones, to save memory.
                 Vector3 c = r.bounds.center;
@@ -233,6 +242,32 @@ namespace Branch.Editor
             var volume = new GameObject("Volume").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = Grade();
+
+            var seam = new GameObject("TimeSeam_1896_2026").AddComponent<BranchTimeSeam>();
+            var shiver = new GameObject("Volume_Crossing").AddComponent<Volume>();
+            shiver.transform.SetParent(seam.transform, false);
+            shiver.isGlobal = true;
+            shiver.priority = 10f;
+            shiver.weight = 0f;
+            shiver.sharedProfile = Shiver();
+            seam.shiver = shiver;
+            seam.Apply();
+        }
+
+        /// <summary>Crossing the years: colour splits a little at the screen edges and the light lifts by a breath.</summary>
+        private static VolumeProfile Shiver()
+        {
+            string path = Root + "/Materials/V10_Crossing.asset";
+            AssetDatabase.DeleteAsset(path);
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, path);
+            profile.Add<ChromaticAberration>().intensity.Override(0.22f);
+            profile.Add<ColorAdjustments>().postExposure.Override(0.07f);
+            foreach (VolumeComponent c in profile.components)
+                AssetDatabase.AddObjectToAsset(c, profile);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
         }
 
         /// <summary>A clean, even grade: walls stay close in value, darks stay open, and only light sources bloom.</summary>

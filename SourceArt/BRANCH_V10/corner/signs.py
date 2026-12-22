@@ -16,7 +16,7 @@ FONTS = Path(__file__).resolve().parent / "fonts"
 _shape = {}
 
 # What the signs say, and how they are made, is in sign_specs.py. sign_art.py paints them.
-from sign_specs import CARDS, FIGURES, ONES, SIGNS, SPARE, TRADES  # noqa: E402,F401
+from sign_specs import CARDS, FACADES, FIGURES, ONES, SIGNS, SPARE, TRADES  # noqa: E402,F401
 
 RECTS = {}
 if (Path(__file__).resolve().parent / "sign_rects.json").exists():
@@ -280,4 +280,43 @@ def hanging(w, u, y, spec, reach=1.15):
         art(q, K.inset(line, 0.012), spec, 0, L, y, y + H, 0.033)
         for e in (0.2, L - 0.2):
             q.bar("iron", (e, y + H, 0.0), (e, top, 0.0), 0.009, 6)
+    K._card = card
+
+
+def front(w, y, spec):
+    """1896 house fronts. w is the face of the upper floor, y the height of its sill beam."""
+    card, K._card = K._card, "signs"
+    L = w.len
+    if spec["make"] == "fascia":  # one long board, held to the balcony by iron cramps
+        n = min(L * 0.62, 5.2)
+        a, b, y0, y1 = L / 2 - n / 2, L / 2 + n / 2, y + 0.10, y + 0.50
+        line = [(a, y0), (b, y0), (b, y1), (a, y1)]
+        w.slab("hardwood", line, 0.05, 0.09, 0.0)
+        rim(w, line, "hardwood", 0.07, 0.115, 0.035)
+        art(w, K.inset(line, 0.008), spec, a, b, y0, y1, 0.092)
+        for u in (a + 0.3, L / 2, b - 0.3):
+            w.block("iron", u - 0.018, u + 0.018, y0 - 0.05, y1 + 0.05, 0.0, 0.125, 0.004)
+    elif spec["make"] == "stack":
+        u, y0, y1 = L * 0.5, y + 0.05, y + 2.25
+        line = [(u - 0.24, y0), (u + 0.24, y0), (u + 0.24, y1), (u - 0.24, y1)]
+        w.slab("hardwood", line, 0.06, 0.10, 0.0)
+        rim(w, line, "hardwood", 0.08, 0.125, 0.035)
+        art(w, K.inset(line, 0.008), spec, u - 0.24, u + 0.24, y0, y1, 0.102)
+        for h in (y0 + 0.2, y1 - 0.2):
+            w.block("iron", u - 0.29, u + 0.29, h - 0.018, h + 0.018, 0.0, 0.135, 0.004)
+    else:  # a cloth laced to a bamboo pole under the balcony
+        a, b, y1 = L * 0.5 - 0.95, L * 0.5 + 0.95, y - 0.30
+        y0 = max(y1 - 0.62, 2.62)
+        w.bar("bd_tan", (a - 0.12, y1, -0.05), (b + 0.12, y1, -0.05), 0.022, 8)
+        for u in (a + 0.1, b - 0.1):
+            w.bar("ink_cream", (u, y1, -0.05), (u, y + 0.02, -0.08), 0.007, 5)
+        n = 10
+        wave = lambda u, h: -0.05 + 0.03 * math.sin((u - a) * 6.5) * (y1 - h) / (y1 - y0)
+        for i in range(n):
+            u0, u1 = a + (b - a) * i / n, a + (b - a) * (i + 1) / n
+            for j in range(3):
+                h0, h1 = y0 + (y1 - y0) * j / 3, y0 + (y1 - y0) * (j + 1) / 3
+                art(w, [(u0, h0), (u1, h0), (u1, h1), (u0, h1)], spec, a, b, y0, y1, wave, same=i + j > 0)
+                K.stone()
+                K.face("bd_tan", [w.p(u0, h0, wave(u0, h0) - 0.006), w.p(u1, h0, wave(u1, h0) - 0.006), w.p(u1, h1, wave(u1, h1) - 0.006), w.p(u0, h1, wave(u0, h1) - 0.006)], w.dir(0, 0, -1))
     K._card = card

@@ -685,6 +685,7 @@ Shader "BRANCH/Env/StylizedLit"
                 half3 pulseGlow = _EventPulseColor.rgb * (eventPulse * _EventPulseIntensity);
                 half3 finalRGB  = diffAlbedo * (directDiff + addDiff + indirectDiff) + totalSpec + pulseGlow;
                 finalRGB = BranchApplyHeightFogWithVistaHaze(finalRGB, input.positionWS, _VistaHazeStrength);
+                finalRGB = BranchApplyEra(finalRGB, input.positionWS);
 
                 return half4(finalRGB, 1.0h);
             }

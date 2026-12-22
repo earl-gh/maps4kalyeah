@@ -459,6 +459,35 @@ def old_sign(spec, w, h):
     return finish(art, spec)
 
 
+def street_1896(spec, w, h):
+    """Signs of the old Escolta, from photographs: long names along a balcony, a tall narrow board, a painted cloth."""
+    art = Art(w, h)
+    seed = sum(map(ord, spec["text"])) * 3
+    back, ink = spec["back"], spec["ink"]
+    if spec["make"] == "cloth":
+        t = field((w, h), (3, 3), seed) * 0.03 + field((w, h), (h * 0.35, h * 1.5), seed + 1) * 0.035
+        art.im = Image.fromarray(np.clip(np.array(rgb(back), "f4")[None, None] * (1 + t[..., None]), 0, 255).astype("u1"))
+    else:
+        planks(art, back, seed, 1 if spec["make"] == "fascia" else 2, 0.13)
+    edge = max(2, int(min(w, h) * 0.035))
+    if spec["make"] != "cloth":
+        m = int(min(w, h) * 0.10)
+        brushed(art, wobble(art.mask(lambda d: d.rectangle((m, m, w - m, h - m), outline=255, width=edge)), 1.5, seed), rgb(ink), seed + 1, 0.4, 66)
+    if spec["make"] == "stack":  # one letter under the other
+        n = len(spec["text"])
+        for i, ch in enumerate(spec["text"]):
+            g = letters_by_hand(ch, spec["font"], h * 0.80 / n * 0.70, w * 0.56, seed + i)
+            brushed(art, wobble(put(art, g, w / 2, h * (0.10 + 0.80 * (i + 0.5) / n)), 1.2, seed + i), rgb(ink), seed + i, 0.22, 74)
+    else:
+        rows = spec["lines"] or [spec["text"]]
+        for i, t in enumerate(rows):
+            f = 0.72 / len(rows) if len(rows) > 1 else 0.50
+            g = letters_by_hand(t, spec["font"], h * f * (0.72 if len(rows) > 1 else 1), w * (0.86 if not i else 0.6), seed + i, 0.05)
+            y = h * (0.5 if len(rows) == 1 else 0.14 + 0.72 * (i + 0.5) / len(rows))
+            brushed(art, wobble(put(art, g, w / 2, y), 1.4, seed + i), rgb(ink if not i else spec["line"]), seed + i, 0.24, 74)
+    return finish(art, spec)
+
+
 def brush_sign(spec, w, h):
     """2026 by hand: house enamel on plywood or tin. Flat colours, a one-stroke shadow, a line that is almost straight."""
     art = Art(w, h)
@@ -548,6 +577,11 @@ def card_sign(spec, w, h):
 
 # Makes -----------------------------------------------------------------------
 def paint(spec, w, h):
+    import sign_layouts
+    if spec["text"] in sign_layouts.DESIGN:
+        return sign_layouts.compose(spec, w, h)
+    if spec["make"] in ("fascia", "stack", "cloth"):
+        return street_1896(spec, w, h)
     if spec["make"] in ("carved", "mural", "enamel"):
         return old_sign(spec, w, h)
     if spec["make"] == "card":

@@ -11,6 +11,8 @@ import numpy as np
 
 WARM = np.array([0.46, 0.31, 0.33])  # shade on warm stone and wood leans to wine
 COOL = np.array([0.33, 0.35, 0.47])  # shade on concrete and paint leans to blue
+TINTS = []  # (object prefix, object suffix, function of world points) for colour that follows a place, such as wheel ruts
+CUT = "__foliage"  # leaf cards: they get their own light and never darken what stands below them
 
 
 def lerp(a, b, t):
@@ -133,7 +135,9 @@ def paint(objects, warm, samples=16):
         ok = ao > 0.04
         mean = np.bincount(f, ao * ok) / np.maximum(np.bincount(f, ok), 1)
         ao[~ok] = np.maximum(mean[f][~ok] * 0.8, 0.3)
-    stone = a["stone"][f]
+    # A plastered wall is one coat of paint. Only stones, boards and tiles get a tone of their own.
+    coat = np.array([o.name.endswith(("__plaster", "__paint", "__paint2", "__concrete", "__asphalt", "__earth")) for o in objects])
+    _, stone = np.unique(np.where(coat[a["ob"]], a["stone"].max() + 1 + a["ob"], a["stone"][f]), return_inverse=True)
     up = n[f][:, 2]
     z = p[:, 2].astype(float)
     # Cavities first: complementary colour, never black.
@@ -143,7 +147,7 @@ def paint(objects, warm, samples=16):
     edge = bevels(a, p, f, nxt, n, mid, area)[f] * np.clip(0.62 + 0.55 * wave(p, 0.7, 5), 0.1, 1) * np.clip(0.45 + 0.8 * near, 0, 1)
     col *= 1 + edge[:, None] * np.array([0.44, 0.38, 0.27])
     # Every stone, board and letter runs from a cool foot to a warm head.
-    k = a["stone"].max() + 1
+    k = stone.max() + 1
     lo, hi = np.full(k, 1e9), np.full(k, -1e9)
     np.minimum.at(lo, stone, z); np.maximum.at(hi, stone, z)
     tall = (hi - lo)[stone]
@@ -164,6 +168,11 @@ def paint(objects, warm, samples=16):
     rift = np.array(["rift_plate@pit" in o.name or "rift_plate@deck" in o.name for o in objects])[a["ob"]]
     deep = np.where(rift, np.clip(-z - 0.15, 0, 10), 0)[:, None]
     col *= np.where(deep < 3.5, lerp(np.ones(3), np.array([0.30, 0.36, 0.46]), deep[:, 0] / 3.5), lerp(np.array([0.30, 0.36, 0.46]), np.array([0.34, 1.05, 1.45]), np.clip((deep[:, 0] - 3.5) / 5.5, 0, 1)))
+    names = [o.name for o in objects]
+    for head, tail, fn in TINTS:
+        mine = np.array([n.startswith(head) and n.endswith(tail) for n in names])[a["ob"]]
+        if mine.any():
+            col[mine] *= fn(p[mine])
     col = np.concatenate([np.clip(col / 2, 0.02, 1), np.ones((len(col), 1))], 1).astype("f4")
     at = 0
     for ob in objects:
@@ -270,3 +279,32 @@ def clean(objects, gone):
         else:  # Unity cannot light an object without a shape
             bpy.data.objects.remove(ob)
     print("CLEAN", int(gone.sum()), "buried faces removed")
+
+
+def foliage(objects):
+    """Leaf cards shade as one round mass: normals leave its middle, the crown is warm and light, the belly is cool and deep."""
+    r = np.random.default_rng(12)
+    for ob in objects:
+        me = ob.data
+        co = np.empty(len(me.vertices) * 3, "f4"); me.vertices.foreach_get("co", co)
+        vi = np.empty(len(me.loops), "i4"); me.loops.foreach_get("vertex_index", vi)
+        total = np.empty(len(me.polygons), "i4"); me.polygons.foreach_get("loop_total", total)
+        stone = np.empty(len(me.polygons), "i4"); me.attributes["stone"].data.foreach_get("value", stone)
+        p = co.reshape(-1, 3)[vi].astype(float)
+        f = np.repeat(np.arange(len(total)), total)
+        _, g = np.unique(stone, return_inverse=True)
+        g = g[f]
+        size = np.bincount(g)
+        mid = np.stack([np.bincount(g, p[:, i]) / size for i in range(3)], 1)
+        card = np.stack([np.bincount(f, p[:, i]) / total for i in range(3)], 1)[f]
+        d = p - mid[g]
+        reach = np.sqrt(np.bincount(g, (d ** 2).sum(1)) / size)[g]
+        n = d / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6) + np.array([0, 0, 0.35])
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        t = np.clip(0.5 + 0.55 * (card - mid[g])[:, 2] / np.maximum(reach * 0.55, 1e-6), 0, 1)
+        col = lerp(np.array([0.62, 0.72, 0.80]), np.array([1.62, 1.46, 1.04]), t)
+        col *= (1 + r.uniform(-0.09, 0.09, len(total)))[f][:, None]
+        col *= 1 + (r.uniform(-1, 1, (len(size), 1)) * np.array([[0.08, 0.02, -0.05]]))[g]
+        me.color_attributes["Col"].data.foreach_set("color", np.concatenate([np.clip(col / 2, 0, 1), np.ones((len(col), 1))], 1).astype("f4").ravel())
+        me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
+        me.normals_split_custom_set(n.astype("f4"))

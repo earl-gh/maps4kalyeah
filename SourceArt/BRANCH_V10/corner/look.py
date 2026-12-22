@@ -158,6 +158,8 @@ def material(name):
         im = t.nodes.new("ShaderNodeTexImage")
         im.image = bpy.data.images.load(str(TEX / f"T_V10_{k['tex']}_BC.png"), check_existing=True)
         colour = mul(im.outputs["Color"], tint)
+        if k.get("cut"):  # leaf cards: the outline comes from the picture
+            t.links.new(im.outputs["Alpha"], s.inputs["Alpha"])
         nm, ni = t.nodes.new("ShaderNodeNormalMap"), t.nodes.new("ShaderNodeTexImage")
         ni.image = bpy.data.images.load(str(TEX / f"T_V10_{k['tex']}_N.png"), check_existing=True)
         ni.image.colorspace_settings.is_data = True

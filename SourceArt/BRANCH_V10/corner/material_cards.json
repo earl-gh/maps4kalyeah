@@ -328,6 +328,54 @@
     "sign_B": {
       "grey": 0.5,
       "is": "Painted signs, second sheet"
+    },
+    "bark": {
+      "grey": 1.0,
+      "is": "Trunk and limbs, deep soft ridges"
+    },
+    "bucket": {
+      "grey": 0.85,
+      "is": "Galvanised pail for cut flowers"
+    },
+    "cable": {
+      "grey": 0.15,
+      "is": "Street wire, dark rubber"
+    },
+    "ceramic": {
+      "grey": 0.4,
+      "is": "Glazed insulator on a post"
+    },
+    "earth": {
+      "grey": 1.0,
+      "is": "Packed street soil with dust and ruts"
+    },
+    "foliage_broad": {
+      "grey": 1.0,
+      "is": "Broad leaves cut from a picture"
+    },
+    "foliage_fine": {
+      "grey": 1.0,
+      "is": "Small leaves cut from a picture"
+    },
+    "leafcore": {
+      "grey": 0.26,
+      "is": "Dark heart of a tree crown behind the leaves"
+    },
+    "petal_yellow": {
+      "grey": 0.73,
+      "is": "Kalachuchi and marigold petals"
+    },
+    "pot": {
+      "grey": 0.88,
+      "is": "Fired clay flower pot"
+    },
+    "tram_red": {
+      "grey": 0.69,
+      "is": "Oxblood coach enamel on the tram"
+    },
+    "wood": {
+      "grey": 0.54,
+      "is": "Plain sawn wood, uncoated"
     }
   },
   "cards": {
@@ -349,7 +397,8 @@
         "dark",
         "paper",
         "gilt",
-        "shutter"
+        "shutter",
+        "granite"
       ],
       "never": "Mud brick, exposed concrete",
       "facts": "Bahay na bato: stone ground floor, zaguan doors, iron grilles."
@@ -430,12 +479,14 @@
     "flower_stall": {
       "allow": [
         "joinery",
+        "hardwood",
         "canvas",
         "leaf",
         "petal",
         "petal_red",
-        "hardwood",
-        "iron",
+        "petal_yellow",
+        "pot",
+        "bucket",
         "bronze"
       ],
       "never": "Plastic"
@@ -511,16 +562,20 @@
     "tranvia": {
       "allow": [
         "hardwood",
+        "joinery",
         "tram",
+        "tram_red",
         "teal",
         "gilt",
         "iron",
-        "canvas",
         "capiz",
         "bronze",
-        "curtain"
+        "curtain",
+        "shutter",
+        "adobe"
       ],
-      "never": "Steel panels, rubber"
+      "never": "Steel panels, rubber",
+      "facts": "Mule car of the Compania de los Tranvias de Filipinas (1880s to 1900s). Ochre body with dark red panels after the car model in the Chinatown Museum, Manila. No trolley pole: electric cars came in 1905."
     },
     "jeepney": {
       "allow": [
@@ -539,9 +594,13 @@
       "allow": [
         "adobe",
         "stone",
+        "concrete",
+        "tile",
         "leaf",
         "petal",
-        "petal_red"
+        "petal_red",
+        "petal_yellow",
+        "earth"
       ],
       "never": "Plastic"
     },
@@ -632,7 +691,8 @@
     "tram_track": {
       "allow": [
         "iron",
-        "groove"
+        "groove",
+        "granite"
       ],
       "never": "Raised rail that trips a player"
     },
@@ -674,10 +734,68 @@
     },
     "tree": {
       "allow": [
-        "hardwood",
-        "leaf"
+        "bark",
+        "leaf",
+        "leafcore",
+        "petal",
+        "petal_yellow",
+        "foliage_fine",
+        "foliage_broad",
+        "hardwood"
       ],
       "never": "A crown made of plain balls"
+    },
+    "street_1896": {
+      "allow": [
+        "earth",
+        "granite",
+        "leaf"
+      ],
+      "never": "Asphalt, clean slabs from wall to wall",
+      "facts": "Photographs of the Escolta from 1899 show a street of packed earth."
+    },
+    "pole": {
+      "allow": [
+        "concrete",
+        "wood",
+        "steel",
+        "ceramic",
+        "cable",
+        "iron",
+        "glass",
+        "lrtyellow"
+      ],
+      "never": "A bare cylinder, a cable that starts in the air"
+    },
+    "bunting": {
+      "allow": [
+        "cable",
+        "bd_red",
+        "bd_yellow",
+        "bd_white",
+        "bd_blue"
+      ],
+      "never": "Plastic shine"
+    },
+    "cart": {
+      "allow": [
+        "crate",
+        "iron",
+        "steel",
+        "silver",
+        "glass",
+        "rubber",
+        "concrete",
+        "tile",
+        "bd_red",
+        "bd_yellow",
+        "bd_blue",
+        "bd_white",
+        "bd_green",
+        "bd_brown",
+        "bd_orange"
+      ],
+      "never": "A plain box with a lid"
     }
   }
 }

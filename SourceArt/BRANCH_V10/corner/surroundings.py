@@ -11,6 +11,7 @@ import bridge as R
 import kit as K
 import sculpt as C
 import signs as N
+import street
 import vehicles
 from mathutils import Vector
 import look as L
@@ -517,111 +518,7 @@ def sides(ctr, size, yaw, grow=0.0):
     return [Wall(q[i], q[(i + 1) % 4]) for i in range(4)]
 
 
-def wheel(w, u, r, d, spokes=False):
-    K.turned_out(w, "iron" if spokes else "rubber", u, r, d - 0.12, r, 0.0001, 16)
-    ring_ = lambda q: [(u + q * math.cos(2 * math.pi * k / 16), r + q * math.sin(2 * math.pi * k / 16)) for k in range(16)]
-    w.slab("iron" if spokes else "rubber", ring_(r), d - 0.3, d, 0.04)
-    w.slab("iron" if spokes else "silver", ring_(r * 0.55), d, d + 0.02, 0.03)
-    K.turned_out(w, "iron", u, r, d + 0.01, r * 0.2, 0.04)
-
-
-def tranvia(c):
-    """The 1896 tram, parked for good: canvas curtains are down on every side, so nobody sees through it."""
-    piece("tranvia")
-    K.zone = ""
-    ctr, (W, D), yaw = c["center"], c["size"], c["yaw"]
-    ws = sides(ctr, (W - 0.1, D - 0.1), yaw)
-    K.prism("iron", G.rect(ctr, (W - 0.7, D - 1.0), yaw), 0.22, 0.5)
-    K.prism("tram", G.rect(ctr, (W - 0.26, D - 0.26), yaw), 0.42, 2.45)
-    K.prism("hardwood", G.rect(ctr, (W + 0.02, D + 0.02), yaw), 0.4, 0.5, 0.02)
-    for w in ws:
-        long = w.len > 3
-        n = 6 if long else 2
-        w.run("tram", 0.02, w.len - 0.02, [(-0.1, 0.5), (0.0, 0.5), (-0.03, 0.62), (0.03, 1.02), (0.03, 1.24), (-0.1, 1.24)])
-        w.run("hardwood", -0.01, w.len + 0.01, [(-0.1, 1.24), (0.06, 1.24), (0.07, 1.29), (0.04, 1.34), (-0.1, 1.34)])
-        w.block("gilt", 0.14, w.len - 0.14, 0.9, 0.925, 0, 0.04, 0)
-        w.block("gilt", 0.14, w.len - 0.14, 1.15, 1.175, 0, 0.045, 0)
-        for k in range(n + 1):
-            u = 0.06 + (w.len - 0.12) * k / n
-            w.block("hardwood", u - 0.055, u + 0.055, 0.5, 2.42, -0.08, 0.05, 0.02)
-            for s in (-1, 1):
-                if 0 <= k + (s - 1) / 2 < n:
-                    w.slab("hardwood", [(u + s * 0.055, 2.18), (u + s * 0.055, 2.4), (u + s * 0.3, 2.4), (u + s * 0.22, 2.32)], -0.02, 0.03, 0.01)
-        for k in range(n):
-            a, b = 0.06 + (w.len - 0.12) * k / n + 0.06, 0.06 + (w.len - 0.12) * (k + 1) / n - 0.06
-            down = 1.36
-            for f in range(5):  # canvas hangs in soft folds and ends in a roll
-                u0, u1 = a + (b - a) * f / 5, a + (b - a) * (f + 1) / 5
-                p, q = (-0.05, -0.02) if f % 2 else (-0.02, -0.05)
-                K.face("curtain", [w.p(u0, down, p), w.p(u1, down, q), w.p(u1, 2.4, -0.04), w.p(u0, 2.4, -0.04)], w.dir(0, 0, 1))
-            w.bar("curtain", (a, down + 0.05, -0.01), (b, down + 0.05, -0.01), 0.05, 6)
-            for u in (a + 0.16, b - 0.16):
-                w.block("hardwood", u - 0.015, u + 0.015, down, down + 0.24, 0.02, 0.045, 0)
-        w.run("hardwood", -0.16, w.len + 0.16, [(-0.1, 2.4), (0.12, 2.42), (0.2, 2.48), (0.2, 2.55), (-0.1, 2.62)])
-        if long:
-            w.block("hardwood", 0.35, w.len - 0.35, 0.3, 0.36, -0.1, 0.09, 0.015)
-            for u in (w.len * 0.3, w.len * 0.7):
-                wheel(w, u, 0.33, -0.1, True)
-                w.block("iron", u - 0.55, u + 0.55, 0.36, 0.46, -0.2, -0.06, 0.02)
-            K.piece("signs")
-            m = w.len / 2
-            N.art(w, [(m - 1.1, 0.56), (m + 1.1, 0.56), (m + 1.1, 0.90), (m - 1.1, 0.90)], N.ONES["tram"], m - 1.1, m + 1.1, 0.56, 0.90, 0.012)
-            K.piece("tranvia")
-        else:
-            K.turned_out(w, "bronze", w.len / 2, 1.05, 0.03, 0.17, 0.13, 12)
-            K.turned_out(w, "capiz", w.len / 2, 1.05, 0.155, 0.12, 0.02, 12)
-            w.block("iron", 0.1, w.len - 0.1, 0.5, 0.62, 0.02, 0.1, 0.02)
-    side = max(ws, key=lambda w: w.len)
-    L_, m = side.len, -(W - 0.1) / 2
-    arc = [(m + (W / 2 + 0.12) * math.cos(math.pi * k / 10), 2.55 + 0.26 * math.sin(math.pi * k / 10)) for k in range(11)]
-    side.run("teal", -0.3, L_ + 0.3, arc)
-    for s in (-1, 1):
-        for k in range(8):
-            u = 0.7 + (L_ - 1.4) * k / 8
-            f = side if s > 0 else min((w for w in ws if w.len > 3), key=lambda w: w is side)
-            f.block("capiz", u + 0.05, u + (L_ - 1.4) / 8 - 0.05, 2.76, 2.94, -W / 2 + 0.05, -W / 2 + 0.5, 0)
-    side.block("hardwood", 0.6, L_ - 0.6, 2.7, 2.95, m - 0.47, m + 0.47, 0)
-    side.run("teal", 0.45, L_ - 0.45, [(m + 0.62 * math.cos(math.pi * k / 6), 2.94 + 0.13 * math.sin(math.pi * k / 6)) for k in range(7)])
-    side.bar("iron", (L_ * 0.5, 3.05, m), (L_ * 0.95, 4.6, m), 0.025, 5)
-
-
 jeepney = vehicles.jeepney
-
-
-def planter(c):
-    """Tuff planter with a rolled stone rim, crowded with gumamela."""
-    piece("planter")
-    K.zone = ""
-    p = G.ccw(G.rect(c["center"], c["size"], c.get("yaw", 0)))
-    rng = random.Random(9)
-    K.prism("adobe", G.offset(p, [-0.05] * 4), 0, c["top"] - 0.2)
-    K.band("stone", p, [True] * 4, [(-0.05, 0), (0.03, 0), (0.03, 0.12), (-0.04, 0.18), (-0.05, 0.18)])
-    K.band("stone", p, [True] * 4, [(-0.05, 0.6), (0.0, 0.62), (0.05, 0.7), (0.05, 0.8), (0.0, 0.85), (-0.14, 0.85), (-0.14, 0.75)])
-    for i in range(4):
-        w = Wall(p[i], p[(i + 1) % 4])
-        n = max(2, round(w.len / 0.45))
-        for r in range(2):
-            for k in range(n):
-                w.block("adobe", w.len * k / n + 0.004, w.len * (k + 1) / n - 0.004, 0.18 + 0.21 * r, 0.385 + 0.21 * r, -0.06, 0.0 + rng.uniform(-0.01, 0.01), 0.02)
-    w = max((Wall(p[i], p[(i + 1) % 4]) for i in range(4)), key=lambda q: q.len)
-    for k in range(7):
-        ctr = w.at(w.len * (k + 0.5) / 7, -c["size"][0] / 2 + rng.uniform(-0.12, 0.12))
-        shrub(ctr, 0.74, rng.uniform(0.22, 0.29), rng)
-
-
-def shrub(c, y, r, rng, flowers=True):
-    for k in range(13):
-        a, up = rng.uniform(0, 6.28), rng.uniform(0.2, 1.0)
-        co, si = math.cos(a), math.sin(a)
-        reach = r * (1.25 - 0.6 * up)
-        h = y + r * 1.5 * up
-        pt = lambda f, o, q: (c[0] + f * co - o * si, c[1] + f * si + o * co, q)
-        for side in (1, -1):
-            K.face("leaf", [pt(reach * 0.15, 0, h - 0.12), pt(reach * 0.65, 0.075, h), pt(reach * 1.1, 0, h - 0.04), pt(reach * 0.65, -0.075, h)], (0, 0, side))
-    if flowers:
-        for k in range(3):
-            a, q = rng.uniform(0, 6.28), rng.uniform(0.3, 0.9) * r
-            K.turned("petal_red", (c[0] + q * math.cos(a), c[1] + q * math.sin(a)), [(0.015, y + r * 1.35), (0.085, y + r * 1.35 + 0.05), (0.03, y + r * 1.35 + 0.04)], 6)
 
 
 # Cover on the new side ---------------------------------------------------------
@@ -657,89 +554,15 @@ def booth(c):
     a, b = c["center"][0] - 1.6, c["center"][0] + 1.6
     for z, out in ((c["center"][1] - 0.24, (0, -1)), (c["center"][1] + 0.24, (0, 1))):
         w = Wall((a, z), (b, z), outward=out)
-        line = N.outline(0, w.len, 3.14, top, "round")
+        low, high = 3.40, top + 0.26  # clear of the roof lip for a player who stands close
+        line = N.outline(0, w.len, low, high, "round")
         w.slab("lrtblue", line, -0.24, 0.0, 0.0)
         N.rim(w, line, "lrtblue", -0.05, 0.03, 0.06)
         K.piece("signs")
-        N.art(w, K.inset(line, 0.04), N.ONES["ticket"], 0, w.len, 3.14, top, 0.012)
+        N.art(w, K.inset(line, 0.04), N.ONES["ticket"], 0, w.len, low, high, 0.012)
         K.piece("booth")
         for u in (0.4, w.len - 0.4):
-            w.bar("steel", (u, 2.92, -0.2), (u, 3.2, -0.2), 0.05, 10)
-
-
-def pier(c):
-    """Viaduct pier: a bumper ring, a fluted shaft and a hammerhead with chamfered ends."""
-    piece("lrt")
-    K.zone = c["id"]
-    ctr, r = c["center"], c["radius"]
-    flute = lambda a, k, q: q * (1 - 0.05 * (abs(math.cos(a * 6)) ** 5)) if 2 <= k <= 3 else q
-    K.turned("concrete", ctr, [(r, 0), (r, 0.82), (r - 0.13, 0.95), (r - 0.13, 4.2), (r - 0.02, 4.7), (r + 0.1, 5.0)], 24, flute)
-    for y, m in ((0.3, "lrtyellow"), (0.56, "iron"), (0.62, "lrtyellow")):
-        K.turned(m, ctr, [(r + 0.012, y), (r + 0.012, y + (0.2 if m != "iron" else 0.06))], 24, cap=False)
-    x = 28.5
-    w = Wall((x - 3.0, ctr[1] - 0.85), (x + 3.0, ctr[1] - 0.85), outward=(0, -1))
-    m = ctr[0] - x + 3.0
-    w.slab("concrete", [(m - 1.0, 4.5), (m + 1.0, 4.5), (6.0, 5.45), (6.0, 6.0), (0.0, 6.0), (0.0, 5.45)], -1.7, 0.0, 0.06, back=True)
-    w.bar("steel", (m + r - 0.1, 0.9, -0.85), (m + r - 0.1, 4.6, -0.85), 0.06, 6)
-
-
-def barrier(c):
-    piece("booth")
-    K.zone = "barrier"
-    p = G.ccw(G.rect(c["center"], c["size"], c.get("yaw", 0)))
-    w = max((Wall(p[i], p[(i + 1) % 4]) for i in range(4)), key=lambda q: q.len)
-    d = min(c["size"])
-    n = 2
-    for k in range(n):  # two cast units with a joint
-        a, b = w.len * k / n + 0.02, w.len * (k + 1) / n - 0.02
-        w.run("concrete", a, b, [(-d, 0), (0, 0), (0, 0.18), (-0.18, 0.4), (-0.22, 0.8), (-0.27, 0.85), (-d + 0.27, 0.85), (-d + 0.22, 0.8), (-d + 0.18, 0.4), (-d, 0.18)])
-        for t in range(3):
-            u = a + (b - a) * (t + 0.5) / 3
-            K.face("lrtyellow", [w.p(u - 0.13, 0.46, -0.185), w.p(u + 0.02, 0.46, -0.185), w.p(u + 0.13, 0.72, -0.21), w.p(u - 0.02, 0.72, -0.21)], w.dir(0, 0, 1))
-
-
-def pylon(c):
-    piece("booth")
-    K.zone = "pylon"
-    p = G.ccw(c["poly"])
-    K.prism("concrete", G.offset(p, [-0.05] * len(p)), 0, 3.8)
-    K.band("tile", p, [True] * len(p), [(-0.05, 0.12), (0, 0.12), (0, 1.0), (-0.05, 1.04)])
-    K.band("concrete", p, [True] * len(p), [(-0.05, 0), (0.03, 0), (0.03, 0.12), (-0.05, 0.16)])
-    K.band("steel", p, [True] * len(p), [(-0.05, 3.7), (0.08, 3.7), (0.08, 3.9), (-0.1, 3.9)])
-    q = G.offset(p, [-0.1] * len(p))
-    K.prism("lrtblue", q, 3.9, c["top"], 0.05)
-    K.band("lrtyellow", q, [True] * len(q), [(0, 4.1), (0.03, 4.1), (0.03, 4.3), (0, 4.3)])
-    w = Wall(q[0], q[1]) if Wall(q[0], q[1]).len > 0.8 else Wall(q[1], q[2])
-    for i in range(len(q)):
-        w = Wall(q[i], q[(i + 1) % len(q)])
-        if w.len > 0.85:
-            K.piece("signs")
-            N.art(w, [(0.06, 4.6), (w.len - 0.06, 4.6), (w.len - 0.06, 5.2), (0.06, 5.2)], N.ONES["tren"], 0.06, w.len - 0.06, 4.6, 5.2, 0.012)
-            K.piece("booth")
-
-
-def low_cover(c):
-    """A vendor cart or an eatery counter: tiled or boarded front, steel top, stock underneath."""
-    piece("booth")
-    K.zone = c["id"]
-    p = G.ccw(G.rect(c["center"], c["size"], c.get("yaw", 0)))
-    top = c["top"]
-    m = "tile" if c["kind"] == "counter" else "crate"
-    K.prism("concrete" if m == "tile" else "crate", G.offset(p, [-0.05] * 4), 0.0, top - 0.06)
-    for i in range(4):
-        w = Wall(p[i], p[(i + 1) % 4])
-        if m == "tile":
-            w.block("tile", 0, w.len, 0.1, top - 0.1, -0.05, 0, 0.01)
-        else:
-            n = max(3, round(w.len / 0.26))
-            for k in range(n):
-                w.block("crate", w.len * k / n + 0.005, w.len * (k + 1) / n - 0.005, 0.14, top - 0.12, -0.05, 0.0, 0.012)
-            w.block("steel", 0, w.len, 0.1, 0.15, -0.05, 0.02, 0)
-            for u in (0.35, w.len - 0.35):
-                if w.len > 2:
-                    wheel(w, u, 0.24, 0.03)
-    K.band("steel", p, [True] * 4, [(-0.05, top - 0.1), (0.05, top - 0.08), (0.05, top - 0.01), (0.02, top), (-0.6, top)])
-    K.prism("steel", G.offset(p, [-0.04] * 4), top - 0.05, top - 0.001)
+            w.bar("steel", (u, 2.92, -0.12), (u, low + 0.04, -0.12), 0.05, 10)
 
 
 def newsstand(c):
@@ -762,7 +585,7 @@ def newsstand(c):
             N.rim(w, [(a, 0.25), (b, 0.25), (b, 0.85), (a, 0.85)], "joinery", -0.09, -0.02, 0.05)
             w.block("joinery", a + 0.06, b - 0.06, 0.31, 0.79, -0.09, -0.035, 0.03)
     C.canopy(p, 2.40, 0.62, 0.45, 0.45, ["tarp"], 5)
-    K.turned("hardwood", c["center"], [(0.50, 2.90), (0.46, 2.98), (0.20, 3.05), (0.10, 3.10), (0.13, 3.16), (0.05, 3.24), (0.012, 3.32)], 16)
+    street.cap(c, 3.02, 0.45)
     K.piece("signs")
     w = max((Wall(p[i], p[(i + 1) % 4]) for i in range(4)), key=lambda q: q.n[0])
     N.board(w, 0.12, w.len - 0.12, 2.42, 2.80, N.ONES["diyaryo"], 0.47)
@@ -919,32 +742,6 @@ def leaf_blade(tip, base, wide, up, m="leaf"):
         K.face(m, [a, b, mid - side + lift], up * s)
 
 
-def tree(x, z, h, r, seed):
-    """Rain tree: flared trunk, five limbs, and round leaf masses. Each mass runs from a deep foot to a sunny head."""
-    piece("tree")
-    rng = random.Random(seed)
-    flare = lambda a, k, q: q * (1 + (0.28 * abs(math.cos(a * 2.5)) if k < 2 else 0.05 * math.cos(a * 5)))
-    K.turned("hardwood", (x, z), [(0.52, -0.1), (0.36, 0.35), (0.27, 1.2), (0.24, h * 0.35), (0.22, h * 0.5)], 14, flare, cap=False)
-    for i in range(8):
-        a, d = 2 * math.pi * i / 8 + rng.uniform(-0.3, 0.3), (0.2 if i == 7 else rng.uniform(0.5, 0.95)) * r
-        c = Vector((x + d * math.cos(a), z + d * math.sin(a), h * (0.95 if i == 7 else rng.uniform(0.7, 0.88))))
-        q = rng.uniform(0.42, 0.6) * r
-        K.tube("hardwood", (x, z, h * 0.48), c - Vector((0, 0, q * 0.2)), 0.13, 8, 0.05)
-        K.stone()
-        turn = [rng.uniform(0, 6.28) for _ in range(3)]
-        bump = lambda a_, e: q * (0.86 + 0.09 * math.sin(3 * a_ + turn[0]) + 0.07 * math.sin(5 * a_ + 4 * e + turn[1]))
-        at = lambda a_, e, k=1.0: c + Vector((math.cos(a_) * math.cos(e), math.sin(a_) * math.cos(e), math.sin(e) * 0.62)) * bump(a_, e) * k
-        n, m = 14, 7
-        v = [tuple(at(2 * math.pi * u / n, -math.pi / 2 + math.pi * w / m)) for w in range(m + 1) for u in range(n)]
-        K.put("leaf", v, [(w * n + u, w * n + (u + 1) % n, (w + 1) * n + (u + 1) % n, (w + 1) * n + u) for w in range(m) for u in range(n)])
-        for _ in range(85):  # leaf sprays break the outline
-            a_, e = rng.uniform(0, 6.28), math.asin(rng.uniform(-0.55, 1))
-            p = at(a_, e, 0.93)
-            out = (p - c).normalized()
-            tip = p + (out + Vector((rng.uniform(-0.7, 0.7), rng.uniform(-0.7, 0.7), rng.uniform(-0.5, 0.2)))).normalized() * rng.uniform(0.28, 0.5)
-            leaf_blade(tip, p, rng.uniform(0.09, 0.14), out)
-
-
 def palm(x, z, h, seed):
     """Coconut palm: ringed leaning trunk, a crown shaft, nuts and feathered fronds."""
     piece("tree")
@@ -976,25 +773,6 @@ def palm(x, z, h, seed):
                 leaf_blade(tip, p, 0.055, Vector((0, 0, 1)))
         for k in range(5):
             K.tube("leaf", rib(k / 5), rib((k + 1) / 5), 0.032 * (1 - k / 7), 4, 0.032 * (1 - (k + 1) / 7))
-
-
-def rails():
-    """Tram rails: two slim grooves of iron set flush in the stone, bent in soft curves."""
-    piece("tram_track")
-    K.zone = ""
-    p = [(-6, -30.2), (-12, -26.6), (-20.4, -22.6), (-24.8, -17.2), (-30.6, -7.8), (-30.9, -2), (-28.9, 6), (-27.9, 9.6)]
-    for _ in range(3):  # round every corner
-        p = [p[0]] + [q for a, b in zip(p, p[1:]) for q in ((a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25), (a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75))] + [p[-1]]
-    n = []
-    for i in range(len(p)):
-        a, b = p[max(i - 1, 0)], p[min(i + 1, len(p) - 1)]
-        k = math.dist(a, b)
-        n.append(((b[1] - a[1]) / k, -(b[0] - a[0]) / k))
-    for off in (-0.62, 0.62):
-        for lo, hi, y, m in ((-0.035, 0.035, 0.0155, "iron"), (0.035, 0.06, 0.0125, "groove")):
-            for i in range(len(p) - 1):
-                at = lambda j, o: (p[j][0] + n[j][0] * (off + o), p[j][1] + n[j][1] * (off + o), y)
-                K.face(m, [at(i, lo), at(i + 1, lo), at(i + 1, hi), at(i, hi)], (0, 0, 1))
 
 
 # The bridge ------------------------------------------------------------------
@@ -1190,5 +968,5 @@ def banca(x, z, turn):
             K.tube("crate", at(u, 0, y + 0.5), at(u, s * 1.25, y + 0.12), 0.035, 4)
 
 
-COVERS = {"kiosk": booth, "pier": pier, "barrier": barrier, "pylon": pylon, "cart": low_cover, "counter": low_cover}
+COVERS = {"kiosk": booth, **street.COVERS}
 GUARDS = {"Bridge_RailS", "Bridge_ScreenS", "Bridge_RailN", "Azotea_ScreenE", "Concourse_RailW", "Concourse_RailS", "Concourse_RailE", "Concourse_RailE2"}

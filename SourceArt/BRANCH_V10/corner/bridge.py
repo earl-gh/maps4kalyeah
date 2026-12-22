@@ -347,17 +347,31 @@ def rock(c, r, rng, m):
     bm.free()
 
 
+def torn(x, z, y, rng, top, under):
+    """A piece of street pulled apart: tilted broken slabs, thin at the rim, with crumbs that trail below them."""
+    way = rng.uniform(0, 6.28)
+    for k, (reach, size) in enumerate(((0.0, 0.95), (1.25, 0.55), (-1.15, 0.42))):
+        cx, cz, cy = x + reach * math.cos(way), z + reach * math.sin(way), y + rng.uniform(-0.35, 0.35) * (k > 0)
+        lean, turn = rng.uniform(0.18, 0.42), rng.uniform(0, 6.28)
+        edge = [(a + rng.uniform(-0.2, 0.2), size * rng.uniform(0.72, 1.15)) for a in (0.0, 0.9, 1.8, 2.7, 3.6, 4.5, 5.4)]
+
+        def ring(q, h):
+            out = []
+            for a, r in edge:
+                u, v = r * q * math.cos(a), r * q * math.sin(a)
+                rise = lean * (u * math.cos(turn) + v * math.sin(turn))
+                out.append((cx + u, cz + v, cy + h + rise))
+            return out
+        C.skin(top, [ring(0.96, 0.0), ring(1.0, 0.03), ring(0.99, 0.13), ring(0.95, 0.16)])
+        C.skin(under, [ring(0.12, -size * 0.55), ring(0.45, -size * 0.40), ring(0.80, -size * 0.17), ring(0.93, 0.0)])
+    for _ in range(4):
+        rock((x + rng.uniform(-1.2, 1.2), z + rng.uniform(-1.2, 1.2), y - rng.uniform(0.7, 1.5)), rng.uniform(0.07, 0.17), rng, under)
+
+
 def debris():
     """Above the walls: pieces of both years torn up by the rift, hanging in the air. Always far over a player's head."""
     rng = random.Random(77)
     for site, spots in {"A": ((-33.9, 22.0, 7.4), (-32.6, 9.6, 8.6)), "B": ((32.9, 21.6, 8.6), (33.2, 11.0, 7.4), (19.6, 11.2, 8.8), (27.6, 23.8, 9.8))}.items():
         for k, (x, z, y) in enumerate(spots):
             K.zone = f"debris_{site}"
-            r = rng.uniform(0.6, 1.0)
-            rock((x, z, y - r * 0.55), r, rng, "adobe" if site == "A" else "concrete")
-            t = rng.uniform(0, 1.5)
-            top = [(x + r * 1.15 * q * math.cos(t + a), z + r * 1.15 * q * math.sin(t + a)) for a, q in ((0.3, 1), (1.4, 0.8), (2.6, 1.05), (3.9, 0.9), (5.2, 1))]
-            K.prism("granite" if site == "A" else "asphalt", top, y - 0.12, y + 0.1, 0.03)
-            for q in range(3):
-                rock((x + rng.uniform(-1.4, 1.4), z + rng.uniform(-0.8, 0.8), y - rng.uniform(0.9, 1.9)), rng.uniform(0.10, 0.24), rng, "adobe" if site == "A" else "concrete")
-            C.pipe("spark", [(x - r * 0.3, z, y - r * 1.12), (x, z + 0.1, y - r * 1.2), (x + r * 0.35, z, y - r * 1.05)], 0.03, 5)
+            torn(x, z, y, rng, *(("granite", "adobe") if site == "A" else ("asphalt", "concrete")))

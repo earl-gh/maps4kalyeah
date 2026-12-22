@@ -412,6 +412,44 @@ half3 BranchApplyHeightFogWithVistaHaze(half3 color, float3 posWS, half vistaHaz
     return lerp(color, fogCol, fogFactor);
 }
 
+// -----------------------------------------------------------------------------
+// The two years. World x decides: 1896 west of the seam, 2026 east of it, so each
+// side keeps its own mood when it is seen from the other side.
+// BranchTimeSeam.cs sets the globals. Without it the strength is 0 and nothing changes.
+// -----------------------------------------------------------------------------
+float4 _BranchEra;     // x = seam world x, y = half width of the blend in metres, z = grade strength 0..1, w = veil strength 0..1
+half4  _BranchEraVeil; // rgb = linear haze colour in the seam
+
+half3 BranchApplyEra(half3 color, float3 posWS)
+{
+    if (_BranchEra.z + _BranchEra.w < 0.001)
+        return color;
+
+    float side = (posWS.x - _BranchEra.x) / max(_BranchEra.y, 0.01);
+    half past = half(1.0 - smoothstep(-1.0, 1.0, side)) * half(_BranchEra.z);
+
+    // 1896: a little less colour, a warm ochre cast, and street dust that gathers low and far.
+    half luma = dot(color, half3(0.2126h, 0.7152h, 0.0722h));
+    half3 aged = lerp(luma.xxx, color, 0.86h) * half3(1.055h, 1.0h, 0.885h);
+    float dist = distance(posWS, _WorldSpaceCameraPos);
+    half dust = half(saturate((dist - 7.0) / 45.0) * exp(-max(posWS.y, 0.0) * 0.30)) * 0.13h;
+    aged = lerp(aged, half3(0.72h, 0.52h, 0.33h), dust);
+    color = lerp(color, aged, past);
+
+    // The seam: a view ray that crosses into the other year picks up a thin, slowly drifting haze.
+    float a = _WorldSpaceCameraPos.x - _BranchEra.x;
+    float b = posWS.x - _BranchEra.x;
+    half crossing = half(smoothstep(0.0, 1.5, -a * sign(b)) * smoothstep(0.0, 1.5, abs(b))) * step(0.0h, half(-a * b));
+    if (crossing > 0.001h)
+    {
+        float3 at = lerp(_WorldSpaceCameraPos, posWS, saturate(a / (a - b + 1e-5 * sign(a - b))));
+        half drift = half(sin(at.z * 0.9 + _Time.y * 0.35) * sin(at.y * 1.3 - _Time.y * 0.22 + at.z * 0.37)) * 0.5h + 0.5h;
+        half low = half(exp(-max(at.y - 1.5, 0.0) * 0.22));
+        color = lerp(color, _BranchEraVeil.rgb, crossing * low * lerp(0.55h, 1.0h, drift) * half(_BranchEra.w));
+    }
+    return color;
+}
+
 half3 BranchApplyHeightFog(half3 color, float3 posWS)
 {
     return BranchApplyHeightFogWithVistaHaze(color, posWS, 0.0h);

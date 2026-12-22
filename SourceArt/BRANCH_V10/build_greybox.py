@@ -577,6 +577,10 @@ def cover(c):
     elif k == "pylon":
         prism("concrete", c["poly"], 0, 3.8)
         prism("sign", offset(ccw(c["poly"]), [-0.1] * len(c["poly"])), 3.8, top)
+    elif k in ("pole", "farola", "trunk"):
+        lathe({"pole": "concrete", "farola": "steel", "trunk": "wood"}[k], ctr, [(c["radius"], base), (c["radius"], top)], 10)
+    elif k == "treebox":
+        prism("stone" if ctr[0] < -5 else "concrete", rect(ctr, c["size"], c.get("yaw", 0)), 0, top)
     elif k in ("planter", "cart", "counter", "barrier"):
         p = rect(ctr, c["size"], c.get("yaw", 0))
         prism({"planter": "stone", "cart": "cover", "counter": "concrete", "barrier": "concrete"}[k], p, 0, top - 0.1)
@@ -740,14 +744,7 @@ def dress():
         p = [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, ya + (yb - ya) * i / n - sag * 4 * (i / n) * (1 - i / n)) for i in range(n + 1)]
         for q, r in zip(p, p[1:]):
             put("dark", [(q[0], q[1], q[2]), (r[0], r[1], r[2]), (r[0], r[1], r[2] + 0.035), (q[0], q[1], q[2] + 0.035)], [(0, 1, 2, 3), (3, 2, 1, 0)])
-    # Posts stand inside the building line so they never pinch a lane.
-    posts = [(13.35, -21.2, 9.2), (19.15, -20.9, 9.0), (24.7, -20.0, 8.6), (3.3, 4.2, 9.4), (12.7, 3.9, 9.0), (6.7, -20.9, 9.6), (-6.7, -21.8, 9.0)]
-    for x, z, h in posts:
-        lathe("concrete", (x, z), [(0.15, 0), (0.1, h)], 8)
-        prism("wood", rect((x, z), (1.7, 0.1)), h - 0.7, h - 0.58, bottom=True)
-    for (i, j) in ((0, 1), (1, 2), (3, 4), (5, 0), (6, 5)):
-        for k in range(3):
-            wire(posts[i][:2], posts[j][:2], posts[i][2] - 0.4 - 0.3 * k, posts[j][2] - 0.5 - 0.3 * k, 0.5 + 0.25 * k)
+    # Posts, lamps and street trees are covers in the layout spec, so they have collision.
     for a, b, y in (((-26.2, -9), (-33, -11.5), 6.4), ((-27, 0), (-34.3, 0.5), 5.9), ((-16.4, -10), (-11.6, -10), 5.8), ((-16.9, -13), (-12.2, -13.5), 6.2)):
         wire(a, b, y, y, 0.5, 12)
         for i in range(1, 12):  # banderitas, high above play

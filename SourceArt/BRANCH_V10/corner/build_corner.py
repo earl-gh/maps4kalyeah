@@ -19,6 +19,7 @@ import sculpt as C  # noqa: E402
 import signs as N  # noqa: E402
 import smart as Smart  # noqa: E402
 import look as L  # noqa: E402
+import street as T  # noqa: E402
 import surroundings as S  # noqa: E402
 from kit import G, Wall, piece  # noqa: E402
 
@@ -51,7 +52,7 @@ def lower_floor(poly, flags, sill, bays, rng):
         w = Wall(poly[i], poly[(i + 1) % n])
         kinds = bays.get(i) or (["G", "D", "G", "D"][: max(1, round(w.len / 3.2))])
         margin = min(0.35, w.len * 0.12)
-        cells = spread(w.len, [{"D": 1.0, "S": 1.35, "G": 0.95, "B": 0.6}[k] for k in kinds], margin)
+        cells = spread(w.len, [{"D": 1.0, "S": 1.35, "G": 0.95, "B": 0.6, "C": 1.7}[k] for k in kinds], margin)
         piece("house_lower")
         solid = []
         w.panel("plaster", [(0, 0), (margin, 0), (margin, sill), (0, sill)], [], 0)
@@ -70,9 +71,9 @@ def lower_floor(poly, flags, sill, bays, rng):
                             w.block("adobe", a, b - 0.02, 0.62 + r * 0.27, 0.87 + r * 0.27, -0.02, 0.022 + rng.uniform(0, 0.012), 0.018)
                             a = b
                 continue
-            if kind == "D":
-                r = min(size * 0.33, 0.98)
-                line = K.arch_line(m - r, m + r, 0, min(sill - 0.55, 2.95), rise=r)
+            if kind in "DC":  # C is the tram depot gate: wide enough for a car and its axle boxes
+                r, tall = (1.42, 0.55) if kind == "C" else (min(size * 0.33, 0.98),) * 2
+                line = K.arch_line(m - r, m + r, 0, min(sill - 0.55, 2.95), rise=tall)
             elif kind == "S":
                 r = min(size * 0.39, 1.55)
                 line = K.arch_line(m - r, m + r, 0.92, min(sill - 0.6, 2.85), rise=0.42)
@@ -80,13 +81,17 @@ def lower_floor(poly, flags, sill, bays, rng):
                 r = min(size * 0.30, 0.78)
                 line = K.arch_line(m - r, m + r, 1.12, min(sill - 0.65, 2.72), rise=0.2)
             top = max(q[1] for q in line)
-            if kind == "D":
+            if kind in "DC":
                 arch = line[1:] + line[:1]  # right foot, over the head, left foot
                 w.panel("plaster", [(u0, 0)] + arch[::-1] + [(u1, 0), (u1, sill), (u0, sill)], [], 0)
                 w.reveal("stone", arch, 0, -0.3, closed=False)
                 K.plank_door(w, line, -0.2, rng)
-                K.surround(w, m - r, m + r, 0, top, r, rng)
-                w.block("stone", m - r - 0.12, m + r + 0.12, 0, 0.05, -0.3, 0.1, 0.015)
+                K.surround(w, m - r, m + r, 0, top, tall, rng)
+                if kind == "D":
+                    w.block("stone", m - r - 0.12, m + r + 0.12, 0, 0.05, -0.3, 0.1, 0.015)
+                else:  # guard stones, so a hub never strikes the jamb
+                    for e in (-1, 1):
+                        K.turned("granite", w.at(m + e * (r + 0.10), 0.02), [(0.13, 0), (0.12, 0.35), (0.07, 0.52), (0.0, 0.56)], 12)
                 solid.append((cut, m - r - 0.34))
                 cut = m + r + 0.34
             else:
@@ -289,6 +294,8 @@ def house(bid, sill, jut, rise, seed, bays=None, floors=1, attic=0.0, open_share
         K.teja_roof(upper, top, rise, [0.85 if f else 0.1 for f in flags], rafters=True)
     if bid in N.TRADES:
         walls = sorted((Wall(poly[i], poly[(i + 1) % n]) for i in range(n) if flags[i]), key=lambda q: -q.len)
+        if N.TRADES[bid]["make"] == "mural":  # the tram gate takes the middle of one wall, so the lettering goes on another
+            walls = [w for w in walls if math.dist(w.at(w.len / 2, 0), T.LINE[0]) > 2]
         for w in walls[:2]:
             if w.len > 3:
                 if N.TRADES[bid]["make"] == "mural":
@@ -296,6 +303,9 @@ def house(bid, sill, jut, rise, seed, bays=None, floors=1, attic=0.0, open_share
                     N.mural(w, w.len / 2 - m, w.len / 2 + m, sill - 0.62, sill - 0.12, N.TRADES[bid])
                 else:
                     N.hanging(w, w.len * (0.62 if bid == "MidA_Core" else 0.24), 2.64, N.TRADES[bid])
+    if bid in N.FACADES:
+        w = max((Wall(upper[i], upper[(i + 1) % n]) for i in range(n) if flags[i]), key=lambda q: q.len)
+        N.front(w, sill, N.FACADES[bid])
     if bid in N.FIGURES:
         w = max((Wall(poly[i], poly[(i + 1) % n]) for i in range(n) if flags[i]), key=lambda q: q.len)
         N.figure(w, w.len * 0.72, 2.66, N.FIGURES[bid])
@@ -607,10 +617,8 @@ def paving():
     away = lambda v: math.dist(v, c) > 4.12
     field(-35.5, -16.5, 8.2, 25, lambda v: free(v) and away(v))
     field(-30.8, -26.2, 4.6, 8.2, free)
-    old = lambda v: free(v) and not (-30.8 < v[0] < -26.2 and v[1] > 4.6)
-    for x0, x1, z0, z1 in ((-36, -24, -26, -9), (-36, -24, -9, 8.2), (-24, -10.2, -26, -9), (-24, -10.2, -9, 8.2), (-10.2, -5, -7, -2), (-35.6, -14, 27, 32), (-35.6, -31, 25, 27)):
-        K.zone = f"{x0}_{z0}"
-        field(x0, x1, z0, z1, old)
+    T.earth(free)
+    piece("paving_1896")
     K.zone = "azotea"  # the terrace has its own floor, laid 3.8 m up
     for x0, x1, z0, z1 in ((-16.2, -6.3, 12.8, 20.0), (-16.2, -13.0, 20.0, 25.0)):
         field(x0, x1, z0, z1, lambda v: True, 1.1, 3.8)
@@ -711,42 +719,6 @@ def crate(x, z, w, d, y, h):
         f.slab("crate", [(a[0] - nx, a[1] - ny), (b[0] - nx, b[1] - ny), (b[0] + nx, b[1] + ny), (a[0] + nx, a[1] + ny)], 0, 0.028, 0.01)
 
 
-def flower_stall():
-    c = SPEC["covers"]["A_FlowerStall"]
-    piece("flower_stall")
-    p = G.rect(c["center"], c["size"], c["yaw"])
-    rng = random.Random(4)
-    K.prism("joinery", G.offset(G.ccw(p), [-0.08] * 4), 0, 2.0)
-    q = G.ccw(p)
-    for i in range(4):
-        f = Wall(q[i], q[(i + 1) % 4])
-        u = 0.0
-        while u < f.len - 0.02:
-            e = min(u + rng.uniform(0.18, 0.26), f.len)
-            f.block("joinery", u + 0.005, e - 0.005, 0.05, 0.86, -0.08, -0.02, 0.014)
-            u = e
-        f.block("joinery", -0.02, f.len + 0.02, 0.86, 0.95, -0.2, 0.03, 0.02, back=True)
-        C.post("joinery", *f.at(0.05, -0.05), 0.95, 2.36, 0.05)
-        for k in range(max(2, round(f.len / 0.42))):
-            m = f.len * (k + 0.5) / max(2, round(f.len / 0.42))
-            ctr = f.at(m, -0.12)
-            K.turned("joinery", ctr, [(0.09, 0.95), (0.13, 1.16)], 7)
-            for s in range(6):  # broad leaves hang over the rim
-                a = 2 * math.pi * s / 6 + rng.uniform(-0.3, 0.3)
-                co, si, far, h = math.cos(a), math.sin(a), rng.uniform(0.17, 0.24), rng.uniform(1.24, 1.4)
-                pt = lambda f, o, y: (ctr[0] + f * co - o * si, ctr[1] + f * si + o * co, y)
-                K.stone()
-                for side in (1, -1):
-                    K.face("leaf", [pt(0.02, 0, 1.13), pt(far * 0.6, 0.06, h), pt(far, 0, h - 0.05), pt(far * 0.6, -0.06, h)], (0, 0, side))
-            for s in range(9):
-                a, r = rng.uniform(0, 6.28), rng.uniform(0.02, 0.17)
-                tip = (ctr[0] + r * math.cos(a), ctr[1] + r * math.sin(a), rng.uniform(1.34, 1.62))
-                K.tube("leaf", (*ctr, 1.12), tip, 0.012, 3)
-                K.turned(rng.choice(("petal", "petal", "petal_red", "leaf")), tip[:2], [(0.015, tip[2] - 0.03), (0.062, tip[2] + 0.015), (0.045, tip[2] + 0.035), (0.012, tip[2] + 0.02)], 6)
-    C.canopy(q, 2.32, 0.62, 0.34, 0.55, ["canvas"], 4)
-    K.turned("joinery", c["center"], [(0.62, 2.80), (0.5, 2.90), (0.2, 2.97), (0.09, 3.03), (0.12, 3.09), (0.04, 3.17), (0.01, 3.24)], 16)
-
-
 def arcade():
     """Cloister that closes the site to the north, low enough to show the church."""
     b = SPEC["buildings"]["NA_Arcade"]
@@ -813,7 +785,10 @@ def make():
             ob.data.materials.append(L.material("gb_" + ob.name[3:]))
     print("CLOCK meshes:", round(time.time() - t0))
     every = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("V10_", "GB_")) and "Col" in o.data.color_attributes]
+    leaves = [o for o in every if Smart.CUT in o.name]
+    every = [o for o in every if o not in leaves]
     Smart.paint(every, [not COOL.search(o.name) for o in every])
+    Smart.foliage(leaves)
     every = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("V10_", "GB_"))]
     by = {}
     for o in every:
@@ -825,6 +800,14 @@ def make():
 
 
 COOL = re.compile(r"__(concrete|slab|chb|paint2?|rolap|tin|steel|tarp|plastic|white|tile|glass|silver|lrt\w+|bd_(white|blue|navy|cyan|green|black))$|GB_steel")
+
+
+def depot(b):
+    """The bodega wall that faces the street holds the tram gate, right where the rails begin."""
+    q = G.ccw(b["poly"])
+    n = len(q)
+    i = min(range(n), key=lambda k: math.dist(T.LINE[0], ((q[k][0] + q[(k + 1) % n][0]) / 2, (q[k][1] + q[(k + 1) % n][1]) / 2)))
+    return {i: ["G", "C", "G"]}
 
 
 def main():
@@ -849,7 +832,7 @@ def main():
     arcade()
     paving()
     cargo()
-    flower_stall()
+    T.flower_stall(SPEC["covers"]["A_FlowerStall"])
     for bid, b in OUTER.items():
         if b["era"] == "2026":
             S.shop(bid, b)
@@ -857,7 +840,7 @@ def main():
             S.civic(bid, b)
         elif b["top"] - 3.4 > 2.4 and min(math.dist(p, q) for p, q in zip(b["poly"], b["poly"][1:])) > 1:
             SPEC["buildings"][bid] = b
-            house(bid, 3.4 if b["top"] < 7.5 else 3.8, 0.5, 2.1, sum(map(ord, bid)), far=True)
+            house(bid, 3.4 if b["top"] < 7.5 else 3.8, 0.5, 2.1, sum(map(ord, bid)), far=True, bays=depot(b) if bid == "SW_Almacen" else None)
         else:
             K.zone = bid
             piece("house_lower")
@@ -865,9 +848,9 @@ def main():
     K.zone = ""
     S.church()
     S.viaduct()
-    S.tranvia(SPEC["covers"]["Tranvia"])
+    T.tranvia(SPEC["covers"]["Tranvia"])
     S.jeepney(SPEC["covers"]["Jeepney"])
-    S.planter(SPEC["covers"]["Escolta_Planter"])
+    T.planter(SPEC["covers"]["Escolta_Planter"])
     S.newsstand(SPEC["covers"]["Mid_Kiosko"])
     for c in SPEC["covers"].values():
         if c["kind"] in S.COVERS:
@@ -877,7 +860,7 @@ def main():
     S.undercroft()
     S.stairs()
     S.eatery_sign()
-    S.rails()
+    T.rails()
     S.vista()
     S.bridges()
     for site in G.SPEC["sites"].values():
@@ -893,8 +876,7 @@ def main():
     G.put("sign", *road)
     for item in G.SPEC["covers"]:
         G.cover(item)
-    G.tree, G.palm = S.tree, S.palm  # same places as the greybox, finished shapes
-    G.dress()
+    T.dress()
     G.make()
     R.open_ground()
     make()

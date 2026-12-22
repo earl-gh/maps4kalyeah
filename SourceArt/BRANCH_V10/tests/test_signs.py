@@ -34,7 +34,16 @@ class Signs(unittest.TestCase):
                 self.assertTrue(apart, (a, b))
 
     def test_old_signs_are_made_by_hand(self):
-        self.assertTrue(all(q["make"] in ("carved", "mural", "enamel") for q in D.TRADES.values()))
+        self.assertTrue(all(q["make"] in ("carved", "mural", "enamel", "fascia", "stack", "cloth") for q in [*D.TRADES.values(), *D.FACADES.values()]))
+
+    def test_every_modern_trade_has_its_own_composition(self):
+        import sign_layouts
+        for house in D.SIGNS.values():
+            for q in house:
+                if q and q["make"] != "carved":
+                    self.assertIn(q["text"], sign_layouts.DESIGN)
+        made = list(sign_layouts.DESIGN.values())
+        self.assertEqual(len(made), len(set(made)))
 
     def test_many_shops_have_no_board(self):
         bays = [q for house in D.SIGNS.values() for q in house]
