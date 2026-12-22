@@ -158,11 +158,13 @@ def table(objects):
     tris = np.array([sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects])
     # Cheap models stay on from two cells away. So do leaves, glass and the skyline: they show through narrow gaps that looks can miss.
     cheap = {k for k, o in enumerate(objects) if tris[k] < 600 or clear[k] or o.name.startswith("V10_vista")}
+    skyline = {k for k, o in enumerate(objects) if o.name.startswith("V10_vista")}
     wide = {}
     for (l, i, j), got in seen.items():
         near = set().union(*(seen.get((l, i + a, j + b), ()) for a in (-1, 0, 1) for b in (-1, 0, 1)))
         far = set().union(*(seen.get((l, i + a, j + b), ()) for a in range(-2, 3) for b in range(-2, 3)))
-        wide[l, i, j] = got | near | (far & cheap)
+        sky = set().union(*(seen.get((l, i + a, j + b), ()) for a in range(-4, 5) for b in range(-4, 5)))   # small and far off, so it shows in slits
+        wide[l, i, j] = got | near | (far & cheap) | (sky & skyline)
     print(f"VISIBLE {len(seen)} cells, {rays / 1e6:.1f} million looks, {time.time() - t0:.0f} s;",
           "never seen:", sum(1 for k in range(len(objects)) if not any(k in s for s in wide.values())))
     budget(objects, tris, wide)

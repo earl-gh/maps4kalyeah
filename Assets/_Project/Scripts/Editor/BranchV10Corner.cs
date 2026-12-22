@@ -93,13 +93,13 @@ namespace Branch.Editor
                 }
                 if (k.name == "abyss")
                 {
-                    // The rift under the panels: a bright thick liquid. A little over full brightness, so it blooms and keeps its colour.
+                    // The rift inside the cracks: a bright thick liquid. Over full brightness, so it blooms and keeps its colour.
                     Shader rift = Shader.Find("BRANCH/Env/RiftVoid");
                     if (rift == null)
                         throw new InvalidOperationException("Rift void shader not found.");
                     var deep = new Material(rift) { name = "M_abyss" };
                     deep.SetTexture("_BaseMap", Need<Texture2D>($"{Root}/Textures/T_V10_{k.tex}_BC.png"));
-                    deep.SetFloat("_Glow", 1.3f);
+                    deep.SetFloat("_Glow", 1.7f);
                     AssetDatabase.DeleteAsset(folder + "/M_abyss.mat");
                     AssetDatabase.CreateAsset(deep, folder + "/M_abyss.mat");
                     made[k.name] = deep;
@@ -107,7 +107,7 @@ namespace Branch.Editor
                 }
                 if (k.name == "aura")
                 {
-                    // Light that climbs out of the joints and cracks of the bridge and fades.
+                    // Light that climbs out of the cracks of the bridge and fades.
                     Shader rise = Shader.Find("BRANCH/Env/RiftGlow");
                     if (rise == null)
                         throw new InvalidOperationException("Rift glow shader not found.");

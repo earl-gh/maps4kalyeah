@@ -54,6 +54,7 @@ namespace Branch.Editor
         private static IEnumerator<float> s_Script;
         private static double s_WakeAt;
         private static int s_Bad;
+        private static (string id, long count) s_Heaviest;
 
         public static void Run()
         {
@@ -96,7 +97,7 @@ namespace Branch.Editor
             }
             EditorApplication.update -= Tick;
             SessionState.SetBool(Running, false);
-            Debug.Log($"[V10 CHECK] finished, {s_Bad} failed");
+            Debug.Log($"[V10 CHECK] finished, {s_Bad} failed; heaviest view {s_Heaviest.id} with {s_Heaviest.count} triangles");
             EditorApplication.Exit(s_Bad == 0 ? 0 : 1);
         }
 
@@ -372,6 +373,8 @@ namespace Branch.Editor
         {
             NothingMissing(cam, id);
             long count = Triangles(cam);
+            if (count > s_Heaviest.count)
+                s_Heaviest = (id, count);
             Check($"thousand triangles in view, {id}", count / 1000f, 0f, 250f);
             var target = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             RenderTexture before = cam.targetTexture;
