@@ -89,6 +89,25 @@ class Atelier(unittest.TestCase):
             run = sum(math.sqrt(max(0, math.dist(p[0][:2], p[2][:2]) ** 2 - q["width"] ** 2)) for _, p, d in seen if d[2] == 1)
             self.assertAlmostEqual(run, math.dist(q["from"], q["to"]), 4, "treads cover the run once")
 
+    def test_crack_light_goes_on_with_its_panel(self):
+        """In every cell where a bridge panel is drawn, the light in its cracks is drawn too."""
+        import base64
+        table = json.loads((ASSETS / "Maps/BRANCH_V10/V10_Visibility.json").read_text(encoding="utf-8"))
+        at = {n: k for k, n in enumerate(table["names"])}
+        for site in "AB":
+            panel, light = at[f"V10_rift_plate@deck_{site}__deckmetal"], [at[f"V10_rift_plate@deck_{site}__abyss"], at[f"V10_rift_glow@deck_{site}__aura"]]
+            for cell in filter(None, table["cells"]):
+                bits = base64.b64decode(cell)
+                on = lambda k: bits[k >> 3] >> (k & 7) & 1
+                if on(panel):
+                    self.assertTrue(all(map(on, light)), site)
+
+    def test_far_window_panes_stay_whole(self):
+        """The importer thins a flat pane by dropping half of it, which breaks the capiz windows seen from the deck."""
+        code = (ASSETS / "Scripts/Runtime/BranchVisibility.cs").read_text(encoding="utf-8")
+        for pane in ("__capiz", "__glass", "__paper"):
+            self.assertIn(f'model.Contains("{pane}")', code)
+
     def test_the_rift_stays_blue_beside_its_panels(self):
         looks = {k["name"]: k for k in json.loads((ROOT / "corner/looks.json").read_text(encoding="utf-8"))["looks"]}
         tint = [int(looks["deckmetal"]["tint"][i:i + 2], 16) for i in (0, 2, 4)]

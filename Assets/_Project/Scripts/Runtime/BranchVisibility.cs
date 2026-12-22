@@ -47,12 +47,19 @@ namespace Branch.Rendering
             for (int k = 0; k < renderers.Length; k++)
             {
                 _box[k] = renderers[k].bounds;
-                _levels[k] = renderers[k].TryGetComponent(out MeshFilter f) && f.sharedMesh != null ? f.sharedMesh.lodCount : 1;
+                _levels[k] = renderers[k].TryGetComponent(out MeshFilter f) && f.sharedMesh != null ? Mathf.Min(f.sharedMesh.lodCount, Levels(renderers[k].name)) : 1;
             }
             _bits = new byte[_table.cells.Length][];
             for (int i = 0; i < _bits.Length; i++)
                 _bits[i] = string.IsNullOrEmpty(_table.cells[i]) ? null : Convert.FromBase64String(_table.cells[i]);
         }
+
+        /// <summary>
+        /// How many detail levels a model may use. The importer thins a flat pane by dropping one of its two triangles,
+        /// so window panes always stay whole, and roof tiles stop at the middle level before leaves show through them.
+        /// </summary>
+        private static int Levels(string model) =>
+            model.Contains("__capiz") || model.Contains("__glass") || model.Contains("__paper") ? 1 : model.Contains("__teja") ? 2 : int.MaxValue;
 
         private void OnDisable() => Show(-1);
 
@@ -98,10 +105,10 @@ namespace Branch.Rendering
                 if (renderers[k] == null)
                     continue;
                 renderers[k].forceRenderingOff = !hideNothing && bits != null && (bits[k >> 3] & (1 << (k & 7))) == 0;
-                if (_levels == null || _levels[k] < 2)
+                if (_levels == null)
                     continue;
                 float away = bits == null ? 0f : Mathf.Sqrt(_box[k].SqrDistance(centre)) - half;
-                renderers[k].forceMeshLod = (short)(away < middle ? -1 : Mathf.Min(away < far ? 1 : 2, _levels[k] - 1));
+                renderers[k].forceMeshLod = (short)(_levels[k] < 2 ? 0 : away < middle ? -1 : Mathf.Min(away < far ? 1 : 2, _levels[k] - 1));
             }
         }
     }

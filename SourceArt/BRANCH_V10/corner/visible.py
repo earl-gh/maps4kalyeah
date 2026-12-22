@@ -163,12 +163,17 @@ def table(objects):
     for k in skyline:
         whole.setdefault(objects[k].name.split("__")[0], set()).add(k)
     whole = {k: g for g in whole.values() for k in g}
+    # The light in a crack is thin enough for every look to miss it, so it goes on with the panel around it.
+    named = {o.name: k for k, o in enumerate(objects)}
+    lit = {k: {named[n] for n in (name.replace("__deckmetal", "__abyss"), name.replace("rift_plate", "rift_glow").replace("__deckmetal", "__aura")) if n in named}
+           for name, k in named.items() if name.startswith("V10_rift_plate") and name.endswith("__deckmetal")}
     wide = {}
     for (l, i, j), got in seen.items():
         near = set().union(*(seen.get((l, i + a, j + b), ()) for a in (-1, 0, 1) for b in (-1, 0, 1)))
         far = set().union(*(seen.get((l, i + a, j + b), ()) for a in range(-2, 3) for b in range(-2, 3)))
         sky = set().union(*(seen.get((l, i + a, j + b), ()) for a in range(-4, 5) for b in range(-4, 5)))   # small and far off, so it shows in slits
         wide[l, i, j] = got | near | (far & cheap) | set().union(*(whole[k] for k in sky & skyline))
+        wide[l, i, j] |= set().union(*(lit[k] for k in wide[l, i, j] & lit.keys()))
     print(f"VISIBLE {len(seen)} cells, {rays / 1e6:.1f} million looks, {time.time() - t0:.0f} s;",
           "never seen:", sum(1 for k in range(len(objects)) if not any(k in s for s in wide.values())))
     budget(objects, tris, wide)

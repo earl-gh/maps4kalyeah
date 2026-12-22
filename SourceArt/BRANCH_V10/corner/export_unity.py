@@ -98,7 +98,7 @@ def main():
     for o in whole:   # a mesh that spans half the map would be drawn from everywhere
         size = block_size(o)
         art += in_blocks(o, size) if size else [o]
-    around = [part for o in around for part in (in_blocks(o) if o.name != "GB_far" else [o])]
+    around = [part for o in around for part in (in_blocks(o, 16) if o.name != "GB_far" else [o])]  # small enough that every block gets a lightmap
     visible.write(art + around, OUT.parent / "V10_Visibility.json")
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "build/export.blend"), copy=True)   # check_visible.py looks at exactly what the game gets
     save("SM_V10_Corner.fbx", art)

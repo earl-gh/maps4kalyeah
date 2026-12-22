@@ -568,6 +568,7 @@ namespace Branch.Editor
                 if (GameObjectUtility.AreStaticEditorFlagsSet(m.gameObject, StaticEditorFlags.ContributeGI) && m.receiveGI == ReceiveGI.Lightmaps && (m.lightmapIndex < 0 || m.lightmapIndex > 65000))
                 {
                     dark++;
+                    Debug.Log($"[V10] no lightmap for {m.name}, {m.bounds.size.x:F0} x {m.bounds.size.z:F0} m");
                     m.receiveGI = ReceiveGI.LightProbes; // still lit like its neighbours
                 }
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
