@@ -236,7 +236,11 @@ def main():
     # HUD radar: same layout, no words, centred on the origin with 48 m each way as the HUD expects.
     radar = HERE.parents[1] / "Assets/_Project/Maps/BRANCH_V10/UI/T_V10_Radar.png"
     radar.parent.mkdir(parents=True, exist_ok=True)
-    draw_map(spec, 1024 / 96, (-48, 48, -48, 48), labels=False, detail=False).img.resize((512, 512), Image.LANCZOS).save(radar, optimize=True)
+    face = draw_map(spec, 1024 / 96, (-48, 48, -48, 48), labels=False, detail=False).img.resize((512, 512), Image.LANCZOS)
+    ring = Image.new("L", (2048, 2048), 0)
+    ImageDraw.Draw(ring).ellipse([64, 64, 1984, 1984], fill=235)
+    face.putalpha(ring.resize((512, 512), Image.LANCZOS))
+    face.save(radar, optimize=True)
     out = HERE / "review" / "minimap.png"
     img.resize((W // S, H // S), Image.LANCZOS).save(out, optimize=True)
     print(out.name, img.size)

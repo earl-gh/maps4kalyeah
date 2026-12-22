@@ -1,6 +1,6 @@
 {"note": "One look for Blender and Unity. tint multiplies the painted texture; vary darkens single stones or boards; tile is metres per repeat; plaster@House is that house's lime wash.",
  "looks": [
-  {"name": "marble", "tex": "marble", "tile": 2.4, "tint": "EBDCC0", "rough": 0.45, "metal": 0.0, "bump": 0.3, "vary": 0.6, "grain": false, "loose": false, "glow": 0.0, "sheet": false},
+  {"name": "marble", "tex": "marble", "tile": 2.4, "tint": "D8C7A6", "rough": 0.45, "metal": 0.0, "bump": 0.3, "vary": 0.6, "grain": false, "loose": false, "glow": 0.0, "sheet": false},
   {"name": "adobe", "tex": "tuff", "tile": 1.6, "tint": "F4E6CC", "rough": 0.92, "metal": 0.0, "bump": 0.7, "vary": 0.75, "grain": false, "loose": true, "glow": 0.0, "sheet": false},
   {"name": "stone", "tex": "marble", "tile": 1.5, "tint": "D8C5A2", "rough": 0.86, "metal": 0.0, "bump": 0.4, "vary": 0.4, "grain": false, "loose": true, "glow": 0.0, "sheet": false},
   {"name": "plaster", "tex": "plaster", "tile": 3.4, "tint": "FBEBCB", "rough": 0.94, "metal": 0.0, "bump": 0.5, "vary": 0.6, "grain": false, "loose": false, "glow": 0.0, "sheet": false},

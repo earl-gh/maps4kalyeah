@@ -44,7 +44,7 @@ namespace Branch.Editor
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             GameObject art = Place("SM_V10_Corner", materials, 1f);
-            Place("SM_V10_Around", materials, 0.1f);
+            Place("SM_V10_Around", materials, 0.3f);
             GameObject solid = Place("SM_V10_NoAutoLOD_COL", materials, 0f);
             if (solid.GetComponentInChildren<MeshCollider>() == null)
                 throw new InvalidOperationException("The approved collision mesh has no collider.");
@@ -129,13 +129,13 @@ namespace Branch.Editor
             foreach (MeshRenderer r in go.GetComponentsInChildren<MeshRenderer>())
             {
                 r.sharedMaterials = r.sharedMaterials.Select(m => Match(m, materials, r.name)).ToArray();
-                bool far = r.name == "GB_far";
+                bool far = r.name.StartsWith("GB_far");
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, far
                     ? (StaticEditorFlags)0
                     : StaticEditorFlags.ContributeGI | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
-                // Small carved faces get less than one lightmap pixel each and look chipped. The fountain reads probes, the balusters get a finer map.
-                bool carved = r.name.StartsWith("V10_fountain");
-                r.scaleInLightmap = r.name.StartsWith("V10_azotea__stone") ? lightmapScale * 2.5f : lightmapScale;
+                // Small carved faces get less than one lightmap pixel each and look chipped. The fountain and balusters read probes instead.
+                bool carved = r.name.StartsWith("V10_fountain") || r.name.StartsWith("V10_azotea__stone");
+                r.scaleInLightmap = lightmapScale;
                 r.receiveGI = carved ? ReceiveGI.LightProbes : ReceiveGI.Lightmaps;
                 r.shadowCastingMode = far ? ShadowCastingMode.Off : ShadowCastingMode.On;
             }

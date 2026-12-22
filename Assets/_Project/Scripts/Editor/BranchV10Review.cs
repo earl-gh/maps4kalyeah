@@ -42,6 +42,7 @@ namespace Branch.Editor
         public static void Run()
         {
             EditorSceneManager.OpenScene(BranchV10Corner.ScenePath);
+            Debug.Log("[V10] Hidden-part data in the scene: " + StaticOcclusionCulling.umbraDataSize + " bytes");
             SessionState.SetBool(Running, true);
             EditorApplication.EnterPlaymode();
         }
