@@ -356,15 +356,30 @@ namespace Branch.Editor
             Take(false);
             Debug.Log($"[V10 CHECK] detail levels change {Different(full, some):F2} percent of {id}");
             UnityEngine.Object.Destroy(small);
-            Check($"parts missing from {id}, percent of the picture", Different(all, some), 0f, 0.05f);
+            Check($"parts missing from {id}, percent of the picture", Different(all, some), 0f, 0.2f);
+            Check($"largest missing chunk in {id}, percent of one block", Chunk(all, some, 480), 0f, 50f);
         }
+
+        /// <summary>A player sees a chunk vanish, not single pixels. Returns the worst block of 8 by 8 pixels, in percent that differs.</summary>
+        private static float Chunk(Color32[] a, Color32[] b, int width)
+        {
+            const int Side = 8;
+            var off = new int[(width / Side + 1) * (a.Length / width / Side + 1)];
+            int worst = 0;
+            for (int i = 0; i < a.Length; i++)
+                if (Differs(a[i], b[i]))
+                    worst = Mathf.Max(worst, ++off[i / width / Side * (width / Side + 1) + i % width / Side]);
+            return worst * 100f / (Side * Side);
+        }
+
+        private static bool Differs(Color32 a, Color32 b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) > 36;
 
         /// <summary>Share of the pixels that clearly differ between two pictures, in percent.</summary>
         private static float Different(Color32[] a, Color32[] b)
         {
             int off = 0;
             for (int i = 0; i < a.Length; i++)
-                if (Mathf.Abs(a[i].r - b[i].r) + Mathf.Abs(a[i].g - b[i].g) + Mathf.Abs(a[i].b - b[i].b) > 36)
+                if (Differs(a[i], b[i]))
                     off++;
             return off * 100f / a.Length;
         }
