@@ -13,10 +13,10 @@ import bpy
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = json.loads((ROOT / "branch_layout_spec_v3.json").read_text(encoding="utf-8-sig"))
 HEAD, LIMIT = 2.6, 0.15
-LOWER = {"V10_flower_stall__canvas": 2.0, "V10_newsstand@newsstand__tarp": 2.0, "V10_signs@newsstand__sign_A": 2.0, "V10_signs@newsstand__sign_B": 2.0, "V10_signs@newsstand__hardwood": 2.0, "V10_tranvia__teal": 2.3, "V10_tranvia__hardwood": 2.3}
-FAR = ("V10_vista", "V10_church")  # scenery beyond the water and the outer walls, where nobody can stand
+LOWER = {**{f"V10_cart@MidS_Cart__{m}": 1.80 for m in ("bd_red", "bd_yellow", "bd_blue", "bd_white", "silver")}, "V10_flower_stall__canvas": 2.0, "V10_newsstand@newsstand__tarp": 2.0, "V10_signs@newsstand__sign_A": 2.0, "V10_signs@newsstand__sign_B": 2.0, "V10_signs@newsstand__hardwood": 2.0, "V10_tranvia__teal": 2.3, "V10_tranvia__hardwood": 2.3}
+FAR = ("V10_vista", "V10_church", "V10_pole@Far_")  # scenery beyond the water and the outer walls, where nobody can stand
 DECK = ("V10_rift_plate@deck", "V10_rift_plate@pit")  # the plates are walked on; they may only be a low lip
-TREES = ("V10_tree", "V10_palm")  # trunks stand where the approved greybox trees stood
+TREES = ("V10_tree", "V10_palm", "V10_rift_glow")  # trunks stand where the approved greybox trees stood; the glow is only light
 # Stall: the awning height approved in the greybox; the hero is 1.30 m tall
 
 

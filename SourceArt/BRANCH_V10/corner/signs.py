@@ -16,7 +16,7 @@ FONTS = Path(__file__).resolve().parent / "fonts"
 _shape = {}
 
 # What the signs say, and how they are made, is in sign_specs.py. sign_art.py paints them.
-from sign_specs import CARDS, FACADES, FIGURES, ONES, SIGNS, SPARE, TRADES  # noqa: E402,F401
+from sign_specs import CARDS, FACADES, FIGURES, ONES, POSTS, SIGNS, SPARE, TRADES  # noqa: E402,F401
 
 RECTS = {}
 if (Path(__file__).resolve().parent / "sign_rects.json").exists():
@@ -295,7 +295,8 @@ def front(w, y, spec):
         rim(w, line, "hardwood", 0.07, 0.115, 0.035)
         art(w, K.inset(line, 0.008), spec, a, b, y0, y1, 0.092)
         for u in (a + 0.3, L / 2, b - 0.3):
-            w.block("iron", u - 0.018, u + 0.018, y0 - 0.05, y1 + 0.05, 0.0, 0.125, 0.004)
+            for e0, e1 in ((y0 - 0.05, y0 + 0.03), (y1 - 0.03, y1 + 0.05)):   # the cramps grip the rim, never the letters
+                w.block("iron", u - 0.018, u + 0.018, e0, e1, 0.0, 0.125, 0.004)
     elif spec["make"] == "stack":
         u, y0, y1 = L * 0.5, y + 0.05, y + 2.25
         line = [(u - 0.24, y0), (u + 0.24, y0), (u + 0.24, y1), (u - 0.24, y1)]

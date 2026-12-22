@@ -21,6 +21,7 @@ import smart as Smart  # noqa: E402
 import look as L  # noqa: E402
 import street as T  # noqa: E402
 import surroundings as S  # noqa: E402
+import lots as Y  # noqa: E402
 from kit import G, Wall, piece  # noqa: E402
 
 TAKEN = {"ForkA_Imprenta", "ForkA_Kiosko", "MidA_Core", "MidW_Sastreria", "W_Casa3", "W_Convento", "NA_Arcade",
@@ -29,6 +30,7 @@ TAKEN = {"ForkA_Imprenta", "ForkA_Kiosko", "MidA_Core", "MidW_Sastreria", "W_Cas
 KEEP = ("Lintel", "Gantry", "E_TunnelRoof", "N_EsteroRail")  # small pieces that the greybox still draws
 OUTER = {b["id"]: b for b in G.SPEC["buildings"] if b["id"] not in TAKEN and not b["id"].startswith(KEEP)}
 TAKEN |= set(OUTER)
+Y.reshape(OUTER)
 SPEC = {k: {i["id"]: i for i in G.SPEC[k] if i["id"] in TAKEN} for k in ("buildings", "roofs", "covers")}
 for key in SPEC:
     G.SPEC[key] = [i for i in G.SPEC[key] if i["id"] not in TAKEN]
@@ -119,6 +121,12 @@ def lower_floor(poly, flags, sill, bays, rng):
                     u = e
             if b - a > 0.1:
                 w.run("stone", a, b, [(-0.02, 0.57), (0.1, 0.57), (0.1, 0.62), (0.04, 0.68), (-0.02, 0.68)])
+        for u, free in ((0.0, flags[i - 1]), (w.len, flags[(i + 1) % n])):   # where two houses meet, a flat stone pier marks the party wall
+            if not free and w.len > 1.2:
+                a, b = (u, u + 0.17) if u == 0 else (u - 0.17, u)
+                w.block("stone", a, b, 0.0, 0.70, -0.02, 0.11, 0.02)
+                w.block("stone", a, b, 0.70, sill - 0.46, -0.02, 0.055, 0.02)
+                w.block("stone", a, b, sill - 0.46, sill - 0.34, -0.02, 0.10, 0.025)
         k, y = 0, 0.68  # quoins climb the free corners
         while y < sill - 0.45:
             for u, s in ((0, 1), (w.len, -1)):
@@ -253,6 +261,54 @@ def calado(w, a, b, y0, y1):
             w.block("hardwood", a + s * k - 0.013, a + s * k + 0.013, y0, y1, -0.1, -0.055, 0)
 
 
+def party_wall(w, bid, sill, top, rng, floor):
+    """The side towards a neighbour. Where the neighbour ends it is in plain view, so there it gets a boarded gable, shutters and a dressed foot."""
+    def open_at(u, y):
+        x, z = w.at(u, 0.35)
+        return -41 < x < 43 and -41 < z < 45 and not any(i != bid and base < y < base + h and G.inside((x, z), q) for i, q, base, h in G.BLOCKS)
+    steps = max(4, round(w.len / 0.2))
+    for y0, y1, up in (((0.0, sill, False), (sill + 0.1, top, True))[floor],):
+        run, runs = [], []
+        for k in range(steps + 1):
+            u = w.len * k / steps
+            if open_at(min(max(u, 0.02), w.len - 0.02), y0 + 0.6):
+                run.append(u)
+            elif run:
+                runs.append(run)
+                run = []
+        for r in runs + [run]:
+            if len(r) < 2 or r[-1] - r[0] < 0.7:
+                continue
+            a, b = r[0], r[-1]
+            m = (a + b) / 2
+            if not up:
+                piece("house_lower")
+                w.block("adobe", a, b, 0.0, 0.62, -0.02, 0.07, 0.02)
+                w.block("stone", a, b, 0.62, 0.74, -0.02, 0.10, 0.03)
+                w.block("stone", a, b, y1 - 0.30, y1 - 0.02, -0.02, 0.09, 0.03)
+                continue
+            piece("house_upper")
+            shut = b - a > 1.7
+            half = min((b - a) / 2 - 0.45, 0.62)
+            s0, s1 = y0 + 0.36 * (y1 - y0), y0 + 0.78 * (y1 - y0)
+            u = a
+            while u < b - 0.04:   # upright boards, lapped, cut by hand
+                e = min(u + rng.uniform(0.20, 0.30), b)
+                for h0, h1 in ((y0 + 0.16, s0 - 0.08), (s1 + 0.08, y1 - 0.14)) if shut and u < m + half and e > m - half else ((y0 + 0.16, y1 - 0.14),):
+                    w.block("joinery", u + 0.005, e - 0.005, h0, h1, -0.02, 0.022 + rng.uniform(-0.005, 0.008), 0.010)
+                u = e
+            for h0, h1, d in ((y0, y0 + 0.17, 0.06), (y1 - 0.15, y1, 0.08)):
+                w.block("hardwood", a, b, h0, h1, -0.02, d, 0.02)
+            for e in (a + 0.08, b - 0.08):
+                w.block("hardwood", e - 0.08, e + 0.08, y0 + 0.16, y1 - 0.14, -0.02, 0.055, 0.02)
+            if shut:
+                capiz_window(Wall(w.at(0, 0.15), w.at(w.len, 0.15), outward=w.n), m - half, m + half, s0, s1, rng, 0.0)   # a box window: it stands proud of the boards
+                w.block("hardwood", m - half - 0.10, m + half + 0.10, s0 - 0.10, s0, -0.02, 0.20, 0.02)
+                w.block("hardwood", m - half - 0.08, m + half + 0.08, s1, s1 + 0.10, -0.02, 0.20, 0.02)
+                for e in (m - half - 0.05, m + half + 0.05):
+                    w.block("hardwood", e - 0.05, e + 0.05, s0, s1, -0.02, 0.18, 0.015)
+
+
 def house(bid, sill, jut, rise, seed, bays=None, floors=1, attic=0.0, open_share=0.45, roof=True, far=False):
     global FAR
     FAR = far
@@ -289,6 +345,10 @@ def house(bid, sill, jut, rise, seed, bays=None, floors=1, attic=0.0, open_share
                 e = min(u + rng.uniform(0.2, 0.3), w.len)
                 w.block("joinery", u + 0.006, e - 0.006, y1, top - 0.1, -0.02, 0.03 + rng.uniform(-0.006, 0.006), 0.012)
                 u = e
+    for i in range(n):
+        if not flags[i]:
+            party_wall(Wall(poly[i], poly[(i + 1) % n]), bid, sill, top, rng, 0)
+            party_wall(Wall(upper[i], upper[(i + 1) % n]), bid, sill, top, rng, 1)
     if roof:
         piece("roof_1896")
         K.teja_roof(upper, top, rise, [0.85 if f else 0.1 for f in flags], rafters=True)
@@ -308,7 +368,8 @@ def house(bid, sill, jut, rise, seed, bays=None, floors=1, attic=0.0, open_share
         N.front(w, sill, N.FACADES[bid])
     if bid in N.FIGURES:
         w = max((Wall(poly[i], poly[(i + 1) % n]) for i in range(n) if flags[i]), key=lambda q: q.len)
-        N.figure(w, w.len * 0.72, 2.66, N.FIGURES[bid])
+        long = min(w.len * 0.62, 5.2) / 2 if bid in N.FACADES else 0   # beside the lettering, never before it
+        N.figure(w, min(max(w.len * 0.72, w.len / 2 + long + 0.50), w.len - 0.45), 2.66, N.FIGURES[bid])
     return poly, upper, flags
 
 
@@ -389,7 +450,8 @@ def lamp(w, u, y, reach=0.55):
         w.bar("iron", (u, p[1], p[0]), (u, q[1], q[0]), 0.017, 5)
     c = w.at(u, reach)
     K.turned("iron", c, [(0.02, y + 0.36), (0.05, y + 0.3), (0.17, y + 0.2), (0.16, y + 0.17)], 6)
-    K.turned("capiz", c, [(0.10, y - 0.16), (0.145, y + 0.17)], 6)
+    K.turned("lampglow", c, [(0.10, y - 0.16), (0.145, y + 0.17)], 6)
+    K.LAMPS.append(((c[0], y, c[1]), "FFB866", 4.5, 1.4))
     K.turned("iron", c, [(0.01, y - 0.25), (0.05, y - 0.2), (0.115, y - 0.17), (0.115, y - 0.14)], 6)
     for i in range(6):
         t = 2 * math.pi * i / 6
@@ -596,19 +658,21 @@ def paving():
     for r0, r1, n in ((2.74, 3.4, 26), (3.42, 4.1, 30)):
         for i in range(n):
             a0, a1 = 2 * math.pi * i / n + 0.006, 2 * math.pi * (i + 1) / n - 0.006
-            tile([(c[0] + r * math.cos(a), c[1] + r * math.sin(a)) for r, a in ((r0, a0), (r1, a0), (r1, a1), (r0, a1))], rng, "stone" if r0 < 3 else "granite")
+            for part in R.outside([(c[0] + r * math.cos(a), c[1] + r * math.sin(a)) for r, a in ((r0, a0), (r1, a0), (r1, a1), (r0, a1))]):   # none lies under the bridge
+                tile(part, rng, "stone" if r0 < 3 else "granite")
 
     def field(x0, x1, z0, z1, ok, size=1.0, base=0.0, m="granite"):
         z, row = z0, 0
         while z < z1 - 0.05:
-            d = rng.uniform(0.62, 0.8) * size
+            inlay = row % 5 == 4   # a narrow band in a second stone gives a wide square its scale
+            d = rng.uniform(0.62, 0.8) * size * (0.45 if inlay else 1)
             x = x0 - rng.uniform(0, 0.7)
             while x < x1:
                 q = rng.uniform(0.8, 1.35) * size
                 p = [(max(x, x0) + 0.01, z + 0.01), (min(x + q, x1) - 0.01, z + 0.01), (min(x + q, x1) - 0.01, min(z + d, z1) - 0.01), (max(x, x0) + 0.01, min(z + d, z1) - 0.01)]
                 if p[1][0] - p[0][0] > 0.12 and any(ok(v) for v in p + [((p[0][0] + p[2][0]) / 2, (p[0][1] + p[2][1]) / 2)]):
                     for part in R.outside(p) if base < 1 else [p]:
-                        tile(part, rng, m, base)
+                        tile(part, rng, {"slab": "granite", "granite": "stone"}.get(m, m) if inlay else m, base)
                 x += q
             z += d
             row += 1
@@ -617,15 +681,34 @@ def paving():
     away = lambda v: math.dist(v, c) > 4.12
     field(-35.5, -16.5, 8.2, 25, lambda v: free(v) and away(v))
     field(-30.8, -26.2, 4.6, 8.2, free)
+    raised = [G.ccw(q["poly"]) for q in G.SPEC["platforms"]]
+    open_ = lambda v: free(v) and not any(G.inside(v, q) for q in raised)   # no floor below a floor
+    for x0, x1, z0, z1 in ((-16.5, -6, 12.5, 25), (-14.5, -6, 25, 33), (-35.5, -14.5, 31.9, 33)):
+        field(x0, x1, z0, z1, open_)
     T.earth(free)
     piece("paving_1896")
     K.zone = "azotea"  # the terrace has its own floor, laid 3.8 m up
     for x0, x1, z0, z1 in ((-16.2, -6.3, 12.8, 20.0), (-16.2, -13.0, 20.0, 25.0)):
         field(x0, x1, z0, z1, lambda v: True, 1.1, 3.8)
     piece("paving_2026")
+    K.zone = "concourse"  # the station deck: large terrazzo squares, and the yellow guide path that every Manila station has
+    for x0, x1, z0, z1 in ((3.02, 15.48, 12.52, 19.98), (12.02, 15.48, 20.0, 23.38), (15.52, 18.98, 20.02, 24.98)):
+        field(x0, x1, z0, z1, lambda v: True, 1.25, 3.8, "slab")
+    piece("booth")
+    for a, b in (((3.3, 13.9), (13.8, 13.9)), ((13.8, 13.9), (13.8, 22.9))):
+        k = round(math.dist(a, b) / 0.42)
+        for i in range(k):
+            x, z = a[0] + (b[0] - a[0]) * (i + 0.5) / k, a[1] + (b[1] - a[1]) * (i + 0.5) / k
+            K.stone()
+            K.face("lrtyellow", [(x - 0.19, z - 0.19, 3.8135), (x + 0.19, z - 0.19, 3.8135), (x + 0.19, z + 0.19, 3.8135), (x - 0.19, z + 0.19, 3.8135)], (0, 0, 1))
+    piece("paving_2026")
     for x0, x1, z0, z1 in ((13.5, 35, 8, 25), (-5, 5, -21, 0), (-6, 3, 0, 20)):  # squares that people walk on
         K.zone = f"new{x0}_{z0}"
         field(x0, x1, z0, z1, free, 1.5, 0.0, "slab")
+    for x0, x1, z0, z1 in ((-6, 13.5, 20, 38), (-8.8, -6, 33, 38), (3, 13.5, 8, 20), (3, 20, 0, 8), (5, 20, -5, 0), (13.5, 31, 25, 34),
+                           (35, 39.5, 15, 23.5), (20, 32.2, -26, -23), (6, 10, -31, -26)):  # yards, lanes and the eatery floor
+        K.zone = f"new{x0}_{z0}"
+        field(x0, x1, z0, z1, open_, 1.5, 0.0, "slab")
     roads(free)
     K.zone = ""
 
@@ -689,10 +772,10 @@ def cargo():
     (W, D), (x, z) = c["size"], c["center"]
     u = -W / 2
     for cw, hs in ((1.55, (1.3, 1.2)), (1.3, (0.9, 1.6)), (1.65, (1.45, 1.05)), (1.5, (1.0, 1.5))):
-        y = 0
+        y = 0.026   # on top of the bridge plates, never through them
         for h in hs:
-            crate(x + u + cw / 2, z, cw - 0.03, D, y, h - 0.02)
-            y += h
+            crate(x + u + cw / 2, z, cw - 0.085, D, y, h - 0.02 - (0.026 if y < 0.03 else 0))
+            y = h
         u += cw
 
 
@@ -786,7 +869,7 @@ def make():
     print("CLOCK meshes:", round(time.time() - t0))
     every = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("V10_", "GB_")) and "Col" in o.data.color_attributes]
     leaves = [o for o in every if Smart.CUT in o.name]
-    every = [o for o in every if o not in leaves]
+    every = [o for o in every if o not in leaves and not o.name.endswith("__aura")]   # light takes no shade and gives none
     Smart.paint(every, [not COOL.search(o.name) for o in every])
     Smart.foliage(leaves)
     every = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("V10_", "GB_"))]
@@ -846,6 +929,7 @@ def main():
             piece("house_lower")
             K.prism("plaster", b["poly"], 0, b["top"], 0.05)
     K.zone = ""
+    Y.build()
     S.church()
     S.viaduct()
     T.tranvia(SPEC["covers"]["Tranvia"])
@@ -881,6 +965,7 @@ def main():
     R.open_ground()
     make()
     (G.HERE / "build/sign_sizes.json").write_text(json.dumps(sorted(N.SIZES), ensure_ascii=False), encoding="utf-8")
+    (G.HERE / "corner/lamps.json").write_text('{"lamps": [\n' + ",\n".join("  " + json.dumps({"at": [round(v, 2) for v in p], "tint": c, "range": r, "power": q}) for p, c, r, q in K.LAMPS) + "\n]}\n", encoding="utf-8", newline="\n")
     (G.HERE / "build/pairs.json").write_text(json.dumps(sorted({(m, name.split("@")[1]) for name, m in K.parts if "@" in name})))
     tris = K.triangles()
     by = {}

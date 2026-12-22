@@ -101,12 +101,12 @@
   "eye": [
    -23.0,
    12.4,
-   1.7
+   1.5
   ],
   "look": [
-   -22.2,
-   16.2,
-   -2.2
+   -24.2,
+   14.6,
+   0.0
   ],
   "fov": 56,
   "enemy": null
@@ -211,8 +211,8 @@
   "id": "74_under",
   "name": "74_under",
   "eye": [
-   14.4,
-   10.6,
+   12.2,
+   14.0,
    1.6
   ],
   "look": [
@@ -555,6 +555,214 @@
    -30.0,
    -12,
    3.2
+  ],
+  "fov": 62,
+  "enemy": null
+ },
+ {
+  "id": "97_east_high",
+  "eye": [
+   12,
+   20,
+   7.5
+  ],
+  "look": [
+   60,
+   10,
+   16
+  ],
+  "fov": 50,
+  "name": "97_east_high",
+  "enemy": null
+ },
+ {
+  "id": "98_north_new",
+  "eye": [
+   9,
+   16,
+   5.6
+  ],
+  "look": [
+   40,
+   60,
+   16
+  ],
+  "fov": 50,
+  "name": "98_north_new",
+  "enemy": null
+ },
+ {
+  "id": "99_west_high",
+  "eye": [
+   -15.4,
+   16,
+   7.5
+  ],
+  "look": [
+   -60,
+   -10,
+   9
+  ],
+  "fov": 45,
+  "name": "99_west_high",
+  "enemy": null
+ },
+ {
+  "id": "h0_bahay",
+  "name": "h0_bahay",
+  "eye": [
+   22,
+   -14.5,
+   1.7
+  ],
+  "look": [
+   23.2,
+   -26,
+   2.7
+  ],
+  "fov": 60,
+  "enemy": null
+ },
+ {
+  "id": "h1_bahaynear",
+  "name": "h1_bahaynear",
+  "eye": [
+   20.4,
+   -21.6,
+   1.7
+  ],
+  "look": [
+   24,
+   -26,
+   2.6
+  ],
+  "fov": 66,
+  "enemy": null
+ },
+ {
+  "id": "h2_lote",
+  "name": "h2_lote",
+  "eye": [
+   29,
+   -19.8,
+   1.75
+  ],
+  "look": [
+   29.2,
+   -27,
+   1.1
+  ],
+  "fov": 58,
+  "enemy": null
+ },
+ {
+  "id": "h3_lotefence",
+  "name": "h3_lotefence",
+  "eye": [
+   27.4,
+   -22.9,
+   1.9
+  ],
+  "look": [
+   29.6,
+   -27.6,
+   0.7
+  ],
+  "fov": 66,
+  "enemy": null
+ },
+ {
+  "id": "h4_logpost",
+  "name": "h4_logpost",
+  "eye": [
+   21.0,
+   -23.7,
+   1.6
+  ],
+  "look": [
+   19.15,
+   -22.02,
+   1.7
+  ],
+  "fov": 50,
+  "enemy": null
+ },
+ {
+  "id": "h5_cementpost",
+  "name": "h5_cementpost",
+  "eye": [
+   11.4,
+   -23.7,
+   1.6
+  ],
+  "look": [
+   13.3,
+   -22.02,
+   1.7
+  ],
+  "fov": 50,
+  "enemy": null
+ },
+ {
+  "id": "h6_cart",
+  "name": "h6_cart",
+  "eye": [
+   9.4,
+   -14.6,
+   1.7
+  ],
+  "look": [
+   12.1,
+   -12.5,
+   1.25
+  ],
+  "fov": 54,
+  "enemy": null
+ },
+ {
+  "id": "h7_deckAlow",
+  "name": "h7_deckAlow",
+  "eye": [
+   -20.6,
+   21.2,
+   1.5
+  ],
+  "look": [
+   -28,
+   13.5,
+   0.2
+  ],
+  "fov": 62,
+  "enemy": null
+ },
+ {
+  "id": "h8_deckBhigh",
+  "name": "h8_deckBhigh",
+  "eye": [
+   31.0,
+   11.4,
+   3.0
+  ],
+  "look": [
+   24.5,
+   19.5,
+   -0.6
+  ],
+  "fov": 62,
+  "enemy": null
+ },
+ {
+  "id": "h9_jeepL",
+  "name": "h9_jeepL",
+  "eye": [
+   31.4,
+   -5.6,
+   1.6
+  ],
+  "look": [
+   28.0,
+   -2.6,
+   1.2
   ],
   "fov": 62,
   "enemy": null

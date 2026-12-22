@@ -1,23 +1,27 @@
-"""The plant sites: a broken silver bridge that hangs over the rift between 1896 and 2026.
+"""The plant sites: thick metal panels that hold the rift between 1896 and 2026 shut.
 
-The ground is gone. What is left is a deck of cracked silver plates on girders and cables, open grating where plates have fallen,
-and ten metres of nothing below, lit from the bottom. The walking surface stays flat and solid, exactly as approved.
+The breakers come here to break it, so at the start of a round it still holds. There are only large forged panels, their nails and the
+cracks that the strain has opened. The rift is a thick liquid of sky blue, some bluish cyan and a little violet. It presses against the
+underside of the panels, so every seam and every crack looks straight into it, and a clear light rises from there and fades.
+The walking surface stays flat and solid, exactly as approved.
 """
 import math
 import random
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 from kit import G
 import kit as K
 import sculpt as C
+import smart
 
 PIT = {"A": (-30.84, -19.56, 10.54, 22.26), "B": (20.75, 31.25, 10.7, 22.1)}
-DEEP = -10.0
-# Where the ground tore open, as a line across each site (0 to 1). It winds round the cover, so every route crosses it.
-CHASM = {"A": ((-0.1, 0.12), (0.2, 0.22), (0.42, 0.10), (0.62, 0.22), (0.68, 0.58), (0.92, 0.72), (0.70, 0.94), (0.36, 0.92), (0.10, 0.66), (-0.1, 0.62)),
-         "B": ((1.1, 0.10), (0.80, 0.18), (0.56, 0.12), (0.30, 0.22), (0.10, 0.44), (0.12, 0.76), (0.40, 0.88), (0.64, 0.80), (0.80, 0.50), (1.1, 0.56))}
+VOID = -0.016   # the liquid presses against the panels, so a seam shows it even at a flat angle
+GAP = 0.042     # half the width of a seam
+TOP = 0.018
+SEAMS = {"A": [], "B": []}   # every line that lets light through, for the painted glow on the plates
 
 
 def away(p, a, b):
@@ -86,65 +90,63 @@ def open_ground():
         ob.data = me
 
 
-def build(solids):
+def build():
     for site in "AB":
         deck(site)
-        pit(site, solids)
-    debris()
 
 
 def deck(site):
+    """Staggered courses of large panels. The seams between them are open slots over the rift."""
     K.piece("rift_plate")
     K.zone = f"deck_{site}"
     x0, x1, z0, z1 = PIT[site]
-    rng = random.Random(site)
-    nx, nz = 8, 8
-    # Shared, shaken corner points, so the plates fit like a broken plate
-    pt = [[(x0 + (x1 - x0) * i / nx + (rng.uniform(-0.36, 0.36) if 0 < i < nx else 0), z0 + (z1 - z0) * j / nz + (rng.uniform(-0.36, 0.36) if 0 < j < nz else 0)) for j in range(nz + 1)] for i in range(nx + 1)]
-    line = CHASM[site]
-    for i in range(nx):
-        for j in range(nz):
-            cell = [pt[i][j], pt[i + 1][j], pt[i + 1][j + 1], pt[i][j + 1]]
-            c = ((i + 0.5) / nx, (j + 0.5) / nz)
-            far = min(away(c, a, b) for a, b in zip(line, line[1:]))
-            if far < 0.095:      # the chasm: nothing here but bars, or boards that somebody laid across
-                (boards if rng.random() < 0.22 else grating)(cell, rng, site)
-                continue
-            cut = [cell]
-            if rng.random() < 0.35 or far < 0.2:  # plates crack where the chasm pulls at them
-                a, b = rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.7)
-                mid = lambda p, q, t: (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
-                e, g = mid(cell[0], cell[1], a), mid(cell[3], cell[2], b)
-                c = ((e[0] + g[0]) / 2 + rng.uniform(-0.2, 0.2), (e[1] + g[1]) / 2)
-                cut = [[cell[0], e, c, g, cell[3]], [e, cell[1], cell[2], g, c]]
-            for p in cut:
-                plate(p, rng)
-    for k in range(7):   # plates that fell, caught on the beams or still falling
-        t = rng.random() * (len(line) - 1)
-        a, b = line[int(t)], line[int(t) + 1]
-        u, v = a[0] + (b[0] - a[0]) * (t % 1), a[1] + (b[1] - a[1]) * (t % 1)
-        c = Vector((x0 + (x1 - x0) * u, z0 + (z1 - z0) * v, -1.3 - 0.75 * k))
-        e = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.7, 0.7))).normalized()
-        g = e.cross(Vector((0.3, 0.2, 1))).normalized()
-        h = e.cross(g)
-        out = [(0.75, 0.1), (0.35, 0.6), (-0.45, 0.5), (-0.7, -0.15), (-0.1, -0.6), (0.5, -0.45)]
-        C.skin("silver", [[c + e * q * n + g * r * n + h * d for q, r in out] for d, n in ((-0.04, 0.97), (-0.025, 1.0), (0.025, 1.0), (0.04, 0.97))])
-    # Girders below the plates, seen through every gap
-    for k in range(4):
-        z = z0 + (z1 - z0) * (k + 0.5) / 4
-        girder((x0 - 0.1, z), (x1 + 0.1, z), -0.16, -0.62)
-    for k in range(3):
-        x = x0 + (x1 - x0) * (k + 0.5) / 3
-        girder((x, z0 - 0.1), (x, z1 + 0.1), -0.62, -0.98, 0.09)
-    # Cables run from the girders down into the dark; some have snapped
-    for k in range(9):
-        a = Vector((rng.uniform(x0 + 1, x1 - 1), rng.uniform(z0 + 1, z1 - 1), -0.9))
-        if k % 3 == 0:
-            pts = [a, a + Vector((0.1, 0.0, -1.0)), a + Vector((rng.uniform(-0.5, 0.5), 0.2, -2.1)), a + Vector((rng.uniform(-0.9, 0.9), 0.5, -2.6))]
-        else:
-            b = Vector((x0 if rng.random() < 0.5 else x1, a.y + rng.uniform(-3, 3), rng.uniform(-6.5, -4)))
-            pts = [a, a.lerp(b, 0.33) + Vector((0, 0, -0.5)), a.lerp(b, 0.66) + Vector((0, 0, -0.5)), b]
-        C.pipe("iron", C.curve([tuple(p) for p in pts], 5), 0.035, 6)
+    rng = random.Random("deck" + site)
+    # The bridge runs with the site: along x. The kerb stands on the street, then comes a lit joint, then the plates.
+    a0, a1, b0, b1 = x0 + 0.04, x1 - 0.04, z0 + 0.04, z1 - 0.04
+    seams = SEAMS[site]
+    seams[:] = [((a0, b0), (a1, b0)), ((a1, b0), (a1, b1)), ((a1, b1), (a0, b1)), ((a0, b1), (a0, b0))]
+    wide = [2.55, 3.05, 3.05, 2.55]
+    k = (b1 - b0) / sum(wide)
+    cells, old, z = [], [], b0
+    for n, w in enumerate(wide):
+        z_ = z + w * k
+        if n:
+            seams.append(((a0, z), (a1, z)))
+        while True:   # joints never line up with the course before
+            cuts, u = [], a0 + rng.uniform(2.6, 4.6)
+            while u < a1 - 2.3:
+                cuts.append(u)
+                u += rng.uniform(3.4, 4.9)
+            if all(abs(p - q) > 0.7 for p in cuts for q in old):
+                break
+        old = cuts
+        for p, q in zip([a0] + cuts, cuts + [a1]):
+            cells.append((p, q, z, z_, "steel" if n % 2 else "silver"))   # every second course is darker, so the deck reads as bands
+        seams += [((u, z), (u, z_)) for u in cuts]
+        z = z_
+    stands = [shape(c) for c in G.COVERS if c.get("base", 0) < 0.5 and c["kind"] != "pole"]
+    K.stone()
+    K.face("abyss", [(x0 - 0.02, z0 - 0.02, VOID), (x1 + 0.02, z0 - 0.02, VOID), (x1 + 0.02, z1 + 0.02, VOID), (x0 - 0.02, z1 + 0.02, VOID)], (0, 0, 1))
+    for c in cells:
+        slabbed(*c)
+    joints = list(seams)
+    fractures(site, (a0, a1, b0, b1), stands, rng)
+    K.piece("rift_glow")
+    for a, b in joints:   # light rises out of every seam, but not through what stands on it
+        n = max(1, round(math.dist(a, b) / 0.5))
+        at = [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n + 1)]
+        inside = lambda k, t: (at[k][0] + (at[k + 1][0] - at[k][0]) * t, at[k][1] + (at[k + 1][1] - at[k][1]) * t)
+        open_ = [all(clear_of(inside(k, t), stands, 0.06) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)) for k in range(n)]
+        for k in range(n):
+            if open_[k]:   # the light sinks before it meets a stall, so it never ends in a cut
+                p, q = at[k], at[k + 1]
+                if k + 1 < n and not open_[k + 1]:
+                    aura(p, q, 0.40, VOID + 0.004, last=True)
+                elif k and not open_[k - 1]:
+                    aura(q, p, 0.40, VOID + 0.004, last=True)
+                else:
+                    aura(p, q, 0.40, VOID + 0.004)
+    K.piece("rift_plate")
     # A kerb of silver holds the plates to the street
     for a, b in (((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))):
         w = K.Wall(a, b)
@@ -157,221 +159,136 @@ def deck(site):
             K.turned("iron", c, [(0.03, 0.02), (0.026, 0.032), (0.01, 0.036)], 8)
 
 
-def plate(p, rng):
-    p = G.ccw(p)
-    q = K.inset(p, rng.uniform(0.035, 0.10))
-    t = 0.018 + rng.uniform(-0.004, 0.006)
-    n = len(q)
-    C.skin("silver", [[(x, z, -0.12) for x, z in K.inset(q, 0.03)], [(x, z, -0.05) for x, z in K.inset(q, 0.004)], [(x, z, t - 0.016) for x, z in q], [(x, z, t) for x, z in K.inset(q, 0.018)]], caps=(True, True))
-    r = K.inset(q, 0.11)
-    for i in range(n):   # rivets along each side
-        a, b = r[i], r[(i + 1) % n]
-        k = max(1, int(math.dist(a, b) / 0.55))
+def clear_of(p, boxes, gap):
+    return all(p[0] < b[0] - gap or p[0] > b[1] + gap or p[1] < b[2] - gap or p[1] > b[3] + gap for b in boxes)
+
+
+def aura(a, b, high, low=0.012, last=False, end=None):
+    """A clear sheet of light on a line. Its shader fades it to nothing at the top. The last one on a crack runs out to a point."""
+    K.stone()
+    if last:
+        K.put("aura", [(*a, low), (*b, low), (*a, low + high)], [(0, 1, 2)])
+    else:
+        K.put("aura", [(*a, low), (*b, low), (*b, low + (end or high)), (*a, low + high)], [(0, 1, 2, 3)])
+
+
+def halo(a, b, wide, end):
+    """The same light lying on the plate, one strip on each side of a crack. The inner edge is the lower one: the fade reads the height."""
+    d = Vector((b[0] - a[0], b[1] - a[1])).normalized()
+    s = Vector((-d.y, d.x)) * wide
+    e = Vector((-d.y, d.x)) * max(end, 0.004)   # the light narrows with the crack and ends in a point
+    for g in (1, -1):
+        K.stone()
+        p = [(*a, TOP + 0.0050), (*b, TOP + 0.0050), (b[0] + e.x * g, b[1] + e.y * g, TOP + 0.0062), (a[0] + s.x * g, a[1] + s.y * g, TOP + 0.0062)]
+        K.put("aura", p if g > 0 else p[::-1], [(0, 1, 2, 3)])
+
+
+def shape(c):
+    """Box around a cover, as x0, x1, z0, z1."""
+    if "poly" in c:
+        xs, zs = [p[0] for p in c["poly"]], [p[1] for p in c["poly"]]
+        return min(xs), max(xs), min(zs), max(zs)
+    x, z = c["center"]
+    a, b = (c["radius"], c["radius"]) if "radius" in c else (c["size"][0] / 2, c["size"][1] / 2)
+    return x - a, x + a, z - b, z + b
+
+
+SKY, CYAN, VIOLET = (0.62, 1.20, 1.62), (0.46, 1.46, 1.58), (1.08, 0.80, 1.80)   # the light of the rift on metal, as painted tints
+
+
+def hue(x, z):
+    """Share of cyan and of violet in the light at a place. Over a whole site it is about 75 sky blue, 15 cyan and 10 violet."""
+    w = 0.5 + 0.5 * np.sin(x * 0.85 + z * 0.55 + 0.8 * np.sin(z * 0.7))
+    ease = lambda a, b: np.clip((w - a) / (b - a), 0, 1) ** 2
+    return ease(0.10, 0.02), ease(0.955, 0.99)
+
+
+def slabbed(x0, x1, z0, z1, m):
+    """One forged panel: a thick rolled edge, a border that carries the nails and a floor that sits a little lower."""
+    box = lambda i: [(x0 + i, z0 + i), (x1 - i, z0 + i), (x1 - i, z1 - i), (x0 + i, z1 - i)]
+    ring = lambda i, y: [(x, z, y) for x, z in box(i)]
+    e = 0.21
+    C.skin(m, [ring(GAP, -0.03), ring(GAP, -0.004), ring(GAP + 0.007, TOP - 0.008), ring(GAP + 0.022, TOP), ring(e, TOP), ring(e + 0.012, TOP - 0.007), ring(e + 0.10, TOP - 0.007)], caps=(False, True))
+    for a, b in zip(box(0.125), box(0.125)[1:] + box(0.125)[:1]):
+        k = max(2, round(math.dist(a, b) / 0.52))
         for j in range(k):
-            s = (j + 0.5) / k
-            K.turned("iron", (a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s), [(0.026, t - 0.002), (0.014, t + 0.012)], 6)
-    for i in range(n):   # the broken edge still burns, down in the gap, so the drop between plates stays open
-        a, b = q[i], q[(i + 1) % n]
-        K.stone()
-        mx, mz = sum(v[0] for v in q) / n, sum(v[1] for v in q) / n
-        K.face("spark", [(*a, -0.055), (*b, -0.055), (*b, -0.10), (*a, -0.10)], ((a[0] + b[0]) / 2 - mx, (a[1] + b[1]) / 2 - mz, 0))
+            s = j / k
+            K.turned("iron", (a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s), [(0.034, TOP - 0.002), (0.020, TOP + 0.011), (0.0, TOP + 0.013)], 8)
 
 
-def boards(p, rng, site):
-    """Someone had to cross: old planks on the plaza side, a yellow road plate on the city side."""
-    p = K.inset(G.ccw(p), 0.04)
-    if site == "B":
-        q = K.inset(p, 0.10)
-        K.prism("steel", q, -0.04, 0.018, 0.006)
-        e = K.inset(q, 0.03)
-        for a, b in zip(e, e[1:] + e[:1]):   # worn warning dashes along the edge
-            d = Vector(b) - Vector(a)
-            n = Vector((-d.y, d.x)).normalized() * 0.09
-            m = max(1, int(d.length / 0.3))
-            for k in range(m):
-                o, w = Vector(a) + d * ((k + 0.35) / m), d * (0.45 / m)
-                K.stone()
-                K.face("lrtyellow", [(*v, 0.0195) for v in (o, o + w, o + w + n - d.normalized() * 0.05, o + n - d.normalized() * 0.05)], (0, 0, 1))
-        return
-    a = Vector(p[1]) - Vector(p[0])
-    a.normalize()
-    b = Vector((-a.y, a.x))
-    c = sum((Vector(q) for q in p), Vector((0, 0))) / len(p)
-    lo, hi = min((Vector(q) - c).dot(b) for q in p), max((Vector(q) - c).dot(b) for q in p)
-    u = lo + 0.05
-    while u < hi - 0.15:
-        w = rng.uniform(0.17, 0.25)
-        n = rng.uniform(-0.07, 0.07)
-        l0, l1 = -0.82 + rng.uniform(-0.12, 0.08), 0.82 + rng.uniform(-0.08, 0.12)
-        q = [c + a * l0 + b * (u - n), c + a * l1 + b * (u + n), c + a * l1 + b * (u + n + w), c + a * l0 + b * (u - n + w)]
-        top = rng.uniform(0.012, 0.024)
-        K.prism("hardwood", [tuple(v) for v in q], top - 0.05, top, 0.008)
-        for s in (l0 + 0.08, l1 - 0.08):
-            K.turned("iron", tuple(c + a * s + b * (u + w / 2)), [(0.013, top), (0.004, top + 0.006)], 6)
-        u += w + rng.uniform(0.04, 0.13)
+def fractures(site, box, stands, rng):
+    """Cracks under strain, at random places: each starts at a heart and forks as it runs. The rift stands open in every one."""
+    x0, x1, z0, z1 = box
+    spots, seen = [], stands
+    for _ in range(600):   # far from each other and from whatever stands here
+        p = (rng.uniform(x0 + 0.9, x1 - 0.9), rng.uniform(z0 + 0.9, z1 - 0.9))
+        if clear_of(p, seen, 0.40):
+            spots.append(p)
+    hearts = [max(spots, key=lambda p: -math.dist(p, ((x0 + x1) / 2, (z0 + z1) / 2)))]
+    while len(hearts) < 6:
+        hearts.append(max(spots, key=lambda p: min(math.dist(p, h) for h in hearts) * rng.uniform(0.55, 1.0)))
 
-
-def grating(p, rng, site=""):
-    """Steel bar grating: the only floor over the open rift. You see straight down."""
-    p = G.ccw(p)
-    q = K.inset(p, 0.03)
-    n = len(q)
-    inner = K.inset(q, 0.07)
-    for i in range(n):
-        j = (i + 1) % n
-        K.stone()
-        for a, b, y0, y1, hint in ((q, inner, 0.02, 0.02, (0, 0, 1)),):
-            K.face("steel", [(*a[i], y0), (*a[j], y0), (*b[j], y1), (*b[i], y1)], hint)
-        m = ((q[i][0] + q[j][0]) / 2 - sum(v[0] for v in q) / n, (q[i][1] + q[j][1]) / 2 - sum(v[1] for v in q) / n)
-        K.face("steel", [(*inner[i], 0.02), (*inner[j], 0.02), (*inner[j], -0.07), (*inner[i], -0.07)], (-m[0], -m[1], 0))
-        K.face("steel", [(*q[i], 0.02), (*q[j], 0.02), (*q[j], -0.10), (*q[i], -0.10)], (m[0], m[1], 0))
-    a = Vector(q[1]) - Vector(q[0])
-    a.normalize()
-    b = Vector((-a.y, a.x))
-    for along, across, step, half, top, low in ((a, b, 0.24, 0.013, 0.018, -0.022), (b, a, 0.62, 0.009, 0.012, -0.008)):
-        lo, hi = min(Vector(v).dot(across) for v in inner), max(Vector(v).dot(across) for v in inner)
-        k = int((hi - lo) / step)
-        for s in range(1, k + 1):
-            c = lo + (hi - lo) * s / (k + 1)
-            ends = []
-            for u, w in zip(inner, inner[1:] + inner[:1]):
-                du, dw = Vector(u).dot(across) - c, Vector(w).dot(across) - c
-                if du * dw < 0:
-                    ends.append(Vector(u).lerp(Vector(w), du / (du - dw)))
-            if len(ends) != 2 or (ends[0] - ends[1]).length < 0.05:
-                continue
-            e, g = ends
-            o = across * half
+    def run(a, b, wide, fork):
+        a, b = Vector(a), Vector(b)
+        n = max(3, round((b - a).length / 0.30))
+        side = Vector((-(b - a).y, (b - a).x)).normalized()
+        pts = [a + (b - a) * (i / n) + side * (rng.uniform(-0.085, 0.085) if 0 < i < n else 0) for i in range(n + 1)]
+        stop = next((i for i, p in enumerate(pts) if not clear_of(p, seen, 0.04) or not (x0 + 0.1 < p.x < x1 - 0.1 and z0 + 0.1 < p.y < z1 - 0.1)), n + 1)
+        pts = pts[:stop]
+        if len(pts) < 3:
+            return
+        n = len(pts) - 1
+        for w, y in ((0.030, TOP + 0.0034), (0.0, TOP + 0.0046)):   # a torn lip of bare metal, then the rift itself
+            left, right = [], []
+            for i, p in enumerate(pts):
+                d = (pts[min(i + 1, n)] - pts[max(i - 1, 0)]).normalized()
+                h = (wide * (1 - 0.88 * i / n) * (1.25 if i % 2 else 0.8) + w) / 2
+                left.append(p + Vector((-d.y, d.x)) * h)
+                right.append(p - Vector((-d.y, d.x)) * h)
             K.stone()
-            K.face("steel", [(*(e - o), top), (*(g - o), top), (*(g + o), top), (*(e + o), top)], (0, 0, 1))
-            for t in (-1, 1):
-                K.face("steel", [(*(e + o * t), low), (*(g + o * t), low), (*(g + o * t), top), (*(e + o * t), top)], (across.x * t, across.y * t, 0))
+            for i in range(n):
+                K.face("steel" if w else "abyss", [(*left[i], y), (*right[i], y), (*right[i + 1], y), (*left[i + 1], y)], (0, 0, 1))
+        SEAMS[site].extend((tuple(p), tuple(q)) for p, q in zip(pts, pts[1:]))
+        K.piece("rift_glow")
+        for i, (p, q) in enumerate(zip(pts, pts[1:])):
+            tall = lambda j: (0.36 if fork else 0.24) * (1 - (j / n) ** 2)
+            aura(tuple(p), tuple(q), tall(i), TOP, last=i == n - 1, end=tall(i + 1))
+            halo(tuple(p), tuple(q), 0.20 * (1 - (i / n) ** 2), 0.20 * (1 - ((i + 1) / n) ** 2))
+        K.piece("rift_plate")
+        if fork:
+            for i in range(2, n - 1, 3):
+                d = (pts[i + 1] - pts[i]).normalized()
+                t = rng.choice((-1, 1)) * rng.uniform(0.6, 1.0)
+                d = Vector((d.x * math.cos(t) - d.y * math.sin(t), d.x * math.sin(t) + d.y * math.cos(t)))
+                run(pts[i], pts[i] + d * rng.uniform(0.7, 1.4), wide * 0.55, False)
+    for k, h in enumerate(hearts):   # some are stars, some a single long split
+        turn, rays = rng.uniform(0, 6.28), (5, 2, 4, 2, 3, 2)[k]
+        for r in range(rays):
+            t = turn + 6.283 * r / rays + rng.uniform(-0.35, 0.35)
+            reach = rng.uniform(1.3, 2.7) * (1.2 if k == 0 else 1)
+            run(h, (h[0] + reach * math.cos(t), h[1] + reach * math.sin(t)), 0.085 if k < 3 else 0.065, True)
 
 
-def girder(a, b, top, low, t=0.11):
-    w = K.Wall(a, b)
-    s = [(-t, top), (t, top), (t, top - 0.035), (0.018, top - 0.05), (0.018, low + 0.05), (t, low + 0.035), (t, low), (-t, low), (-t, low + 0.035), (-0.018, low + 0.05), (-0.018, top - 0.05), (-t, top - 0.035)]
-    w.run("silver", 0, w.len, s)
-    for k in range(int(w.len / 1.4)):
-        u = 0.7 + 1.4 * k
-        for d in (0.02, -0.02):
-            w.block("silver", u - 0.012, u + 0.012, low + 0.05, top - 0.05, d, d * 4.4, 0)
+def glow(p):
+    """Colour of the light on whatever stands on, in or over the rift. p holds points as x, z, height."""
+    out = np.ones((len(p), 3))
+    for site, (x0, x1, z0, z1) in PIT.items():
+        near = (p[:, 0] > x0 - 0.7) & (p[:, 0] < x1 + 0.7) & (p[:, 1] > z0 - 0.7) & (p[:, 1] < z1 + 0.7) & (p[:, 2] < 1.2) & (p[:, 2] > -0.13)
+        if not near.any():
+            continue
+        q = p[near]
+        d = np.full(len(q), 9.0)
+        for a, b in SEAMS[site]:
+            a, e = np.array(a), np.array(b) - np.array(a)
+            t = np.clip(((q[:, :2] - a) @ e) / max(e @ e, 1e-9), 0, 1)
+            d = np.minimum(d, np.hypot(*(q[:, :2] - a - t[:, None] * e).T))
+        flat = np.clip(1 - d / 0.15, 0, 1) * (q[:, 2] < 0.03)            # a halo beside every joint
+        rise = np.clip(1 - q[:, 2] / 1.0, 0, 1) ** 1.7 * (q[:, 2] >= 0.03) * 0.75   # and light that climbs the things that stand here
+        k = np.maximum(flat, rise)[:, None]
+        c, v = (h[:, None] for h in hue(q[:, 0], q[:, 1]))
+        tint = np.array(SKY) * (1 - c - v) + np.array(CYAN) * c + np.array(VIOLET) * v
+        out[near] = 1 + k * (tint - 1)
+    return out
 
 
-def pit(site, solids):
-    """The walls of the rift: this year's street on top, older ground below, then raw rock that thins into light."""
-    x0, x1, z0, z1 = PIT[site]
-    K.zone = f"pit_{site}"
-    rng = random.Random(site + "pit")
-    old = site == "A"
-    phase = [rng.uniform(0, 6.28) for _ in range(8)]
-    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-    for a, b in (((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))):
-        w = K.Wall(a, b)
-        if (w.at(w.len / 2, 1)[0] - cx) ** 2 + (w.at(w.len / 2, 1)[1] - cz) ** 2 > (w.at(w.len / 2, 0)[0] - cx) ** 2 + (w.at(w.len / 2, 0)[1] - cz) ** 2:
-            w = K.Wall(a, b, outward=(-w.n[0], -w.n[1]))   # d now runs into the pit
-        y = -0.12
-        for r, h in enumerate((0.42, 0.5, 0.46, 0.55, 0.5)):  # built courses, more broken the deeper they go
-            u = -rng.uniform(0, 0.5)
-            while u < w.len:
-                e = u + rng.uniform(0.7, 1.3)
-                if rng.random() > 0.10 * r:
-                    out = rng.uniform(-0.05, 0.10) - 0.10 * r
-                    w.block(("adobe" if r else "granite") if old else ("concrete" if r != 1 else "asphalt"), max(u, 0) + 0.01, min(e, w.len) - 0.01, y - h + 0.01, y - 0.01, -0.9, out, 0.04)
-                u = e
-            y -= h
-        if not old:   # reinforcing bars and pipes stick out where the slab broke
-            for k in range(9):
-                u = rng.uniform(0.4, w.len - 0.4)
-                C.pipe("iron", [w.p(u, -0.35 - 0.5 * (k % 3), -0.3), w.p(u + 0.02, -0.36 - 0.5 * (k % 3), 0.25), w.p(u + 0.1, -0.55 - 0.5 * (k % 3), rng.uniform(0.4, 0.7))], 0.016, 5)
-            u = w.len * rng.uniform(0.3, 0.7)
-            K.tube("steel", w.p(u, -1.9, -0.6), w.p(u, -1.95, 0.35), 0.24, 16)
-        else:         # roots hang from the plaza trees
-            for k in range(8):
-                u = rng.uniform(0.4, w.len - 0.4)
-                L = rng.uniform(1.0, 2.6)
-                C.sweep("hardwood", C.curve([w.p(u, -0.5, -0.1), w.p(u + 0.1, -0.7, 0.18), w.p(u - 0.08, -0.7 - L * 0.5, 0.26), w.p(u + rng.uniform(-0.3, 0.3), -0.7 - L, 0.12)], 4), [(0.03 * math.cos(t), 0.03 * math.sin(t)) for t in (0, 1.26, 2.5, 3.77, 5.0)], scale=lambda t: 1.15 - t)
-        nu, nv = 22, 13   # carved rock face
-        grid = []
-        for j in range(nv + 1):
-            h = y + 0.25 + (DEEP - y - 0.25) * j / nv
-            row = []
-            for i in range(nu + 1):
-                u = w.len * i / nu
-                X, Z = w.at(u, 0)
-                q = X * 0.9 + Z * 0.7
-                bulge = 0.40 * math.sin(q * 1.1 + h * 0.8 + phase[0]) + 0.28 * math.sin(q * 2.3 - h * 1.7 + phase[1]) + 0.16 * math.sin(q * 5.1 + h * 3.3 + phase[2])
-                ledge = 0.35 * abs(math.sin(h * 1.35 + 0.5 * math.sin(q * 0.8) + phase[3]))
-                row.append(w.p(u, h, -0.75 + bulge * min(1, 4 * min(i, nu - i) / nu + 0.3) + ledge + 0.10 * j / nv * 2))
-            grid.append(row)
-        K.stone()
-        n = nu + 1
-        inward = Vector(w.dir(0, 0, 1))
-        v = [p for r in grid for p in r]
-        f = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(nv) for i in range(nu)]
-        nn = (Vector(v[f[0][1]]) - Vector(v[f[0][0]])).cross(Vector(v[f[0][3]]) - Vector(v[f[0][0]]))
-        K.put("adobe" if old else "rock", v, f if nn.dot(inward) > 0 else [q[::-1] for q in f])
-        for k in range(5):   # veins of light in the rock
-            u, h = rng.uniform(1, w.len - 1), rng.uniform(-9, -4.5)
-            line = [(u, h)]
-            for _ in range(5):
-                line.append((line[-1][0] + rng.uniform(-0.5, 0.5), line[-1][1] + rng.uniform(0.3, 0.8)))
-            C.pipe("spark", [w.p(max(0.2, min(w.len - 0.2, a)), b_, 0.10 - 0.08 * i) for i, (a, b_) in enumerate(line)], 0.035, 5)
-    K.stone()
-    K.face("abyss", [(x0 - 2, z0 - 2, DEEP), (x1 + 2, z0 - 2, DEEP), (x1 + 2, z1 + 2, DEEP), (x0 - 2, z1 + 2, DEEP)], (0, 0, 1))
-    for k in range(9):   # rock that has come loose and does not fall
-        rock((rng.uniform(x0 + 1.2, x1 - 1.2), rng.uniform(z0 + 1.2, z1 - 1.2), rng.uniform(-8, -3)), rng.uniform(0.35, 0.95), rng, "adobe" if old else "rock")
-    # What stands on the bridge has its own footing in the deep
-    for ctr, r, m in solids[site]:
-        K.turned(m, ctr, [(r * 0.45, DEEP), (r * 0.5, -6.5), (r * 0.62, -4.0), (r * 0.62, -1.9), (r * 0.8, -1.3), (r * 0.8, -1.05), (r, -0.6), (r, -0.12)], 20)
-
-
-def rock(c, r, rng, m):
-    """A chipped boulder: a ball cut by random planes."""
-    import bmesh
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
-    cuts = [(Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized(), rng.uniform(0.55, 0.85)) for _ in range(10)]
-    s = Vector((rng.uniform(0.7, 1.2), rng.uniform(0.7, 1.2), rng.uniform(0.6, 1.0))) * r
-    for v in bm.verts:
-        for n, d in cuts:
-            e = v.co.dot(n) - d
-            if e > 0:
-                v.co -= n * e
-        v.co = Vector((v.co.x * s.x, v.co.y * s.y, v.co.z * s.z))
-    bmesh.ops.dissolve_limit(bm, angle_limit=0.06, verts=bm.verts, edges=bm.edges)
-    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=r * 0.035, segments=1, affect="EDGES")
-    bm.verts.index_update()
-    K.stone()
-    K.put(m, [tuple(v.co + Vector(c)) for v in bm.verts], [tuple(v.index for v in f.verts) for f in bm.faces])
-    bm.free()
-
-
-def torn(x, z, y, rng, top, under):
-    """A piece of street pulled apart: tilted broken slabs, thin at the rim, with crumbs that trail below them."""
-    way = rng.uniform(0, 6.28)
-    for k, (reach, size) in enumerate(((0.0, 0.95), (1.25, 0.55), (-1.15, 0.42))):
-        cx, cz, cy = x + reach * math.cos(way), z + reach * math.sin(way), y + rng.uniform(-0.35, 0.35) * (k > 0)
-        lean, turn = rng.uniform(0.18, 0.42), rng.uniform(0, 6.28)
-        edge = [(a + rng.uniform(-0.2, 0.2), size * rng.uniform(0.72, 1.15)) for a in (0.0, 0.9, 1.8, 2.7, 3.6, 4.5, 5.4)]
-
-        def ring(q, h):
-            out = []
-            for a, r in edge:
-                u, v = r * q * math.cos(a), r * q * math.sin(a)
-                rise = lean * (u * math.cos(turn) + v * math.sin(turn))
-                out.append((cx + u, cz + v, cy + h + rise))
-            return out
-        C.skin(top, [ring(0.96, 0.0), ring(1.0, 0.03), ring(0.99, 0.13), ring(0.95, 0.16)])
-        C.skin(under, [ring(0.12, -size * 0.55), ring(0.45, -size * 0.40), ring(0.80, -size * 0.17), ring(0.93, 0.0)])
-    for _ in range(4):
-        rock((x + rng.uniform(-1.2, 1.2), z + rng.uniform(-1.2, 1.2), y - rng.uniform(0.7, 1.5)), rng.uniform(0.07, 0.17), rng, under)
-
-
-def debris():
-    """Above the walls: pieces of both years torn up by the rift, hanging in the air. Always far over a player's head."""
-    rng = random.Random(77)
-    for site, spots in {"A": ((-33.9, 22.0, 7.4), (-32.6, 9.6, 8.6)), "B": ((32.9, 21.6, 8.6), (33.2, 11.0, 7.4), (19.6, 11.2, 8.8), (27.6, 23.8, 9.8))}.items():
-        for k, (x, z, y) in enumerate(spots):
-            K.zone = f"debris_{site}"
-            torn(x, z, y, rng, *(("granite", "adobe") if site == "A" else ("asphalt", "concrete")))
+smart.TINTS.append(("V10_", "", glow))

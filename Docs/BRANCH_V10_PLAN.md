@@ -149,7 +149,9 @@ Measured from the layout file, V9 collision script, textures and models. I have 
 
 **Meshes are clean before they are dense.** Points of one stone are joined, bevels take their light direction from the large faces, buried faces are removed, and round things get enough sides to read as round.
 
-**Both plant sites hang over the rift** (`corner/bridge.py`): broken silver plates, see-through grating, loose planks or road plates, girders and cables, and a ten metre drop that ends in cyan light. It looks dangerous but it is solid: the floor stays flat, with a lip of about 3 cm, and nobody can fall.
+**Both plant sites cover the rift** (`corner/bridge.py`, changed at the user's request): thick nailed metal panels, six cracks at random places, and nothing else. At round start the bridge is mostly whole, because breaking it is the goal of the breakers. Directly under the panels lies the rift, a bright liquid of 75% sky blue, 15% bluish cyan and 10% violet, never black. It shows in every seam and crack, and a clear light rises from it and fades within 0.4 m. The floor stays flat and solid.
+
+**The seam between the years is a colour change only**: 1896 is warm with a slight vignette, 2026 is neutral. No blur and no fog.
 
 **Clean is normal.** Damage needs a named place and a cause (`WORN` in `corner/assign_variants.py`): estero damp, the tyre shop, the old bodega. Roads are one sheet of asphalt, without joints.
 

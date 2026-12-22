@@ -8,6 +8,7 @@ Rules, from the VALORANT material notes in Docs:
 - Light is never painted in. Relief comes only from the height map, and shine follows the material.
 """
 import argparse
+import math
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -572,49 +573,153 @@ NEWS = [("LA BRUJULA", "OldStandard", 16, 0), ("DIARIO DE LA TARDE   MANILA   JU
 TEATRO = [("GRAN TEATRO DEL PUENTE", "OldStandard", 6, 0), ("-", "", 3, 0), ("HOY", "AlfaSlab", 14, 1), ("DOMINGO 12 DE JULIO", "Bevan", 6, 0), ("*mask", "", 21, 0), ("LA VIUDA ALEGRE", "Sancreek", 11, 1), ("ZARZUELA EN TRES ACTOS", "OldStandard", 5, 0), ("-", "", 3, 0), ("BUTACA 4 REALES", "Bevan", 5, 0), ("A LAS OCHO Y MEDIA", "OldStandard", 5, 0)]
 BODEGA = [("VAPORES CORREOS", "Bevan", 9, 0), ("*ship", "", 27, 0), ("PARA ILOILO Y CEBU", "AlfaSlab", 10, 1), ("SALDRA EL MARTES", "OldStandard", 6, 0), ("-", "", 3, 0), ("ADMITE CARGA Y PASAJE", "Bevan", 6, 0), ("DARAN RAZON EN LA BODEGA", "OldStandard", 5, 0)]
 
+# Bills of today, printed at the corner copy shop. No phone number and no real name on any of them.
+ROOM = [("PAUPAHAN", "Anton", 20, 1), ("-", "", 3, 0), ("KUWARTO", "LondrinaSolid", 15, 0), ("PARA SA DALAWA", "BarlowBold", 7, 0), ("MAY SARILING CR", "BarlowBold", 7, 0), ("-", "", 3, 0), ("MAGTANONG SA TINDAHAN", "BarlowBold", 6, 1)]
+LIGA = [("LIGA NG BARANGAY", "Anton", 13, 0), ("BASKETBOL", "Chango", 17, 1), ("-", "", 3, 0), ("TUWING SABADO", "BarlowBold", 8, 0), ("COVERED COURT", "LondrinaSolid", 11, 0), ("LIBRE ANG PASOK", "BarlowBold", 7, 1)]
+JOB = [("WANTED", "Anton", 20, 1), ("TINDERA", "LondrinaSolid", 18, 0), ("-", "", 3, 0), ("STAY IN  LIBRENG KAIN", "BarlowBold", 7, 0), ("MASIPAG AT MAAGANG GUMISING", "BarlowBold", 5, 0), ("PUMASOK SA LOOB", "BarlowBold", 7, 1)]
+
 
 # Leaves ----------------------------------------------------------------------
-def leafage(kind):
-    """One leafy branch end on a clear ground. The canopy is built from many of these."""
+def foliage(kind):
+    """One leafy branch end of a real species on a clear ground. It grows from the foot of the picture to the top."""
     def f(t):
-        t.c[:] = rgb("4C6B33")
-        t.a = np.zeros((N, N), "f4")
         r = t.r
-        tones = ("3E5F31", "557D39", "6E9443", "8BAC50")
-        items = []
-        if kind == "fine":   # rain tree: feathered pairs along curved stalks
-            for s in range(15):
-                a = r.uniform(-2.9, -0.24)
-                L = r.uniform(330, 520)
-                bend = r.uniform(-0.6, 0.6)
-                p = np.array([N / 2 + r.uniform(-90, 90), N * 0.80 + r.uniform(-90, 60)])
-                for k in range(15):
-                    b = a + bend * k / 15
-                    p = p + np.array([np.cos(b), np.sin(b)]) * L / 15
+        S = N / 1024
+        plan = {  # ground colour, leaf tones from deep to lit
+            "rain": ("3C5A2C", ("355226", "466B30", "5F893B", "7FA64B")),
+            "flame": ("4F7430", ("456A2B", "5B8536", "78A443", "9DC258")),
+            "narra": ("45682F", ("36592A", "4B7533", "68943F", "93B653")),
+            "talisay": ("4A6E34", ("3B6130", "52803A", "719E45", "99BC58")),
+            "mango": ("33502A", ("28452A", "386032", "4E7C3A", "769D48")),
+            "bougain": ("9A2F6A", ("3F6A30", "5C8B3C", "C23A83", "E85FA6")),
+            "vine": ("4B7034", ("3B6130", "55853A", "78A94A", "A2C964")),
+            "bloom_flame": ("B4432A", ("9C3322", "C94A28", "E0672F", "F0904A")),
+            "bloom_narra": ("C99A2E", ("B9862A", "D9A834", "EBC24B", "F6DC7C")),
+        }[kind]
+        items = []   # layer, x, y, angle, length, width share, where the leaf is widest, tone or None
+
+        def frond(layer, x, y, a, L, pairs, size, wide, spread, bend, belly=1.0, alternate=False, lone=True):
+            """A curved stalk with leaflets on both sides, the build of rain tree, flame tree and narra leaves."""
+            pts, p = [], np.array([x, y])
+            for k in range(pairs + 1):
+                b = a + bend * k / pairs
+                pts.append((p.copy(), b))
+                p = p + np.array([np.cos(b), np.sin(b)]) * L / pairs
+            stalks.append((layer, [tuple(q[0]) for q in pts]))
+            for k, (p, b) in enumerate(pts[1:], 1):
+                grown = np.sin(np.pi * min(0.94, (k + 0.8) / (pairs + 1.6))) ** 0.6
+                for side in (-1, 1):
+                    o = p - np.array([np.cos(b), np.sin(b)]) * (L / pairs * 0.5 if alternate and side > 0 else 0)
+                    items.append((layer, o[0], o[1], b + side * spread * r.uniform(0.9, 1.1), size * grown * r.uniform(0.92, 1.08), wide, belly, None))
+            if lone:
+                items.append((layer, *pts[-1][0], pts[-1][1], size * 0.8, wide, belly, None))
+        stalks = []
+        up = -np.pi / 2
+        cx, foot = N / 2, N * 0.985
+        if kind in ("rain", "flame"):   # twice-feathered: a main stalk, side stalks, many small leaflets
+            for s, (lean, long) in enumerate(((-0.95, 0.60), (0.95, 0.60), (-0.48, 0.80), (0.48, 0.80), (0.02, 0.92))):
+                a, L = up + lean + r.uniform(-0.06, 0.06), N * long
+                bend = -lean * 0.45
+                p = np.array([cx, foot])
+                n = 6 if kind == "flame" else 5
+                main = [tuple(p)]
+                for k in range(n):
+                    b = a + bend * k / n
+                    p = p + np.array([np.cos(b), np.sin(b)]) * L / n
+                    main.append(tuple(p))
+                    grown = np.sin(np.pi * (k + 1.3) / (n + 1.5)) ** 0.7
                     for side in (-1, 1):
-                        q = b + side * r.uniform(0.95, 1.25)
-                        items.append((s, p[0], p[1], q, 58 * (0.55 + 0.6 * np.sin(np.pi * min(1, (k + 2) / 17))), 0.36))
-        else:                # mango and gumamela: broad pointed leaves in a whorl
-            for s in range(62):
-                a, d = r.uniform(0, 6.28), np.sqrt(r.uniform(0.0, 1)) * 300
-                x, y = N / 2 + np.cos(a) * d, N / 2 + np.sin(a) * d
-                items.append((s // 16, x, y, a + r.normal(0, 0.55), r.uniform(150, 215), 0.30))
+                        if kind == "flame":
+                            frond(s, *p, b + side * r.uniform(0.75, 0.95), 215 * S * grown, 11, 40 * S, 0.40, 1.15, -side * 0.45)
+                        else:
+                            frond(s, *p, b + side * r.uniform(0.85, 1.05), 190 * S * grown, 5, 66 * S, 0.62, 1.05, -side * 0.35, belly=0.8)
+                stalks.append((s, main))
+        elif kind == "narra":   # drooping leaves with alternate, pointed, shining leaflets
+            for s, (lean, long) in enumerate(((-1.15, 0.62), (1.15, 0.62), (-0.62, 0.78), (0.62, 0.78), (-0.2, 0.84), (0.25, 0.80))):
+                frond(s, cx, foot, up + lean, N * long, 5, 215 * S, 0.50, 0.92, -lean * 0.35 + r.uniform(-0.12, 0.12), belly=1.15, alternate=True)
+        elif kind == "talisay":   # a whorl of broad leaves, widest near the tip; old ones turn red before they fall
+            for ring, count, L, y in ((0, 9, 500, 0.52), (1, 7, 400, 0.52), (2, 4, 260, 0.52)):
+                for k in range(count):
+                    a = 6.283 * (k + 0.5 * ring) / count + r.uniform(-0.12, 0.12)
+                    old = "A8402B" if (ring, k) in ((0, 2),) else "C98A35" if (ring, k) in ((1, 5),) else None
+                    items.append((ring * 2, cx + 14 * S * np.cos(a), N * y + 14 * S * np.sin(a), a, L * S * r.uniform(0.92, 1.06), 0.50, 0.62, old))
+        elif kind == "mango":   # long narrow leaves that hang round the twig end; new ones are copper
+            for s in range(4):
+                for k in range(8):
+                    lean = (k - 3.5) / 3.5 * 1.45 + r.uniform(-0.12, 0.12)
+                    items.append((s, cx + lean * 40 * S, foot - (60 + 150 * s) * S * (1 - 0.25 * abs(lean)), up + lean * 0.85, r.uniform(400, 500) * S * (1 - 0.10 * s), 0.21, 0.95,
+                                  "9A5A3A" if s == 3 and k in (3, 4) else None))
+        elif kind == "bougain":   # an arching shoot: leaves near the root, papery bracts in threes near the end
+            for s, (lean, long) in enumerate(((-0.85, 0.62), (0.85, 0.62), (-0.42, 0.80), (0.45, 0.78), (0.0, 0.90))):
+                p, a = np.array([cx, foot]), up + lean
+                line = [tuple(p)]
+                for k in range(11):
+                    a -= lean * 0.05
+                    p = p + np.array([np.cos(a), np.sin(a)]) * N * long / 11
+                    line.append(tuple(p))
+                    for side in (-1, 1):
+                        items.append((s * 2, *p, a + side * r.uniform(0.8, 1.2), r.uniform(105, 140) * S, 0.62, 0.95, "4A7A35" if r.random() < 0.6 else "6E9C42"))
+                    if k > 2:   # a bunch of bracts
+                        o = p + r.uniform(-34, 34, 2) * S
+                        turn = r.uniform(0, 6.28)
+                        tone = ("C23A83", "D94C96", "E766AA", "B23078")[r.integers(4)]
+                        for q in range(3):
+                            items.append((s * 2 + 1, *o, turn + 2.094 * q, r.uniform(98, 128) * S, 0.80, 0.95, tone))
+                stalks.append((s * 2, line))
+        elif kind == "vine":   # cadena de amor: heart leaves on a thin runner, sprays of small pink flowers at the ends
+            for s, (lean, long) in enumerate(((-0.80, 0.66), (0.80, 0.66), (-0.36, 0.82), (0.40, 0.80), (0.02, 0.92))):
+                p, a = np.array([cx, foot]), up + lean
+                line = [tuple(p)]
+                for k in range(9):
+                    a += (0.16 if k % 2 else -0.16) - lean * 0.05
+                    p = p + np.array([np.cos(a), np.sin(a)]) * N * long / 9
+                    line.append(tuple(p))
+                    side = -1 if k % 2 else 1
+                    items.append((s * 2, *p, a + side * r.uniform(0.7, 1.1), r.uniform(165, 215) * S * (1 - 0.04 * k), 0.78, 0.62 if False else 0.80, None))
+                    items.append((s * 2, *p, a - side * r.uniform(0.9, 1.3), r.uniform(120, 160) * S * (1 - 0.04 * k), 0.78, 0.80, None))
+                for q in range(9):
+                    o = p + np.array([r.uniform(-60, 60), r.uniform(-20, 120)]) * S
+                    for e in range(4):
+                        items.append((s * 2 + 1, *o, 1.57 * e + q, 34 * S, 0.85, 0.9, "E98BB0" if q % 2 else "D96A98"))
+                stalks.append((s * 2, line))
+        else:   # flowers in open bunches
+            for q in range(15):
+                a, d = q * 2.4, np.sqrt((q + 0.6) / 15) * 400 * S
+                x, y = cx + np.cos(a) * d, N * 0.5 + np.sin(a) * d
+                for k in range(5 if kind == "bloom_flame" else 7):
+                    e = 6.283 * k / (5 if kind == "bloom_flame" else 7) + q
+                    items.append((q, x, y, e, (150 if kind == "bloom_flame" else 100) * S * r.uniform(0.85, 1.1), 0.62, 0.62, "F6D9A8" if kind == "bloom_flame" and k == 0 else None))
+        k, oy = {"rain": (0.80, foot), "flame": (0.80, foot), "narra": (0.76, foot), "talisay": (0.95, N * 0.5), "mango": (1.02, foot), "bougain": (0.84, foot), "vine": (0.82, foot)}.get(kind, (1.0, N * 0.5))
+        fit = lambda x, y: (cx + (x - cx) * k, oy + (y - oy) * k)   # nothing may touch the edge of the picture
+        items = [(q[0], *fit(q[1], q[2]), q[3], q[4] * k, *q[5:]) for q in items]
+        stalks = [(q, [fit(*v) for v in line]) for q, line in stalks]
         items.sort(key=lambda q: q[0])
-        im, al, hi = Image.new("RGB", (N, N), tuple(int(v * 255) for v in rgb("4C6B33"))), Image.new("L", (N, N), 0), Image.new("L", (N, N), 100)
+        im, al, hi = Image.new("RGB", (N, N), tuple(int(v * 255) for v in rgb(plan[0]))), Image.new("L", (N, N), 0), Image.new("L", (N, N), 100)
         d, da, dh = ImageDraw.Draw(im), ImageDraw.Draw(al), ImageDraw.Draw(hi)
         top = max(q[0] for q in items) or 1
-        for s, x, y, a, L, w in items:
+        for layer, line in stalks:
+            w = max(3, int(7 * S))
+            d.line(line, fill=tuple(int(v * 255) for v in rgb("6B7A3C")), width=w)
+            da.line(line, fill=255, width=w)
+        for s, x, y, a, L, w, belly, own in items:
             co, si = np.cos(a), np.sin(a)
-            u = np.linspace(0, 1, 9)
-            half = w * L * np.sin(np.pi * u ** 0.8) * 0.5
-            pt = lambda k, o: (x + co * L * u[k] - si * o, y + si * L * u[k] + co * o)
-            base = rgb(tones[min(3, int(r.uniform(0, 1.3) + 2.3 * s / top))]) * r.uniform(0.92, 1.08)
-            left, right = [pt(k, -half[k]) for k in range(9)], [pt(k, half[k]) for k in range(9)]
-            mid = [pt(k, 0) for k in range(9)]
+            u = np.linspace(0, 1, 11)
+            half = w * L * np.sin(np.pi * u ** (1 / belly if belly < 1 else belly * 0.8)) ** 0.85 * 0.5
+            half[0] = half[-1] = 0
+            bow = L * 0.05 * np.sin(np.pi * u) * r.uniform(-1, 1)
+            pt = lambda k, o: (x + co * L * u[k] - si * (o + bow[k]), y + si * L * u[k] + co * (o + bow[k]))
+            base = rgb(own or plan[1][int(np.clip(r.normal(0.4 + 2.5 * s / top, 0.45), 0, 3))]) * r.uniform(0.94, 1.06)
+            left, right, mid = ([pt(k, half[k] * q) for k in range(11)] for q in (-1, 1, 0))
             col = lambda k: tuple(int(v) for v in np.clip(base * k * 255, 0, 255))
-            d.polygon(left + mid[::-1], fill=col(1.10))
-            d.polygon(right + mid[::-1], fill=col(0.84))
-            d.line(mid, fill=col(1.32), width=max(2, int(L * 0.018)))
+            sun = 1 if -co - si > 0 else -1      # light falls from the upper left, so one half of each blade is lit
+            d.polygon(left + mid[::-1], fill=col(1.10 if sun > 0 else 0.86))
+            d.polygon(right + mid[::-1], fill=col(0.86 if sun > 0 else 1.10))
+            if L > 90 * S:
+                d.line(mid, fill=col(1.34), width=max(2, int(L * 0.016)))
+            if L > 220 * S and kind != "bloom_flame":   # side veins only where a leaf is big enough to show them
+                for k in range(2, 9, 2):
+                    for q in (-0.8, 0.8):
+                        d.line([pt(k, 0), pt(min(10, k + 1), half[min(10, k + 1)] * q)], fill=col(1.18), width=max(1, int(3 * S)))
             da.polygon(left + right[::-1], fill=255)
             dh.polygon(left + mid[::-1], fill=150)
             dh.polygon(right + mid[::-1], fill=70)
@@ -622,6 +727,41 @@ def leafage(kind):
         t.a = np.asarray(al, "f4") / 255
         t.h = np.asarray(hi, "f4") / 40
     return f
+
+
+def bark_flaky(t):
+    """Narra and old mango: small thick scales of every size that lift at the lower edge, dark red brown below."""
+    n = 210
+    px, py = t.r.uniform(0, N, n), t.r.uniform(0, N, n)
+    wx, wy = t.noise(70) * 9, t.noise(70) * 9
+    gy, gx = np.mgrid[0:N, 0:N].astype("f4")
+    first, second, who = np.full((N, N), 9e9, "f4"), np.full((N, N), 9e9, "f4"), np.zeros((N, N), int)
+    for i in range(n):   # nearest and second nearest scale; scales are taller than wide
+        dx = np.abs(gx + wx - px[i]) % N
+        dy = np.abs(gy + wy - py[i]) % N
+        d = np.hypot(np.minimum(dx, N - dx) * 1.55, np.minimum(dy, N - dy) * 0.85)
+        near = d < first
+        second = np.where(near, first, np.minimum(second, d))
+        who = np.where(near, i, who)
+        first = np.where(near, d, first)
+    e = second - first + t.noise(9) * 3
+    low = ((gy + wy - py[who] + N / 2) % N - N / 2) / 60
+    t.mul(1 + t.r.uniform(-1, 1, n)[who] * 0.14)
+    t.mix((1 - step(3, 15, e)) * 0.80, "3A2A23")
+    t.mix(step(10, 26, e) * step(0.1, 1.0, low) * 0.40, "A88C74")
+    t.h += step(2, 20, e) * (3 + 2.5 * np.clip(low + 0.5, 0, 1.5))
+
+
+def bark_smooth(t):
+    """Flame tree, talisay and kalachuchi: tight grey skin, faint rings, pale lichen and small corky dots."""
+    ring = t.noise(420, 26)
+    t.mul(1 + np.clip(ring, -1.5, 1.5) * 0.028)
+    t.mix(step(0.7, 1.7, t.noise(100, 70) + t.noise(16) * 0.35) * 0.45, "C2BCA8", 0.4)
+    t.mix(step(1.1, 2.2, t.noise(150, 200)) * 0.35, "7C6E60")
+    dots = nd.gaussian_filter(t.r.standard_normal((N, N)).astype("f4"), (2.2, 6), mode="wrap")
+    m = step(2.5, 3.2, dots / dots.std())
+    t.mix(m * 0.65, "6A5B4E")
+    t.h += m * 2 + ring * 0.6
 
 
 def bark(t):
@@ -644,6 +784,78 @@ def bark(t):
     t.mix(step(0.9, 2.0, t.noise(110) + t.noise(12) * 0.4) * 0.28, "A9A78C", 0.3)
 
 
+def liquid(t, turns=5):
+    """Seamless marbling: a field that is folded into itself again and again, the way two thick paints flow round each other."""
+    y, x = np.mgrid[0:N, 0:N] * (2 * math.pi / N)
+    for k in range(1, turns + 1):
+        a, b = t.r.uniform(0, 6.28, 2)
+        f = 1 + k // 2
+        x, y = x + 0.95 / f * np.sin(f * y + a), y + 0.95 / f * np.cos(f * x + b)
+    return x, y
+
+
+def block_wall(t):
+    """Raw hollow blocks as a mason lays them, 40 by 20 cm in half bond: rough grey faces, mortar that squeezed out and dried proud in places."""
+    r, cols, rows = t.r, 4, 8
+    w, h = N // cols, N // rows
+    grit = t.noise(5) * 0.5 + t.noise(14) * 0.5
+    t.mul(1 + grit * 0.035 + t.noise(190) * 0.03)
+    y, x = np.mgrid[0:N, 0:N]
+    joint = np.zeros((N, N), "f4")
+    for j in range(rows):
+        off = (j % 2) * w // 2
+        for i in range(cols):
+            tone = r.uniform(-0.085, 0.085)
+            u = (x - i * w - off) % N
+            m = (u < w) & (y // h == j)
+            t.c[m] *= 1 + tone + np.array([0.012, 0.0, -0.016]) * r.uniform(-1, 1)
+        du = np.minimum((x - off) % w, w - (x - off) % w)
+        dv = np.minimum(y % h, h - y % h)
+        joint = np.where(y // h == j, np.minimum(du, dv), joint)
+    edge = joint + t.noise(24) * 1.5 + t.noise(9) * 0.8
+    line = step(8.0, 5.0, edge)
+    t.h += step(5.0, 13.0, edge) * 5
+    t.mix(line, "A7A198", 1.2)
+    blob = step(0.9, 1.7, t.noise(46, 26)) * step(20, 9, joint)      # mortar that ran over the edge and stayed
+    t.mix(blob * 0.9, "B4AEA4", 5.5)
+    pits = step(1.9, 2.5, t.noise(9)) * (1 - line)
+    t.mix(pits * 0.55, "5E5A56", -2.0)
+    t.g[:] = 0.1
+
+
+RIFT = {"sky": ("5CBDFF", 0.75), "cyan": ("16E0F2", 0.15), "violet": ("8E55FF", 0.10)}   # colour and share. There is no black in the rift
+
+
+def rift_void(t):
+    """The rift itself, a thick bright liquid: a sky blue body, folds of bluish cyan and thin currents of violet, in measured shares."""
+    x, y = liquid(t)
+    a, b = np.sin(x * 2 + y), np.sin(y - x + 1.3) + 0.35 * np.sin(x + 2.1)
+    rank = lambda f: (np.argsort(np.argsort(f.ravel(), kind="stable"), kind="stable") / (N * N)).reshape(N, N)
+    violet = rank(a)
+    cyan = rank(np.where(violet > 0.88, -9.0, b + 0.0001 * a))
+    t.c[:] = rgb(RIFT["sky"][0])
+    fold = nd.gaussian_filter(np.sin(x * 3 + 0.6 * y), 1.5, mode="wrap")
+    t.mul(1 + 0.055 * fold)                                              # thick paint: soft light on every fold, never dark
+    t.mix(step(0.55, 1.0, fold) * 0.30, "A9E0FF")
+    t.mix(step(1 - RIFT["cyan"][1] - 0.012, 1 - RIFT["cyan"][1] + 0.012, cyan), RIFT["cyan"][0])
+    t.mix(step(1 - RIFT["violet"][1] - 0.012, 1 - RIFT["violet"][1] + 0.012, violet), RIFT["violet"][0])
+
+
+def lerp3(a, b, k):
+    return np.asarray(a) * (1 - k[..., None]) + np.asarray(b) * k[..., None]
+
+
+def rift_aura(t):
+    """Light that stands on a seam: clear at the foot, thinner all the way up, gone at the top. Its edge is even, so it never looks like fire."""
+    up = np.linspace(1, 0, N)[:, None] * np.ones((1, N))        # 0 at the foot
+    x = np.linspace(0, 1, N, endpoint=False)[None] * np.ones((N, 1))
+    t.a = 0.62 * step(0, 1, 1 - up) * (1 - up) ** 1.1 * (0.92 + 0.08 * np.sin(2 * math.pi * x))
+    t.c[:] = rgb(RIFT["sky"][0])
+    near = lambda m, w: step(w / 2 + 0.03, w / 2 - 0.03, np.abs(x - m))
+    t.mix(near(0.28, RIFT["cyan"][1]), RIFT["cyan"][0])
+    t.mix(near(0.74, RIFT["violet"][1]), RIFT["violet"][0])
+
+
 # The list --------------------------------------------------------------------
 def also(*fs):
     return lambda t: [f(t) for f in fs] and None
@@ -651,8 +863,8 @@ def also(*fs):
 
 SMALL, LARGE = 512, 1024
 V = {  # name: (painter, base colour, size on the phone, relief strength)
-    "wood": (oiled("7A4C33", "3F2419", "9C6A48", rings=24), "7A4C33", SMALL, 1.0),
-    "joinery_plain": (oiled("8E6140", "573420", "AD7F58", rings=20, bands=0.05, lines=0.42), "8E6140", SMALL, 0.9),
+    "wood": (oiled("7A4C33", "54321F", "8F6143", rings=13, bands=0.035, lines=0.30), "7A4C33", SMALL, 1.0),
+    "joinery_plain": (oiled("8E6140", "6B442B", "A17350", rings=12, bands=0.03, lines=0.28), "8E6140", SMALL, 0.9),
     "joinery_worn": (also(oiled("866042", "4E3222", "A98259", rings=20, knots=2), lambda t: runs(t, "5B4736", 8, 0.25)), "866042", SMALL, 1.1),
     "crate": (oiled("B58A56", "7C5631", "D3AB74", rings=15, knots=2, bands=0.06, lines=0.45), "B58A56", SMALL, 1.0),
     "shutter_green": (coated("5F7F67"), "5F7F67", SMALL, 0.8),
@@ -712,9 +924,24 @@ V = {  # name: (painter, base colour, size on the phone, relief strength)
     "paper_teatro": (press(0, TEATRO, "E8D6B0", "2F2522", "A23A2B"), "E8D6B0", SMALL, 0.2),
     "paper_bodega": (press(0, BODEGA, "DDD9C6", "24384A", "A23A2B"), "DDD9C6", SMALL, 0.2),
     "paper_torn": (press(0, TEATRO[::-1], "CDB98F", "4B3C34", "8A4A3C"), "CDB98F", SMALL, 0.2),
+    "paper_room": (press(0, ROOM, "F3EAD2", "20304A", "C23A2C"), "F3EAD2", SMALL, 0.2),
+    "paper_liga": (press(0, LIGA, "F2C23E", "1D2F57", "B92F28"), "F2C23E", SMALL, 0.2),
+    "paper_job": (press(0, JOB, "BFE0E6", "20262E", "B92F28"), "BFE0E6", SMALL, 0.2),
+    "block_wall": (block_wall, "96918B", LARGE, 1.0),
+    "rift_void": (rift_void, "5CBDFF", SMALL, 0.1),
+    "rift_aura": (rift_aura, "5CBDFF", SMALL, 0.1),
     "bark": (bark, "8B7560", SMALL, 1.2),
-    "foliage_fine": (leafage("fine"), "4C6B33", SMALL, 0.8),
-    "foliage_broad": (leafage("broad"), "4C6B33", SMALL, 0.8),
+    "bark_flaky": (bark_flaky, "6E5243", SMALL, 1.2),
+    "bark_smooth": (bark_smooth, "9A9080", SMALL, 0.7),
+    "foliage_rain": (foliage("rain"), "3C5A2C", SMALL, 0.6),
+    "foliage_flame": (foliage("flame"), "4F7430", SMALL, 0.6),
+    "foliage_narra": (foliage("narra"), "45682F", SMALL, 0.8),
+    "foliage_talisay": (foliage("talisay"), "4A6E34", SMALL, 0.8),
+    "foliage_mango": (foliage("mango"), "33502A", SMALL, 0.8),
+    "foliage_bougain": (foliage("bougain"), "9A2F6A", SMALL, 0.6),
+    "foliage_vine": (foliage("vine"), "4B7034", SMALL, 0.7),
+    "foliage_bloom_flame": (foliage("bloom_flame"), "B4432A", SMALL, 0.6),
+    "foliage_bloom_narra": (foliage("bloom_narra"), "C99A2E", SMALL, 0.6),
 }
 
 

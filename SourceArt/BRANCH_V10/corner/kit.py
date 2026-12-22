@@ -11,6 +11,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import build_greybox as G  # noqa: E402  (runs inside Blender)
+
+G.COVERS = list(G.SPEC["covers"])   # every prop with its place. The build takes finished props out of SPEC, so ask this list what stands somewhere
 from mathutils import Vector  # noqa: E402
 from mathutils.geometry import tessellate_polygon  # noqa: E402
 
@@ -59,6 +61,9 @@ def face(material, pts, hint):
     put(material, pts if n.dot(Vector(hint)) >= 0 else pts[::-1], [tuple(range(len(pts)))])
 
 
+LAMPS = []  # every lit lamp: place (x, y, z), colour, reach, strength. Unity bakes its pool of light.
+
+
 class Wall(G.Frame):
     """Local axes on a wall: u along, y up, d outward."""
 
@@ -73,6 +78,8 @@ class Wall(G.Frame):
         """A flat stone or board of any outline in (u, y), with a chamfered front edge."""
         stone()
         cu, cy = sum(q[0] for q in line) / len(line), sum(q[1] for q in line) / len(line)
+        if c and min(max(q[0] for q in line) - min(q[0] for q in line), max(q[1] for q in line) - min(q[1] for q in line)) < 0.075:
+            c = 0   # on a strip thinner than a hand a bevel is less than one pixel from two metres
         if c:
             size = max(max(abs(q[0] - cu), abs(q[1] - cy)) for q in line)
             inner = inset(line, min(c, size * 0.4))
@@ -144,7 +151,7 @@ def inset(line, c):
 
 def tube(m, a, b, r, sides=6, r2=None):
     stone()
-    sides = max(sides, 10 if r >= 0.04 else sides)
+    sides = max(sides, 10 if r >= 0.04 and _card != "vista" else sides)
     a, b = Vector(a), Vector(b)
     ax = (b - a).normalized()
     s = ax.cross(Vector((0, 0, 1)) if abs(ax.z) < 0.9 else Vector((1, 0, 0))).normalized()
@@ -163,7 +170,7 @@ def turned(m, ctr, profile, n=8, shape=None, cap=True):
     """A lathe whose radius may ripple: shape(angle, step, r) returns the carved radius."""
     stone()
     if not shape and _card != "vista":  # round things are round: about one side every 12 cm, never fewer than 10
-        n = max(n, min(40, max(10, round(52 * max(q[0] for q in profile)))))
+        n = max(n, min(40, max(7 if max(q[0] for q in profile) < 0.05 else 10, round(52 * max(q[0] for q in profile)))))
     v = []
     for k, (r, h) in enumerate(profile):
         for i in range(n):

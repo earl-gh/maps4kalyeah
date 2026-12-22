@@ -13,6 +13,8 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bridge import PIT  # noqa: E402
+from cull import cull  # noqa: E402
+import visible  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT.parents[1] / "Assets/_Project/Maps/BRANCH_V10/Models"
@@ -45,7 +47,7 @@ def save(name, objects):
 
 
 def in_blocks(ob, size=24):
-    """Cut a map-wide mesh into square blocks, so far ones can be skipped and each fits a lightmap."""
+    """Cut a map-wide mesh into square blocks, so far ones can be skipped and each fits a lightmap. The material stays last in the name."""
     cell = lambda f: tuple(int(c // size) for c in f.calc_center_median()[:2])
     bm = bmesh.new()
     bm.from_mesh(ob.data)
@@ -60,7 +62,8 @@ def in_blocks(ob, size=24):
         part.data = ob.data.copy()
         bm.to_mesh(part.data)
         bm.free()
-        part.name = f"{ob.name}__{n}"
+        head, mat = ob.name.rsplit("__", 1) if "__" in ob.name else (ob.name, "")
+        part.name = f"{head}#{n}__{mat}" if mat else f"{head}__{n}"
         bpy.context.scene.collection.objects.link(part)
         out.append(part)
     return out
@@ -76,8 +79,19 @@ def main():
     wrong = [o.name for o in art + around if not o.data.polygons or not o.data.materials or o.data.materials[0].name.removeprefix("M_") not in looks]
     if wrong:  # found here in seconds, not on the runner after five minutes
         sys.exit(f"No shape or unknown material: {wrong}")
+    cull(art)
+    for o in [o for o in art if not o.data.polygons]:
+        art.remove(o)
+        bpy.data.objects.remove(o)
+    whole = art
+    art = []
+    for o in whole:   # a mesh that spans half the map would be drawn from everywhere
+        long = max(o.dimensions[:2])
+        art += in_blocks(o, 16) if long > 26 and len(o.data.polygons) > 400 and not o.name.startswith("V10_vista") else [o]
+    around = [part for o in around for part in (in_blocks(o) if o.name != "GB_far" else [o])]
+    visible.write(art + around, OUT.parent / "V10_Visibility.json")
     save("SM_V10_Corner.fbx", art)
-    save("SM_V10_Around.fbx", [part for o in around for part in (in_blocks(o) if o.name != "GB_far" else [o])])
+    save("SM_V10_Around.fbx", around)
     with bpy.data.libraries.load(str(ROOT / "build/greybox.blend")) as (src, dst):
         dst.objects = [n for n in src.objects if n.startswith("GB_") and n not in AIR]
     solids = [o for o in dst.objects if o]

@@ -412,7 +412,7 @@ smart.TINTS.append(("V10_street_1896", "__earth", ground_tint))
 # Trees ----------------------------------------------------------------------------
 def prune(spots):
     """Linemen cut a street tree back from the posts, so no crown swallows one."""
-    posts = [c["center"] for c in G.SPEC["covers"] if c["kind"] == "pole"]
+    posts = [c["center"] for c in G.COVERS if c["kind"] == "pole"]
     out = []
     for px, pz, py, q in spots:
         for a, b in posts:
@@ -427,82 +427,249 @@ def prune(spots):
     return out
 
 
-def crown(c, q, flat, kind, rng, cards=30, size=1.15):
-    """One leaf mass: a dark heart and leafy branch ends that lie over it like shingles."""
-    c = Vector(c)
-    n, m = 9, 5
-    turn = rng.uniform(0, 6)
-    v = [tuple(c + Vector((math.cos(TAU * u / n) * math.cos(e), math.sin(TAU * u / n) * math.cos(e), math.sin(e) * flat)) * q * (0.56 + 0.06 * math.sin(2 * TAU * u / n + turn)))
-         for e in [-math.pi / 2 + math.pi * w / m for w in range(m + 1)] for u in range(n)]
-    K.stone()
-    K.put("leafcore", v, [(w * n + u, w * n + (u + 1) % n, (w + 1) * n + (u + 1) % n, (w + 1) * n + u) for w in range(m) for u in range(n)])
-    K.stone()
-    for k in range(cards):
-        z = 1 - 1.72 * (k + 0.5) / cards
-        a = k * 2.39996 + turn + rng.uniform(-0.25, 0.25)
-        r = math.sqrt(max(0, 1 - z * z))
-        o = Vector((r * math.cos(a), r * math.sin(a), z))
-        p = c + Vector((o.x, o.y, o.z * flat)) * q * rng.uniform(0.80, 0.98)
-        face = (Vector((o.x, o.y, o.z + 0.25)) + Vector([rng.uniform(-0.42, 0.42) for _ in range(3)])).normalized()
-        grow = Vector((o.x, o.y, 0.35 - 0.6 * (1 - abs(z)))) + Vector([rng.uniform(-0.5, 0.5) for _ in range(3)])
-        grow = (grow - face * grow.dot(face)).normalized()
-        side = grow.cross(face)
-        h = size * rng.uniform(0.42, 0.60)
-        quad = [tuple(p + side * h * x + grow * h * y) for x, y in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
-        K.put(kind, quad, [(0, 1, 2, 3)])
-        K.put(kind, quad, [(3, 2, 1, 0)])
+def masses():
+    """Everything a branch may not enter: each building with its overhanging upper floor and its roof, the decks, and the train line."""
+    if not _MASS:
+        for bid, q, base, top in G.BLOCKS:
+            _MASS.append((q, base - 0.3 if base > 1 else -1.0, top + 1.0, 0.75))
+        _MASS.append((G.rect((-25.5, 46.2), (15.2, 13.4)), -1.0, 17.0, 0.3))   # the church and its tower
+        for c in G.COVERS:
+            if c["kind"] == "pole":
+                _POSTS.append((G.rect(c["center"], (0.8, 0.8)), 2.4, c["top"] + 0.5, 0.45))
+        for r in G.SPEC["platforms"]:
+            _MASS.append((G.ccw(r["poly"]), -1.0, r["top"] + 0.9 if "top" in r else 4.8, 0.15))
+        for r in G.SPEC["roofs"]:
+            if r["id"] == "LRT_Viaduct":
+                _MASS.append((G.ccw(r["poly"]), 5.8, 10.6, 0.25))
+            else:
+                _MASS.append((G.ccw(r["poly"]), r["y"] - 0.2, r.get("top", r["y"]) + 1.6, 0.6))
+    return _MASS
 
 
-def limb(m, a, b, r0, r1, rng, bow=0.18):
+_MASS = []
+_POSTS = []   # only a growing tree has to keep clear of the posts
+
+
+def into(p, gap=0.0):
+    """How deep a point stands in a building, and the way out. None when it is free."""
+    best = None
+    for q, lo, hi, over in masses() + (_POSTS if _GROW else []):
+        if not lo < p[2] < hi:
+            continue
+        want = over + gap
+        near = min(((v[0] - p[0]) ** 2 + (v[1] - p[1]) ** 2) for v in _edge(q, p))
+        d = math.sqrt(near)
+        inside = G.inside((p[0], p[1]), q)
+        if not inside and d >= want:
+            continue
+        e = min(_edge(q, p), key=lambda v: (v[0] - p[0]) ** 2 + (v[1] - p[1]) ** 2)
+        out = Vector((e[0] - p[0], e[1] - p[1])) * (1 if inside else -1)
+        out = out.normalized() if out.length > 1e-6 else Vector((1, 0))
+        move = want + d if inside else want - d
+        if best is None or move > best[0]:
+            best = (move, out)
+    return best
+
+
+def _edge(q, p):
+    """The nearest point on every side of an outline."""
+    for a, b in zip(q, q[1:] + q[:1]):
+        L = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 or 1e-9
+        t = max(0, min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L))
+        yield a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+
+
+def outdoors(p, gap):
+    """Move a branch end out of the buildings, the way a tree grows towards the light and a gardener cuts the rest."""
+    p = Vector(p)
+    for _ in range(6):
+        hit = into(p, gap)
+        if not hit:
+            break
+        p.x += hit[1].x * (hit[0] + 0.02)
+        p.y += hit[1].y * (hit[0] + 0.02)
+    return p
+
+
+def limb(m, a, b, r0, r1, rng, bow=0.18, n=8, smooth=3):
     a, b = Vector(a), Vector(b)
     k = (b - a).length
     j = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), 0.4)) * bow * k
-    pts = C.curve([tuple(a), tuple(a.lerp(b, 0.36) + j), tuple(a.lerp(b, 0.72) + j * 0.7), tuple(b)], 3)
-    n = 8
+    pts = C.curve([tuple(a), tuple(a.lerp(b, 0.36) + j), tuple(a.lerp(b, 0.72) + j * 0.7), tuple(b)], smooth)
     C.sweep(m, pts, [(math.cos(TAU * i / n), math.sin(TAU * i / n)) for i in range(n)], up=(0.3, 0.2, 1), scale=lambda t: r0 + (r1 - r0) * t)
 
 
-def tree(x, z, h, r, seed, kind="foliage_fine", y0=0.0, thick=0.19):
-    """Rain tree or mango. The root flare grips the ground, limbs carry every leaf mass, and the crown has gaps for the sky."""
-    piece("tree")
-    keep = K.zone
-    K.zone = f"t{seed}"
-    rng = random.Random(seed)
-    fork = max(2.2, h * 0.36)
-    lean = (rng.uniform(-0.10, 0.10), rng.uniform(-0.10, 0.10))
+# Five trees that really stand in Manila, drawn from photographs of each one. Numbers are shares of the tree's height or radius.
+KINDS = {
+    # Plaza Roma's flame trees: dark S-shaped stems that part low, flat feather layers, fire on top.
+    "flame": dict(bark="bark_smooth", leaf="foliage_flame", bloom="foliage_bloom_flame", fork=0.30, limbs=6, twigs=5, sway=0.20, flat=0.30, top=0.95, size=1.75, tilt=0.50, droop=0.22, flare=0.20, cards=5),
+    # Rain tree: a short thick bole, long bare arms and a wide thin umbrella.
+    "rain": dict(bark="bark", leaf="foliage_rain", bloom=None, fork=0.27, limbs=5, twigs=5, sway=0.13, flat=0.26, top=0.97, size=1.45, tilt=0.30, droop=0.05, flare=0.26, cards=3),
+    # Narra: roots like fins, a straight bole, a billowing crown whose branch ends hang.
+    "narra": dict(bark="bark_flaky", leaf="foliage_narra", bloom="foliage_bloom_narra", fork=0.40, limbs=5, twigs=5, sway=0.12, flat=0.62, top=0.96, size=1.25, tilt=0.55, droop=0.45, flare=0.55, cards=4),
+    # Mango: a dense dark dome that starts low.
+    "mango": dict(bark="bark_flaky", leaf="foliage_mango", bloom=None, fork=0.32, limbs=5, twigs=6, sway=0.10, flat=0.70, top=0.95, size=1.15, tilt=0.75, droop=0.55, flare=0.22, cards=4),
+    # Talisay: one straight leader with flat storeys of whorls, like a pagoda.
+    "talisay": dict(bark="bark_smooth", leaf="foliage_talisay", bloom=None, storeys=4, limbs=5, size=0.92, flare=0.24),
+}
+
+
+def bole(m, x, z, y0, y1, lean, thick, flare, seed):
+    """A trunk that grips the ground: root fins below, a slow twist above."""
     n = 14
     rings = []
-    for t, q in ((-0.03, 1.75), (0.03, 1.38), (0.10, 1.12), (0.25, 1.0), (0.55, 0.93), (0.85, 0.92), (1.0, 1.02)):
+    for t, q in ((-0.03, 1.55), (0.02, 1.32), (0.07, 1.16), (0.16, 1.05), (0.32, 0.98), (0.55, 0.92), (0.80, 0.90), (1.0, 0.98)):
         ring = []
         for i in range(n):
             a = TAU * i / n
-            flare = 1 + (0.20 * max(0, 1 - t * 7) + 0.045) * math.cos(5 * a + seed)
-            ring.append((x + lean[0] * t + thick * q * flare * math.cos(a), z + lean[1] * t + thick * q * flare * math.sin(a), y0 + (fork - y0) * t))
+            fin = 1 + (flare * max(0, 1 - t * 5.5) + 0.05) * (0.5 + 0.5 * math.cos(5 * a + seed + t * 1.2)) ** 1.6 * 1.6
+            bow = math.sin(t * math.pi) * 0.5
+            ring.append((x + lean[0] * (t + bow) + thick * q * fin * math.cos(a), z + lean[1] * (t - bow * 0.5) + thick * q * fin * math.sin(a), y0 + (y1 - y0) * t))
         rings.append(ring)
-    C.skin("bark", rings)
-    top = (x + lean[0], z + lean[1], fork - 0.08)
-    count = 5 if r > 2.4 else 4
-    spots = []
-    for i in range(count):
-        a = TAU * i / count + rng.uniform(-0.35, 0.35)
-        d = r * rng.uniform(0.50, 0.68)
-        spots.append((x + d * math.cos(a), z + d * math.sin(a), h * rng.uniform(0.74, 0.88), r * rng.uniform(0.42, 0.52)))
-    spots.append((x + rng.uniform(-0.3, 0.3), z + rng.uniform(-0.3, 0.3), h * 0.95, r * 0.50))
-    spots = prune(spots)
-    for px, pz, py, q in spots:
-        limb("bark", top, (px, pz, py - q * 0.12), thick * 0.62, thick * 0.20, rng)
-        crown((px, pz, py), q, 0.52, kind, rng, 40 if r > 2.4 else 34, 1.05 if kind == "foliage_fine" else 0.95)
-    for px, pz, py, q in spots[:count]:  # a smaller mass steps down from each large one
-        a = math.atan2(pz - z, px - x) + rng.uniform(-0.6, 0.6)
-        for sx, sz, sy, sq in prune([(px + q * 0.85 * math.cos(a), pz + q * 0.85 * math.sin(a), py - q * 0.22, q * 0.58)]):
-            crown((sx, sz, sy), sq, 0.55, kind, rng, 22, 0.85)
+    C.skin(m, rings)
+
+
+_GROW = []   # filled while a free-standing tree grows; climbers sit on walls and need no such rule
+
+
+def spray(m, at, out, up, size, wide=0.92):
+    """One leafy branch end. It starts at the twig, and its far edge is the longer one, so the picture knows which way it grows."""
+    out = out.normalized()
+    up = (up - out * up.dot(out)).normalized()
+    side = out.cross(up)
+    a, b = Vector(at) - out * size * 0.06, Vector(at) + out * size * 0.94
+    h = size * wide / 2
+    if _GROW and any(into(v, 0.02) for v in (b, b - side * h, b + side * h, a - side * h, a + side * h)):   # leaves never pass a wall: turn away, or be cut
+        hit = into(b, 0.02) or into(b - side * h, 0.02) or into(b + side * h, 0.02) or into(a, 0.02) or into(a - side * h, 0.02) or into(a + side * h, 0.02)
+        way = Vector((hit[1].x, hit[1].y, 0.25)).normalized()
+        out = (out + way * 1.6).normalized()
+        up = (up - out * up.dot(out)).normalized()
+        side = out.cross(up)
+        a, b = Vector(at) - out * size * 0.06, Vector(at) + out * size * 0.94
+        if any(into(v, 0.02) for v in (b, b - side * h, b + side * h, a - side * h, a + side * h)):
+            return
+    q = [tuple(b - side * h), tuple(b + side * h), tuple(a + side * h * 0.97), tuple(a - side * h * 0.97)]
+    K.put(m, q, [(0, 1, 2, 3)])
+    K.put(m, q, [(3, 2, 1, 0)])
+
+
+def tree(x, z, h, r, seed, kind="rain", y0=0.0, thick=0.19):
+    """Bole, arms, twigs and leaf ends, each joined to the one before. Nothing floats, and the sky shows between the masses."""
+    piece("tree")
+    keep = K.zone
+    K.zone = f"t{seed}"
+    _GROW[:] = [True]
+    k = KINDS[kind]
+    rng = random.Random(seed)
+    H = h - y0
+    wild = lambda s: Vector((rng.uniform(-s, s), rng.uniform(-s, s), rng.uniform(-s, s)))
+    turn = rng.uniform(0, TAU)
+    if kind == "talisay":
+        lean = (rng.uniform(-0.06, 0.06), rng.uniform(-0.06, 0.06))
+        bole(k["bark"], x, z, y0, y0 + H * 0.40, lean, thick, k["flare"], seed)
+        top = Vector((x + lean[0], z + lean[1], y0 + H * 0.38))
+        tip = Vector((x + lean[0] * 1.6, z + lean[1] * 1.6, y0 + H * 0.93))
+        limb(k["bark"], top, tip, thick * 0.98, thick * 0.25, rng, 0.02)
+        for s in range(k["storeys"]):
+            t = s / (k["storeys"] - 1)
+            c = top.lerp(tip, 0.10 + 0.84 * t)
+            reach = r * (1.0 - 0.60 * t ** 1.3)
+            K.stone()
+            leaves = []
+            for i in range(k["limbs"]):
+                a = turn + TAU * (i + 0.5 * (s % 2)) / k["limbs"] + rng.uniform(-0.15, 0.15)
+                d = Vector((math.cos(a), math.sin(a), 0))
+                (ex, ez, _, _), = prune([(c.x + d.x * reach, c.y + d.y * reach, 0, 0.45)])
+                e = outdoors((ex, ez, c.z + 0.05 * H + 0.10 * reach), 0.35)
+                limb(k["bark"], c, e, thick * (0.36 - 0.14 * t), 0.022, rng, 0.05, n=6, smooth=2)
+                for f, w in ((1.0, 0.0), (0.80, 0.42), (0.80, -0.42), (0.52, 0.34), (0.50, -0.36)):
+                    p = outdoors(c.lerp(e, f) + Vector((-d.y, d.x, 0)) * w * reach * 0.62 + Vector((0, 0, 0.10 + 0.05 * f)), 0.25)
+                    if w:
+                        limb(k["bark"], c.lerp(e, f * 0.72), p, 0.022, 0.012, rng, 0.05, n=5, smooth=1)
+                    leaves.append(p)
+            K.stone()
+            for p in leaves:   # whorls look up and tilt a little outwards
+                up = (Vector((p.x - c.x, p.y - c.y, 0)) * 0.30 / max(reach, 0.1) + Vector((0, 0, 1)) + wild(0.14)).normalized()
+                a = rng.uniform(0, TAU)
+                out = Vector((math.cos(a), math.sin(a), 0))
+                spray(k["leaf"], p - out * k["size"] * 0.5, out, up, k["size"] * rng.uniform(0.85, 1.1), 1.0)
+        K.zone = keep
+        _GROW.clear()
+        return
+    lean = (rng.uniform(-0.16, 0.16), rng.uniform(-0.16, 0.16))
+    fork = max(y0 + H * k["fork"], 2.15)
+    bole(k["bark"], x, z, y0, fork, lean, thick, k["flare"], seed)
+    top = Vector((x + lean[0], z + lean[1], fork - 0.06))
+    edge = lambda q: y0 + H * (k["top"] - k["flat"] * q ** 1.8)   # height of the crown skin at q of its radius
+    n = k["limbs"]
+    ends = [(turn + TAU * i / n + rng.uniform(-0.22, 0.22), rng.uniform(0.50, 0.66)) for i in range(n)] + [(rng.uniform(0, TAU), 0.12)]
+    for i, (a, q) in enumerate(ends):
+        (ex, ez, _, _), = prune([(x + r * q * math.cos(a), z + r * q * math.sin(a), 0, 0.6)])
+        e = outdoors((ex, ez, edge(q) - 0.13 * H), 0.45)
+        r0 = thick * (0.66 if q > 0.2 else 0.52)
+        # the arm, kept as points so twigs can start on it
+        d = e - top
+        side = Vector((-d.y, d.x, 0)).normalized() * d.length * k["sway"] * (1 if i % 2 else -1)
+        path = C.curve([tuple(top), tuple(outdoors(top + d * 0.30 + side + Vector((0, 0, 0.04 * H)), 0.15)), tuple(outdoors(top + d * 0.66 - side * 0.55, 0.2)), tuple(e)], 5)
+        C.sweep(k["bark"], path, [(math.cos(TAU * j / 8), math.sin(TAU * j / 8)) for j in range(8)], up=(0.3, 0.2, 1), scale=lambda t: r0 * (1 - 0.72 * t))
+        tips = []
+        m = k["twigs"] if q > 0.2 else 4
+        for j in range(m):
+            t = 0.52 + 0.48 * j / (m - 1)
+            s = Vector(path[min(len(path) - 1, round(t * (len(path) - 1)))])
+            b = a + (0.95 if j % 2 else -0.95) * (1.15 - 0.8 * (j / (m - 1))) + rng.uniform(-0.15, 0.15)
+            if q < 0.2:
+                b = TAU * j / m + turn
+            L = r * rng.uniform(0.34, 0.44)
+            px, pz = s.x + L * math.cos(b), s.y + L * math.sin(b)
+            (px, pz, _, _), = prune([(px, pz, 0, 0.5)])
+            far = min(1.05, math.hypot(px - x, pz - z) / r)
+            p = outdoors((px, pz, max(edge(far) - 0.03 * H * rng.random(), s.z + 0.10)), 0.30)
+            limb(k["bark"], s, p, r0 * (1 - 0.72 * t) * 0.62, 0.016, rng, 0.10, n=5, smooth=2)
+            tips.append((p, b, s))
+        K.stone()   # one arm carries one leaf mass
+        bloom = []
+        for p, b, s in tips:
+            for c in range(k["cards"]):
+                w = b + (c - (k["cards"] - 1) / 2) * 1.25 + rng.uniform(-0.25, 0.25)
+                out = Vector((math.cos(w), math.sin(w), -k["droop"] * rng.uniform(0.6, 1.3)))
+                up = Vector((math.cos(w) * k["tilt"], math.sin(w) * k["tilt"], 1)) + wild(0.16)
+                base = p.lerp(s, 0.10 * c) + Vector((0, 0, 0.07 * c))
+                spray(k["leaf"], base, out, up, k["size"] * r / 2.9 * rng.uniform(0.86, 1.12) + 0.10)
+            # a second, smaller layer inside keeps the crown from looking like one sheet
+            w = b + math.pi + rng.uniform(-0.7, 0.7)
+            mid = p.lerp(s, 0.45) + Vector((0, 0, 0.16))
+            spray(k["leaf"], mid, Vector((math.cos(w), math.sin(w), 0.18)), Vector((0, 0, 1)) + wild(0.25), k["size"] * r / 2.9 * 0.86)
+            if k["bloom"] and rng.random() < (0.85 if kind == "flame" else 0.40):
+                bloom.append(p)
+        K.stone()
+        for p in bloom:
+            for c in range(2):
+                w = rng.uniform(0, TAU)
+                out = Vector((math.cos(w), math.sin(w), 0.10))
+                q_ = p + Vector((rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25), 0.20 + 0.12 * c))
+                spray(k["bloom"], q_ - out * 0.35, out, Vector((0, 0, 1)) + wild(0.45), rng.uniform(0.80, 1.10), 1.0)
     K.zone = keep
+    _GROW.clear()
+
+
+# Who stands where, and why it would be there.
+SPECIES = {"Tree_Plaza": "flame",      # the plazas of old Manila bloom red in the dry months
+           "Tree_Aduana": "rain",      # rain trees shaded the river roads from the 1860s on
+           "Tree_YardW": "mango",      # every house yard kept one for its fruit
+           "Tree_BSite": "narra",      # the national tree, planted along city streets today
+           "Tree_Hardware": "talisay"} # sows itself beside esteros and car parks
+
+
+PITS = {"Tree_Aduana": ((-10.56, -32.93), (1.04, 0.80))}   # this pit is cut against the plinth of the customs house, not through it
 
 
 def soil_box(c):
     """A tree pit that the street built: cut tuff in 1896, cast concrete in 2026. A low rail or a tiled lip, real soil inside."""
     piece("planter")
     K.zone = c["id"]
+    if c["id"] in PITS:
+        c = {**c, "center": PITS[c["id"]][0], "size": PITS[c["id"]][1]}
     old = c["center"][0] < -5
     p = G.ccw(G.rect(c["center"], c["size"], c.get("yaw", 0)))
     top = c["top"]
@@ -525,9 +692,9 @@ def soil_box(c):
     K.put("earth", [(*v, top - 0.09) for v in q] + [(*ctr, top - 0.02)], [(i, (i + 1) % 4, 4) for i in range(4)])
     for k in range(5):
         a = TAU * k / 5 + 0.4
-        bush((ctr[0] + 0.44 * math.cos(a), ctr[1] + 0.44 * math.sin(a)), top - 0.07, 0.16, rng, flowers=0)
-    h = {"Tree_Plaza": 7.4, "Tree_Aduana": 7.0, "Tree_YardW": 6.8, "Tree_BSite": 6.4, "Tree_Hardware": 6.6}[c["id"]]
-    tree(*ctr, h, {"Tree_Plaza": 2.9, "Tree_BSite": 2.4}.get(c["id"], 2.6), seed=sum(map(ord, c["id"])) % 97, kind="foliage_fine" if old else "foliage_broad", y0=top - 0.10)
+        bush((ctr[0] + (c["size"][0] / 2 - 0.21) * math.cos(a), ctr[1] + (c["size"][1] / 2 - 0.21) * math.sin(a)), top - 0.07, 0.16, rng, flowers=0)
+    h = {"Tree_Plaza": 6.9, "Tree_Aduana": 7.0, "Tree_YardW": 6.8, "Tree_BSite": 6.4, "Tree_Hardware": 6.6}[c["id"]]
+    tree(*ctr, h, {"Tree_Plaza": 2.3, "Tree_BSite": 2.4}.get(c["id"], 2.6), seed=sum(map(ord, c["id"])) % 97, kind=SPECIES[c["id"]], y0=top - 0.10)
     K.zone = ""
 
 
@@ -616,15 +783,16 @@ def planter(c):
 def kalachuchi(c, y, rng):
     """Frangipani: grey elbows that fork in twos, a rosette of long leaves and white flowers at every tip."""
     piece("tree")
-    limb("bark", (*c, y - 0.1), (c[0] + 0.05, c[1] - 0.04, 2.15), 0.105, 0.085, rng, 0.03)
+    limb("bark_smooth", (*c, y - 0.1), (c[0] + 0.05, c[1] - 0.04, 2.15), 0.105, 0.085, rng, 0.03)
     tips = []
     for i in range(3):
         a = TAU * i / 3 + 0.5
         e = Vector((c[0] + 0.05 + 0.48 * math.cos(a), c[1] - 0.04 + 0.48 * math.sin(a), 2.80 + 0.12 * i))
-        limb("bark", (c[0] + 0.05, c[1] - 0.04, 2.10), e, 0.08, 0.055, rng, 0.06)
+        e = outdoors(e, 0.05)
+        limb("bark_smooth", (c[0] + 0.05, c[1] - 0.04, 2.10), e, 0.08, 0.055, rng, 0.06)
         for j in (-0.55, 0.55):
-            t = e + Vector((0.42 * math.cos(a + j), 0.42 * math.sin(a + j), 0.52 + 0.08 * i))
-            limb("bark", e - Vector((0, 0, 0.03)), t, 0.052, 0.035, rng, 0.05)
+            t = outdoors(e + Vector((0.42 * math.cos(a + j), 0.42 * math.sin(a + j), 0.52 + 0.08 * i)), 0.20)
+            limb("bark_smooth", e - Vector((0, 0, 0.03)), t, 0.052, 0.035, rng, 0.05)
             tips.append(t)
     for t in tips:
         K.stone()
@@ -647,37 +815,140 @@ def droop(m, a, b, sag, r=0.014, n=10, sides=4):
 ARMS = {}
 
 
+WOODEN = {"Post_Lotto_E", "Post_Hardware", "Post_BSpawn"}   # old creosoted logs stand between the newer cement ones
+
+
+def adverts(ctr, radius, seed, turn, lean=(0.0, 0.0)):
+    """Paper on a post, in layers: whole sheets, half of a torn one, pale patches where glue was left. radius gives the post at a height."""
+    rng = random.Random(seed)
+    order = N.POSTS[:]
+    rng.shuffle(order)
+    keep = K._card
+
+    def sheet_(a, y, spec, tall=0.42, wide=0.30, part=1.0, lift=0.0):
+        r = radius(y + tall / 2)
+        out = (math.cos(a), math.sin(a))
+        mid = y + tall / 2
+        o = (ctr[0] + lean[0] * mid + out[0] * r, ctr[1] + lean[1] * mid + out[1] * r)
+        tip = lean[0] * out[0] + lean[1] * out[1]   # the sheet follows the lean of its post
+        w = Wall((o[0] + out[1] * wide / 2, o[1] - out[0] * wide / 2), (o[0] - out[1] * wide / 2, o[1] + out[0] * wide / 2), outward=out)
+        curl = lambda u, y_: math.sqrt(max(radius(y_) ** 2 - (u - wide / 2) ** 2, 0.0004)) - r + 0.004 + lift + (y_ - mid) * tip
+        cols, rows = 6, 3
+        for j in range(rows):
+            for i in range(cols):
+                u0, u1 = wide * i / cols, wide * (i + 1) / cols
+                h0, h1 = y + tall * part * j / rows, y + tall * part * (j + 1) / rows
+                q = [(u0, h0), (u1, h0), (u1, h1), (u0, h1)]
+                if part < 1 and j == rows - 1:   # a ragged tear
+                    q[2] = (u1, h1 - 0.05 * ((i * 7 + 3) % 5) / 5)
+                    q[3] = (u0, h1 - 0.05 * (((i - 1) * 7 + 3) % 5) / 5)
+                N.art(w, q, spec, 0.0, wide, y, y + tall, curl, same=i + j > 0)
+    K.piece("signs")
+    for k, (a, y) in enumerate(((0.35, 1.28), (2.35, 1.16), (4.25, 1.34), (0.10, 1.76), (2.60, 1.66), (4.45, 1.82))):
+        sheet_(turn + a + rng.uniform(-0.15, 0.15), y + rng.uniform(-0.04, 0.04), order[k], part=0.6 if k == 4 else 1.0, lift=0.002 * (k // 3))
+    K._card = keep
+
+
+# Posts on a narrow pavement: the crew sets the foot off the wall and lets the post lean over the street, clear of ledges and eaves.
+# Foot shift in metres (at most 0.15, the footprint rule) and lean in metres for every metre of height.
+STAND = {"Post_Lotto_W": ((0.0, -0.06), (0.0, -0.026)), "Post_Lotto_E": ((0.0, -0.05), (0.0, -0.026)), "Post_Mid": ((-0.03, -0.05), (-0.010, -0.022)),
+         "Post_BSpawn": ((-0.05, -0.02), (-0.016, -0.018)), "Post_Hardware": ((-0.06, 0.0), (-0.022, 0.0))}
+
+
+HEAVY = ("Post_Lotto_W", "Post_Tip", "Post_BSite", "Post_Mid")   # these carry a transformer
+
+
+METERED = ("Post_Lotto_E", "Post_Hardware", "Post_BSpawn")   # these carry the meters of the street, on the side people can read
+
+
+def free_arms(c, axis, turn):
+    """The turn and the slide of the crossarms that keep arms, transformer and irons out of every building. A crew bolts an arm off centre for the same reason."""
+    best = None
+    h = c["top"]
+    for slide in (0.0, 0.35, -0.35, 0.65, -0.65):
+        for k in range(16):
+            t = turn + TAU * k / 16
+            u, s = Vector((math.cos(t), math.sin(t))), Vector((-math.sin(t), math.cos(t)))
+            spots = [(0.11, half * q + slide, y) for y, half in ((h - 0.42, 1.0), (h - 1.25, 0.72)) for q in (-1, -0.5, 0.5, 1)]
+            spots += [(-0.68, w, y) for y in (h - 2.75, h - 1.7) for w in (-0.25, 0.25) if c["id"] in HEAVY] + [(-0.22 if c["id"] in HEAVY else 0.22, 0, h - 3.6)] + [(0.28, e, 3.4) for e in (-0.32, 0.32) if c["id"] in METERED]
+            hits = sum(1 for a, b, y in spots if into((axis(y)[0] + u.x * a + s.x * b, axis(y)[1] + u.y * a + s.y * b, y), -0.15))
+            cost = hits * 10 + abs(slide) + 0.05 * min(k, 16 - k)
+            if best is None or cost < best[0]:
+                best = (cost, t, slide)
+    return best
+
+
 def pole(c, turn=0.0):
-    """A concrete Meralco post with everything it carries: crossarm, insulators, transformer, secondary rack, meters and a coil of spare cable."""
+    """Set the post on its foot, choose its turn, then draw it leaning."""
+    foot, lean = STAND.get(c["id"], ((0.0, 0.0), (0.0, 0.0)))
+    # A post is taller than the roof it stands beside, or its wires could not pass
+    c = {**c, "center": (c["center"][0] + foot[0], c["center"][1] + foot[1]), "top": {"Post_Mid": 11.0, "Post_BSpawn": 12.4, "Post_Hardware": 11.2}.get(c["id"], c["top"])}
+    axis = lambda y: (c["center"][0] + lean[0] * y, c["center"][1] + lean[1] * y)
+    _, free, slide = free_arms(c, axis, turn)
+    put = K.put
+
+    def leaning(m, v, f):
+        return put(m, v if K._card == "signs" else [(p[0] + lean[0] * p[2], p[1] + lean[1] * p[2], p[2]) for p in v], f)
+    K.put = leaning
+    try:
+        post(c, free, slide, lean, turn)
+    finally:
+        K.put = put
+    move = lambda p: (p[0] + lean[0] * p[2], p[1] + lean[1] * p[2], p[2])
+    arms, low, ctr = ARMS[c["id"]]
+    ARMS[c["id"]] = ([[move(p) for p in row] for row in arms], [move(p) for p in low], axis(c["top"] * 0.6))
+
+
+def post(c, turn, slide, lean, papers):
+    """A post of the power company with everything it carries: crossarms, insulators, transformer, meters, spare cable and paper adverts.
+    Newer ones are spun cement, the old ones are logs that lean a little."""
     piece("pole")
     K.zone = c["id"]
     rng = random.Random(sum(map(ord, c["id"])))
     x, z = c["center"]
     h = c["top"]
     ctr = (x, z)
-    K.turned("concrete", ctr, [(0.17, 0), (0.17, 0.05), (0.165, 1.0), (0.105, h - 0.05), (0.09, h), (0.0, h + 0.02)], 14)
+    log = c["id"] in WOODEN
+    if log:
+        # an uneven log: flats from the axe, long drying cracks, a tarred foot, a capped top, a tin number plate
+        ph = [rng.uniform(0, TAU) for _ in range(4)]
+        size = lambda y: 0.172 - 0.066 * min(max(y, 0) / h, 1)
+        bump = lambda a, y: 1 + 0.030 * math.sin(3 * a + ph[0] + y * 0.25) + 0.018 * math.sin(7 * a + ph[1] - y * 0.6) + 0.012 * math.sin(11 * a + ph[2])
+        rows_ = [0, 0.04, 0.5, 0.52, 1.1, 1.9, 2.8, 3.9, 5.1, 6.4, 7.6, h - 0.04, h]
+        ringed = lambda y, k=1.0: [(x + size(y) * k * bump(TAU * i / 16, y) * math.cos(TAU * i / 16), z + size(y) * k * bump(TAU * i / 16, y) * math.sin(TAU * i / 16), y) for i in range(16)]
+        C.skin("postwood", [ringed(y) for y in rows_])
+        C.skin("iron", [ringed(h - 0.05, 1.08), ringed(h + 0.01, 1.10), ringed(h + 0.03, 0.9)])
+        for k in range(5):
+            a, y0, y1 = rng.uniform(0, TAU), rng.uniform(0.8, 4.0), rng.uniform(0.7, 2.0)
+            ln = [(x + size(y) * 1.028 * bump(a, y) * math.cos(a + 0.05 * t), z + size(y) * 1.028 * bump(a, y) * math.sin(a + 0.05 * t), y) for t in range(6) for y in [y0 + y1 * t / 5]]
+            C.pipe("iron", ln, 0.0045, 4)
+    else:
+        size = lambda y: 0.17 - 0.005 * min(y, 1) if y < 1 else 0.165 - 0.06 * (y - 1) / (h - 1.05)
+        K.turned("concrete", ctr, [(0.17, 0), (0.17, 0.05), (0.165, 1.0), (0.105, h - 0.05), (0.09, h), (0.0, h + 0.02)], 14)
+    if not c["id"].startswith("Far"):
+        adverts(ctr, lambda y: size(y) * (1.05 if log else 1.0), sum(map(ord, c["id"])), papers, lean)
     along = Vector((math.cos(turn), math.sin(turn), 0))
     side = Vector((-along.y, along.x, 0))
     o = lambda a, s, y: (x + along.x * a + side.x * s, z + along.y * a + side.y * s, y)
-    for y in (0.55, 0.78):
+    for y in () if log else (0.55, 0.78):
         K.turned("lrtyellow" if y < 0.6 else "iron", ctr, [(0.172, y), (0.170, y + 0.20)], 14, cap=False)
     for k in range(9):  # climbing irons start above a child's reach
         y, s = 2.75 + 0.42 * k, 1 if k % 2 else -1
-        C.pipe("steel", [o(0.10 * s, 0, y), o(0.27 * s, 0, y), o(0.28 * s, 0, y + 0.03)], 0.009, 5)
-    w = Wall(o(0.11, -1.05, 0)[:2], o(0.11, 1.05, 0)[:2], outward=(along.x, along.y))
+        C.pipe("steel", [o(0, 0.10 * s, y), o(0, 0.27 * s, y), o(0, 0.28 * s, y + 0.03)], 0.009, 5)
+    w = Wall(o(0.11, slide - 1.05, 0)[:2], o(0.11, slide + 1.05, 0)[:2], outward=(along.x, along.y))
     arms = []
     for y, half in ((h - 0.42, 1.0), (h - 1.25, 0.72)):
         w.block("wood", 1.05 - half, 1.05 + half, y - 0.055, y + 0.055, -0.045, 0.045, 0.012, back=True)
         for s in (-1, 1):
-            w.bar("steel", (1.05 + s * half * 0.62, y - 0.05, 0.0), (1.05, y - 0.46, -0.02), 0.014, 5)
+            w.bar("steel", (1.05 + s * half * 0.62, y - 0.05, 0.0), (1.05 - slide, y - 0.46, -0.02), 0.014, 5)
         K.turned("steel", ctr, [(0.125, y - 0.10), (0.135, y - 0.08), (0.135, y - 0.02), (0.125, y)], 12, cap=False)
         row = []
         for s in (-0.88, -0.30, 0.88) if half > 0.9 else (-0.84, 0.84):
-            p = o(0.11, s * half, 0)
+            p = o(0.11, s * half + slide, 0)
             K.turned("ceramic", p[:2], [(0.018, y + 0.05), (0.018, y + 0.10), (0.055, y + 0.105), (0.040, y + 0.145), (0.060, y + 0.15), (0.030, y + 0.20), (0.035, y + 0.225), (0.0, y + 0.235)], 10)
             row.append((p[0], p[1], y + 0.215))
         arms.append(row)
-    if c["id"] in ("Post_Lotto_W", "Post_Tip", "Post_BSite", "Post_Mid"):  # the transformer hangs on two brackets
+    if c["id"] in HEAVY:  # the transformer hangs on two brackets
         t = o(-0.42, 0, 0)[:2]
         y = h - 2.75
         K.turned("steel", t, [(0.19, y), (0.235, y + 0.03), (0.235, y + 0.74), (0.25, y + 0.76), (0.25, y + 0.80), (0.17, y + 0.87), (0.0, y + 0.89)], 18)
@@ -693,18 +964,19 @@ def pole(c, turn=0.0):
             K.tube("steel", o(-0.08, 0, yy), o(-0.24, 0, yy), 0.03, 6)
     # The secondary rack and the famous knot
     rack = h - 3.35 if h > 8 else h - 2.6
-    g = Wall(o(0.12, -0.05, 0)[:2], o(0.12, 0.05, 0)[:2], outward=(along.x, along.y))
+    t_ = -1 if c["id"] in HEAVY else 1   # under the transformer, on the street side
+    g = Wall(o(0.12 * t_, -0.05, 0)[:2], o(0.12 * t_, 0.05, 0)[:2], outward=(along.x * t_, along.y * t_))
     g.block("steel", 0.02, 0.08, rack - 0.55, rack + 0.12, 0.0, 0.03, 0.005)
     low = []
     for k in range(4):
         yy = rack - 0.48 + 0.17 * k
-        K.turned("ceramic", o(0.20, 0, 0)[:2], [(0.022, yy - 0.04), (0.042, yy - 0.035), (0.026, yy), (0.042, yy + 0.035), (0.0, yy + 0.04)], 9)
-        low.append((*o(0.235, 0, 0)[:2], yy))
+        K.turned("ceramic", o(0.20 * t_, 0, 0)[:2], [(0.022, yy - 0.04), (0.042, yy - 0.035), (0.026, yy), (0.042, yy + 0.035), (0.0, yy + 0.04)], 9)
+        low.append((*o(0.235 * t_, 0, 0)[:2], yy))
     for k in range(3):  # spare cable, coiled and tied
         r, yy = 0.17 + 0.035 * k, rack - 0.95 - 0.05 * k
-        C.pipe("cable", [o(0.17 + 0.02 * math.sin(3 * a), r * math.cos(a), yy + r * 1.15 * math.sin(a)) for a in [TAU * i / 14 for i in range(15)]], 0.011, 4)
+        C.pipe("cable", [o((0.17 + 0.02 * math.sin(3 * a)) * t_, r * math.cos(a), yy + r * 1.15 * math.sin(a)) for a in [TAU * i / 14 for i in range(15)]], 0.011, 4)
     # Meters: a plywood board with three glass domes, above head height
-    m = Wall(o(0, -0.30, 0)[:2], o(0, 0.30, 0)[:2], outward=(-along.x, -along.y)) if c["id"] in ("Post_Lotto_E", "Post_Hardware", "Post_BSpawn") else None
+    m = Wall(o(0, -0.30, 0)[:2], o(0, 0.30, 0)[:2], outward=(along.x, along.y)) if c["id"] in METERED else None
     if m:
         m.block("wood", 0.0, 0.6, 3.0, 3.62, 0.15, 0.18, 0.006, back=True)
         for u in (0.12, 0.30, 0.48):
@@ -725,18 +997,18 @@ def clear(a, b):
     return True
 
 
-FAR_POSTS = [(-0.5, -41.5, 9.5), (41.0, -21.5, 9.5), (41.5, 26.0, 9.5), (20.5, 43.5, 9.5), (-3.5, 42.5, 9.5)]
+FAR_POSTS = {"Far_4": (-3.5, 47.2, 10.0)}   # beyond the yard, in the open: a post inside a building helps nobody
 
 
 def cables():
     """Lines run post to post along the streets and leave the map at far posts. Each house that is near one gets a drop."""
     piece("pole")
-    for i, (x, z, h) in enumerate(FAR_POSTS):
-        pole({"id": f"Far_{i}", "center": (x, z), "top": h}, turn=0.0)
+    for name, (x, z, h) in FAR_POSTS.items():
+        pole({"id": name, "center": (x, z), "top": h}, turn=0.0)
     piece("pole")
     K.zone = "cables"
-    pairs = [("Post_Lotto_W", "Post_Lotto_E"), ("Post_Lotto_E", "Post_Tip"), ("Post_Hardware", "Post_Lotto_W"), ("Post_Hardware", "Far_0"), ("Post_Tip", "Far_1"), ("Post_BSite", "Far_2"),
-             ("Post_BSpawn", "Far_3"), ("Post_BSpawn", "Far_4"), ("Post_Mid", "Post_Lotto_W"), ("Post_Mid", "Post_BSite")]
+    pairs = [("Post_Lotto_W", "Post_Lotto_E"), ("Post_Lotto_E", "Post_Tip"), ("Post_Hardware", "Post_Lotto_W"),
+             ("Post_BSpawn", "Far_4"), ("Post_Mid", "Post_Lotto_W"), ("Post_Mid", "Post_BSite")]
     drawn = 0
     for p, q in pairs:
         (ua, la, pa), (ub, lb, pb) = ARMS[p], ARMS[q]
@@ -771,44 +1043,161 @@ def cables():
             if bid in seen or len(seen) > 2 or not clear((*w.at(u, 0.3), y + 0.6), low[1]):
                 continue
             seen.add(bid)
-            C.pipe("steel", [w.p(u, y - 0.9, 0.05), w.p(u, y, 0.05), w.p(u, y + 0.08, 0.10), w.p(u, y + 0.05, 0.17)], 0.022, 7)  # weatherhead
+            C.pipe("steel", [w.p(u, y - 0.06, 0.0), w.p(u, y - 0.04, 0.13), w.p(u, y + 0.03, 0.165)], 0.014, 6)  # an iron hook with its insulator
+            K.turned("ceramic", w.at(u, 0.165), [(0.022, y - 0.01), (0.036, y), (0.022, y + 0.03), (0.036, y + 0.05), (0.0, y + 0.055)], 8)
             droop("cable", low[len(seen)], w.p(u, y + 0.03, 0.16), d / 26, 0.011)
             drops += 1
     print("CABLES", drawn, "spans", drops, "house drops")
     K.zone = ""
 
 
+LAMPS_AT = {"Farola_Tip": (0.0, -0.05, 2.62, False), "Farola_Convento_S": (0.06, 0.0, 2.62, True), "Farola_Convento_N": (0.06, 0.0, 2.62, True),
+            "Farola_Teatro": (0.13, 0.0, 2.75, True), "Farola_Almacen": (0.06, 0.0, 2.62, True)}
+
+
 def farola(c):
     """A gas lamp of the ayuntamiento: fluted foot, ringed shaft, ladder bar, six-sided lantern."""
     piece("lamp")
     K.zone = c["id"]
-    x, z = c["center"]
-    h = c["top"]
+    # Beside a wall the lamp stops under the oversailing floor, stands a little off, and its ladder bar runs along the wall.
+    dx, dz, h, along = LAMPS_AT.get(c["id"], (0.0, 0.0, c["top"], False))
+    x, z = c["center"][0] + dx, c["center"][1] + dz
+    ex, ez = (0.0, 1.0) if along else (1.0, 0.0)
     ctr = (x, z)
+    put, thin = K.put, 0.84 if along else 1.0   # the lamps that hug a wall are a size slimmer
+    K.put = lambda m, v, f: put(m, [(x + (q[0] - x) * thin, z + (q[1] - z) * thin, q[2]) for q in v], f)
     K.turned("iron", ctr, [(0.17, 0), (0.17, 0.06), (0.135, 0.10), (0.125, 0.16), (0.12, 0.62), (0.145, 0.68), (0.145, 0.73), (0.09, 0.80), (0.068, 0.92)], 16,
              lambda a, k, r: r * (1 - 0.09 * abs(math.cos(4 * a)) ** 3) if 3 <= k <= 4 else r)
     K.turned("iron", ctr, [(0.062, 0.9), (0.050, 1.5), (0.068, 1.54), (0.068, 1.60), (0.046, 1.64), (0.038, h - 0.72), (0.07, h - 0.68), (0.045, h - 0.62), (0.055, h - 0.56), (0.10, h - 0.50), (0.0, h - 0.49)], 12)
-    K.tube("iron", (x - 0.27, z, h - 0.80), (x + 0.27, z, h - 0.80), 0.014, 6)
+    K.tube("iron", (x - 0.24 * ex, z - 0.24 * ez, h - 0.80), (x + 0.24 * ex, z + 0.24 * ez, h - 0.80), 0.014, 6)
     for s in (-1, 1):
-        K.turned("iron", (x + s * 0.27, z), [(0.0, h - 0.835), (0.028, h - 0.80), (0.0, h - 0.765)], 8)
-        C.pipe("iron", [(x + s * q, z, y) for q, y in C.curve([(0.05, h - 1.05), (0.13, h - 1.02), (0.17, h - 0.92), (0.12, h - 0.82)], 4)], 0.010, 5)
+        K.turned("iron", (x + s * 0.24 * ex, z + s * 0.24 * ez), [(0.0, h - 0.835), (0.028, h - 0.80), (0.0, h - 0.765)], 8)
+        C.pipe("iron", [(x + s * q * ex, z + s * q * ez, y) for q, y in C.curve([(0.05, h - 1.05), (0.13, h - 1.02), (0.17, h - 0.92), (0.12, h - 0.82)], 4)], 0.010, 5)
     hexa = lambda r, y: [(x + r * math.cos(TAU * k / 6), z + r * math.sin(TAU * k / 6), y) for k in range(6)]
-    C.skin("capiz", [hexa(0.115, h - 0.48), hexa(0.175, h - 0.06)])
+    C.skin("lampglow", [hexa(0.115, h - 0.48), hexa(0.175, h - 0.06)])
     for k in range(6):
         a = TAU * k / 6
         K.tube("iron", (x + 0.12 * math.cos(a), z + 0.12 * math.sin(a), h - 0.49), (x + 0.182 * math.cos(a), z + 0.182 * math.sin(a), h - 0.05), 0.011, 5)
     C.skin("iron", [hexa(0.20, h - 0.07), hexa(0.215, h - 0.045), hexa(0.20, h - 0.025), hexa(0.10, h + 0.09), hexa(0.075, h + 0.10), hexa(0.075, h + 0.16), hexa(0.095, h + 0.17), hexa(0.03, h + 0.24)])
+    K.LAMPS.append(((x, h - 0.1, z), "FFB866", 5.0, 1.5))
     K.turned("iron", ctr, [(0.018, h + 0.22), (0.032, h + 0.27), (0.006, h + 0.36), (0.0, h + 0.37)], 8)
+    K.put = put
     K.zone = ""
+
+
+# Where people of Manila let something climb: a terrace, a cloister wall, the back wall of a yard. Never over a sign, never below 2.6 m.
+CLIMBERS = [  # wall from, to, looks towards, height of its top, how far it hangs, plant
+    ((-16.5, 20.6), (-16.5, 18.0), (-1, 0), 4.62, 1.1, "bougain"),
+    ((-16.5, 14.6), (-16.5, 12.6), (-1, 0), 4.62, 0.8, "vine"),
+    ((-31.0, 25.0), (-26.6, 25.0), (0, -1), 4.60, 1.3, "bougain"),
+    ((-19.6, 25.0), (-16.2, 25.0), (0, -1), 4.60, 1.0, "vine"),
+    ((34.0, 12.2), (34.0, 16.4), (-1, 0), 8.0, 2.2, "bougain"),
+    ((29.6, 25.0), (33.6, 25.0), (0, -1), 5.55, 1.5, "vine"),
+    ((27.7, 6.6), (27.7, 8.9), (-1, 0), 6.15, 1.7, "bougain"),
+    ((13.0, -12.0), (13.0, -7.4), (-1, 0), 10.2, 2.2, "vine"),
+    ((26.2, -7.2), (24.6, -5.2), (1, 0), 6.0, 1.0, "vine"),
+]
+
+
+def climber(a, b, out, y, fall, kind, seed):
+    """A plant that spills over a wall top: a runner along the coping, shoots that rise a little, and curtains that thin out as they hang."""
+    piece("tree")
+    K.zone = f"c{seed}"
+    rng = random.Random(seed)
+    w = Wall(a, b, outward=out)
+    leaf_, S = f"foliage_{kind}", 0.95 if kind == "bougain" else 0.85
+    wave = lambda u: 0.55 + 0.45 * math.sin(u * 2.3 + seed) * math.sin(u * 0.9 + 1.7 * seed)
+    line = [w.p(w.len * t, y + 0.05 + 0.05 * math.sin(9 * t + seed), 0.02 + 0.05 * math.sin(7 * t)) for t in [k / 10 for k in range(11)]]
+    C.pipe("bark", C.curve(line, 2), 0.022, 5)
+    K.stone()
+    n = max(3, round(w.len / 0.30))
+    green = "foliage_narra" if kind == "bougain" else leaf_   # old wood carries leaves, only young ends flower
+    for k in range(n):
+        u = w.len * (k + 0.5) / n + rng.uniform(-0.16, 0.16)
+        full = max(0.0, wave(u)) * min(1.0, 0.35 + 2.4 * min(u, w.len - u) / w.len)
+        side = rng.uniform(-0.9, 0.9)
+        spray(green, w.p(u, y - 0.02, 0.04), Vector(w.dir(side, 0.35, 0.8)), Vector(w.dir(0, 0.8, -0.5)), S * rng.uniform(0.7, 0.95))
+        if rng.random() < 0.35 + 0.6 * full:   # some shoots stand up and arch over
+            spray(leaf_, w.p(u, y + 0.02, rng.uniform(-0.12, 0.06)), Vector(w.dir(side * 0.7, 1.0, rng.uniform(-0.2, 0.45))), Vector(w.dir(rng.uniform(-0.4, 0.4), 0.2, 1)), S * rng.uniform(0.55, 1.05))
+        h, d = rng.uniform(0.0, 0.25), rng.uniform(0.10, 0.18)
+        drift = rng.uniform(-0.25, 0.25)
+        while h < fall * full * rng.uniform(0.8, 1.15):   # each step hangs from the one above, and no two curtains end level
+            s_ = S * rng.uniform(0.62, 1.0) * (1 - 0.30 * h / max(fall, 0.1))
+            bloom = rng.random() < (0.30 + 0.65 * h / max(fall, 0.1) if kind == "bougain" else 1.0)
+            spray(leaf_ if bloom else green, w.p(u + drift * h + rng.uniform(-0.1, 0.1), y - h + 0.06, d), Vector(w.dir(rng.uniform(-0.75, 0.75), -1, 0.22)), Vector(w.dir(rng.uniform(-0.45, 0.45), 0.2, 1)), s_)
+            h += rng.uniform(0.30, 0.46)
+    K.zone = ""
+
+
+def weed(x, z, n, rng, h=0.15, y=0.0):
+    """Grass that found a crack. Each blade is one bent sheet, green on both sides."""
+    K.stone()
+    for _ in range(rng.randint(6, 9)):
+        a = rng.uniform(0, TAU)
+        out = Vector((math.cos(a) * 0.6 + n[0] * 0.75, math.sin(a) * 0.6 + n[1] * 0.75, 0))
+        side = Vector((-out.y, out.x, 0)).normalized() * 0.011
+        foot = Vector((x, z, y)) + out * 0.02
+        tall = h * rng.uniform(0.55, 1.1)
+        mid, tip = foot + out * tall * 0.28 + Vector((0, 0, tall * 0.65)), foot + out * tall * 0.75 + Vector((0, 0, tall))
+        v = [tuple(q) for q in (foot - side, foot + side, mid + side * 0.8, mid - side * 0.8, tip)]
+        K.put("leaf", v, [(0, 1, 2, 3), (3, 2, 4)])
+        K.put("leaf", v, [(3, 2, 1, 0), (4, 2, 3)])
+
+
+def near_cover(c, x, z):
+    if "center" not in c:
+        return G.inside((x, z), c["poly"])
+    r = c["radius"] if "radius" in c else math.hypot(*c["size"]) / 2
+    return math.dist((x, z), c["center"]) < r + 0.05
+
+
+def growth():
+    """Life at the seams: grass where walls meet the ground, petals and leaves below what drops them. Small, flat, and never on the bridge."""
+    import bridge as R
+    piece("tree")
+    K.zone = "tufts"
+    rng = random.Random(77)
+    solid = [(i, q) for i, q, base, _ in G.BLOCKS if base < 1]
+    ground = lambda x, z: not any(G.inside((x, z), q) for _, q in solid) and not any(a - 0.2 < x < b + 0.2 and c - 0.2 < z < d + 0.2 for a, b, c, d in R.PIT.values())
+    count = 0
+    for bid, poly in solid:
+        q = G.ccw(poly)
+        for w, open_ in zip([Wall(a, b) for a, b in zip(q, q[1:] + q[:1])], G.exposed(q, bid)):
+            if not open_ or w.len < 1.2:
+                continue
+            old = w.at(w.len / 2, 0.5)[0] < 3
+            for _ in range(round(w.len / (2.4 if old else 4.2))):
+                u = w.len * rng.choice((rng.uniform(0.02, 0.16), rng.uniform(0.84, 0.98), rng.random()))
+                x, z = w.at(u, 0.17 if old else 0.13)
+                if -41 < x < 43 and -41 < z < 44 and all(ground(x + a, z + b) and not any(near_cover(c, x + a, z + b) for c in G.COVERS) for a, b in ((0.14, 0), (-0.14, 0), (0, 0.14), (0, -0.14)) if not G.inside((x + a, z + b), q)):
+                    weed(x, z, w.n, rng, 0.17 if old else 0.12)
+                    count += 1
+    drops = [((c["center"][0], c["center"][1]), 2.2, {"flame": "petal_red", "narra": "petal_yellow"}.get(SPECIES.get(c["id"]), "leaf"), 34) for c in G.COVERS if c["kind"] == "treebox"]
+    drops += [(((a[0] + b[0]) / 2 + n[0] * 0.8, (a[1] + b[1]) / 2 + n[1] * 0.8), 1.3, "petal_red" if kind == "bougain" else "leaf", 22) for a, b, n, y, fall, kind in CLIMBERS if y < 6]
+    for (cx, cz), r, m, n in drops:
+        for _ in range(n):
+            a, d = rng.uniform(0, TAU), r * math.sqrt(rng.random())
+            x, z = cx + d * math.cos(a), cz + d * math.sin(a)
+            if not ground(x, z) or any(G.inside((x, z), G.rect(c["center"], (c["size"][0] + 0.2, c["size"][1] + 0.2))) for c in G.COVERS if c["kind"] == "treebox"):
+                continue
+            t, s = rng.uniform(0, TAU), rng.uniform(0.028, 0.05)
+            K.stone()
+            K.put("leaf" if rng.random() < 0.35 else m, [(x + s * k * math.cos(t + e), z + s * k * math.sin(t + e), 0.032 + 0.006 * (e == 0)) for e, k in ((0, 1), (1.57, 0.55), (3.14, 1), (4.71, 0.55))], [(0, 1, 2, 3)])
+    K.zone = ""
+    print("GROWTH", count, "tufts")
 
 
 def dress():
     """Everything that breaks the skyline: outer trees and palms, the cables, and fiesta bunting between real hooks."""
     import surroundings as S
-    for x, z, h, r, s in ((-46, 29, 10, 3.6, 1), (-46, 12, 11, 3.6, 3), (47, 20, 12, 3.6, 4), (-35.6, 42.5, 9.5, 3.2, 2), (46, -26, 11, 3.4, 6), (14, 45, 10.5, 3.3, 7), (-8, -46, 10, 3.4, 8)):
-        tree(x, z, h, r, s, "foliage_fine" if x < 0 else "foliage_broad", thick=0.30)
-    for x, z, h, s in ((-34.6, 38.6, 8, 1), (-33.2, 38.0, 9.5, 2), (-17.6, 38.8, 10, 3), (47, -8, 13, 5)):
+    for x, z, h, r, s, kind in ((-45.4, 26, 10, 3.8, 1, "rain"), (-46, 12, 11, 4.6, 3, "rain"), (47, 20, 12, 3.8, 4, "narra"), (-35.6, 42.5, 9.5, 3.8, 2, "flame"),
+                             (46, -26, 11, 3.6, 6, "talisay"), (14, 49.4, 11.5, 3.5, 7, "narra"), (-8, -46, 10, 4.2, 8, "rain")):
+        tree(x, z, h, r, s, kind, thick=0.32)
+    for x, z, h, s in ((-35.6, 37.4, 8, 1), (-33.8, 36.4, 9.5, 2), (-18.4, 36.6, 10.4, 3), (47, -8, 13, 5)):
         S.palm(x, z, h, s)
+    for n, c in enumerate(CLIMBERS):
+        climber(*c, n + 1)
+    growth()
     cables()
     piece("bunting")
     for n, (a, b, y) in enumerate((((-26.2, -9), (-33, -11.5), 6.4), ((-27, 0), (-34.3, 0.5), 5.9), ((-16.4, -10), (-11.6, -10), 5.8), ((-16.9, -13), (-12.2, -13.5), 6.2))):
@@ -837,9 +1226,10 @@ def cup(m, w, u, y, d, r, h, n=12, lip=0.012):
 
 
 def cart(c):
-    """A fishball kariton, parked and covered: bicycle wheels, a boarded body with a painted panel, a wok ring and sauce jars."""
+    """A fishball kariton at work: bicycle wheels, a boarded body, a wok of hot oil on its burner, sauces, sticks, prices, and the big umbrella."""
     piece("cart")
     K.zone = c["id"]
+    c = {**c, "center": (c["center"][0] - 0.06, c["center"][1]), "size": (c["size"][0] - 0.12, c["size"][1] - 0.10)}   # it stands off the shop wall
     s = Spot(c)
     W, D = c["size"]
     top = c["top"]
@@ -868,6 +1258,71 @@ def cart(c):
     for k, m in enumerate(("bd_brown", "bd_red", "bd_orange")):
         cup("glass", w, 1.28 + 0.20 * k, top - 0.004, -0.30, 0.07, 0.13)
         K.turned(m, w.at(1.28 + 0.20 * k, -0.30), [(0.058, top), (0.058, top + 0.085), (0.0, top + 0.09)], 12)
+    # The wok is full: oil, fishballs and flat kikiam, with a skimmer resting on the rim
+    rng = random.Random(41)
+    wok = w.at(0.62, -0.62)
+    K.turned("iron", wok, [(0.24, top - 0.004), (0.25, top + 0.05), (0.24, top + 0.06)], 16)
+    K.turned("steel", wok, [(0.20, top + 0.03), (0.30, top + 0.12), (0.345, top + 0.155), (0.35, top + 0.165), (0.335, top + 0.16), (0.30, top + 0.135)], 24, cap=False)
+    K.turned("bd_orange", wok, [(0.315, top + 0.138), (0.0, top + 0.140)], 24)
+    for k in range(26):
+        r, a = 0.27 * math.sqrt(rng.random()), rng.uniform(0, TAU)
+        c_, q = (wok[0] + r * math.cos(a), wok[1] + r * math.sin(a)), 0.027 if k % 4 else 0.034
+        K.stone()
+        K.turned("bd_tan" if k % 4 else "bd_brown", c_, [(q, top + 0.138), (q * 0.86, top + 0.138 + q * 0.5), (q * 0.45, top + 0.138 + q * 0.86), (0.0, top + 0.138 + q)], 8)
+    for s_ in (-1, 1):
+        C.pipe("iron", C.curve([w.p(0.62 + s_ * 0.34, top + 0.155, -0.68), w.p(0.62 + s_ * 0.42, top + 0.18, -0.62), w.p(0.62 + s_ * 0.34, top + 0.155, -0.56)], 4), 0.012, 6)
+    C.pipe("steel", [w.p(0.70, top + 0.15, -0.55), w.p(0.92, top + 0.22, -0.40), w.p(1.10, top + 0.27, -0.28)], 0.008, 6)
+    # Sticks in a tin, squeeze bottles, a napkin box, a stool stacked for the customer
+    cup("bd_white", w, 1.02, top - 0.004, -0.92, 0.055, 0.11)
+    for k in range(11):
+        a = rng.uniform(0, TAU)
+        w.bar("bd_tan", (1.02, top + 0.02, -0.92), (1.02 + 0.05 * math.cos(a), top + 0.25, -0.92 + 0.05 * math.sin(a)), 0.0035, 4)
+    for u, m in ((1.34, "bd_red"), (1.46, "bd_brown"), (1.58, "bd_white")):
+        K.turned(m, w.at(u, -0.58), [(0.040, top - 0.004), (0.043, top + 0.02), (0.043, top + 0.13), (0.030, top + 0.155), (0.012, top + 0.165), (0.006, top + 0.215), (0.0, top + 0.216)], 12)
+    stool = w.at(2.10, -0.42)
+    K.turned("bd_red", stool, [(0.13, top - 0.003), (0.135, top + 0.015), (0.12, top + 0.03), (0.0, top + 0.031)], 16)
+    for k in range(4):
+        a = TAU * (k + 0.5) / 4
+        K.tube("bd_red", (stool[0] + 0.10 * math.cos(a), stool[1] + 0.10 * math.sin(a), top + 0.02), (stool[0] + 0.145 * math.cos(a), stool[1] + 0.145 * math.sin(a), top + 0.30), 0.020, 8)
+    ring = [(stool[0] + 0.128 * math.cos(TAU * k / 16), stool[1] + 0.128 * math.sin(TAU * k / 16), top + 0.17) for k in range(17)]
+    C.pipe("bd_red", ring, 0.010, 6)
+    # Gas bottle on the rear shelf with its hose, water bucket on a hook, prices on card
+    end = s.wall(-x + 0.14, -(l - 0.12), x - 0.14, -(l - 0.12), (0, -1))
+    g = end.at(end.len - 0.24, -0.10)
+    K.turned("bd_blue", g, [(0.10, top + 0.0), (0.125, top + 0.02), (0.13, top + 0.06), (0.13, top + 0.24), (0.11, top + 0.31), (0.05, top + 0.345), (0.05, top + 0.36), (0.0, top + 0.361)], 16)
+    K.turned("bd_blue", g, [(0.075, top + 0.33), (0.08, top + 0.345), (0.08, top + 0.42), (0.072, top + 0.42), (0.070, top + 0.335)], 14, cap=False)
+    K.turned("silver", g, [(0.014, top + 0.355), (0.014, top + 0.40), (0.026, top + 0.402), (0.026, top + 0.42), (0.0, top + 0.421)], 8)
+    C.pipe("bd_orange", C.curve([(g[0], g[1], top + 0.38), (*end.at(end.len - 0.55, -0.12), top + 0.22), (*w.at(0.62, -0.95), top + 0.03)], 6), 0.010, 6)
+    pail = w.at(2.12, 0.015)
+    K.turned("bd_yellow", pail, [(0.085, 0.36), (0.092, 0.37), (0.112, 0.58), (0.120, 0.585), (0.120, 0.60), (0.105, 0.60), (0.09, 0.40), (0.0, 0.40)], 16)
+    C.pipe("silver", C.curve([w.p(2.02, 0.59, 0.015), w.p(2.12, 0.73, 0.0), w.p(2.22, 0.59, 0.015)], 5), 0.005, 5)
+    # The umbrella: eight ribs, cloth that sags between them, four colours, a scalloped hem. Its rim clears a tall hero by half a metre
+    ux, ul, R_, rim, tip = -0.28, -0.02, 1.00, 2.02, 2.50
+    pole_ = s.at(ux, ul)
+    K.tube("silver", (*pole_, 0.60), (*pole_, tip + 0.02), 0.020, 10)
+    K.turned("bd_red", pole_, [(0.045, tip - 0.01), (0.05, tip + 0.01), (0.03, tip + 0.03), (0.014, tip + 0.05), (0.020, tip + 0.075), (0.0, tip + 0.10)], 10)
+    tilt = lambda a: 0.05 * math.cos(a - 0.6)
+    skin = lambda r, a, sag=0.0: (pole_[0] + R_ * r * math.cos(a), pole_[1] + R_ * r * math.sin(a), tip - (tip - rim) * (0.55 * r + 0.45 * r ** 2.4) - sag + tilt(a) * r)
+    for i in range(8):
+        m = ("bd_red", "bd_yellow", "bd_blue", "bd_white")[i % 4]
+        a0, n = TAU * i / 8, 4
+        K.stone()
+        grid = [[skin(r, a0 + TAU / 8 * j / n, 0.05 * r * math.sin(math.pi * j / n)) for j in range(n + 1)] for r in (0.03, 0.36, 0.70, 1.0)]
+        grid.append([(q[0] + 0.02 * math.cos(a0 + 0.4), q[1] + 0.02 * math.sin(a0 + 0.4), q[2] - 0.055 - 0.05 * math.sin(math.pi * ((j * 2 / n) % 1 if 0 < j < n else 0))) for j, q in enumerate(grid[-1])])
+        for p0, p1 in zip(grid, grid[1:]):
+            for j in range(n):
+                q = [p0[j], p0[j + 1], p1[j + 1], p1[j]]
+                K.put(m, q, [(3, 2, 1, 0)])
+                K.put(m, [(v[0], v[1], v[2] - 0.006) for v in q], [(0, 1, 2, 3)])
+        C.pipe("silver", [(v[0], v[1], v[2] - 0.012) for v in (skin(0.05, a0), skin(0.5, a0), skin(0.98, a0))], 0.006, 5)
+        K.tube("silver", (*pole_, tip - 0.42), tuple(v - (0.014 if k == 2 else 0) for k, v in enumerate(skin(0.5, a0))), 0.005, 5)
+    K.piece("signs")
+    price = s.wall(-x - 0.005, -l + 0.12, -x - 0.005, l - 0.12, (-1, 0))
+    N.art(price, [(1.22, 0.885), (1.72, 0.885), (1.72, 1.245), (1.22, 1.245)], N.ONES["presyo"], 1.22, 1.72, 0.885, 1.245, 0.012)
+    K.piece("cart")
+    for u in (1.24, 1.70):
+        price.bar("crate", (u, top - 0.02, 0.0), (u, 1.25, 0.0), 0.010, 5)
+    price.block("crate", 1.21, 1.73, 0.875, 1.255, -0.008, 0.006, 0, back=True)
     K.turned("steel", w.at(1.75, -0.95), [(0.20, top - 0.004), (0.215, top + 0.09), (0.225, top + 0.10), (0.12, top + 0.135), (0.02, top + 0.14), (0.025, top + 0.148), (0.0, top + 0.15)], 18)
     cup("bd_blue", w, 1.30, top - 0.004, -1.0, 0.12, 0.13)
     K.zone = ""

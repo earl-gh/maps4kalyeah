@@ -36,10 +36,10 @@ def shutters(w, line, d, rng):
             K.face("shutter", [w.p(a + 0.07, y, d + 0.035), w.p(b - 0.07, y, d + 0.035), w.p(b - 0.07, y + 0.1, d + 0.004), w.p(a + 0.07, y + 0.1, d + 0.004)], w.dir(0, 0.4, 1))
 
 
-def sack(w, u, y, d, r=0.32, h=0.2, m="jute"):
-    """A full rice sack lying flat: round in the middle, pinched and tied at both ends."""
+def sack(w, u, y, back, r=0.32, h=0.2, m="jute", deep=0.27):
+    """A full rice sack lying flat: round in the middle, pinched and tied at both ends. back is what it leans on."""
     K.stone()
-    half, n = 0.15, 8
+    half, n = deep / 2, 8
     rows = []
     for t, q in ((-1.0, 0.25), (-0.93, 0.62), (-0.6, 0.96), (0.0, 1.0), (0.6, 0.96), (0.93, 0.62), (1.0, 0.25)):
         ring = []
@@ -47,7 +47,7 @@ def sack(w, u, y, d, r=0.32, h=0.2, m="jute"):
             a = 2 * math.pi * k / n
             c, e = math.cos(a), math.sin(a)
             sq = lambda v: math.copysign(abs(v) ** 0.7, v)  # flatter than a circle, because the next sack presses on it
-            ring.append(w.p(u + t * r, y + h * 0.5 + sq(e) * h * 0.52 * q, d - half + sq(c) * half * q))
+            ring.append(w.p(u + t * r, y + h * 0.5 + sq(e) * h * 0.52 * q, back + half + 0.006 + sq(c) * half * q))
         rows.append(ring)
     for p, q in zip(rows, rows[1:]):
         for k in range(n):
@@ -72,32 +72,57 @@ def box(w, u0, u1, y0, y1, d0, d1):
         w.block("crate", a, b, c, e, d1 - 0.03, d1, 0.008)
 
 
+def room(w, u0, u1, d0, d1, own=None):
+    """True when goods can stand here: no other building, stair, tree pit or stall takes the same ground."""
+    own = own or K.zone
+    taken = [(i, q) for i, q, base, _ in G.BLOCKS if base < 1.5] + [(c["id"], outline(c)) for c in G.COVERS if c.get("base", 0) < 1.5]
+    for s in G.SPEC["stairs"]:
+        a, b, h = Vector(s["from"]), Vector(s["to"]), s["width"] / 2 + 0.05
+        n = Vector((-(b - a).y, (b - a).x)).normalized() * h
+        taken.append((s["id"], [tuple(a + n), tuple(b + n), tuple(b - n), tuple(a - n)]))
+    spots = [w.at(u0 - 0.10 + (u1 - u0 + 0.20) * i / 8, d) for i in range(9) for d in (d0 - 0.2, d0, d0 + 0.09, d1, d1 + 0.15)]
+    return not any(G.inside(p, q) for i, q in taken if i != own for p in spots)
+
+
+def outline(c):
+    if "poly" in c:
+        return c["poly"]
+    if "radius" in c:
+        return [(c["center"][0] + c["radius"] * math.cos(k * math.pi / 8), c["center"][1] + c["radius"] * math.sin(k * math.pi / 8)) for k in range(16)]
+    return G.rect(c["center"], c["size"], c.get("yaw", 0))
+
+
 def blocked(w, line, d, how, rng):
     """Fill an arch so nobody expects to walk through it. d is the back of the recess, 0 the wall face."""
     keep = K._card
     u0, u1 = min(q[0] for q in line), max(q[0] for q in line)
     y1 = max(q[1] for q in line)
     piece("blockers")
+    if how in ("cargo", "sacks") and (K.zone == "Gate_E" or not room(w, u0, u1, 0.02, 0.2)):   # Gate_E is too narrow for goods
+        how = "door"
+    if how in ("cargo", "sacks"):   # goods stand on a dry stone sill, above the kerb and the rain
+        w.block("stone", u0 + 0.01, u1 - 0.01, 0, 0.10, d, 0.13, 0.02)
     K.plank_door(w, line, d + 0.06, rng, straps=how == "door")
+    lean = d + 0.13   # the face of the door rail: goods stand in front of it, never inside it
+    u0, u1 = u0 + 0.05, u1 - 0.05   # and clear of the stone jambs
     if how == "boards":
         for k, y in enumerate((0.75, 1.35, 1.95)):
             t = rng.uniform(-0.1, 0.1)
             w.slab("crate", [(u0 + 0.05, y - t), (u1 - 0.05, y + t), (u1 - 0.05, y + t + 0.19), (u0 + 0.05, y - t + 0.19)], d + 0.12, d + 0.17, 0.012)
-            for u in (u0 + 0.16, u1 - 0.16):
+            for u in (u0 + 0.13, u1 - 0.13):
                 K.turned_out(w, "iron", u, y + (t if u > (u0 + u1) / 2 else -t) + 0.095, d + 0.165, 0.022, 0.015)
     elif how == "cargo":
         m = u0 + (u1 - u0) * 0.56
-        box(w, u0 + 0.05, m - 0.02, 0.0, 0.82, d + 0.12, 0.02)
-        box(w, m + 0.02, u1 - 0.05, 0.0, 0.62, d + 0.12, -0.04)
-        box(w, u0 + 0.2, m + 0.12, 0.83, 1.45, d + 0.12, -0.05)
-        sack(w, m + (u1 - m) / 2, 0.62, -0.06, (u1 - m) * 0.4)
-    elif how == "sacks":
-        r = (u1 - u0) / 4 - 0.02
-        for row in range(4):
-            for k in range(2 if row % 2 == 0 else 1):
-                u = u0 + (u1 - u0) * (0.27 + 0.46 * k if row % 2 == 0 else 0.5)
-                sack(w, u + rng.uniform(-0.03, 0.03), 0.205 * row, 0.0 - 0.02 * row, r)
-        barrel(w, u1 - 0.27, -0.17) if u1 - u0 > 2.2 else None
+        box(w, u0, m - 0.02, 0.10, 0.90, lean, min(lean + 0.46, 0.12))
+        box(w, m + 0.02, u1, 0.10, 0.70, lean, min(lean + 0.38, 0.08))
+        box(w, u0 + 0.14, m - 0.16, 0.905, 1.50, lean, min(lean + 0.36, 0.05))
+        sack(w, (m + u1) / 2, 0.705, lean, (u1 - m) * 0.42)
+    elif how == "sacks":   # a heap as porters build it: each row rests in the hollows of the row below
+        r = (u1 - u0) / 6
+        for row, k in enumerate((3, 3, 2, 1)):
+            for i in range(k):
+                u = (u0 + u1) / 2 + (i - (k - 1) / 2) * 2 * r
+                sack(w, u + (rng.uniform(-0.02, 0.02) if k < 3 else 0), 0.10 + 0.2 * row, lean, r * 0.97, deep=0.27 - 0.012 * row)
     if keep:
         piece(keep)
 
@@ -146,9 +171,25 @@ def gate(w, a, b, y0, y1, d):
             w.block("steel", u - 0.014, u + 0.014, y0 + 1.02, y1 - 0.07, d, d + 0.03, 0)
 
 
+def beside(w, u0, u1, reach, kinds=("pole", "trunk")):
+    """Posts and trunks that stand before this part of a wall, as places along it."""
+    out = []
+    for c in G.COVERS:
+        if c["kind"] in kinds:
+            x, z = c["center"][0] - w.at(0, 0)[0], c["center"][1] - w.at(0, 0)[1]
+            u, off = x * w.u[0] + z * w.u[1], x * w.n[0] + z * w.n[1]
+            if -0.3 < off < reach and u0 < u < u1:
+                out.append(u)
+    return out
+
+
 def awning(w, a, b, y, reach, rng):
     """Corrugated sheet on two struts, above head height."""
     m = rng.choice(("tin", "tarp", "tin"))
+    for u in beside(w, a - 0.4, b + 0.4, reach + 0.35):   # a sheet stops short of the post or the trunk that stands before the wall
+        a, b = (a, u - 0.4) if u - a > b - u else (u + 0.4, b)
+    if b - a < 0.9:
+        return
     n = max(6, round((b - a) / 0.16)) if m == "tin" else 4
     for k in range(n):
         u0, u1 = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
@@ -179,6 +220,16 @@ def board(w, a, b, y0, y1, rng, d=0.02):
         N.board(w, m - long / 2, m + long / 2, y0, y1, spec, d)
 
 
+def tubelight(w, u, y):
+    """The bare fluorescent batten under every shop board: lit all day, because the street is narrow."""
+    w.block("white", u - 0.46, u + 0.46, y - 0.01, y + 0.05, 0, 0.07, 0.008)
+    w.block("tubeglow", u - 0.42, u + 0.42, y - 0.045, y - 0.005, 0.015, 0.055, 0.008)
+    for e in (-0.44, 0.44):
+        w.block("white", u + e - 0.02, u + e + 0.02, y - 0.055, y, 0.005, 0.065, 0)
+    x, z = w.at(u, 0.35)
+    K.LAMPS.append(((x, y - 0.12, z), "CFE8FF", 3.6, 0.9))
+
+
 def shop(bid, spec):
     """Concrete shophouse, matte and lived in: shutters down below, framed windows and window units above."""
     K.zone = bid
@@ -191,7 +242,9 @@ def shop(bid, spec):
     K.prism("concrete", G.offset(poly, [-0.34 if f else 0 for f in flags]), base, first)
     K.band("concrete", poly, flags, [(-0.34, first - 0.32), (0.0, first - 0.32), (0.06, first - 0.26), (0.06, first - 0.04), (0.12, first), (-0.34, first)])
     out = 0.4 if top > 6 else 0.0
-    body = G.offset(poly, [out if f else 0 for f in flags])
+    # Where a post stands hard against the wall the upper floor does not oversail: nobody builds a room round a live pole
+    edge = [Wall(poly[i], poly[(i + 1) % n]) for i in range(n)]
+    body = G.offset(poly, [(0.0 if beside(edge[i], -0.45, edge[i].len + 0.45, 0.5, ("pole",)) else out) if f else 0 for i, f in enumerate(flags)])
     K.prism("paint", body, first, top)
     K.band("concrete", body, flags, [(-0.05, top - 0.15), (0.12, top - 0.1), (0.12, top + 0.02), (0.05, top + 0.06), (0.05, top + 0.5), (0.1, top + 0.54), (0.1, top + 0.62), (-0.14, top + 0.62), (-0.14, top)])
     floors = [first + 3.1 * k for k in range(4) if first + 3.1 * k + 2.3 < top]
@@ -204,37 +257,43 @@ def shop(bid, spec):
         k = max(1, round(w.len / 3.3))
         for q in range(k + 1):
             u = min(max(w.len * q / k, 0.17), max(w.len - 0.17, 0.17))
-            w.block("concrete", u - 0.17, u + 0.17, base, first - 0.3, -0.34, 0.07, 0.025)
-            w.block("concrete", u - 0.2, u + 0.2, base, 0.42, -0.02, 0.1, 0.025) if base < 0.1 else None
+            w.block("paint", u - 0.17, u + 0.17, max(base, 1.0) if base < 0.1 else base, first - 0.3, -0.34, 0.07, 0.025)
+            if base < 0.1:   # two-tone walls, the way Manila paints: a dark base takes the dirt, a thin line ends it
+                w.block("dado", u - 0.17, u + 0.17, 0, 1.0, -0.34, 0.075, 0.025)
+                w.block("concrete", u - 0.2, u + 0.2, 0, 0.16, -0.02, 0.1, 0.02)
+                w.block("white", u - 0.175, u + 0.175, 0.99, 1.04, -0.02, 0.082, 0)
         for q in range(k):
             a, b = w.len * q / k + 0.17, w.len * (q + 1) / k - 0.17
             h1 = min(2.55, first - 0.55)
             if b - a < 0.9 or base > 0.1:
-                w.panel("concrete", [(a, base), (b, base), (b, first - 0.3), (a, first - 0.3)], [], 0)
+                w.panel("paint", [(a, base), (b, base), (b, first - 0.3), (a, first - 0.3)], [], 0)
                 continue
-            w.panel("concrete", [(a, h1), (b, h1), (b, first - 0.3), (a, first - 0.3)], [], 0)
-            w.block("concrete", a, b, 0, 0.09, -0.34, 0.04, 0.02)
+            w.panel("paint", [(a, h1), (b, h1), (b, first - 0.3), (a, first - 0.3)], [], 0)
             kind = rng.choice(("rolap", "stock", "gate", "rolap", "stock", "walled", "gate"))
+            w.block("concrete", a, b, 0, 0.09, -0.34, 0.10 if kind == "stock" else 0.04, 0.02)
             if kind == "gate":
                 gate(w, a, b, 0.09, h1, -0.2)
             elif kind == "walled":
                 walled(w, a, b, 0.09, h1, -0.1, rng)
-                for q_ in range(rng.randint(1, 3)):  # theatre bills and notices, one group per wall
+                for q_ in range(rng.randint(1, 3)):  # rooms to let, the barangay league, work: one group per wall
                     u, y = a + 0.4 + 0.62 * q_ + rng.uniform(-0.05, 0.05), 1.25 + rng.uniform(-0.1, 0.25)
                     if u + 0.5 < b:
-                        K.face("poster", [w.p(u, y, -0.085), w.p(u + 0.5, y, -0.085), w.p(u + 0.5, y + 0.68, -0.085), w.p(u, y + 0.68, -0.085)], w.dir(0, 0, 1))
+                        K.face("bill", [w.p(u, y, -0.085), w.p(u + 0.5, y, -0.085), w.p(u + 0.5, y + 0.68, -0.085), w.p(u, y + 0.68, -0.085)], w.dir(0, 0, 1))
             else:
                 rolap(w, a, b, 0.09, h1 - 0.02, -0.22)
             if kind == "stock":  # goods left against the shutter
                 piece("blockers")
-                u = a + 0.32
-                while u < b - 0.3:
+                u = max(a, 0.37) + 0.40   # clear of the shutter rail and the corner pier
+                while u < min(b, w.len - 0.37) - 0.38:
+                    if not room(w, u - 0.28, u + 0.28, 0.02, 0.2, bid):
+                        u += 0.6
+                        continue
                     if rng.random() < 0.5:
                         for r in range(rng.randint(2, 4)):
-                            w.block("plastic", u - 0.26, u + 0.26, 0.09 + 0.3 * r, 0.375 + 0.3 * r, -0.2, 0.08 - rng.uniform(0, 0.04), 0.03)
+                            w.block("plastic", u - 0.26, u + 0.26, 0.09 + 0.3 * r, 0.385 + 0.3 * r, -0.13, 0.12 - rng.uniform(0, 0.03), 0.03)
                     else:
                         for r in range(rng.randint(2, 3)):
-                            sack(w, u, 0.09 + 0.2 * r, 0.06, 0.28)
+                            sack(w, u, 0.09 + 0.2 * r, -0.13, 0.28, deep=0.245)
                     u += 0.6
                 piece("shop_2026")
             if kind in ("rolap", "walled") and rng.random() < 0.4:
@@ -242,6 +301,8 @@ def shop(bid, spec):
             if first >= 3.4 and rng.random() < 0.5:
                 awning(w, a, b, 3.42, rng.uniform(0.7, 1.0), rng)
             elif first >= 3.4 and b - a > 1.6:
+                if (q + i) % 2 == 0:
+                    tubelight(w, (a + b) / 2, 2.60)
                 board(w, a + 0.15, b - 0.15, 2.68, 3.4, rng)
         if not floors:
             continue
@@ -262,20 +323,24 @@ def shop(bid, spec):
         K.turned("steel", (cx + 1, cz), [(0.8, top + 0.5), (0.84, top + 1.1), (0.8, top + 1.2), (0.84, top + 1.8), (0.8, top + 2.2), (0.25, top + 2.5)], 14)
         for s in ((-0.6, -0.6), (0.6, -0.6), (0.6, 0.6), (-0.6, 0.6)):
             K.tube("steel", (cx + 1 + s[0], cz + s[1], top), (cx + 1 + s[0], cz + s[1], top + 0.55), 0.05, 4)
-        K.prism("paint", G.rect((cx - 1.8, cz + 0.6), (2.4, 2.0)), top, top + 2.2)
-        K.prism("tin", G.rect((cx - 1.8, cz + 0.6), (2.9, 2.5)), top + 2.2, top + 2.3)
+        sx = cx - 1.8   # the stair hut stays clear of posts and their arms
+        while any(c["kind"] == "pole" and math.dist(c["center"], (sx, cz + 0.6)) < 3.4 for c in G.COVERS):
+            sx -= 0.5
+        K.prism("paint", G.rect((sx, cz + 0.6), (2.4, 2.0)), top, top + 2.2)
+        K.prism("tin", G.rect((sx, cz + 0.6), (2.9, 2.5)), top + 2.2, top + 2.3)
 
 
 def window(v, a, b, y0, y1, rng):
     """Aluminium sliding window behind bars, with a sill, a hood and sometimes a window unit. The glass is solid."""
+    tight = bool(beside(v, a - 0.35, b + 0.35, 0.75))   # next to a post: a short hood, and no window unit
     v.panel("glass", [(a, y0), (b, y0), (b, y1), (a, y1)], [], 0.015)
     m = (a + b) / 2
     for x0, x1, h0, h1 in ((a - 0.05, a + 0.02, y0, y1), (b - 0.02, b + 0.05, y0, y1), (a, b, y0 - 0.02, y0 + 0.05), (a, b, y1 - 0.05, y1 + 0.02), (m - 0.03, m + 0.03, y0, y1)):
         v.block("white", x0, x1, h0, h1, 0, 0.06, 0)
-    v.block("concrete", a - 0.12, b + 0.12, y0 - 0.12, y0 - 0.02, 0, 0.16, 0.02)
-    v.block("concrete", a - 0.12, b + 0.12, y1 + 0.06, y1 + 0.16, 0, 0.42, 0.025)
+    v.block("concrete", a - 0.12, b + 0.12, y0 - 0.12, y0 - 0.02, 0, 0.05 if tight else 0.16, 0.02)
+    v.block("concrete", a - 0.12, b + 0.12, y1 + 0.06, y1 + 0.16, 0, 0.14 if tight else 0.42, 0.025)
     t = rng.random()
-    if t < 0.4:  # window unit on a bracket
+    if t < 0.4 and not tight:  # window unit on a bracket
         v.block("white", a + 0.08, a + 0.72, y0 + 0.02, y0 + 0.46, 0, 0.42, 0.03)
         for k in range(5):
             v.strip("steel", a + 0.13, a + 0.67, y0 + 0.08 + 0.075 * k, y0 + 0.105 + 0.075 * k, 0.424)
@@ -569,6 +634,8 @@ def newsstand(c):
     """Mid kiosk: a shut newspaper stand with turned posts and a sagging cloth roof, high enough to hide a player."""
     piece("newsstand")
     K.zone = "newsstand"
+    wall = c["center"][0] - c["size"][0] / 2   # its back stands to the house; nothing of it may pass this line
+    c = {**c, "center": (c["center"][0] + 0.06, c["center"][1]), "size": (c["size"][0] - 0.24, c["size"][1])}
     p = G.ccw(G.rect(c["center"], c["size"], c.get("yaw", 0)))
     rng = random.Random(12)
     K.prism("joinery", G.offset(p, [-0.09] * 4), 0, 2.45)
@@ -584,7 +651,10 @@ def newsstand(c):
             a, b = 0.14 + (w.len - 0.28) * k / 3 + 0.03, 0.14 + (w.len - 0.28) * (k + 1) / 3 - 0.03
             N.rim(w, [(a, 0.25), (b, 0.25), (b, 0.85), (a, 0.85)], "joinery", -0.09, -0.02, 0.05)
             w.block("joinery", a + 0.06, b - 0.06, 0.31, 0.79, -0.09, -0.035, 0.03)
+    put = K.put
+    K.put = lambda m, v, f: put(m, [(max(q[0], wall + 0.13 + 0.012 * (q[2] - 2.2)), q[1], q[2]) for q in v], f)   # the cloth is tied flat to the house on that side
     C.canopy(p, 2.40, 0.62, 0.45, 0.45, ["tarp"], 5)
+    K.put = put
     street.cap(c, 3.02, 0.45)
     K.piece("signs")
     w = max((Wall(p[i], p[(i + 1) % 4]) for i in range(4)), key=lambda q: q.n[0])
@@ -620,8 +690,8 @@ def guard(c):
 
 def undercroft():
     """Faces below the raised floors. They were blank; now each one is a closed shop or a tuff wall of its own year."""
-    decks = [G.ccw(q["poly"]) for q in G.SPEC["platforms"]] + [G.ccw(q["poly"]) for q in G.SPEC["decks"]]
-    solid = decks + [q for _, q, base, _ in G.BLOCKS if base < 1]
+    bridges_ = [G.ccw(q["poly"]) for q in G.SPEC["decks"]]  # thin floors on beams: players walk below, so the wall there shows
+    solid = [G.ccw(q["poly"]) for q in G.SPEC["platforms"]] + [q for _, q, base, _ in G.BLOCKS if base < 1]
     for q in G.SPEC["platforms"]:
         old, K.zone = q["era"] == "1896", q["id"]
         rng = random.Random(sum(map(ord, q["id"])))
@@ -630,6 +700,7 @@ def undercroft():
             w = Wall(a, b)
             if w.len < 1 or (old and max(a[0], b[0]) < -11.4) or any(G.inside(w.at(w.len * t, 0.3), s) for t in (0.3, 0.7) for s in solid):
                 continue
+            under = any(G.inside(w.at(w.len * t, 0.3), s) for t in (0.3, 0.7) for s in bridges_)
             if old:
                 piece("azotea")
                 for r in range(4):
@@ -646,13 +717,16 @@ def undercroft():
                     line = K.arch_line(m - 0.7, m + 0.7, 1.5, 3.0, rise=0.7)
                     w.panel("adobe", line, [], 0.01)
                     K.surround(w, m - 0.7, m + 0.7, 1.5, 3.0, 0.7, rng, width=0.17, d=0.075)
-                w.run("stone", 0, w.len, [(-0.05, 3.4), (0.06, 3.4), (0.1, 3.5), (0.2, 3.58), (0.2, 3.7), (0.12, 3.78), (-0.05, 3.78)])
+                if not under:
+                    w.run("stone", 0, w.len, [(-0.05, 3.4), (0.06, 3.4), (0.1, 3.5), (0.2, 3.58), (0.2, 3.7), (0.12, 3.78), (-0.05, 3.78)])
                 continue
             piece("shop_2026")
             n = max(1, round(w.len / 3.0))
             for k in range(n + 1):
                 u = min(max(w.len * k / n, 0.16), w.len - 0.16)
-                w.block("concrete", u - 0.16, u + 0.16, 0, 3.4, -0.02, 0.1, 0.025)
+                w.block("paint", u - 0.16, u + 0.16, 1.0, 3.4, -0.02, 0.1, 0.025)
+                w.block("dado", u - 0.16, u + 0.16, 0, 1.0, -0.02, 0.105, 0.025)
+                w.block("white", u - 0.165, u + 0.165, 0.99, 1.04, -0.02, 0.112, 0)
             for k in range(n):
                 u0, u1 = w.len * k / n + 0.18, w.len * (k + 1) / n - 0.18
                 if u1 - u0 < 0.8:
@@ -660,7 +734,10 @@ def undercroft():
                 (gate if rng.random() < 0.3 else rolap)(w, u0, u1, 0.06, 2.4, -0.03)
                 if u1 - u0 > 1.5:
                     board(w, u0 + 0.05, u1 - 0.05, 2.76, 3.34, rng, 0.0)
-            w.run("concrete", 0, w.len, [(-0.05, 3.4), (0.12, 3.4), (0.12, 3.7), (0.05, 3.78), (-0.05, 3.78)])
+                    if k % 2 == 0:
+                        tubelight(w, (u0 + u1) / 2, 2.62)
+            if not under:
+                w.run("concrete", 0, w.len, [(-0.05, 3.4), (0.12, 3.4), (0.12, 3.7), (0.05, 3.78), (-0.05, 3.78)])
     K.zone = ""
 
 
@@ -704,6 +781,12 @@ def stairs():
                     w.slab("concrete", [(a, 0.01), (b, 0.01), (b, top(b) - 0.02), (a, top(a) - 0.02)], -0.02, 0.03, 0.02)
                     for u, y in ((a + 0.2, 0.24), (b - 0.2, 0.24), (b - 0.2, top(b) - 0.42)):  # form ties
                         K.turned_out(w, "iron", u, y, 0.028, 0.022, 0.004, 10)
+                    # the colours of the station climb with the steps: they point players to the deck
+                    for h0, h1, m in ((0.0, 0.62, "lrtblue"), (0.66, 0.74, "lrtyellow")):
+                        ha, hb = top(a) - 1.0 + h0, top(b) - 1.0 + h0
+                        up = h1 - h0
+                        if min(ha, hb) > 0.06 and not rear:
+                            K.face(m, [w.p(a + 0.03, ha, 0.0315), w.p(b - 0.03, hb, 0.0315), w.p(b - 0.03, hb + up, 0.0315), w.p(a + 0.03, ha + up, 0.0315)], (*w.n, 0))
             if rear:
                 continue
             a, b, d0 = start - 0.03, w.len, -0.17
@@ -712,6 +795,17 @@ def stairs():
             C.skin(m, [[w.p(u, top(u) + h - 0.03, d) for d, h in sec] for u in (a, b)])
             if not old:
                 C.pipe("steel", [w.p(a + 0.1, top(a), -0.07), w.p(a + 0.1, top(a) + 0.2, -0.07), w.p(b - 0.1, top(b - 0.1) + 0.2, -0.07), w.p(b - 0.1, top(b - 0.1), -0.07)], 0.028, 8)
+        if q["id"] == "St_MidBridge":  # players pass behind this stair, so its back is the bridge storeroom
+            e = Wall(f.at(f.len, -half), f.at(f.len, half), outward=f.u)
+            piece("shop_2026")
+            for u in (0.17, e.len - 0.17):
+                e.block("concrete", u - 0.17, u + 0.17, 0, 3.3, -0.02, 0.1, 0.025)
+            e.block("concrete", 0, e.len, 2.36, 2.62, -0.02, 0.08, 0.025)
+            gate(e, 0.36, 1.98, 0.04, 2.34, 0.045)
+            walled(e, 2.0, e.len - 0.35, 0, 2.36, 0.03, rng)
+            N.card_on(e, 2.55, 1.35, 0.045, N.CARDS[0])
+            for u in (0.9, 1.7, 2.5):  # three air slots over the beam
+                e.block("steel", u - 0.26, u + 0.26, 2.82, 3.02, -0.02, 0.03, 0.01)
         if not old:   # yellow edge on every step: safer, and it leads the eye up
             piece("booth")
             for i in range(n):
@@ -762,6 +856,8 @@ def palm(x, z, h, seed):
         flat = Vector((math.cos(a), math.sin(a), 0))
         rib = lambda t: Vector((x, z, h)) + flat * L * (t - 0.12 * t * t) + Vector((0, 0, rise * t - (0.75 + rise * 0.8) * t * t * L * 0.5))
         K.stone()
+        while L > 0.9 and any(street.into(rib(t), 0.05) for t in (0.5, 0.8, 1.0)):   # a frond that would touch a wall is cut short
+            L -= 0.3
         cross = Vector((-flat.y, flat.x, 0))
         n = 13
         for k in range(n):
@@ -777,9 +873,8 @@ def palm(x, z, h, seed):
 
 # The bridge ------------------------------------------------------------------
 def bridges():
-    """The rift below each plant site. Everything that stands on it gets a footing in the deep."""
-    R.build({"A": [((-26.2, 16.6), 2.5, "adobe"), ((-21.4, 14.2), 1.25, "adobe"), ((-29.6, 20.9), 0.7, "adobe"), ((-27.7, 20.9), 0.7, "adobe")],
-             "B": [((28.5, 18.6), 1.05, "concrete"), ((24.2, 15.6), 1.5, "concrete")]})
+    """The rift below each plant site, and the panels that hold it."""
+    R.build()
     K.zone = ""
 
 
@@ -790,7 +885,7 @@ def vista():
     rng = random.Random(42)
     for i in range(46):
         a = 2 * math.pi * i / 46
-        K.zone = f"near{i // 6}"
+        K.zone = f"near{i // 3}"
         r = rng.uniform(62, 74)
         c = (r * math.cos(a), r * math.sin(a) + 2)
         old = c[0] < 4
@@ -802,9 +897,11 @@ def vista():
     K.zone = "mid"
     for k in range(12):  # second row, looser and taller, so roofs overlap
         a = math.radians(rng.uniform(100, 260))
+        K.zone = f"midw{int(math.degrees(a)) // 40}"
         far_house((rng.uniform(84, 100) * math.cos(a), 92 * math.sin(a)), (12, 10), math.degrees(-a), rng, lift=rng.uniform(1.5, 4))
     for k in range(12):
         a = math.radians(rng.uniform(-75, 80))
+        K.zone = f"mide{int(math.degrees(a) + 90) // 40}"
         far_block((rng.uniform(84, 104) * math.cos(a), 94 * math.sin(a)), (rng.uniform(10, 15), 12), math.degrees(-a), rng.uniform(20, 38), rng)
     K.zone = "landmarks"
     dome((-84, 34), 1.7)
@@ -817,6 +914,18 @@ def vista():
     billboard((55, -28), 12, 70)
     for x, z, t in ((-40, 35.1, 4), (-27, 35.4, -7), (-19.5, 34.9, 10)):
         banca(x, z, t)
+    K.zone = "birds"
+    for x, z, y in ((-70, 34, 40), (-66, 37, 43), (-62, 33, 41), (-74, 30, 45), (-58, 38, 44), (52, 66, 46), (57, 63, 49), (61, 68, 47), (12, 96, 52), (17, 99, 55), (8, 101, 50), (-24, -84, 48), (-19, -87, 51)):
+        t, s_ = rng.uniform(0, 6.28), rng.uniform(0.8, 1.1)
+        f, r_ = Vector((math.cos(t), math.sin(t), 0)), Vector((-math.sin(t), math.cos(t), 0))
+        c, lift = Vector((x, z, y)), rng.uniform(0.15, 0.55)
+        K.stone()
+        for g in (-1, 1):   # a wing bends once, like a gull's
+            elbow = c + r_ * g * 0.55 * s_ + Vector((0, 0, lift * s_)) + f * 0.12
+            tip = c + r_ * g * 1.25 * s_ + Vector((0, 0, lift * 0.55 * s_)) - f * 0.28
+            for n_ in (1, -1):
+                K.face("hardwood", [tuple(c + f * 0.30), tuple(elbow + f * 0.1), tuple(elbow - f * 0.26), tuple(c - f * 0.30)], (0, 0, n_))
+                K.face("hardwood", [tuple(elbow + f * 0.1), tuple(tip), tuple(elbow - f * 0.26)], (0, 0, n_))
     K.zone = "sky"
     for i in range(64):
         a = 2 * math.pi * i / 64 + rng.uniform(-0.04, 0.04)
@@ -825,9 +934,7 @@ def vista():
         h = rng.uniform(16, 30) + (rng.uniform(5, 38) if new else 0)
         c, yaw = (r * math.cos(a), r * math.sin(a)), rng.uniform(0, 90)
         if new:
-            K.prism("far", G.rect(c, (w, w * 0.8), yaw), -2, h * 0.75)
-            K.prism("far", G.rect(c, (w * 0.72, w * 0.58), yaw), h * 0.75, h)
-            K.prism("far", G.rect(c, (w * 0.2, w * 0.2), yaw), h, h + rng.uniform(1, 6))
+            tower(c, w, yaw, h, rng)
         else:
             K.prism("far", G.rect(c, (w * 1.3, w), yaw), -2, h * 0.4)
     ridge([(-215, -120, 14), (-205, -80, 26), (-212, -45, 40), (-205, -20, 30), (-210, 10, 22), (-205, 45, 34), (-212, 80, 24), (-200, 120, 12)])
@@ -848,108 +955,427 @@ def ridge(pts):
         K.face("haze", [(p[0], p[1], -3), (q[0], q[1], -3), (q[0], q[1], q[2]), (p[0], p[1], p[2])], (-p[0], -p[1], 0))
 
 
+def rod(m, a, b, r):
+    """A square bar without ends: the cheapest honest strut for things sixty metres away."""
+    a, b = Vector(a), Vector(b)
+    ax = (b - a).normalized()
+    s = ax.cross(Vector((0, 0, 1)) if abs(ax.z) < 0.9 else Vector((1, 0, 0))).normalized() * r
+    t = ax.cross(s)
+    K.stone()
+    q = [s + t, t - s, -s - t, s - t]
+    for i in range(4):
+        n = q[i] + q[(i + 1) % 4]
+        K.face(m, [tuple(a + q[i]), tuple(a + q[(i + 1) % 4]), tuple(b + q[(i + 1) % 4]), tuple(b + q[i])], tuple(n))
+
+
+def seen(w, c):
+    """Only walls that look towards the map carry detail."""
+    return w.n[0] * c[0] + w.n[1] * c[1] < 0
+
+
+def tiled(A, B, C, D, y0, y1, rng, step=0.62):
+    """One slope of barrel tiles as folded rows, with two course lines. Corners run eave, eave, ridge, ridge."""
+    A, B, C, D = (Vector((*p, y)) for p, y in ((A, y0), (B, y0), (C, y1), (D, y1)))
+    n = max(3, round((B - A).length / step))
+    up = (B - A).cross(D - A if (D - A).length > 0.01 else C - A).normalized()
+    up = up if up.z > 0 else -up
+    for band_ in range(3):
+        v0, v1 = band_ / 3, (band_ + 1) / 3
+        K.stone()
+        lift = lambda v: 0.05 if v == v0 else 0.0
+        for k in range(n):
+            def at(u, v, h):
+                return tuple(A.lerp(B, u).lerp(D.lerp(C, u), v) + up * (h + lift(v)))
+            u0, u1 = k / n, (k + 1) / n
+            m0, m1 = u0 + 0.22 / n, u1 - 0.22 / n
+            for p, q, h, g, lean in ((u0, m0, 0.0, 0.13, -1), (m0, m1, 0.13, 0.13, 0), (m1, u1, 0.13, 0.0, 1)):
+                side = (B - A).normalized() * lean
+                K.face("teja", [at(p, v0, h), at(q, v0, g), at(q, v1, g), at(p, v1, h)], tuple(up + side))
+
+
 def far_house(c, size, yaw, rng, lift=0.0):
-    """Stone below, timber gallery above, clay roof: the shape of the old city."""
+    """A house of the old city, finished like the ones in the street: dressed corners, corbels, sliding capiz, balusters, tiled hips."""
     p = G.ccw(G.rect(c, size, yaw))
     s, t = 3.4 + lift, 6.4 + lift + rng.uniform(0, 1.2)
     K.prism("plaster", p, -2, s)
     q = G.offset(p, [0.5] * 4)
     K.prism("hardwood", q, s, t)
-    K.band("stone", q, [True] * 4, [(0, s - 0.05), (0.12, s), (0.12, s + 0.2), (0, s + 0.25)])
+    K.band("stone", p, [True] * 4, [(0, s - 0.55), (0.10, s - 0.50), (0.10, s - 0.36), (0, s - 0.30)])
+    K.band("hardwood", q, [True] * 4, [(0, s - 0.05), (0.14, s), (0.14, s + 0.2), (0.04, s + 0.26), (0, s + 0.3)])
+    K.band("hardwood", q, [True] * 4, [(0, t - 0.42), (0.10, t - 0.40), (0.10, t - 0.30), (0, t - 0.26)])
     for i in range(4):
         w = Wall(q[i], q[(i + 1) % 4])
-        if w.n[0] * c[0] + w.n[1] * c[1] > 0:
+        if not seen(w, c):
             continue
-        n = max(2, round(w.len / 1.7))
+        n = max(2, round(w.len / 1.9))
+        y0, y1 = s + 1.05, t - 0.52
         for k in range(n):
-            a, b = w.len * k / n + 0.14, w.len * (k + 1) / n - 0.14
-            w.strip("capiz" if rng.random() < 0.7 else "joinery", a, b, s + 1.0, t - 0.6, 0.03)
-            w.strip("hardwood", (a + b) / 2 - 0.05, (a + b) / 2 + 0.05, s + 1.0, t - 0.6, 0.06)
+            a, b = w.len * k / n + 0.12, w.len * (k + 1) / n - 0.12
+            w.block("hardwood", a - 0.24, a, s + 0.3, t - 0.42, 0, 0.10, 0)
+            w.block("hardwood", a, b, y0 - 0.12, y0, 0, 0.12, 0)
+            h = (b - a) / 2
+            open_ = rng.random() < 0.35     # sliding leaves: one half stands open behind the other
+            for j, m in ((0, "capiz"), (1, "joinery" if open_ else "capiz")):
+                x0, x1 = a + h * j, a + h * (j + 1)
+                w.strip(m, x0, x1, y0, y1, 0.03)
+                if m == "capiz":
+                    for g in (1, 2):
+                        w.strip("hardwood", x0 + h * g / 3 - 0.02, x0 + h * g / 3 + 0.02, y0, y1, 0.05)
+                    for g in (1, 2, 3):
+                        w.strip("hardwood", x0, x1, y0 + (y1 - y0) * g / 4 - 0.02, y0 + (y1 - y0) * g / 4 + 0.02, 0.05)
+                else:
+                    for g in range(7):
+                        w.strip("hardwood", x0 + 0.06, x1 - 0.06, y0 + (y1 - y0) * (g + 0.25) / 7, y0 + (y1 - y0) * (g + 0.6) / 7, 0.05)
+            w.strip("hardwood", a + h - 0.04, a + h + 0.04, y0, y1, 0.07)
+            for g in range(max(4, round((b - a) / 0.24))):   # ventanilla balusters below the sill
+                u = a + (b - a) * (g + 0.5) / max(4, round((b - a) / 0.24))
+                w.strip("stone" if lift else "hardwood", u - 0.04, u + 0.04, s + 0.34, y0 - 0.14, 0.06)
+            for g in range(3):       # pierced frieze under the eave
+                u = a + (b - a) * (g + 0.5) / 3
+                w.strip("joinery", u - 0.16, u + 0.16, t - 0.24, t - 0.06, 0.02)
+        for k in range(round(w.len / 1.3) + 1):   # corbels
+            u = min(max(w.len * k / round(w.len / 1.3), 0.1), w.len - 0.1)
+            w.slab("hardwood", [(u - 0.08, s - 0.42), (u + 0.08, s - 0.42), (u + 0.08, s - 0.04), (u - 0.08, s - 0.04)], -0.5, -0.06, 0)
         g = Wall(p[i], p[(i + 1) % 4])
-        for k in range(max(1, round(g.len / 3.6))):
-            m = g.len * (k + 0.5) / max(1, round(g.len / 3.6))
-            g.panel("joinery", K.arch_line(m - 0.7, m + 0.7, -1, 2.4 + lift, steps=6), [], 0.04)
-    G_eave = G.offset(q, [0.8] * 4)
-    a, b, d, e = G_eave
+        for u0, u1 in ((0, 0.55), (g.len - 0.55, g.len)):   # long and short corner stones
+            for k in range(int((s + 0.4) / 0.5)):
+                e = 0.55 if k % 2 else 0.36
+                g.block("stone", u0 if u0 == 0 else u1 - e, e if u0 == 0 else u1, 0.5 * k - 0.4, 0.5 * k + 0.08, 0, 0.05, 0)
+        n = max(1, round(g.len / 3.4))
+        for k in range(n):
+            m = g.len * (k + 0.5) / n
+            g.panel("stone", K.arch_line(m - 0.95, m + 0.95, -1, 2.55 + lift * 0.9, steps=8), [], 0.05)
+            g.panel("joinery", K.arch_line(m - 0.72, m + 0.72, -1, 2.32 + lift * 0.9, steps=8), [], 0.07)
+    e = G.offset(q, [0.85] * 4)
+    a, b, d, f = e
     mid = lambda u, v, t: (u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t)
     long = math.dist(a, b) > math.dist(b, d)
-    r0, r1 = (mid(mid(a, e, 0.5), mid(b, d, 0.5), f) for f in (0.28, 0.72)) if long else (mid(mid(a, b, 0.5), mid(e, d, 0.5), f) for f in (0.28, 0.72))
-    R = t + 2.5
-    up = lambda v, y: (v[0], v[1], y)
-    quads = [(a, b, r1, r0), (b, d, r1), (d, e, r0, r1), (e, a, r0)] if long else [(a, b, r0), (b, d, r1, r0), (d, e, r1), (e, a, r0, r1)]
-    for f in quads:
-        K.face("teja", [up(v, t if k < 2 else R) for k, v in enumerate(f)], (0, 0, 1))
-    K.tube("teja", up(r0, R), up(r1, R), 0.16, 5)
-    K.face("hardwood", [up(v, t - 0.02) for v in G_eave], (0, 0, -1))
+    r0, r1 = (mid(mid(a, f, 0.5), mid(b, d, 0.5), k) for k in (0.28, 0.72)) if long else (mid(mid(a, b, 0.5), mid(f, d, 0.5), k) for k in (0.28, 0.72))
+    R = t + 2.6
+    slopes = [(a, b, r1, r0), (b, d, r1, r1), (d, f, r0, r1), (f, a, r0, r0)] if long else [(a, b, r0, r0), (b, d, r1, r0), (d, f, r1, r1), (f, a, r0, r1)]
+    for A, B, C, D in slopes:
+        w = Wall(A, B)
+        out = Vector((B[1] - A[1], A[0] - B[0]))
+        if out.x * c[0] + out.y * c[1] > 0 and (C != D):
+            K.face("teja", [(*A, t), (*B, t), (*C, R), (*D, R)], (0, 0, 1))   # the far slope only shows as an edge
+        else:
+            tiled(A, B, C, D, t, R, rng)
+    for u, v in ((a, r0), (b, r1 if long else r0), (d, r1), (f, r0 if long else r1)):
+        rod("teja", (*u, t + 0.10), (*v, R + 0.10), 0.15)
+    rod("teja", (*r0, R + 0.12), (*r1, R + 0.12), 0.19)
+    for v in (r0, r1):
+        K.turned("stone", v, [(0.16, R + 0.2), (0.22, R + 0.5), (0.09, R + 0.75), (0.02, R + 1.15)], 6)
+    K.face("hardwood", [(*v, t - 0.02) for v in e], (0, 0, -1))
+    K.band("hardwood", e, [True] * 4, [(0, t - 0.10), (0.03, t - 0.10), (0.03, t + 0.03), (0, t + 0.05)])
+
+
+def rooftop(c, yaw, h, size, rng):
+    """What Manila puts on a flat roof: tank on a stand, stair room, sheds, aerials, a dish, washing, a rail."""
+    a = math.radians(yaw)
+    at = lambda u, v: (c[0] + u * math.cos(a) + v * math.sin(a), c[1] - u * math.sin(a) + v * math.cos(a))
+    W, D = size[0] / 2 - 1.4, size[1] / 2 - 1.4
+    room_ = at(-W * 0.55, D * 0.3)
+    q = G.ccw(G.rect(room_, (3.0, 2.6), yaw))
+    K.prism("paint", q, h, h + 2.7)
+    K.prism("concrete", G.offset(q, [0.25] * 4), h + 2.7, h + 2.9)
+    for i in range(4):
+        w = Wall(q[i], q[(i + 1) % 4])
+        if seen(w, c):
+            w.strip("steel", w.len / 2 - 0.45, w.len / 2 + 0.45, h + 0.1, h + 2.1, 0.03)
+            w.strip("glass", w.len / 2 + 0.65, w.len / 2 + 1.05, h + 1.3, h + 2.0, 0.03)
+    k = at(W * 0.6, -D * 0.2)
+    for u, v in ((-0.7, -0.7), (0.7, -0.7), (0.7, 0.7), (-0.7, 0.7)):
+        rod("steel", (k[0] + u, k[1] + v, h), (k[0] + u, k[1] + v, h + 1.9), 0.06)
+    rod("steel", (k[0] - 0.7, k[1] - 0.7, h + 0.2), (k[0] + 0.7, k[1] + 0.7, h + 1.8), 0.04)
+    rod("steel", (k[0] + 0.7, k[1] - 0.7, h + 0.2), (k[0] - 0.7, k[1] + 0.7, h + 1.8), 0.04)
+    K.turned("steel" if rng.random() < 0.6 else "lrtblue", k, [(1.05, h + 1.9), (1.0, h + 2.4), (1.05, h + 2.5), (1.0, h + 3.1), (1.05, h + 3.2), (1.0, h + 3.8), (0.7, h + 4.1), (0.2, h + 4.25)], 12)
+    if rng.random() < 0.6:   # tin shed with a folded roof
+        s = at(0, D * 0.5)
+        q = G.ccw(G.rect(s, (3.6, 2.2), yaw))
+        K.prism("tin", q, h, h + 2.0)
+        e = G.offset(q, [0.35] * 4)
+        n = 9
+        for j in range(n):
+            u0, um, u1 = j / n, (j + 0.5) / n, (j + 1) / n
+            lerp = lambda t, y0: ((e[0][0] + (e[1][0] - e[0][0]) * t, e[0][1] + (e[1][1] - e[0][1]) * t, h + 2.0 + y0), (e[3][0] + (e[2][0] - e[3][0]) * t, e[3][1] + (e[2][1] - e[3][1]) * t, h + 2.7 + y0))
+            for x, y, s_ in ((u0, um, -1), (um, u1, 1)):
+                p0, p1 = lerp(x, 0.0 if s_ < 0 else 0.10)
+                q0, q1 = lerp(y, 0.10 if s_ < 0 else 0.0)
+                K.face("tin", [p0, q0, q1, p1], (0.2 * s_, 0, 1))
+    m = at(-W * 0.1, -D * 0.4)   # aerial with elements
+    top = h + rng.uniform(3.2, 5.0)
+    rod("iron", (*m, h), (*m, top), 0.035)
+    for j in range(5):
+        y = top - 0.14 * j
+        L = 0.75 - 0.07 * j
+        rod("iron", (m[0] - L * math.cos(a), m[1] + L * math.sin(a), y), (m[0] + L * math.cos(a), m[1] - L * math.sin(a), y), 0.02)
+    if rng.random() < 0.7:   # washing on a line
+        p0, p1 = at(-W * 0.9, -D * 0.8), at(W * 0.35, -D * 0.8)
+        for q in (p0, p1):
+            rod("steel", (*q, h), (*q, h + 1.9), 0.04)
+        rod("iron", (*p0, h + 1.8), (*p1, h + 1.8), 0.012)
+        w = Wall(p0, p1, outward=(-c[0], -c[1]))
+        u = 0.3
+        while u < w.len - 0.9:
+            L = rng.uniform(0.45, 0.85)
+            w.strip(rng.choice(("white", "lrtblue", "canvas", "lrtyellow", "paint")), u, u + L, h + 1.8 - rng.uniform(0.6, 1.1), h + 1.8, 0)
+            u += L + rng.uniform(0.08, 0.3)
 
 
 def far_block(c, size, yaw, h, rng):
-    """A 2026 block: floor lines, window bays, a tank and sometimes a tin room on the roof."""
+    """A block of today, finished like the ones in the street. Three builds: walk-up flats, a 1960s office with sun fins, a shop row."""
     p = G.ccw(G.rect(c, size, yaw))
-    m = rng.choice(("concrete", "paint", "paint2"))
+    kind = rng.choice(("flats", "office", "flats", "deco"))
+    m = rng.choice(("concrete", "paint", "paint2", "paint")) if kind != "deco" else "plaster"
     K.prism(m, p, -2, h)
-    K.prism("concrete", G.offset(p, [0.2] * 4), h, h + 0.5)
+    K.band("concrete", p, [True] * 4, [(0, h - 0.35), (0.22, h - 0.25), (0.22, h + 0.05), (0.10, h + 0.10), (0.10, h + 0.95), (0.18, h + 1.0), (0.18, h + 1.12), (-0.15, h + 1.12), (-0.15, h)])
     floors = int((h - 1) // 3.1)
+    first = max(0, int((3.5 - 1.2) // 3.1))   # nothing below the near roofs can be seen
     for i in range(4):
         w = Wall(p[i], p[(i + 1) % 4])
-        if w.n[0] * c[0] + w.n[1] * c[1] > 0:
+        if not seen(w, c):
             continue
-        n = max(2, round(w.len / 2.6))
-        for f in range(floors):
+        n = max(2, round(w.len / 2.7))
+        for f in range(first, floors):
             y = 1.2 + 3.1 * f
-            w.block("concrete", 0, w.len, y - 0.5, y - 0.28, 0, 0.35, 0)
+            w.block("concrete", 0, w.len, y - 0.62, y - 0.36, 0, 0.16, 0)
             for k in range(n):
-                a, b = w.len * k / n + 0.35, w.len * (k + 1) / n - 0.35
-                w.strip("glass" if rng.random() < 0.82 else "capiz", a, b, y, y + 1.5, 0.03)
-    t = G.rect(c, (2.6, 2.2), yaw)
-    K.prism("tin", t, h, h + 2.4)
-    K.turned("steel", (c[0] + 3 * math.cos(yaw), c[1] + 2), [(0.9, h + 0.5), (0.9, h + 2.4), (0.2, h + 2.8)], 10)
+                a, b = w.len * k / n + 0.34, w.len * (k + 1) / n - 0.34
+                mid = (a + b) / 2
+                if kind == "office":     # ribbon glass behind upright fins
+                    w.strip("glass", a - 0.34, b + 0.34, y - 0.05, y + 1.65, 0.02)
+                    for u in (a - 0.3, a + 0.38, mid, b - 0.38):
+                        w.block("concrete", u - 0.05, u + 0.05, y - 0.36, y + 1.95, 0, 0.42, 0)
+                    w.strip("white", a - 0.34, b + 0.34, y + 0.95, y + 1.02, 0.04)
+                    continue
+                balcony = kind == "flats" and (k + f // 3) % 3 == 0
+                w.strip("glass", a, b, y - (0.35 if balcony else 0), y + 1.55, 0.03)
+                for u in (a, mid, b):
+                    w.strip("white", u - 0.045, u + 0.045, y - (0.35 if balcony else 0), y + 1.55, 0.06)
+                for v in (y, y + 1.5):
+                    w.strip("white", a, b, v - 0.045, v + 0.045, 0.06)
+                if rng.random() < 0.3:
+                    w.strip("capiz", a + 0.05, mid - 0.05, y + 0.05, y + 1.45, 0.04)   # a lamp or a curtain
+                w.block("concrete", a - 0.15, b + 0.15, y + 1.62, y + 1.75, 0, 0.5, 0)
+                if balcony:
+                    w.block("concrete", a - 0.2, b + 0.2, y - 0.5, y - 0.36, 0, 1.1, 0)
+                    for v in (y - 0.30, y + 0.5):
+                        w.strip("steel", a - 0.2, b + 0.2, v, v + 0.06, 1.08)
+                    for g in range(9):
+                        u = a - 0.18 + (b - a + 0.36) * g / 8
+                        w.strip("steel", u - 0.02, u + 0.02, y - 0.36, y + 0.5, 1.08)
+                    if rng.random() < 0.6:
+                        for g in range(3):
+                            u = a + 0.1 + 0.5 * g
+                            w.strip(rng.choice(("white", "canvas", "lrtblue", "lrtyellow")), u, u + 0.4, y - 0.15, y + 0.48, 1.10)
+                    continue
+                r = rng.random()
+                w.block("concrete", a - 0.12, b + 0.12, y - 0.16, y - 0.03, 0, 0.18, 0)
+                if r < 0.45:     # window unit and the pipe that drains it
+                    w.block("white", a + 0.05, a + 0.8, y - 0.02, y + 0.5, 0, 0.45, 0)
+                    for g in range(3):
+                        w.strip("steel", a + 0.12, a + 0.73, y + 0.08 + 0.13 * g, y + 0.13 + 0.13 * g, 0.455)
+                elif r < 0.75:   # bars
+                    for g in range(1, 7):
+                        u = a + (b - a) * g / 7
+                        w.strip("steel", u - 0.02, u + 0.02, y, y + 1.5, 0.16)
+                    w.strip("steel", a, b, y + 0.7, y + 0.75, 0.17)
+        for u in ((0.25, w.len - 0.25) if kind != "deco" else [w.len * k / n for k in range(1, n)]):
+            w.block("concrete" if kind != "deco" else "stone", u - 0.17, u + 0.17, 2, h - 0.35, 0, 0.20, 0)
+        rod("steel", w.p(w.len * 0.5 / n + 1.35, 2, 0.12), w.p(w.len * 0.5 / n + 1.35, h, 0.12), 0.07)
+    rooftop(c, yaw, h, size, rng)
 
 
 def dome(c, s):
-    """Another parish on the horizon, so the old city does not end at the plaza."""
-    K.prism("plaster", G.rect(c, (18 * s, 14 * s)), -2, 11 * s)
-    K.turned("plaster", c, [(5.4 * s, 11 * s), (5.4 * s, 14 * s)], 12)
-    K.turned("teja", c, [(5.8 * s, 14 * s), (5.6 * s, 15.6 * s), (4.6 * s, 18 * s), (2.6 * s, 20 * s), (0.9 * s, 20.8 * s)], 32)
-    K.turned("stone", c, [(0.8 * s, 20.6 * s), (0.8 * s, 22.4 * s), (1.0 * s, 22.6 * s), (0.05, 24.6 * s)], 8)
+    """Another parish on the horizon: nave with buttresses, a windowed drum, a ribbed dome and two belfries."""
+    face = (-c[0], -c[1])
+    nave = G.ccw(G.rect(c, (18 * s, 14 * s)))
+    K.prism("plaster", nave, -2, 11 * s)
+    K.band("stone", nave, [True] * 4, [(0, 10.1 * s), (0.35 * s, 10.3 * s), (0.55 * s, 11 * s), (0, 11.2 * s)])
+    for i in range(4):
+        w = Wall(nave[i], nave[(i + 1) % 4])
+        if w.n[0] * face[0] + w.n[1] * face[1] < 0:
+            continue
+        n = round(w.len / (3.4 * s))
+        for k in range(n + 1):
+            u = min(max(w.len * k / n, 0.4 * s), w.len - 0.4 * s)
+            w.block("stone", u - 0.4 * s, u + 0.4 * s, -1, 10.1 * s, 0, 0.45 * s, 0)
+        for k in range(n):
+            m = w.len * (k + 0.5) / n
+            w.panel("joinery", K.arch_line(m - 0.7 * s, m + 0.7 * s, 5.2 * s, 8.6 * s, rise=0.7 * s, steps=8), [], 0.05)
+    K.turned("plaster", c, [(5.4 * s, 11 * s), (5.4 * s, 14 * s), (5.9 * s, 14.1 * s), (5.9 * s, 14.5 * s), (5.4 * s, 14.6 * s)], 24)
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        q = lambda b, d: (c[0] + d * math.cos(b), c[1] + d * math.sin(b))
+        K.tube("stone", (*q(a, 5.45 * s), 11 * s), (*q(a, 5.45 * s), 14 * s), 0.28 * s, 6)
+        b = a + math.pi / 12
+        w = Wall(q(b - 0.11, 5.42 * s), q(b + 0.11, 5.42 * s), outward=(math.cos(b), math.sin(b)))
+        w.strip("joinery", 0, w.len, 11.7 * s, 13.4 * s, 0.03)
+    bell = [(5.5, 14.6), (5.45, 15.6), (5.0, 17.0), (4.2, 18.4), (3.0, 19.7), (1.6, 20.5), (0.9, 20.8)]
+    K.turned("teja", c, [(r * s, y * s) for r, y in bell], 32)
+    for k in range(8):
+        a = 2 * math.pi * k / 8 + 0.39
+        rib = [(c[0] + (r + 0.05) * s * math.cos(a), c[1] + (r + 0.05) * s * math.sin(a), y * s) for r, y in bell]
+        for u, v in zip(rib, rib[1:]):
+            K.tube("stone", u, v, 0.13 * s, 5)
+    K.turned("stone", c, [(1.0 * s, 20.6 * s), (0.8 * s, 20.9 * s), (0.7 * s, 22.4 * s), (1.0 * s, 22.6 * s), (0.5 * s, 23.4 * s), (0.05, 25.2 * s)], 12)
     for k in (-1, 1):
         t = (c[0] + 8 * s * k, c[1] - 7 * s)
-        K.prism("plaster", G.rect(t, (4 * s, 4 * s)), -2, 17 * s)
-        K.turned("teja", t, [(2.6 * s, 17 * s), (1.4 * s, 19 * s), (0.1, 21 * s)], 8)
+        for lo, hi, half in ((-2, 11.4, 2.1), (11.4, 14.4, 1.85), (14.4, 17.0, 1.55)):
+            q = G.ccw(G.rect(t, (2 * half * s, 2 * half * s)))
+            K.prism("plaster", q, lo * s, hi * s)
+            K.band("stone", q, [True] * 4, [(0, (hi - 0.4) * s), (0.3 * s, (hi - 0.25) * s), (0.3 * s, hi * s), (0, (hi + 0.1) * s)])
+            for i in range(4) if hi > 12 else ():
+                w = Wall(q[i], q[(i + 1) % 4])
+                m = w.len / 2
+                w.panel("joinery", K.arch_line(m - 0.62 * s, m + 0.62 * s, (lo + 0.5) * s, (hi - 0.75) * s, rise=0.62 * s, steps=8), [], 0.05)
+        K.turned("teja", t, [(1.75 * s, 17 * s), (1.6 * s, 17.7 * s), (1.0 * s, 18.8 * s), (0.35 * s, 19.6 * s), (0.05, 21 * s)], 16)
 
 
 def masts(x, z, s):
-    """Inter-island ships at the river mouth: masts and furled sails over the roofs."""
-    for k, h in ((-7, 21), (0, 26), (7, 19)):
-        a = (x + k * 0.25 * s, z + k * s)
-        K.tube("hardwood", (*a, 0), (*a, h * s), 0.24 * s, 5, 0.08 * s)
+    """An inter-island schooner at the river mouth: hull, three masts, yards with furled sails, and stays that hold them."""
+    keel = [(-13, 0.05, 3.4), (-10.5, 1.5, 2.5), (-5, 2.5, 1.9), (3, 2.6, 1.9), (9, 1.9, 2.4), (12.5, 0.9, 3.0)]
+    def ring(k, wide, y):
+        return [(x + k[1] * wide * s, z + k[0] * s, y), (x - k[1] * wide * s, z + k[0] * s, y)]
+    for m, lo, hi, a, b in (("hardwood", -1.5, 0.0, 0.7, 0.95), ("plaster", 0.0, 0.28, 0.95, 1.0), ("hardwood", 0.28, 1.0, 1.0, 1.04)):
+        for p, q in zip(keel, keel[1:]):
+            low, high = ([ring(k, w, (k[2] * t if t > 0 else t) * s) for k in (p, q)] for t, w in ((lo, a), (hi, b)))
+            for side, out in ((0, 1), (1, -1)):
+                K.face(m, [low[0][side], low[1][side], high[1][side], high[0][side]], (out, 0, 0))
+    tops = []
+    for k, h in ((-7, 21), (0, 26), (6.5, 19)):
+        a = (x, z + k * s)
+        K.tube("hardwood", (*a, 0), (*a, h * s), 0.26 * s, 6, 0.08 * s)
+        tops.append((*a, h * s * 0.94))
         for t, w in ((0.45, 5.4), (0.66, 4.2), (0.84, 2.8)):
             y = h * s * t
-            K.tube("canvas", (a[0] - 0.3 * w * s, a[1] - w * s * 0.9, y), (a[0] + 0.3 * w * s, a[1] + w * s * 0.9, y), 0.3 * s, 5)
-        K.tube("iron", (*a, h * s * 0.95), (a[0], a[1] + 6 * s, 6), 0.05, 3)
+            along = lambda f: (a[0] + 0.45 * w * s * f, a[1] + w * s * 0.86 * f)
+            K.tube("hardwood", (*along(-1), y), (*along(1), y), 0.13 * s, 5)
+            n = 5  # the sail is lashed to its yard and swells between the lashings
+            for i in range(n):
+                f0, f1 = -0.88 + 1.76 * i / n, -0.88 + 1.76 * (i + 1) / n
+                fm = (f0 + f1) / 2
+                for u, v, r0, r1 in ((f0, fm, 0.13, 0.30), (fm, f1, 0.30, 0.13)):
+                    K.tube("plaster", (*along(u), y - 0.24 * s), (*along(v), y - 0.24 * s), r0 * s, 6, r1 * s)
+    line = [(x, z - 15.5 * s, 4.2 * s)] + tops + [(x, z + 12.4 * s, 3.2 * s)]
+    K.tube("hardwood", (x, z - 12 * s, 3.2 * s), line[0], 0.16 * s, 5, 0.07 * s)  # bowsprit
+    for p, q in zip(line, line[1:]):
+        K.tube("iron", p, q, 0.045 * s, 3)
+    for t in tops:
+        for e in (-1, 1):
+            K.tube("iron", (t[0], t[1], t[2] * 0.84), (x + 2.5 * s * e, t[1] + 1.4 * s, 2.0 * s), 0.045 * s, 3)
+
+
+def lattice(m, a, b, side, bays, r=0.07):
+    """A braced steel mast or jib between two points: four chords, one diagonal and one ring per bay."""
+    a, b = Vector(a), Vector(b)
+    ax = (b - a).normalized()
+    s = ax.cross(Vector((0, 0, 1)) if abs(ax.z) < 0.9 else Vector((1, 0, 0))).normalized() * side / 2
+    t = ax.cross(s).normalized() * side / 2
+    q = [s + t, t - s, -s - t, s - t]
+    for v in q:
+        rod(m, a + v, b + v, r)
+    for k in range(bays):
+        p0, p1 = a.lerp(b, k / bays), a.lerp(b, (k + 1) / bays)
+        for i in range(4):
+            u, v = q[i], q[(i + 1) % 4]
+            rod(m, p0 + (u if k % 2 else v), p1 + (v if k % 2 else u), r * 0.55)
+            rod(m, p1 + u, p1 + v, r * 0.5)
 
 
 def crane(c, h, turn):
+    """A hammerhead tower crane: braced mast, slewing ring, cab, jib, counterweights, tie bars and hook."""
     a = math.radians(turn)
-    u = (math.cos(a), math.sin(a))
-    K.tube("yellow", (*c, 0), (*c, h + 4), 0.75, 4)
-    K.tube("yellow", (c[0] - u[0] * 9, c[1] - u[1] * 9, h), (c[0] + u[0] * 27, c[1] + u[1] * 27, h), 0.55, 4)
-    K.prism("concrete", G.rect((c[0] - u[0] * 8, c[1] - u[1] * 8), (3, 3), -turn), h - 2.6, h)
-    for t in (-8, 14, 25):
-        K.tube("iron", (*c, h + 4), (c[0] + u[0] * t, c[1] + u[1] * t, h), 0.09, 3)
-    K.tube("iron", (c[0] + u[0] * 19, c[1] + u[1] * 19, h), (c[0] + u[0] * 19, c[1] + u[1] * 19, h - 14), 0.07, 3)
+    u = Vector((math.cos(a), math.sin(a), 0))
+    o = Vector((*c, 0))
+    up = lambda y: Vector((0, 0, y))
+    lattice("yellow", o + up(6), o + up(h), 1.7, 11, 0.10)
+    K.turned("steel", c, [(1.3, h), (1.35, h + 0.5), (1.1, h + 0.6)], 12)
+    lattice("yellow", o + up(h + 0.6), o + up(h + 6.2), 1.1, 3, 0.09)
+    lattice("yellow", o + up(h + 1.2) + u * 1.0, o + up(h + 1.2) + u * 30, 1.25, 14, 0.08)
+    lattice("yellow", o + up(h + 1.2) - u * 1.0, o + up(h + 1.2) - u * 10, 1.25, 4, 0.08)
+    side = Vector((-u.y, u.x, 0))
+    for k in range(3):
+        K.prism("concrete", G.rect(tuple((o - u * (7.0 + 1.1 * k)).to_2d()), (0.9, 1.9), -turn), h - 1.5, h + 0.9)
+    q = G.ccw(G.rect(tuple((o + u * 1.4 + side * 1.6).to_2d()), (1.8, 1.4), -turn))
+    K.prism("white", q, h - 1.4, h + 0.5)
+    for i in range(4):
+        w = Wall(q[i], q[(i + 1) % 4])
+        w.strip("glass", 0.12, w.len - 0.12, h - 0.7, h + 0.35, 0.02)
+    for t in (-9, 13, 25):
+        rod("iron", o + up(h + 6.0), o + up(h + 1.8) + u * t, 0.07)
+    for e in (-0.25, 0.25):
+        rod("iron", o + u * (19 + e) + up(h + 0.6), o + u * (19 + e * 0.5) + up(h - 13), 0.03)
+    K.prism("yellow", G.rect(tuple((o + u * 19).to_2d()), (0.7, 0.4), -turn), h - 14.2, h - 13)
+    K.prism("steel", G.rect(tuple((o + u * 19).to_2d()), (3.4, 1.0), -turn), h - 16.4, h - 15.9)
+    for e in (-1.4, 1.4):
+        rod("iron", o + u * 19 + up(h - 14.2), o + u * (19 + e) + up(h - 15.9), 0.03)
 
 
 def billboard(c, y, turn):
-    """The frame over every Manila avenue. Its face is one flat colour field, so it never competes with a player."""
+    """The frame over every Manila avenue: a braced truss, a catwalk, lamps on arms. Its face is a calm picture of sea and sun."""
     a = math.radians(turn)
     w = Wall((c[0] - 5 * math.sin(a), c[1] + 5 * math.cos(a)), (c[0] + 5 * math.sin(a), c[1] - 5 * math.cos(a)), outward=(-math.copysign(1, c[0]), 0))
     w.block("white", 0, w.len, y, y + 6, -0.2, 0, 0.05)
-    w.block("lrtblue", 0.4, w.len - 0.4, y + 0.4, y + 3.0, 0, 0.06, 0)
-    w.block("lrtyellow", 0.4, w.len - 0.4, y + 3.1, y + 5.6, 0, 0.06, 0)
-    for u in (1, w.len / 2, w.len - 1):
-        w.bar("steel", (u, -1, -0.5), (u, y + 6, -0.5), 0.16, 4)
-        w.bar("steel", (u, y - 3, -0.5), (u, y + 2, -2.2), 0.1, 4)
+    w.strip("lrtblue", 0.3, w.len - 0.3, y + 0.3, y + 2.5, 0.03)
+    w.strip("lrtyellow", 0.3, w.len - 0.3, y + 2.5, y + 5.7, 0.03)
+    n = 16   # a white sun, half set
+    m, r = w.len * 0.62, 1.7
+    for k in range(n):
+        q0, q1 = math.pi * k / n, math.pi * (k + 1) / n
+        K.face("white", [w.p(m, y + 2.5, 0.05), w.p(m + r * math.cos(q0), y + 2.5 + r * math.sin(q0), 0.05), w.p(m + r * math.cos(q1), y + 2.5 + r * math.sin(q1), 0.05)], w.dir(0, 0, 1))
+    for k in range(5):
+        L = 1.6 - 0.26 * k
+        w.strip("white", m - L, m + L, y + 2.1 - 0.36 * k, y + 2.22 - 0.36 * k, 0.05)
+    for u in [w.len * k / 5 for k in range(6)]:
+        rod("steel", w.p(u, -1, -0.45), w.p(u, y + 6, -0.45), 0.10)
+        rod("steel", w.p(u, -1, -2.6), w.p(u, y + 3.4, -2.6), 0.09)
+        for k in range(4):
+            v = y - 3.4 + 2.1 * k
+            rod("steel", w.p(u, v, -0.45 if k % 2 else -2.6), w.p(u, v + 2.1, -2.6 if k % 2 else -0.45), 0.05)
+    for k in range(5):
+        u0, u1 = w.len * k / 5, w.len * (k + 1) / 5
+        rod("steel", w.p(u0, y - 3.4, -0.45), w.p(u1, y - 0.1, -0.45), 0.05)
+        rod("steel", w.p(u1, y - 3.4, -0.45), w.p(u0, y - 0.1, -0.45), 0.05)
+    w.block("steel", 0, w.len, y - 0.42, y - 0.34, -0.2, 0.9, 0)
+    w.strip("steel", 0, w.len, y + 0.35, y + 0.40, 0.88)
+    for k in range(6):
+        u = w.len * (k + 0.5) / 6
+        rod("steel", w.p(u, y - 0.36, 0.88), w.p(u, y + 0.38, 0.88), 0.03)
+        rod("iron", w.p(u, y - 0.3, 0.2), w.p(u, y - 0.1, 1.5), 0.04)
+        w.block("white", u - 0.2, u + 0.2, y - 0.16, y + 0.04, 1.4, 1.7, 0)
+
+
+def tower(c, w, yaw, h, rng):
+    """A condominium on the horizon: stacked balconies between piers, a set-back crown, a mast. Two tones only, softened by haze."""
+    kind = rng.choice(("slab", "stepped", "twin"))
+    parts = {"slab": [((0, 0), (w, w * 0.7), h)], "stepped": [((0, 0), (w, w * 0.8), h * 0.72), ((0, 0), (w * 0.7, w * 0.56), h)],
+             "twin": [((-w * 0.36, 0), (w * 0.6, w * 0.62), h), ((w * 0.36, 0), (w * 0.6, w * 0.62), h * 0.84)]}[kind]
+    a = math.radians(yaw)
+    base = -2
+    for (u, v), size, top in parts:
+        o = (c[0] + u * math.cos(a) + v * math.sin(a), c[1] - u * math.sin(a) + v * math.cos(a))
+        q = G.ccw(G.rect(o, size, yaw))
+        K.prism("far", q, base, top)
+        K.prism("haze", G.offset(q, [0.35] * 4), top, top + 0.7)
+        K.prism("far", G.rect(o, (size[0] * 0.4, size[1] * 0.45), yaw), top + 0.7, top + rng.uniform(2.5, 4.5))
+        for i in range(4):
+            f = Wall(q[i], q[(i + 1) % 4])
+            if not seen(f, c):
+                continue
+            n = max(2, round(f.len / 3.6))
+            y = max(7, base)
+            while y < top - 2:
+                for k in range(n):
+                    a0, b0 = f.len * k / n, f.len * (k + 1) / n
+                    if k % 2 == 0:
+                        f.block("haze", a0 + 0.25, b0 - 0.25, y, y + 0.9, 0, 0.55, 0)      # balcony fronts
+                    else:
+                        f.strip("haze", a0 + 0.5, b0 - 0.5, y + 0.2, y + 1.7, 0.05)         # windows
+                y += 3.2
+        if kind == "stepped":
+            base = top - 0.1
+    rod("far", (*c, h), (*c, h + rng.uniform(5, 11)), 0.22)
 
 
 def banca(x, z, turn):

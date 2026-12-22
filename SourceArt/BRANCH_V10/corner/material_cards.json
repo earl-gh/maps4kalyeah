@@ -333,6 +333,42 @@
       "grey": 1.0,
       "is": "Trunk and limbs, deep soft ridges"
     },
+    "bark_flaky": {
+      "grey": 1.0,
+      "is": "Narra and mango trunks, small lifting scales"
+    },
+    "bark_smooth": {
+      "grey": 1.0,
+      "is": "Flame tree, talisay and kalachuchi, tight grey skin"
+    },
+    "foliage_rain": {
+      "grey": 1.0,
+      "is": "Rain tree leaves, round leaflets"
+    },
+    "foliage_flame": {
+      "grey": 1.0,
+      "is": "Flame tree leaves, fine feathers"
+    },
+    "foliage_narra": {
+      "grey": 1.0,
+      "is": "Narra leaves, pointed and shining"
+    },
+    "foliage_talisay": {
+      "grey": 1.0,
+      "is": "Talisay whorl, broad, some turned red"
+    },
+    "foliage_mango": {
+      "grey": 1.0,
+      "is": "Mango leaves, long and hanging"
+    },
+    "foliage_bloom_flame": {
+      "grey": 1.0,
+      "is": "Flame tree flowers"
+    },
+    "foliage_bloom_narra": {
+      "grey": 1.0,
+      "is": "Narra flowers"
+    },
     "bucket": {
       "grey": 0.85,
       "is": "Galvanised pail for cut flowers"
@@ -349,18 +385,6 @@
       "grey": 1.0,
       "is": "Packed street soil with dust and ruts"
     },
-    "foliage_broad": {
-      "grey": 1.0,
-      "is": "Broad leaves cut from a picture"
-    },
-    "foliage_fine": {
-      "grey": 1.0,
-      "is": "Small leaves cut from a picture"
-    },
-    "leafcore": {
-      "grey": 0.26,
-      "is": "Dark heart of a tree crown behind the leaves"
-    },
     "petal_yellow": {
       "grey": 0.73,
       "is": "Kalachuchi and marigold petals"
@@ -376,6 +400,46 @@
     "wood": {
       "grey": 0.54,
       "is": "Plain sawn wood, uncoated"
+    },
+    "lampglow": {
+      "grey": 0.9,
+      "is": "Lit lantern panes"
+    },
+    "tubeglow": {
+      "grey": 0.95,
+      "is": "A lit fluorescent tube"
+    },
+    "dado": {
+      "grey": 0.35,
+      "is": "The dark painted base of a street wall"
+    },
+    "bill": {
+      "grey": 0.8,
+      "is": "A bill printed at the copy shop"
+    },
+    "foliage_bougain": {
+      "grey": 0.4,
+      "is": "Bougainvillea shoots"
+    },
+    "foliage_vine": {
+      "grey": 0.35,
+      "is": "Cadena de amor, a pink climber of Philippine yards"
+    },
+    "sparkv": {
+      "grey": 0.8,
+      "is": "The violet half of the rift light"
+    },
+    "aura": {
+      "grey": 0.8,
+      "is": "Rift light that fades upwards"
+    },
+    "postwood": {
+      "grey": 0.35,
+      "is": "Creosoted log of an old power post"
+    },
+    "chbwall": {
+      "grey": 0.55,
+      "is": "A laid wall of raw hollow blocks with its mortar joints"
     }
   },
   "cards": {
@@ -463,7 +527,8 @@
     "lamp": {
       "allow": [
         "iron",
-        "capiz"
+        "capiz",
+        "lampglow"
       ],
       "never": "Chrome"
     },
@@ -498,7 +563,8 @@
         "canvas",
         "joinery",
         "plastic",
-        "jute"
+        "jute",
+        "stone"
       ],
       "never": "Anything that looks breakable or passable"
     },
@@ -516,7 +582,10 @@
         "white",
         "signboard",
         "chb",
-        "poster"
+        "poster",
+        "dado",
+        "bill",
+        "tubeglow"
       ],
       "never": "Capiz, clay tile, open doorway"
     },
@@ -610,7 +679,8 @@
         "asphalt",
         "concrete",
         "iron",
-        "roadpaint"
+        "roadpaint",
+        "granite"
       ],
       "never": "Granite"
     },
@@ -619,18 +689,11 @@
         "silver",
         "iron",
         "steel",
-        "spark",
         "abyss",
-        "adobe",
-        "granite",
-        "concrete",
-        "asphalt",
-        "rock",
-        "hardwood",
         "lrtyellow"
       ],
-      "never": "Purple light",
-      "facts": "A broken silver bridge over the rift between 1896 and 2026, under each plant site."
+      "never": "A grating, a gusset, or a hole where a player walks",
+      "facts": "Thick forged panels with nails and cracks, right on top of the liquid rift, under each plant site."
     },
     "vista": {
       "allow": [
@@ -735,15 +798,24 @@
     "tree": {
       "allow": [
         "bark",
+        "bark_flaky",
+        "bark_smooth",
         "leaf",
-        "leafcore",
         "petal",
         "petal_yellow",
-        "foliage_fine",
-        "foliage_broad",
-        "hardwood"
+        "petal_red",
+        "hardwood",
+        "foliage_rain",
+        "foliage_flame",
+        "foliage_narra",
+        "foliage_talisay",
+        "foliage_mango",
+        "foliage_bloom_flame",
+        "foliage_bloom_narra",
+        "foliage_bougain",
+        "foliage_vine"
       ],
-      "never": "A crown made of plain balls"
+      "never": "A crown made of balls, or a tree that does not grow in Manila"
     },
     "street_1896": {
       "allow": [
@@ -763,7 +835,8 @@
         "cable",
         "iron",
         "glass",
-        "lrtyellow"
+        "lrtyellow",
+        "postwood"
       ],
       "never": "A bare cylinder, a cable that starts in the air"
     },
@@ -793,9 +866,73 @@
         "bd_white",
         "bd_green",
         "bd_brown",
-        "bd_orange"
+        "bd_orange",
+        "bd_tan"
       ],
       "never": "A plain box with a lid"
+    },
+    "rift_glow": {
+      "allow": [
+        "aura"
+      ],
+      "never": "A sheet taller than the hero's knee",
+      "facts": "Light that climbs out of the joints and cracks and fades. No collision."
+    },
+    "chb_house": {
+      "allow": [
+        "chb",
+        "concrete",
+        "iron",
+        "postwood",
+        "crate",
+        "tin",
+        "dark",
+        "jute",
+        "silver",
+        "cable",
+        "bd_wine",
+        "bd_tan",
+        "bd_brown",
+        "bd_orange",
+        "bd_blue",
+        "chbwall"
+      ],
+      "never": "A clean cube with a block texture, or bars that end in nothing",
+      "facts": "A two-storey hollow block house that waits for money: columns with starter bars, props, bamboo scaffold."
+    },
+    "empty_lot": {
+      "allow": [
+        "earth",
+        "chb",
+        "concrete",
+        "paint",
+        "dado",
+        "tin",
+        "iron",
+        "postwood",
+        "crate",
+        "steel",
+        "silver",
+        "rubber",
+        "canvas",
+        "glass",
+        "leaf",
+        "plastic",
+        "bd_black",
+        "bd_white",
+        "bd_green",
+        "bd_cyan",
+        "bd_red",
+        "bd_yellow",
+        "bd_blue",
+        "bd_brown",
+        "bd_tan",
+        "bd_orange",
+        "dark",
+        "chbwall"
+      ],
+      "never": "Rubbish as loose cubes, or a real phone number",
+      "facts": "An idle lot under the train line, for sale for years, used as a dump by everybody."
     }
   }
 }

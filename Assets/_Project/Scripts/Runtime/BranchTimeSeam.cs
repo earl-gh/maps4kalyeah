@@ -6,22 +6,20 @@ using UnityEngine.Rendering.Universal;
 namespace Branch.Rendering
 {
     /// <summary>
-    /// The seam between 1896 (west) and 2026 (east). It feeds the colour mood and the thin haze to the environment shader,
-    /// and lets the screen edges shiver for a moment when the camera passes through. The centre of the screen, where a
-    /// player aims, stays sharp, and enemies are never tinted.
+    /// The seam between 1896 (west) and 2026 (east). It feeds the warm mood of 1896 to the environment shader, darkens the
+    /// screen corners a little while the camera stands in 1896, and lets the screen edges shiver for a moment when the
+    /// camera passes through. There is no haze and no blur: the centre, where a player aims, stays sharp.
     /// </summary>
     [ExecuteAlways]
     [DisallowMultipleComponent]
     public sealed class BranchTimeSeam : MonoBehaviour
     {
         private static readonly int EraId = Shader.PropertyToID("_BranchEra");
-        private static readonly int VeilId = Shader.PropertyToID("_BranchEraVeil");
 
         [Tooltip("World x where the two years meet.")] public float seamX = -1.5f;
         [Tooltip("Metres on each side over which the mood changes.")] [Min(0.1f)] public float halfWidth = 6f;
         [Range(0f, 1f)] public float mood = 1f;
-        [Range(0f, 0.2f)] public float veil = 0.07f;
-        [ColorUsage(false)] public Color veilColor = new Color(0.80f, 0.88f, 0.93f);
+        [Tooltip("Global volume with the slight 1896 vignette. Its weight follows the camera across the seam. Optional.")] public Volume past;
 
         [Header("Crossing")]
         [Tooltip("Global volume whose weight rises and falls once per crossing. Optional.")] public Volume shiver;
@@ -57,8 +55,7 @@ namespace Branch.Rendering
 
         public void Apply()
         {
-            Shader.SetGlobalVector(EraId, new Vector4(seamX, halfWidth, mood, veil));
-            Shader.SetGlobalColor(VeilId, veilColor.linear);
+            Shader.SetGlobalVector(EraId, new Vector4(seamX, halfWidth, mood, 0f));
         }
 
         private void LateUpdate()
@@ -84,13 +81,32 @@ namespace Branch.Rendering
                 _side = now;
             }
 
-            if (_left <= 0f)
-                return;
-            _left -= Time.deltaTime;
-            SetWeight(BranchPlayerSettings.ReducedCameraMotion ? 0f : Shiver);
+            bool changed = false;
+            if (past != null)
+            {
+                float want = PastAt(_camera.transform.position.x);
+                if (Mathf.Abs(want - past.weight) > 0.004f)
+                {
+                    past.weight = want;
+                    changed = true;
+                }
+            }
+            if (_left > 0f)
+            {
+                _left = Mathf.Max(0f, _left - Time.deltaTime);
+                SetWeight(BranchPlayerSettings.ReducedCameraMotion ? 0f : Shiver);
+                changed = true;
+            }
+
             // Volumes on this project update only when a script asks, so the cost exists only while crossing.
-            if (_cameraData != null)
+            if (changed && _cameraData != null)
                 _camera.UpdateVolumeStack(_cameraData);
+        }
+
+        /// <summary>1 deep in 1896, 0 deep in 2026, with the same soft step that the environment shader uses.</summary>
+        public float PastAt(float x)
+        {
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-halfWidth, halfWidth, x - seamX));
         }
 
         private void SetWeight(float weight)

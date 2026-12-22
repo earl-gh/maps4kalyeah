@@ -1,4 +1,5 @@
 """Materials for the finished corner. looks.json is the single source: Unity reads the same file."""
+import math
 import json
 import random
 from pathlib import Path
@@ -112,9 +113,26 @@ def dress(me, m, groups):
             for i, c in zip(q.loop_indices, p):
                 uv[i].uv, col[i].color = signs.uv(g, c), (0, 0, 0, 1)
             continue
-        if k["sheet"] and len(p) == 4:  # one whole printed page on each sheet
-            for i, c in zip(q.loop_indices, ((0, 1), (1, 1), (1, 0), (0, 0)) if n.dot(SOUTH) > 0 else ((1, 0), (0, 0), (0, 1), (1, 1))):
+        if m == "aura":   # standing light: its lower edge is bright, its upper edge is gone
+            lo, hi = min(c.z for c in p), max(c.z for c in p)
+            top = max(p, key=lambda c: c.z)
+            for i, c in zip(q.loop_indices, p):
+                v = 0.0 if c.z - lo < 1e-4 else 1.0   # a sheet that gets lower still fades to nothing
+                if len(p) == 3 and v < 0.5 and math.hypot(c.x - top.x, c.y - top.y) > 0.02:
+                    v = 1.0   # the last sheet on a crack also fades out along the crack
+                uv[i].uv, col[i].color = ((c.x * 0.8 + c.y * 0.6) / k["tile"], 0.01 + 0.98 * v), (0, 0, 0, 1)
+            continue
+        if m.startswith("foliage_") and len(p) == 4:  # leafy ends grow from the short edge to the long one
+            tip = (p[0] - p[1]).length > (p[2] - p[3]).length
+            for i, c in zip(q.loop_indices, ((0, 1), (1, 1), (1, 0), (0, 0)) if tip else ((0, 0), (1, 0), (1, 1), (0, 1))):
                 uv[i].uv, col[i].color = c, (0, 0, 0, 1)
+            continue
+        if k["sheet"] and len(p) == 4:  # one whole printed page on each sheet
+            right = Vector((0, 0, 1)).cross(n)   # to the right for whoever faces the sheet
+            x, y = [c.dot(right) for c in p], [c.z for c in p]
+            for i, a_, b_ in zip(q.loop_indices, x, y):
+                uv[i].uv = ((a_ - min(x)) / max(max(x) - min(x), 1e-6), (b_ - min(y)) / max(max(y) - min(y), 1e-6))
+                col[i].color = (0, 0, 0, 1)
             continue
         for i, c in zip(q.loop_indices, p):
             uv[i].uv = (c.dot(u) / k["tile"] + du, c.dot(v) / k["tile"] + dv)
@@ -132,6 +150,8 @@ def material(name):
         return mat
     k = LOOKS[name]
     mat = bpy.data.materials.new("M_" + name)
+    if name == "aura":   # light is added softly, never as a pattern of dots
+        mat.surface_render_method = "BLENDED"
     try:
         mat.use_nodes = True
     except AttributeError:

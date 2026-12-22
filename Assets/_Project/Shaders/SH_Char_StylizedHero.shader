@@ -319,9 +319,11 @@ Shader "BRANCH/Char/StylizedHero"
                 half3 core       = lerp(_GradCore.rgb, _GradSkinCore.rgb, skin);
                 half3 tones      = lerp(core, _GradMid.rgb, smoothstep(0.18h, 0.52h, halfLambert));
                 tones            = lerp(tones, half3(1.0h, 1.0h, 1.0h), smoothstep(0.52h, 0.80h, halfLambert));
-                half giLuma      = max(dot(inputData.bakedGI, half3(0.299h, 0.587h, 0.114h)), 0.001h);
+                // A broken light probe must never turn a hero into a black shape: anything that is not a sane number becomes the middle tone.
+                half3 baked      = all(inputData.bakedGI >= 0.0h) && all(inputData.bakedGI < 32.0h) ? inputData.bakedGI : half3(0.6h, 0.6h, 0.65h);
+                half giLuma      = max(dot(baked, half3(0.299h, 0.587h, 0.114h)), 0.001h);
                 half areaLevel   = lerp(clamp(giLuma * 1.1h, _AreaMin, 0.9h), 1.0h, atten);
-                half3 areaTint   = lerp(half3(1.0h, 1.0h, 1.0h), min(inputData.bakedGI / giLuma, 1.6h), 0.22h);
+                half3 areaTint   = lerp(half3(1.0h, 1.0h, 1.0h), min(baked / giLuma, 1.6h), 0.22h);
                 half3 color      = albedo * (tones * areaTint * (areaLevel * _KeyLevel) + addLightSum) + directSpec + rimLight + farLift;
             #else
                 half3 color   = albedo * (directLight + addLightSum + gi) + directSpec + rimLight + farLift;

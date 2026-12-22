@@ -74,7 +74,7 @@ namespace Branch.Editor
             }
 
             // 2. Painted 2:1 Equirectangular Manila Skybox Panorama (T_Sky_ManilaDusk_Painted.png)
-            if (fileNameNoExt.StartsWith("T_Sky_", StringComparison.OrdinalIgnoreCase))
+            if (fileNameNoExt.StartsWith("T_Sky_", StringComparison.OrdinalIgnoreCase) || fileNameNoExt == "T_V10_Sky")
             {
                 importer.textureType = TextureImporterType.Default;
                 importer.textureShape = TextureImporterShape.Texture2D;

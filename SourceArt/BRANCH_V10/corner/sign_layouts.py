@@ -19,6 +19,7 @@ class Page:
         self.art, self.w, self.h, self.printed = A.Art(w, h), w, h, printed
         self.seed = sum(map(ord, spec["text"])) * 11
         self.n = 0
+        self.back = spec["back"]
 
     def lay(self, mask, colour, rise=66, thin=0.10):
         """Put one flat colour down, by brush or by printer."""
@@ -386,14 +387,92 @@ def diyaryo(p):
     p.text("SIGARILYO", "LondrinaSolid", 0.95, 0.70, 0.24, 0.30, "FFFFFF", "r", squeeze=(0.6, 1.4))
 
 
-def flank(p):
-    """The name along a jeepney's side: sign painter's script, one flat shadow, pinstripes pulled freehand. No airbrush."""
-    p.ground("B3201C")
-    p.poly("F2B21E", (0, 0.74), (0.20, 0.66), (0.55, 0.80), (1, 0.62), (1, 0.72), (0.55, 0.90), (0.20, 0.77), (0, 0.86))
-    p.poly("1E4B9C", (0, 0.86), (0.20, 0.77), (0.55, 0.90), (1, 0.72), (1, 1), (0, 1))
-    p.pic("horse", 0.10, 0.36, 0.33, "FFFFFF", "FFF4D8", "5A0F0D")
-    p.text("Reyna ng Quiapo", "Lobster", 0.215, 0.375, 0.52, 0.74, "FFE27A", "l", shade=("4E0D0C", 0.07), squeeze=(0.8, 1.25))
-    p.text("GOD BLESS OUR TRIP", "LondrinaSolid", 0.965, 0.885, 0.13, 0.36, "FFFFFF", "r", squeeze=(0.7, 1.2))
+def flank(left):
+    """The whole side of a jeepney, as Sarao painters lay it out: stripes that run with the body and climb over the rear wheel, the name
+    slanted across the middle, a framed landscape below the driver, small lettering at the foot. Flat enamel, no airbrush."""
+    def f(p):
+        X = (lambda x: 1 - x) if left else (lambda x: x)   # the front of the car is on the left of one side and on the right of the other
+        P = lambda c, *q: p.poly(c, *[(X(x), y) for x, y in q])
+        p.ground("B3201C")
+        # stripes: a line along the foot that swings up over the wheel and runs out to the tail
+        way = lambda x: 0.80 - 0.60 / (1 + math.exp((x - 0.385) * 38)) + 0.05 * math.sin(x * 9)
+        xs = [k / 60 for k in range(61)]
+        for c, a, b in (("F4C531", -0.015, 0.105), ("F6EFD9", 0.105, 0.140), ("1E4B9C", 0.140, 0.270), ("F6EFD9", 0.270, 0.295), ("E8762B", 0.295, 0.80)):
+            P(c, *[(x, way(x) + a * (0.6 + 0.8 * x)) for x in xs], *[(x, way(x) + b * (0.6 + 0.8 * x)) for x in xs[::-1]])
+        P("F4C531", (0.0, 0.0), (0.33, 0.0), (0.24, 0.055), (0.0, 0.10))      # a licking flame at the belt line
+        P("E8762B", (0.0, 0.0), (0.24, 0.0), (0.17, 0.035), (0.0, 0.055))
+        # the landscape: a cone volcano, a low sun, water
+        u0, u1 = sorted((X(0.815), X(0.965)))
+        mid = (u0 + u1) / 2
+        at = lambda x, y: (u0 + (u1 - u0) * x, 0.40 + 0.52 * y)
+        p.box("F6EFD9", u0 - 0.006, 0.37, u1 + 0.006, 0.95, 0.06)
+        p.poly("F3A73A", at(0, 0), at(1, 0), at(1, 0.60), at(0, 0.60))
+        p.poly("F7D36A", at(0, 0.34), at(1, 0.34), at(1, 0.60), at(0, 0.60))
+        p.disc("FFF3C4", *at(0.74, 0.34), 0.055)
+        p.poly("3A5FA8", at(0.05, 0.62), at(0.36, 0.18), at(0.42, 0.13), at(0.48, 0.13), at(0.54, 0.18), at(0.92, 0.62))
+        p.poly("F6EFD9", at(0.34, 0.21), at(0.42, 0.13), at(0.48, 0.13), at(0.56, 0.21), at(0.50, 0.24), at(0.45, 0.20), at(0.40, 0.25))
+        p.poly("2E7A4B", at(0, 0.56), at(0.4, 0.60), at(1, 0.55), at(1, 0.74), at(0, 0.74))
+        p.poly("2C8FB5", at(0, 0.72), at(1, 0.72), at(1, 1), at(0, 1))
+        p.poly("BFE6EE", at(0.55, 0.79), at(0.93, 0.79), at(0.90, 0.82), at(0.60, 0.82))
+        p.poly("BFE6EE", at(0.12, 0.89), at(0.52, 0.89), at(0.48, 0.92), at(0.16, 0.92))
+        p.text("Reyna ng Quiapo", "Lobster", X(0.592), 0.345, 0.50, 0.40, "FFE27A", shade=("3F0A0A", 0.08), squeeze=(0.7, 1.25))
+        p.text("GOD BLESS OUR TRIP", "LondrinaSolid", X(0.60), 0.735, 0.105, 0.30, "FFFFFF", edge=("7A1512", 0.10), squeeze=(0.7, 1.2))
+        for k in range(3):
+            p.pic("star", X(0.045 + 0.055 * k), 0.66, 0.085, "FFFFFF", "FFFFFF", "B3201C")
+    return f
+
+
+def flyer(*rows, box=None, slips=False, dog=False):
+    """A photocopied sheet: a few lines in one or two inks, sometimes with slips to tear off."""
+    def f(p):
+        p.printed = True
+        p.ground(p.back)
+        if box:
+            p.box(box[0], 0, box[1], 1, box[2])
+        for t, font, y, tall, colour in rows:
+            p.text(t, font, 0.5, y, tall, 0.88, colour, squeeze=(0.55, 1.5))
+        if slips:
+            for k in range(9):
+                if k not in (2, 5, 6):
+                    p.box("1C1C22", 0.04 + 0.104 * k, 0.83, 0.045 + 0.104 * k, 1.0)
+                    p.box("8A8A90", 0.075 + 0.104 * k, 0.86, 0.10 + 0.104 * k, 0.97)
+                else:
+                    p.box("6A655C", 0.045 + 0.104 * k, 0.83, 0.145 + 0.104 * k, 1.0)
+        if dog:
+            q = lambda *v: [(0.5 + x * 0.42, 0.50 + y * 0.30) for x, y in v]
+            p.box("D8D4C8", 0.10, 0.27, 0.90, 0.73)
+            p.poly("4A4038", *q((-0.55, 0.75), (-0.50, 0.0), (-0.75, -0.55), (-0.35, -0.42), (0.0, -0.50), (0.35, -0.42), (0.75, -0.55), (0.50, 0.0), (0.55, 0.75)))
+            p.poly("C9A878", *q((-0.22, 0.45), (-0.16, -0.05), (0.16, -0.05), (0.22, 0.45), (0.0, 0.60)))
+            for x in (-0.24, 0.24):
+                p.disc("111114", 0.5 + x * 0.42, 0.47, 0.022)
+            p.disc("111114", 0.5, 0.565, 0.030)
+    return f
+
+
+def lote(p):
+    """The owner's trapal on an idle lot, bleached by two summers."""
+    p.ground("F4F0E2")
+    p.box("C8281F", 0, 0, 1, 0.60)
+    p.text("LOT FOR SALE", "Anton", 0.5, 0.31, 0.42, 0.90, "FFFFFF", squeeze=(0.7, 1.6))
+    p.text("120 SQ.M.  CLEAN TITLE", "ArchivoBlack", 0.5, 0.735, 0.13, 0.86, "1F4E8C", squeeze=(0.6, 1.2))
+    p.text("INQUIRE AT THE BARANGAY HALL", "Arimo", 0.5, 0.905, 0.085, 0.80, "26242A", squeeze=(0.6, 1.2))
+
+
+def basura(p):
+    """House paint on plywood. Nobody obeys it."""
+    p.ground("E9E2CE")
+    p.text("BAWAL", "LondrinaSolid", 0.5, 0.20, 0.27, 0.74, "B3261E", squeeze=(0.8, 1.9))
+    p.text("MAGTAPON NG", "LondrinaSolid", 0.5, 0.45, 0.15, 0.80, "26242A", squeeze=(0.7, 1.6))
+    p.text("BASURA DITO", "LondrinaSolid", 0.5, 0.66, 0.19, 0.86, "B3261E", squeeze=(0.7, 1.6))
+    p.text("MULTA P500", "LondrinaSolid", 0.5, 0.88, 0.12, 0.52, "1F4E8C", squeeze=(0.7, 1.4))
+
+
+def permiso(p):
+    p.ground("F7F3E6")
+    p.box("1F4E8C", 0, 0, 1, 0.27)
+    p.text("BUILDING PERMIT", "ArchivoBlack", 0.5, 0.14, 0.13, 0.86, "FFFFFF", squeeze=(0.6, 1.3))
+    for k, t in enumerate(("PROJECT: 2-STOREY HOUSE", "OWNER: PAMILYA REYES", "START: PAG MAY PERA")):
+        p.text(t, "LondrinaSolid", 0.06, 0.42 + 0.20 * k, 0.115, 0.86, "26242A", "l", squeeze=(0.6, 1.1))
 
 
 def visor(p):
@@ -434,7 +513,15 @@ DESIGN = {"HARDWARE": hardware, "PAKO": pako, "ALING NENA STORE": store("ALING N
           "GUPIT": barbero, "CELLPHONE": cellphone, "BIGASAN": bigasan, "Panaderya": panaderya, "AYOS SAPATOS": sapatero, "Kapihan": kape, "Karinderya": karinderya, "Labada": labada,
           "UKAY-UKAY": ukay, "MACHINE SHOP": machine, "Estasyon": station("Puente", "Station", "train"), "LABASAN": station("Labasan", "Exit", "arrow", "F2B72E"),
           "PASUKAN": station("Pasukan", "Entrance", "arrow"), "TERMINAL": station("Terminal", "Jeepney", "jeep", "1F6A47"), "TIKET": station("Tiket", "Tickets", "train"), "TREN": totem,
-          "DYARYO": diyaryo, "FISHBALL": kariton, "REYNA ng QUIAPO": flank, "ANAK QUIAPO": visor, "QUIAPO  ILALIM  ESPA\u00d1A  RECTO": route, "TRANVIAS DE FILIPINAS": coach}
+          "DYARYO": diyaryo, "FISHBALL": kariton, "REYNA ng QUIAPO": flank(False), "REYNA ng QUIAPO (kaliwa)": flank(True), "LOT FOR SALE": lote, "BAWAL MAGTAPON NG BASURA": basura, "BUILDING PERMIT": permiso,
+          "ROOM FOR RENT": flyer(("ROOM", "ArchivoBlack", 0.13, 0.15, "B3261E"), ("FOR RENT", "ArchivoBlack", 0.31, 0.13, "1C1C22"), ("BEDSPACER", "Arimo", 0.47, 0.085, "1C1C22"), ("OWN CR  OWN METER", "Arimo", 0.60, 0.06, "1C1C22"), ("TANONG SA TINDAHAN", "Arimo", 0.73, 0.06, "1C1C22"), slips=True),
+          "LIPAT BAHAY": flyer(("LIPAT", "Anton", 0.18, 0.24, "1C1C22"), ("BAHAY", "Anton", 0.47, 0.24, "B3261E"), ("TRUCK FOR HIRE", "ArchivoBlack", 0.71, 0.09, "1C1C22"), ("ARAW AT GABI", "Arimo", 0.87, 0.075, "1C1C22")),
+          "TUBERO": flyer(("TUBERO", "ArchivoBlack", 0.17, 0.17, "FFFFFF"), ("ELEKTRISYAN", "ArchivoBlack", 0.47, 0.11, "1F4E8C"), ("KARPINTERO", "ArchivoBlack", 0.64, 0.11, "1F4E8C"), ("24 ORAS", "Anton", 0.85, 0.15, "B3261E"), box=("1F4E8C", 0, 0.33)),
+          "TUTOR": flyer(("TUTOR", "Anton", 0.17, 0.21, "1C1C22"), ("MATH  SCIENCE", "Arimo", 0.42, 0.10, "1C1C22"), ("ENGLISH", "Arimo", 0.57, 0.10, "1C1C22"), ("GRADE 1 - 6", "ArchivoBlack", 0.72, 0.08, "1F4E8C"), slips=True),
+          "SIPSIP POZO NEGRO": flyer(("SIPSIP", "Anton", 0.16, 0.20, "1C1C22"), ("POZO NEGRO", "Anton", 0.43, 0.20, "B3261E"), ("BARADO?  TAWAG NA!", "ArchivoBlack", 0.69, 0.08, "1C1C22"), ("MURA AT MABILIS", "Arimo", 0.85, 0.07, "1C1C22")),
+          "PALIGSAHAN SA BASKETBOL": flyer(("LIGA NG", "Anton", 0.13, 0.13, "FFFFFF"), ("BARANGAY", "Anton", 0.34, 0.20, "FFD23F"), ("BASKETBOL", "Anton", 0.62, 0.17, "FFFFFF"), ("SA COURT  7 NG GABI", "ArchivoBlack", 0.86, 0.075, "FFD23F"), box=("D9281E", 0.50, 0.75)),
+          "NAWAWALANG ASO": flyer(("NAWAWALA", "ArchivoBlack", 0.14, 0.13, "B3261E"), ("SI BANTAY", "ArchivoBlack", 0.81, 0.10, "1C1C22"), ("MAY PABUYA", "Arimo", 0.93, 0.065, "1C1C22"), dog=True),
+          "ANAK QUIAPO": visor, "QUIAPO  ILALIM  ESPA\u00d1A  RECTO": route, "TRANVIAS DE FILIPINAS": coach}
 
 
 def compose(spec, w, h):

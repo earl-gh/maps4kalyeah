@@ -19,7 +19,7 @@ class Atelier(unittest.TestCase):
                 self.assertTrue((TEXTURES / f"T_V10_{k['tex']}_{part}.png").is_file(), (k["name"], part))
 
     def test_cut_leaves_carry_an_outline(self):
-        cut = [k for k in LOOKS if k.get("cut")]
+        cut = [k for k in LOOKS if k.get("cut") and not k.get("glow")]   # a sheet of light has no outline
         self.assertTrue(cut)
         for k in cut:
             im = Image.open(TEXTURES / f"T_V10_{k['tex']}_BC.png")
@@ -28,19 +28,61 @@ class Atelier(unittest.TestCase):
             self.assertLess(low, 20)
             self.assertGreater(high, 230)
 
-    def test_far_posts_stand_on_the_map(self):
-        x0, x1, z0, z1 = json.loads((ROOT / "branch_layout_spec_v3.json").read_text(encoding="utf-8-sig"))["bounds"]
-        line = re.search(r"FAR_POSTS = \[(.*)\]", (ROOT / "corner/street.py").read_text(encoding="utf-8"))[1]
-        for x, z, _ in re.findall(r"\((-?[\d.]+), (-?[\d.]+), ([\d.]+)\)", line):
-            self.assertTrue(x0 <= float(x) <= x1 and z0 <= float(z) <= z1, (x, z))
+    def test_far_posts_stand_in_the_open(self):
+        spec = json.loads((ROOT / "branch_layout_spec_v3.json").read_text(encoding="utf-8-sig"))
+        line = re.search(r"FAR_POSTS = \{(.*?)\}", (ROOT / "corner/street.py").read_text(encoding="utf-8"))[1]
+        posts = re.findall(r"\((-?[\d.]+), (-?[\d.]+), ([\d.]+)\)", line)
+        self.assertTrue(posts)
+        for x, z, _ in posts:
+            for b in spec["buildings"]:
+                self.assertFalse(inside((float(x), float(z)), b["poly"]), (x, z, b["id"]))
 
-    def test_the_seam_stays_quiet(self):
-        """The haze between the years must never hide an enemy."""
+    def test_the_rift_keeps_its_three_colours(self):
+        """75 parts sky blue, 15 bluish cyan, 10 violet, and nothing dark."""
+        im = Image.open(TEXTURES / "T_V10_rift_void_BC.png").convert("RGB").resize((256, 256), Image.NEAREST)
+        near = {"sky": (0x5C, 0xBD, 0xFF), "cyan": (0x16, 0xE0, 0xF2), "violet": (0x8E, 0x55, 0xFF)}
+        count = dict.fromkeys(near, 0)
+        dots = [im.getpixel((x, y)) for y in range(256) for x in range(256)]
+        for p in dots:
+            count[min(near, key=lambda n: sum((a - b) ** 2 for a, b in zip(p, near[n])))] += 1
+            self.assertGreater(max(p), 200)
+        for name, share in (("sky", 0.75), ("cyan", 0.15), ("violet", 0.10)):
+            self.assertAlmostEqual(count[name] / len(dots), share, delta=0.03, msg=name)
+
+    def test_the_rising_light_fades_evenly(self):
+        """No tongues: across the picture the light has one height, it only gets thinner, and the top is clear."""
+        a = Image.open(TEXTURES / "T_V10_rift_aura_BC.png").getchannel("A")
+        w, h = a.size
+        rows = [[a.getpixel((x, y)) for x in range(0, w, 16)] for y in range(h - 1, -1, -8)]
+        middle = [sum(r) / len(r) for r in rows]
+        self.assertEqual(middle, sorted(middle, reverse=True))
+        self.assertLess(max(rows[-1]), 8)
+        for r in rows:
+            self.assertLessEqual(max(r) - min(r), 40)
+
+    def test_the_bridge_is_only_panels_nails_and_cracks(self):
+        code = (ROOT / "corner/bridge.py").read_text(encoding="utf-8")
+        for gone in ("def grating", "def hatch", "def girder", "gusset"):
+            self.assertNotIn(gone, code)
+
+    def test_1896_is_warm_and_clear(self):
+        """The past has a warm grade and a slight vignette. No haze and no blur."""
+        setup = (ASSETS / "Scripts/Editor/BranchV10Corner.cs").read_text(encoding="utf-8")
         script = (ASSETS / "Scripts/Runtime/BranchTimeSeam.cs").read_text(encoding="utf-8")
         shader = (ASSETS / "Shaders/Includes/BranchCommon.hlsl").read_text(encoding="utf-8")
-        self.assertLessEqual(float(re.search(r"float veil = ([\d.]+)f", script)[1]), 0.10)
+        self.assertIn("Vignette", setup)
+        self.assertNotIn("DepthOfField", setup)
+        self.assertNotIn("veil", script)
         for name in re.findall(r'PropertyToID\("(\w+)"\)', script):
             self.assertIn(name, shader)
+
+
+def inside(p, poly):
+    odd = False
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]:
+            odd = not odd
+    return odd
 
 
 if __name__ == "__main__":

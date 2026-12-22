@@ -27,7 +27,11 @@ namespace Branch.Editor
         private const string Hero = "C06_Paeng";
         private static readonly Vector3 FountainCentre = new Vector3(-26.2f, 0f, 16.6f);
 
+        private const string LampsPath = "SourceArt/BRANCH_V10/corner/lamps.json";
+
         [Serializable] private class Looks { public Look[] looks; }
+        [Serializable] private class StreetLamps { public StreetLamp[] lamps; }
+        [Serializable] private class StreetLamp { public float[] at; public string tint; public float range, power; }
 
         [Serializable]
         private class Look
@@ -50,6 +54,7 @@ namespace Branch.Editor
             if (solid.GetComponentInChildren<MeshCollider>() == null)
                 throw new InvalidOperationException("The approved collision mesh has no collider.");
             CheckPlace(art);
+            Visibility();
             Lighting();
             Probes();
             Player();
@@ -86,6 +91,33 @@ namespace Branch.Editor
                     made[k.name] = light;
                     continue;
                 }
+                if (k.name == "abyss")
+                {
+                    // The rift under the panels: a bright thick liquid. A little over full brightness, so it blooms and keeps its colour.
+                    Shader rift = Shader.Find("BRANCH/Env/RiftVoid");
+                    if (rift == null)
+                        throw new InvalidOperationException("Rift void shader not found.");
+                    var deep = new Material(rift) { name = "M_abyss" };
+                    deep.SetTexture("_BaseMap", Need<Texture2D>($"{Root}/Textures/T_V10_{k.tex}_BC.png"));
+                    deep.SetFloat("_Glow", 1.3f);
+                    AssetDatabase.DeleteAsset(folder + "/M_abyss.mat");
+                    AssetDatabase.CreateAsset(deep, folder + "/M_abyss.mat");
+                    made[k.name] = deep;
+                    continue;
+                }
+                if (k.name == "aura")
+                {
+                    // Light that climbs out of the joints and cracks of the bridge and fades.
+                    Shader rise = Shader.Find("BRANCH/Env/RiftGlow");
+                    if (rise == null)
+                        throw new InvalidOperationException("Rift glow shader not found.");
+                    var air = new Material(rise) { name = "M_aura" };
+                    air.SetTexture("_BaseMap", Need<Texture2D>($"{Root}/Textures/T_V10_{k.tex}_BC.png"));
+                    AssetDatabase.DeleteAsset(folder + "/M_aura.mat");
+                    AssetDatabase.CreateAsset(air, folder + "/M_aura.mat");
+                    made[k.name] = air;
+                    continue;
+                }
                 var m = new Material(k.glow > 0f ? glow : lit) { name = "M_" + k.name };
                 m.SetColor("_BaseColor", tint);
                 if (!string.IsNullOrEmpty(k.tex))
@@ -110,7 +142,7 @@ namespace Branch.Editor
                 if (k.glow > 0f)
                 {
                     m.EnableKeyword("_EMISSION");
-                    m.SetColor("_EmissionColor", tint.linear * k.glow);
+                    m.SetColor("_EmissionColor", tint.linear * (k.glow * Lit(k.name)));
                     m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
                     m.SetFloat("_Smoothness", 1f - k.rough);
                 }
@@ -142,6 +174,9 @@ namespace Branch.Editor
             return made;
         }
 
+        /// <summary>Only real light sources pass the bloom threshold: rift seams, lanterns and tubes.</summary>
+        private static float Lit(string name) => name == "spark" || name == "sparkv" ? 2.4f : name == "lampglow" ? 2.0f : name == "tubeglow" ? 1.6f : 1f;
+
         private static T Need<T>(string path) where T : UnityEngine.Object
         {
             T asset = AssetDatabase.LoadAssetAtPath<T>(path);
@@ -157,11 +192,11 @@ namespace Branch.Editor
             foreach (MeshRenderer r in go.GetComponentsInChildren<MeshRenderer>())
             {
                 r.sharedMaterials = r.sharedMaterials.Select(m => Match(m, materials, r.name)).ToArray();
-                bool far = r.name.StartsWith("GB_far") || r.name.StartsWith("V10_vista") || r.name.EndsWith("__spark") || r.name.EndsWith("__abyss");
+                bool far = r.name.StartsWith("GB_far") || r.name.StartsWith("V10_vista") || r.name.EndsWith("__spark") || r.name.EndsWith("__sparkv") || r.name.EndsWith("__aura") || r.name.EndsWith("__abyss");
                 bool holed = r.name.StartsWith("V10_rift_plate"); // players look through it, so it must not hide what is below
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, far
                     ? (StaticEditorFlags)0
-                    : StaticEditorFlags.ContributeGI | StaticEditorFlags.OccludeeStatic | (holed ? 0 : StaticEditorFlags.OccluderStatic));
+                    : StaticEditorFlags.ContributeGI);
                 // Small carved faces get less than one lightmap pixel each and look chipped. The fountain and balusters read probes instead.
                 bool carved = r.name.StartsWith("V10_fountain") || r.name.StartsWith("V10_azotea__stone") || r.name.StartsWith("V10_jeepney")
                     || r.name.EndsWith("__foliage") || r.name.StartsWith("V10_tranvia") || r.name.StartsWith("V10_flower_stall") || r.name.StartsWith("V10_cart") || r.name.StartsWith("V10_planter") || r.name.StartsWith("V10_pole")
@@ -171,9 +206,25 @@ namespace Branch.Editor
                 bool near = c.x < -4f && c.z > -22f && c.z < 29f;
                 r.scaleInLightmap = lightmapScale * (near ? 1f : 0.4f);
                 r.receiveGI = carved ? ReceiveGI.LightProbes : ReceiveGI.Lightmaps;
-                r.shadowCastingMode = far ? ShadowCastingMode.Off : ShadowCastingMode.On;
+                bool lamp = r.name.StartsWith("V10_lamp") || r.name.EndsWith("__tubeglow"); // a lantern must not shade its own light
+                r.shadowCastingMode = far || lamp ? ShadowCastingMode.Off : ShadowCastingMode.On;
             }
             return go;
+        }
+
+        /// <summary>Hands every renderer to the table that says what can be seen from where.</summary>
+        private static void Visibility()
+        {
+            var v = new GameObject("Visibility").AddComponent<BranchVisibility>();
+            v.table = Need<TextAsset>(Root + "/V10_Visibility.json");
+            var byName = new Dictionary<string, Renderer>();
+            foreach (MeshRenderer r in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
+                byName[r.name] = r;
+            string[] names = JsonUtility.FromJson<BranchVisibility.Table>(v.table.text).names;
+            string[] lost = names.Where(n => !byName.ContainsKey(n)).ToArray();
+            if (lost.Length > 0)
+                throw new InvalidOperationException($"{lost.Length} renderers of the visibility table are not in the scene, first {lost[0]}. Export again.");
+            v.renderers = names.Select(n => byName[n]).ToArray();
         }
 
         private static Material Match(Material from, Dictionary<string, Material> materials, string owner)
@@ -218,24 +269,29 @@ namespace Branch.Editor
             Lamp(new Vector3(-13.6f, 2.8f, 3.0f), 5f, 1.3f);
             Lamp(new Vector3(-18.0f, 2.5f, 15.4f), 5f, 1.3f);
             Lamp(new Vector3(-22.2f, 3.4f, 17.0f), 5f, 1.2f);
-            Glow(new Vector3(-25.2f, 0.5f, 13.4f));
-            Glow(new Vector3(-22.4f, 0.5f, 19.6f));
-            Glow(new Vector3(26.4f, 0.5f, 13.2f));
-            Glow(new Vector3(25.0f, 0.5f, 19.8f));
+            foreach (StreetLamp l in JsonUtility.FromJson<StreetLamps>(File.ReadAllText(LampsPath)).lamps)
+            {
+                ColorUtility.TryParseHtmlString("#" + l.tint, out Color c);
+                Lamp(new Vector3(l.at[0], l.at[1], l.at[2]), l.range, l.power).color = c;
+            }
+            Rift(-30.84f, -19.56f, 10.54f, 22.26f);
+            Rift(20.75f, 31.25f, 10.7f, 22.1f);
 
             var sky = new Material(Shader.Find("BRANCH/Env/DuskSkybox")) { name = "M_V10_Sky" };
-            sky.SetTexture("_MainTex", Need<Texture2D>(OldTextures + "T_Sky_ManilaDusk_Painted.png"));
+            sky.SetTexture("_MainTex", Need<Texture2D>(Root + "/Textures/T_V10_Sky.png"));
             sky.EnableKeyword("_USE_PANORAMA");
-            sky.SetColor("_Tint", new Color(0.94f, 0.98f, 1.08f));
+            sky.SetColor("_Tint", Color.white);
+            sky.SetFloat("_Exposure", 1f);
+            sky.SetFloat("_CloudDriftOpacity", 0f); // the clouds are painted
             sky.SetVector("_SunDirection", -sunGo.transform.forward);
             AssetDatabase.DeleteAsset(Root + "/Materials/M_V10_Sky.mat");
             AssetDatabase.CreateAsset(sky, Root + "/Materials/M_V10_Sky.mat");
             RenderSettings.skybox = sky;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             // Bright enough that a narrow street, which sees little sky, still reads. Slightly violet above, warm below.
-            RenderSettings.ambientSkyColor = new Color(0.82f, 0.92f, 1.22f);
-            RenderSettings.ambientEquatorColor = new Color(0.94f, 0.93f, 0.97f);
-            RenderSettings.ambientGroundColor = new Color(0.82f, 0.72f, 0.64f);
+            RenderSettings.ambientSkyColor = new Color(0.96f, 1.02f, 1.36f);
+            RenderSettings.ambientEquatorColor = new Color(1.06f, 1.00f, 1.10f);
+            RenderSettings.ambientGroundColor = new Color(0.92f, 0.80f, 0.74f);
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
             RenderSettings.customReflectionTexture = Need<Cubemap>(OldTextures + "T_Cubemap_ManilaSunset_HDR.exr");
 
@@ -251,7 +307,32 @@ namespace Branch.Editor
             shiver.weight = 0f;
             shiver.sharedProfile = Shiver();
             seam.shiver = shiver;
+            var past = new GameObject("Volume_1896").AddComponent<Volume>();
+            past.transform.SetParent(seam.transform, false);
+            past.isGlobal = true;
+            past.priority = 5f;
+            past.weight = 0f;
+            past.sharedProfile = Past();
+            seam.past = past;
             seam.Apply();
+        }
+
+        /// <summary>1896 on the lens: a slight warm vignette, nothing else. The picture stays sharp and clear.</summary>
+        private static VolumeProfile Past()
+        {
+            string path = Root + "/Materials/V10_Past.asset";
+            AssetDatabase.DeleteAsset(path);
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, path);
+            var lens = profile.Add<Vignette>();
+            lens.color.Override(new Color(0.16f, 0.07f, 0.02f));
+            lens.intensity.Override(0.24f);
+            lens.smoothness.Override(0.55f);
+            foreach (VolumeComponent c in profile.components)
+                AssetDatabase.AddObjectToAsset(c, profile);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
         }
 
         /// <summary>Crossing the years: colour splits a little at the screen edges and the light lifts by a breath.</summary>
@@ -261,8 +342,8 @@ namespace Branch.Editor
             AssetDatabase.DeleteAsset(path);
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, path);
-            profile.Add<ChromaticAberration>().intensity.Override(0.22f);
-            profile.Add<ColorAdjustments>().postExposure.Override(0.07f);
+            profile.Add<ChromaticAberration>().intensity.Override(0.09f);
+            profile.Add<ColorAdjustments>().postExposure.Override(0.06f);
             foreach (VolumeComponent c in profile.components)
                 AssetDatabase.AddObjectToAsset(c, profile);
             EditorUtility.SetDirty(profile);
@@ -280,11 +361,11 @@ namespace Branch.Editor
             var tone = profile.Add<Tonemapping>();
             tone.mode.Override(TonemappingMode.Neutral);
             var colour = profile.Add<ColorAdjustments>();
-            colour.contrast.Override(4f);
+            colour.contrast.Override(6f);
             colour.saturation.Override(10f);
             var bloom = profile.Add<Bloom>();
             bloom.threshold.Override(1.2f);
-            bloom.intensity.Override(0.16f);
+            bloom.intensity.Override(0.30f);
             bloom.scatter.Override(0.55f);
             bloom.maxIterations.Override(2);
             foreach (VolumeComponent c in profile.components)
@@ -294,15 +375,26 @@ namespace Branch.Editor
             return profile;
         }
 
-        /// <summary>Cool light that spills out of the bridge cracks onto the stone around them.</summary>
-        private static void Glow(Vector3 at)
+        /// <summary>The rift lights its bridge from below and washes the stone around it. All of it is baked, so it costs the phone nothing.</summary>
+        private static void Rift(float x0, float x1, float z0, float z1)
         {
-            Lamp(at, 3.2f, 0.8f);
-            Light[] all = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
-            all.First(l => l.transform.position == at).color = new Color(0.30f, 0.80f, 1f);
+            var sky = new Color(0.36f, 0.74f, 1f);
+            var cyan = new Color(0.09f, 0.88f, 0.95f);
+            var violet = new Color(0.56f, 0.34f, 1f);
+            int n = 0;
+            Color Next() => (n++ % 10) switch { 3 => cyan, 7 => violet, _ => sky };
+            for (int i = 0; i < 4; i++)
+            {
+                float t = (i + 0.5f) / 4f;
+                foreach (Vector3 at in new[] { new Vector3(Mathf.Lerp(x0, x1, t), 0.35f, z0 + 0.4f), new Vector3(Mathf.Lerp(x0, x1, t), 0.35f, z1 - 0.4f) })
+                    Lamp(at, 4.2f, 1.1f).color = Next();
+                foreach (Vector3 at in new[] { new Vector3(x0 + 0.4f, 0.35f, Mathf.Lerp(z0, z1, t)), new Vector3(x1 - 0.4f, 0.35f, Mathf.Lerp(z0, z1, t)) })
+                    Lamp(at, 4.2f, 1.1f).color = Next();
+                Lamp(new Vector3(Mathf.Lerp(x0, x1, i % 2 == 0 ? 0.27f : 0.73f), 0.45f, Mathf.Lerp(z0, z1, i < 2 ? 0.27f : 0.73f)), 4.5f, 0.9f).color = Next();
+            }
         }
 
-        private static void Lamp(Vector3 at, float range, float intensity)
+        private static Light Lamp(Vector3 at, float range, float intensity)
         {
             var lamp = new GameObject("Lamp_Baked").AddComponent<Light>();
             lamp.transform.position = at;
@@ -312,6 +404,7 @@ namespace Branch.Editor
             lamp.intensity = intensity;
             lamp.shadows = LightShadows.Soft;
             lamp.lightmapBakeType = LightmapBakeType.Baked;
+            return lamp;
         }
 
         /// <summary>
@@ -469,7 +562,7 @@ namespace Branch.Editor
                 environmentSampleCount = 128,
                 maxBounces = 3,
                 albedoBoost = 1.4f,
-                indirectScale = 1.3f,
+                indirectScale = 1.6f,
                 ao = true,
                 aoMaxDistance = 1.2f,
                 aoExponentIndirect = 1.4f,
@@ -482,9 +575,6 @@ namespace Branch.Editor
                 throw new InvalidOperationException("The light bake failed.");
             CaptureReflections();
             HealProbes();
-            StaticOcclusionCulling.smallestOccluder = 2f;
-            StaticOcclusionCulling.smallestHole = 0.2f;
-            Debug.Log("[V10] Hidden parts baked: " + StaticOcclusionCulling.Compute() + ", " + StaticOcclusionCulling.umbraDataSize + " bytes");
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
             int dark = 0;
             foreach (MeshRenderer m in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
@@ -498,6 +588,16 @@ namespace Branch.Editor
             Debug.Log($"[V10] Baked {LightmapSettings.lightmaps.Length} lightmaps in {clock.Elapsed.TotalSeconds:F0} s");
         }
 
+        /// <summary>Average light of a probe, or not a number when any part of it is broken.</summary>
+        private static float Level(SphericalHarmonicsL2 p)
+        {
+            for (int c = 0; c < 3; c++)
+                for (int k = 0; k < 9; k++)
+                    if (float.IsNaN(p[c, k]) || Mathf.Abs(p[c, k]) > 100f)
+                        return float.NaN;
+            return p[0, 0] + p[1, 0] + p[2, 0];
+        }
+
         /// <summary>A probe caught inside a wall is black or not a number, and turns a hero into a shadow. It takes the light of its nearest good neighbours.</summary>
         private static void HealProbes()
         {
@@ -506,7 +606,7 @@ namespace Branch.Editor
                 throw new InvalidOperationException("No light probes were baked.");
             Vector3[] at = probes.positions;
             SphericalHarmonicsL2[] sh = probes.bakedProbes;
-            float[] level = sh.Select(p => p[0, 0] + p[1, 0] + p[2, 0]).ToArray();
+            float[] level = sh.Select(Level).ToArray();
             float[] real = level.Where(v => !float.IsNaN(v) && !float.IsInfinity(v)).OrderBy(v => v).ToArray();
             float floor = real[real.Length / 2] * 0.3f;
             int[] good = Enumerable.Range(0, sh.Length).Where(i => level[i] >= floor && !float.IsInfinity(level[i])).ToArray();

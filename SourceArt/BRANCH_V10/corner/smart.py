@@ -164,10 +164,6 @@ def paint(objects, warm, samples=16):
     col *= lerp(np.ones(3), np.array([0.84, 0.78, 0.74]), foot)
     col *= np.where(up[:, None] > 0.6, np.array([1.05, 1.04, 1.0]), np.where(up[:, None] < -0.6, np.array([0.84, 0.80, 0.90]), 1.0))
     col *= lerp(np.ones(3), np.array([0.40, 0.34, 0.30]), np.clip(a["wear"], 0, 1) * 0.55)
-    # The rift swallows daylight, then its own light climbs back up the rock.
-    rift = np.array(["rift_plate@pit" in o.name or "rift_plate@deck" in o.name for o in objects])[a["ob"]]
-    deep = np.where(rift, np.clip(-z - 0.15, 0, 10), 0)[:, None]
-    col *= np.where(deep < 3.5, lerp(np.ones(3), np.array([0.30, 0.36, 0.46]), deep[:, 0] / 3.5), lerp(np.array([0.30, 0.36, 0.46]), np.array([0.34, 1.05, 1.45]), np.clip((deep[:, 0] - 3.5) / 5.5, 0, 1)))
     names = [o.name for o in objects]
     for head, tail, fn in TINTS:
         mine = np.array([n.startswith(head) and n.endswith(tail) for n in names])[a["ob"]]
@@ -226,6 +222,9 @@ def buried(a, near, n, mid):
     gone = np.zeros(len(n), bool)
     for i in np.flatnonzero(dark):
         nn, c = n[i], mid[i]
+        q = a["co"][polys[i]]
+        if np.linalg.norm(np.cross(q - q[0], np.roll(q, -1, 0) - q[0]).sum(0)) / 2 > 0.6:   # three spots prove nothing about a large face
+            continue
         spots = [c, c * 0.55 + a["co"][polys[i][0]] * 0.45, c * 0.55 + a["co"][polys[i][len(polys[i]) // 2]] * 0.45]
         dirs = [d if d @ nn > 0 else -d for d in rays]
         gone[i] = all(tree.ray_cast(Vector(p + nn * 0.002), Vector(d), 0.35)[0] is not None for p in spots for d in dirs)

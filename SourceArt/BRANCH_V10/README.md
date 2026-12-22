@@ -30,9 +30,9 @@ Imprenta passage, A Site entrance and fountain, built over the greybox. Current 
 - `material_cards.json`: locked materials. `kit.py` stops the build when a piece uses a material that is not on its card.
 - `sh corner/draft.sh key` or `close`: build, render one set of views, join them in `build/corner/sheet.jpg`. Add a size and `keep` to skip the build.
 - `blender -b build/corner.blend --python-exit-code 1 -P corner/check_footprint.py`: proves that new detail stays out of the approved walking space.
-- `python corner/atelier.py` (add `--only granite,bark` for a few): paints the 64 tileable surfaces and the leaves into `Assets/_Project/Maps/BRANCH_V10/Textures`.
+- `python corner/atelier.py` (add `--only granite,bark` for a few): paints the tileable surfaces and the leaves into `Assets/_Project/Maps/BRANCH_V10/Textures`.
 - `corner/street.py`: tram, track and buffer stop, earth, trees, posts with cables, lamps, carts and stalls. `corner/sign_layouts.py`: one composition per business.
-- The seam between the years: `BranchTimeSeam.cs` feeds `BranchApplyEra` in `BranchCommon.hlsl`. World x decides the mood, and a view ray that crosses the seam gets a thin haze. Heroes are never tinted.
+- The seam between the years: `BranchTimeSeam.cs` feeds `BranchApplyEra` in `BranchCommon.hlsl`. World x decides the mood: warm with a slight vignette in 1896, neutral in 2026, without blur or fog. Heroes are never tinted.
 - Signs take two passes: the build writes the sizes it needs to `build/sign_sizes.json`, `python corner/sign_art.py` paints them on two sheets, then build again. `tests/test_signs.py` fails if a sign has no painting.
 - `python corner/assign_variants.py`: gives each building its painted variant, after a build.
 - `corner/looks.json`: one look file, read by Blender (`corner/look.py`) and by Unity (`BranchV10Corner.cs`).

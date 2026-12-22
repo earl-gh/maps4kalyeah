@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Branch.Gameplay;
+using Branch.Rendering;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -53,12 +54,10 @@ namespace Branch.Editor
         private static IEnumerator<float> s_Script;
         private static double s_WakeAt;
         private static int s_Bad;
-        private static Unity.Profiling.ProfilerRecorder s_Drawn, s_Calls;
 
         public static void Run()
         {
             EditorSceneManager.OpenScene(BranchV10Corner.ScenePath);
-            Debug.Log("[V10] Hidden-part data in the scene: " + StaticOcclusionCulling.umbraDataSize + " bytes");
             SessionState.SetBool(Running, true);
             EditorApplication.EnterPlaymode();
         }
@@ -113,8 +112,6 @@ namespace Branch.Editor
 
         private static IEnumerator<float> Steps()
         {
-            s_Drawn = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
-            s_Calls = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "SetPass Calls Count");
             Time.captureFramerate = 60; // game time steps like a 60 FPS phone, however slow this machine is
             QualitySettings.SetQualityLevel(1, true); // Android_Med, the phone tier the plan is judged on
             var hero = UnityEngine.Object.FindAnyObjectByType<DeadlockHeroController>();
@@ -167,7 +164,22 @@ namespace Branch.Editor
             }
             Time.captureFramerate = 60;
             foreach (float step in Walls(hero, rig, cam)) yield return step;
+            foreach (float step in Crossing(hero)) yield return step;
 
+            // Stills jump across the seam, which no player can do, so the crossing effect rests while they are taken.
+            UnityEngine.Object.FindAnyObjectByType<BranchTimeSeam>().shiver.weight = 0f;
+            UnityEngine.Object.FindAnyObjectByType<BranchTimeSeam>().shiver.enabled = false;
+            // The slight vignette belongs to 1896 only.
+            {
+                var seam = UnityEngine.Object.FindAnyObjectByType<BranchTimeSeam>();
+                CheckTrue("the 1896 vignette is in the scene", seam.past != null);
+                hero.TeleportTo(new Vector3(-14f, 0.05f, -4f), Quaternion.identity);
+                yield return 1f;
+                Check("the vignette is on in 1896", seam.past.weight, 1f, 0.02f);
+                hero.TeleportTo(new Vector3(16f, 0.05f, -24f), Quaternion.identity);
+                yield return 1f;
+                Check("the vignette is off in 2026", seam.past.weight, 0f, 0.02f);
+            }
             // Key views through the real rig, in each aiming state.
             foreach (var v in Views)
             {
@@ -175,6 +187,7 @@ namespace Branch.Editor
                 Vector3 to = v.look - (v.at + Vector3.up * 1.18f);
                 rig.SetYawPitch(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg);
                 yield return 1.2f;
+                HeroIsLit(hero, v.id);
                 Shoot(cam, v.id);
                 if (v.id != "04_imprenta" && v.id != "03_a_site")
                     continue;
@@ -236,6 +249,32 @@ namespace Branch.Editor
             Check(name + " camera catches up", rig.SpeedKick, 0f, 0.001f);
         }
 
+        /// <summary>Walking into the other year starts the edge shiver once, and it ends by itself. Reduced motion keeps it off.</summary>
+        private static IEnumerable<float> Crossing(DeadlockHeroController hero)
+        {
+            var seam = UnityEngine.Object.FindAnyObjectByType<BranchTimeSeam>();
+            CheckTrue("the seam between the years is in the scene", seam != null && seam.shiver != null);
+            var past = new Vector3(-5f, 0.05f, 0f);
+            var now = new Vector3(2f, 0.05f, 0f);
+            foreach (bool reduced in new[] { false, true })
+            {
+                BranchPlayerSettings.ReducedCameraMotion = reduced;
+                hero.TeleportTo(past, Quaternion.identity);
+                yield return 1.2f;
+                Check("no shiver while standing in 1896", seam.shiver.weight, 0f, 0f);
+                hero.TeleportTo(now, Quaternion.identity);
+                float peak = 0f, end = Time.time + 1.2f;
+                while (Time.time < end)
+                {
+                    yield return 0f;
+                    peak = Mathf.Max(peak, seam.shiver.weight);
+                }
+                Check(reduced ? "reduced motion keeps the shiver off" : "crossing starts the shiver", peak, reduced ? 0f : 1f, reduced ? 0f : 0.1f);
+                Check("the shiver ends by itself", seam.shiver.weight, 0f, 0.001f);
+            }
+            BranchPlayerSettings.ReducedCameraMotion = false;
+        }
+
         /// <summary>Turns the hero in tight places, from both shoulders: the camera must never sit in or behind a wall.</summary>
         private static IEnumerable<float> Walls(DeadlockHeroController hero, DeadlockCameraRig rig, Camera cam)
         {
@@ -267,8 +306,58 @@ namespace Branch.Editor
             yield return 0.5f;
         }
 
+        /// <summary>The light a hero gets where they stand: a real number, and never near black.</summary>
+        private static void HeroIsLit(DeadlockHeroController hero, string id)
+        {
+            LightProbes.GetInterpolatedProbe(hero.transform.position + Vector3.up * 0.7f, null, out SphericalHarmonicsL2 sh);
+            var from = new[] { Vector3.up, Vector3.left, Vector3.right, Vector3.forward, Vector3.back };
+            var light = new Color[from.Length];
+            sh.Evaluate(from, light);
+            float least = float.MaxValue, most = 0f;
+            foreach (Color c in light)
+            {
+                least = float.IsNaN(c.grayscale) ? float.NaN : Mathf.Min(least, c.grayscale);
+                most = Mathf.Max(most, c.grayscale);
+            }
+            Debug.Log($"[V10 CHECK] hero light at {id}: {least:F2} to {most:F2}");
+            CheckTrue($"hero is lit at {id}", least > 0.02f && most > 0.15f && most < 20f);
+        }
+
+        /// <summary>Takes the same picture with and without the visibility table. They must match, or something visible was left out.</summary>
+        private static void NothingMissing(Camera cam, string id)
+        {
+            var table = UnityEngine.Object.FindAnyObjectByType<BranchVisibility>();
+            var small = new RenderTexture(480, 270, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            Color32[] Take(Vector3 eye)
+            {
+                table.Refresh(eye);
+                RenderTexture before = cam.targetTexture;
+                cam.targetTexture = small;
+                var request = new RenderPipeline.StandardRequest { destination = small };
+                RenderPipeline.SubmitRenderRequest(cam, request);
+                RenderTexture.active = small;
+                var p = new Texture2D(480, 270, TextureFormat.RGB24, false);
+                p.ReadPixels(new Rect(0, 0, 480, 270), 0, 0);
+                RenderTexture.active = null;
+                cam.targetTexture = before;
+                Color32[] c = p.GetPixels32();
+                UnityEngine.Object.Destroy(p);
+                return c;
+            }
+            Color32[] all = Take(new Vector3(9999f, 0f, 0f)), some = Take(cam.transform.position);
+            UnityEngine.Object.Destroy(small);
+            int off = 0;
+            for (int i = 0; i < all.Length; i++)
+                if (Mathf.Abs(all[i].r - some[i].r) + Mathf.Abs(all[i].g - some[i].g) + Mathf.Abs(all[i].b - some[i].b) > 36)
+                    off++;
+            Check($"parts missing from {id}, percent of the picture", off * 100f / all.Length, 0f, 0.05f);
+        }
+
         private static void Shoot(Camera cam, string id)
         {
+            NothingMissing(cam, id);
+            long count = Triangles(cam);
+            Check($"thousand triangles in view, {id}", count / 1000f, 0f, 200f);
             var target = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             RenderTexture before = cam.targetTexture;
             cam.targetTexture = target;
@@ -286,17 +375,17 @@ namespace Branch.Editor
             File.WriteAllBytes($"{Out}/{id}.jpg", picture.EncodeToJPG(90));
             UnityEngine.Object.Destroy(picture);
             UnityEngine.Object.Destroy(target);
-            Debug.Log($"[V10 VIEW] {id}, {Triangles(cam)} triangles in view before culling; last frame drew {s_Drawn.LastValue} with shadows, {s_Calls.LastValue} set-pass calls");
+            Debug.Log($"[V10 VIEW] {id}, {count} triangles in view");
         }
 
-        /// <summary>Full-detail triangles of every renderer the camera can see. Mesh LOD and occlusion only lower this.</summary>
+        /// <summary>Full-detail triangles of every renderer the camera can see. Mesh LOD only lowers this.</summary>
         private static long Triangles(Camera cam)
         {
             Plane[] planes = GeometryUtility.CalculateFrustumPlanes(cam);
             long sum = 0;
             foreach (Renderer r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
             {
-                if (r.name.EndsWith("_LOD1") || r.name.EndsWith("_LOD2") || !r.enabled || !GeometryUtility.TestPlanesAABB(planes, r.bounds))
+                if (r.name.EndsWith("_LOD1") || r.name.EndsWith("_LOD2") || !r.enabled || r.forceRenderingOff || !GeometryUtility.TestPlanesAABB(planes, r.bounds))
                     continue;
                 Mesh mesh = r is SkinnedMeshRenderer skin ? skin.sharedMesh : r.TryGetComponent(out MeshFilter f) ? f.sharedMesh : null;
                 if (mesh == null)

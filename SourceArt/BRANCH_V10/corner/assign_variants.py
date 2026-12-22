@@ -19,10 +19,12 @@ MIX = {
     "chb": ["hollow_block"], "paint2": ["enamel_green", "enamel_oxide"], "rolap": ["rolap_clean"],
     "tin": ["tin_clean", "tin_green"], "steel": ["steel_painted"], "tarp": ["tarp_blue", "canvas_stripe", "canvas_blue"],
     "plastic": ["plastic_red", "plastic_yellow", "plastic_blue"], "poster": ["paper_teatro", "paper_bodega", "paper_torn"],
+    "bill": ["paper_room", "paper_liga", "paper_job"],
 }
 WORN = {  # the estero side is wet, the tyre shop is rough, the bodega is old, viaduct piers take the drains
     "adobe@W_EsteroHouse": "tuff_mossy", "granite@-36_-26": "granite_mossy", "stone@W_EsteroHouse": "stone_lichen",
     "joinery@SW_Bodega": "joinery_worn", "crate@SW_Bodega": "crate_old", "iron@W_EsteroHouse": "iron_rust",
+    "iron@SE_Bahay": "iron_rust", "tin@SE_Lote": "tin_rust", "iron@SE_Lote": "iron_rust",
     "rolap@ForkB_Vulcanizing": "rolap_scratched", "tin@ForkB_Vulcanizing": "tin_rust", "concrete@LRT_Pier_S": "concrete_stained",
 }
 

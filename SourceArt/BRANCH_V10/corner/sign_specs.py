@@ -15,9 +15,8 @@ def s(text, make, font, back, ink, line, sub="", icon="", lay="", lines=()):
 
 # None is a shop without a board. Many small businesses have none: everybody on the street knows them, or a card on the shutter is enough.
 SIGNS = {
-    "SE_Hardware": [s("HARDWARE", "painted", "SpicyRice", "C8372D", "FFD23F", "2A1716", lay="solo"), None, s("PAKO", "painted", "LondrinaSolid", "F6C945", "26303E", "26303E", lay="list", lines=("PAKO", "TUBO", "PINTURA", "YERO", "ALAMBRE", "SEMENTO"))],
+    "SE_Hardware": [s("HARDWARE", "painted", "SpicyRice", "C8372D", "FFD23F", "2A1716", lay="solo"), None, s("PAKO", "painted", "LondrinaSolid", "F6C945", "26303E", "26303E", lay="list", lines=("PAKO", "TUBO", "PINTURA", "YERO", "ALAMBRE", "SEMENTO")), None, s("UKAY-UKAY", "tarp", "Ranchers", "D9417E", "FFE15A", "3B1030")],
     "SE_Condo": [None, s("Labada", "light", "OleoSwash", "3AA7C9", "FFFFFF", "12466B", icon="shirt"), s("ALING NENA STORE", "painted", "LondrinaSolid", "F4EBD6", "B3261E", "2464A8", lay="sides")],
-    "SE_UnderLine": [None, s("UKAY-UKAY", "tarp", "Ranchers", "D9417E", "FFE15A", "3B1030"), None],
     "MidW_Bank": [s("BANGKO DE LAS ISLAS", "carved", "AbrilFatface", "1F3350", "E9B84E", "0D1725"), None],
     "MidB_Core": [s("BOTIKA", "light", "Righteous", "2C9A66", "FFFFFF", "0F4A31", icon="cross"), None, s("Salon ni Ligaya", "painted", "OleoSwash", "F7D3E0", "C22B72", "FFFFFF", lay="solo"), None, s("PISONET", "tarp", "Anton", "14275C", "FFE14A", "0A1230")],
     "MidS_Lotto": [s("LOTTO", "light", "Chango", "1F58A8", "FFD63E", "B3261E", icon="balls"), None],
@@ -47,6 +46,15 @@ CARDS = [  # marker on cardboard, or one line of house paint. Taped to a shutter
     s("BUKAS ANG UTANG", "card", "PermanentMarker", "C9A878", "2A2326", "2A2326", lines=("BAWAL UTANG", "NGAYON", "BUKAS PWEDE")),
     s("SARADO", "card", "PermanentMarker", "F2EDE0", "2A2326", "2A2326", lines=("SARADO", "LINGGO")),
 ]
+POSTS = [  # paper on the posts: photocopies and marker, glued in layers. Every one is an original text without a real name or number.
+    s("ROOM FOR RENT", "card", "ArchivoBlack", "F5F2E8", "1C1C22", "B3261E"),
+    s("LIPAT BAHAY", "card", "Anton", "F2D24A", "1C1C22", "B3261E"),
+    s("TUBERO", "card", "ArchivoBlack", "F5F2E8", "1F4E8C", "B3261E"),
+    s("TUTOR", "card", "Arimo", "F3B7C6", "1C1C22", "1F4E8C"),
+    s("SIPSIP POZO NEGRO", "card", "Anton", "9FD19A", "1C1C22", "B3261E"),
+    s("PALIGSAHAN SA BASKETBOL", "card", "Anton", "1F3F86", "FFD23F", "D9281E"),
+    s("NAWAWALANG ASO", "card", "ArchivoBlack", "F5F2E8", "B3261E", "1C1C22"),
+]
 TRADES = {  # the old side: few names. Most houses have no sign at all.
     "W_Botica": s("BOTICA", "enamel", "AbrilFatface", "E4DCC6", "2B4A3A", "2B4A3A"),
     "MidA_Core": s("CAFE", "carved", "AbrilFatface", "5E3430", "CDA75E", "26130F"),
@@ -70,6 +78,11 @@ ONES = {
     "route": s("QUIAPO  ILALIM  ESPAÑA  RECTO", "strip", "LondrinaSolid", "F7CE3C", "B3241D", "1C1C22"),
     "hood": s("Biyaheng Langit", "strip", "OleoSwash", "1F58A8", "FFFFFF", "0C2748"),
     "flank": s("REYNA ng QUIAPO", "flank", "SpicyRice", "B8302A", "FFD23F", "2A0D0B", "GOD BLESS OUR TRIP", "horse"),
+    "flank2": s("REYNA ng QUIAPO (kaliwa)", "flank", "SpicyRice", "B8302A", "FFD23F", "2A0D0B", "GOD BLESS OUR TRIP", "horse"),
+    "presyo": s("PRESYO NG FISHBALL", "card", "PermanentMarker", "F6EFD9", "B3261E", "B3261E", lines=("FISHBALL  2", "KIKIAM  5", "KWEK-KWEK 15")),
+    "lote": s("LOT FOR SALE", "tarp", "Anton", "F4F0E2", "C8281F", "1F4E8C"),
+    "basura": s("BAWAL MAGTAPON NG BASURA", "painted", "LondrinaSolid", "E9E2CE", "B3261E", "26242A", lay="list"),
+    "permiso": s("BUILDING PERMIT", "painted", "LondrinaSolid", "F7F3E6", "1F4E8C", "26242A", lay="list"),
     "tram": s("TRANVIAS DE FILIPINAS", "coach", "OldStandard", "7A3A2C", "E3BE68", "2B120C"),
     "stall": s("FLORES", "carved", "IMFell", "6A3A34", "DCC8A0", "2B1512"),
     "kariton": s("FISHBALL", "painted", "LondrinaSolid", "F6C945", "C8281F", "26242A"),
@@ -81,6 +94,7 @@ def every():
     for house in SIGNS.values():
         yield from (q for q in house if q)
     yield from CARDS
+    yield from POSTS
     yield from TRADES.values()
     yield from FACADES.values()
     yield from ONES.values()

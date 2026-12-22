@@ -6,16 +6,18 @@ import kit as K
 import sculpt as C
 import signs as N
 from kit import Wall
+from mathutils import Vector
 
 
 def jeepney(c):
     K.piece("jeepney")
     K.zone = "jeepney"
-    ctr, (W, D), yaw = c["center"], c["size"], c["yaw"]
+    ctr, (W, D), yaw = (c["center"][0] + 0.10, c["center"][1] + 0.03), c["size"], c["yaw"] - 0.9   # parked a hand off the shop wall
     s, co = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
     half = D / 2
 
     def P(x, f, z):  # x across, f forward from the middle, z up
+        x *= 0.965   # the body is a little slimmer than its parking place, so the mirrors clear the wall
         return (ctr[0] - f * s + x * co, ctr[1] - f * co - x * s, z)
     flat = lambda x, f: P(x, f, 0)[:2]
     n_front, n_side = (-s, -co), (co, -s)
@@ -27,8 +29,23 @@ def jeepney(c):
 
     # Chassis and passenger body: one pressed tub with a rolled sill
     loft("iron", [(-2.5, 0.55, 0.32, 0.5), (2.45, 0.42, 0.32, 0.5)], 6, 12)
-    loft("red", [(-2.74, 0.90, 0.56, 1.30), (-2.70, 0.965, 0.50, 1.335), (-2.55, 0.985, 0.48, 1.345), (0.2, 0.985, 0.48, 1.345), (1.02, 0.965, 0.50, 1.345), (1.16, 0.90, 0.56, 1.34)], 9, 32)
-    loft("glass", [(-2.66, 0.90, 1.3, 2.06), (1.12, 0.90, 1.3, 2.06)], 10, 20)
+    loft("red", [(-2.74, 0.90, 0.56, 1.30), (-2.70, 0.965, 0.50, 1.335), (-2.55, 0.985, 0.48, 1.345), (0.10, 0.985, 0.48, 1.345), (0.14, 0.97, 0.50, 1.33)], 9, 32)
+    loft("red", [(0.12, 0.965, 0.50, 1.06), (1.02, 0.955, 0.50, 1.06), (1.16, 0.90, 0.56, 1.05)], 9, 32)   # the driver sits lower, behind a scooped sill
+    loft("glass", [(-2.66, 0.90, 1.3, 2.06), (0.08, 0.90, 1.3, 2.06)], 10, 20)
+    loft("glass", [(0.06, 0.60, 1.0, 2.06), (1.12, 0.60, 1.0, 2.06)], 10, 20)
+    loft("red", [(1.03, 0.93, 1.0, 1.32), (1.13, 0.93, 1.0, 1.32)], 8, 20)   # dashboard and firewall
+    for t in (-1, 1):   # seat, and the big thin wheel on the driver's side
+        loft_ = [[P(t * 0.77 + x, f, z) for x, z in C.oval(0.17, 0.05 if f < 0.7 else 0.04, 4, 12, 1.13)] for f in (0.22, 0.30, 0.62, 0.70)]
+        C.skin("blue", loft_)
+        C.skin("blue", [[P(t * 0.77 + x, 0.20 - (y - 1.15) * 0.14 + d, y) for x, d in ((-0.16, 0), (0.16, 0), (0.16, 0.07), (-0.16, 0.07))] for y in (1.12, 1.30, 1.55, 1.62)])
+    hub = Vector(P(-0.76, 0.80, 1.43))
+    ax = (hub - Vector(P(-0.76, 0.40, 1.60))).normalized()
+    u_, v_ = Vector(P(1, 0, 0)) - Vector(P(0, 0, 0)), None
+    v_ = ax.cross(u_)
+    C.pipe("iron", [tuple(hub + u_ * 0.165 * math.cos(math.pi * k / 10) + v_ * 0.165 * math.sin(math.pi * k / 10)) for k in range(21)], 0.013, 6)
+    for k in range(3):
+        K.tube("silver", tuple(hub), tuple(hub + u_ * 0.16 * math.cos(2.09 * k + 0.5) + v_ * 0.16 * math.sin(2.09 * k + 0.5)), 0.008, 5)
+    K.tube("iron", tuple(hub), tuple(hub + ax * 0.32), 0.016, 6)
     # Roof: crowned sheet, rolled gutter, luggage rail
     loft("silver", [(-2.86, 0.92, 2.07, 2.16), (-2.78, 1.0, 2.04, 2.22), (-2.4, 1.03, 2.03, 2.27), (0.6, 1.03, 2.03, 2.27), (1.25, 1.02, 2.04, 2.24), (1.36, 0.95, 2.07, 2.17)], 3.0, 28, 9)
     for t in (-1, 1):
@@ -41,32 +58,41 @@ def jeepney(c):
 
     for t in (1, -1):
         w = side(t)
-        # Window band: one sheet with round-cornered openings, each with a chrome bead
-        holes, f0, f1 = [], -2.58, 1.02
-        for k in range(4):
-            a, b = f0 + 0.05 + 0.62 * k, f0 + 0.05 + 0.62 * k + 0.54
-            u0, u1 = sorted((U(t, a), U(t, b)))
-            holes.append(N.outline(u0, u1, 1.42, 1.98, "round"))
-        u0, u1 = sorted((U(t, 0.06), U(t, 0.98)))
-        holes.append(N.outline(u0, u1, 1.36, 1.99, "round"))  # the driver's door opening
-        u0, u1 = sorted((U(t, f0 - 0.06), U(t, f1 + 0.08)))
-        w.panel("red", [(u0, 1.28), (u1, 1.28), (u1, 2.09), (u0, 2.09)], holes, 0.0)
+        # One pressed side. The openings are drawn from photographs: the driver's doorway sweeps down into a low scoop and leans with the
+        # windscreen, a narrow quarter window follows that lean, and two long openings serve the benches.
+        place = lambda pts: [(U(t, f), y) for f, y in (pts if t > 0 else pts[::-1])]
+        door = C.curve([(0.17, 1.985), (0.135, 1.80), (0.14, 1.56), (0.21, 1.33), (0.36, 1.17), (0.58, 1.115), (0.80, 1.14), (0.945, 1.25), (0.985, 1.42), (0.945, 1.68), (0.89, 1.90), (0.83, 1.985)], 3)
+        door = [tuple(q) for q in door]
+        quarter = C.round_poly([(-0.27, 1.43), (0.015, 1.43), (0.055, 1.965), (-0.27, 1.965)], 0.06, 4)
+        bench = lambda a, b: C.round_poly([(a, 1.40), (b, 1.42), (b, 1.965), (a, 1.965)], 0.085, 5)
+        holes = [place([tuple(q)[:2] for q in h]) for h in (door, quarter, bench(-1.39, -0.36), bench(-2.52, -1.48))]
+        f0, f1 = -2.58, 1.02
+        u0, u1 = sorted((U(t, f0 - 0.08), U(t, f1 + 0.08)))
+        w.panel("red", [(u0, 0.50), (u1, 0.50), (u1, 2.09), (u0, 2.09)], holes, 0.0)
         for h in holes:
             w.reveal("silver", h, 0.0, -0.09)
             N.rim(w, h, "silver", -0.005, 0.022, 0.035)
-        for k in range(4):   # rolled rain curtain at the head of each window
-            f = f0 + 0.32 + 0.62 * k
-            K.tube("blue", w.p(U(t, f - 0.25), 1.93, -0.03), w.p(U(t, f + 0.25), 1.93, -0.03), 0.035, 8)
-        # Flank: painted panel between two chrome beads
-        a, b = sorted((U(t, -1.16), U(t, 0.98)))
-        N.SIZES  # the painter measures this board
+        for a, b in ((-1.39, -0.36), (-2.52, -1.48)):   # grab rods inside, and the rain curtain rolled at the head
+            for k in (1, 2):
+                f = a + (b - a) * k / 3
+                w.bar("silver", (U(t, f), 1.40, -0.07), (U(t, f), 1.97, -0.07), 0.011, 6)
+            K.tube("blue", w.p(U(t, a + 0.06), 1.925, -0.03), w.p(U(t, b - 0.06), 1.925, -0.03), 0.034, 8)
+            for k in range(3):
+                w.block("yellow", U(t, a + (b - a) * (k + 0.5) / 3) - 0.012, U(t, a + (b - a) * (k + 0.5) / 3) + 0.012, 1.885, 1.965, -0.03, 0.008, 0)
+        # The livery covers the whole flank, from the tail to the driver's scoop, and is cut round the rear wheel
+        A, B, Y0, Y1 = -2.64, 1.06, 0.56, 1.30
+        sill = lambda f: Y1 if f < 0.05 else 1.30 - 0.235 * math.sin(min((f - 0.05) / 0.45, 1) * math.pi / 2) if f < 0.72 else 1.065 + 0.10 * ((f - 0.72) / 0.34) ** 2
+        foot = lambda f: max(Y0, 0.42 + math.sqrt(max(0.60 ** 2 - (f + 1.85) ** 2, 0)))
         K.piece("signs")
-        N.art(w, [(a, 0.80), (b, 0.80), (b, 1.24), (a, 1.24)], N.ONES["flank"], a, b, 0.80, 1.24, 0.044)
+        a, b = sorted((U(t, A), U(t, B)))
+        cuts = [A + (B - A) * k / 44 for k in range(45)]
+        for k, (f, g) in enumerate(zip(cuts, cuts[1:])):
+            N.art(w, [(U(t, f), foot(f)), (U(t, g), foot(g)), (U(t, g), sill(g)), (U(t, f), sill(f))], N.ONES["flank2" if t > 0 else "flank"], a, b, Y0, Y1, 0.012, same=k > 0)
         K.piece("jeepney")
-        for y in (0.77, 1.275):
-            C.pipe("silver", [w.p(U(t, f), y, 0.036) for f in (-2.6, -1.0, 0.0, 1.0)], 0.016, 8)
-        for k in range(12):  # chrome studs under the band
-            K.turned_out(w, "silver", U(t, -1.1 + 0.185 * k), 0.70, 0.03, 0.02, 0.014, 8)
+        C.pipe("silver", [w.p(U(t, f), sill(f) + 0.012, 0.022) for f in cuts[::2]], 0.015, 8)
+        for f in [A + 0.10 + 0.185 * k for k in range(20)]:   # chrome studs along the foot of the panel
+            if foot(f) < Y0 + 0.001:
+                K.turned_out(w, "silver", U(t, f), 0.527, 0.0, 0.017, 0.014, 8)
         # Front fender flows into the running board in one sheet
         line = C.curve([(2.62, 0.60), (2.60, 0.80), (2.42, 0.955), (2.05, 1.0), (1.66, 0.95), (1.40, 0.76), (1.24, 0.53), (1.0, 0.455), (0.2, 0.45), (-0.95, 0.45)], 5)
         sec = [(0.44, 0.03), (0.60, 0.045), (0.85, 0.04), (0.98, 0.005), (1.035, -0.05), (1.03, -0.085), (0.97, -0.035), (0.84, 0.0), (0.60, 0.005), (0.44, -0.01)]
@@ -89,10 +115,10 @@ def jeepney(c):
             u = U(t, f - 0.52)
             w.slab("rubber", [(u - 0.16, 0.14), (u + 0.16, 0.14), (u + 0.15, 0.5), (u - 0.15, 0.5)], -0.10, -0.085, 0.004, back=True)
         # Mirror, side lamps, step
-        C.pipe("silver", C.curve([P(t * 0.93, 1.2, 1.5), P(t * 1.06, 1.36, 1.56), P(t * 1.07, 1.40, 1.72)], 4), 0.012, 6)
-        C.skin("silver", [[P(t * 1.06 + x, 1.40 + d, 1.80 + z) for x, z in C.oval(0.07 * q, 0.11 * q, 3, 12)] for d, q in ((-0.02, 0.7), (0.0, 1.0), (0.03, 0.8), (0.05, 0.3))])
-        for f in (-2.4, -0.6, 0.85):
-            K.turned_out(w, "yellow", U(t, f), 1.315, 0.02, 0.028, 0.03, 10)
+        C.pipe("silver", C.curve([P(t * 0.93, 1.2, 1.5), P(t * 0.98, 1.36, 1.56), P(t * 0.99, 1.40, 1.72)], 4), 0.012, 6)
+        C.skin("silver", [[P(t * 0.98 + x, 1.40 + d, 1.80 + z) for x, z in C.oval(0.06 * q, 0.11 * q, 3, 12)] for d, q in ((-0.02, 0.7), (0.0, 1.0), (0.03, 0.8), (0.05, 0.3))])
+        for f in (-2.55, -1.435, -0.315):
+            K.turned_out(w, "yellow", U(t, f), 1.355, 0.02, 0.028, 0.03, 10)
     # Hood: narrow, high, rounded over, with a centre crease
     loft("red", [(1.05, 0.80, 0.62, 1.36), (1.32, 0.68, 0.64, 1.365), (1.7, 0.60, 0.66, 1.35), (2.2, 0.52, 0.68, 1.31), (2.46, 0.475, 0.70, 1.27)], 3.6, 28, 8)
     C.pipe("silver", C.curve([P(0, 1.35, 1.375), P(0, 1.9, 1.35), P(0, 2.45, 1.285)], 4), 0.014, 6)
