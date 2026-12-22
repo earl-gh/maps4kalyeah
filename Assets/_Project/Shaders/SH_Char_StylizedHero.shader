@@ -21,6 +21,14 @@ Shader "BRANCH/Char/StylizedHero"
         _SkinWarmthStrength("Warm Skin Scatter Strength", Range(0, 0.5)) = 0.22
         _SoftSpec("Subtle Matte Hair and Shoe Sheen", Range(0, 0.5)) = 0.08
 
+        [Header(V10 Gradient Lambert Three Painted Tones)]
+        [Toggle(_GRADIENT_LAMBERT)] _UseGradientLambert("Enable Gradient Lambert", Float) = 0.0
+        _GradCore("Core Shadow Tone", Color) = (0.62, 0.60, 0.72, 1)
+        _GradSkinCore("Core Shadow Tone On Skin", Color) = (0.80, 0.50, 0.46, 1)
+        _GradMid("Middle Tone", Color) = (0.88, 0.85, 0.88, 1)
+        _KeyLevel("Lit Brightness", Range(0.5, 3.0)) = 1.45
+        _AreaMin("Darkest Area Brightness", Range(0.2, 1.0)) = 0.62
+
         [Header(Valorant Soft Upper Hemisphere Fresnel Rim)]
         [HDR] _DefaultRimColor("Default Local Rim Color", Color) = (1.0, 0.86, 0.68, 1)
         _RimEdgeLow("Rim Fresnel Start", Range(0.3, 0.85)) = 0.55
@@ -64,6 +72,11 @@ Shader "BRANCH/Char/StylizedHero"
             half4  _SkinWarmthColor;
             half4  _DefaultRimColor;
             half4  _StatusColor;
+            half4  _GradCore;
+            half4  _GradSkinCore;
+            half4  _GradMid;
+            half   _KeyLevel;
+            half   _AreaMin;
             half   _BumpScale;
             half   _WrapAmount;
             half   _SkinWarmthStrength;
@@ -98,6 +111,7 @@ Shader "BRANCH/Char/StylizedHero"
 
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _HERO_LOCAL_FADE
+            #pragma shader_feature_local_fragment _GRADIENT_LAMBERT
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
@@ -297,7 +311,21 @@ Shader "BRANCH/Char/StylizedHero"
                 half3 rimLight   = softRimCol * (rimFresnel * upperWeight * rimStrength);
 
                 half3 farLift = albedo * (_FarBrightnessLift * distFactor);
+            #if defined(_GRADIENT_LAMBERT)
+                // Half Lambert remapped through three painted tones, so form always reads and shade is never black.
+                // Skin turns redder in its shade. The baked samples only brighten or dim the hero, within a set range.
+                half halfLambert = rawNdl * 0.5h + 0.5h;
+                half skin        = saturate((albedo.r - albedo.b) * 2.4h);
+                half3 core       = lerp(_GradCore.rgb, _GradSkinCore.rgb, skin);
+                half3 tones      = lerp(core, _GradMid.rgb, smoothstep(0.18h, 0.52h, halfLambert));
+                tones            = lerp(tones, half3(1.0h, 1.0h, 1.0h), smoothstep(0.52h, 0.80h, halfLambert));
+                half giLuma      = max(dot(inputData.bakedGI, half3(0.299h, 0.587h, 0.114h)), 0.001h);
+                half areaLevel   = lerp(clamp(giLuma * 1.1h, _AreaMin, 0.9h), 1.0h, atten);
+                half3 areaTint   = lerp(half3(1.0h, 1.0h, 1.0h), min(inputData.bakedGI / giLuma, 1.6h), 0.22h);
+                half3 color      = albedo * (tones * areaTint * (areaLevel * _KeyLevel) + addLightSum) + directSpec + rimLight + farLift;
+            #else
                 half3 color   = albedo * (directLight + addLightSum + gi) + directSpec + rimLight + farLift;
+            #endif
 
                 color = lerp(color, color * _StatusColor.rgb + _StatusColor.rgb * 0.22h, statusOverlay * 0.45h);
                 color = lerp(color, half3(1.15h, 1.08h, 0.95h), hitFlash);

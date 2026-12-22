@@ -133,6 +133,13 @@ Measured from the layout file, V9 collision script, textures and models. I have 
 - Painted colour with believable light response: matte plaster, satin wood, worn metal edges, glowing capiz, wet drains
 - Church tower guides to A, blue station canopy to B
 
+**Light and shade follow VALORANT's published method** (added at the user's request, from Riot's "VALORANT Shaders and Gameplay Clarity" and "The Art of VALORANT Map Environments"):
+- Every map shadow is baked, so all phones show the same fight; no moving shadows in play
+- Heroes use Gradient Lambert: three painted tones, redder skin in shade, never black; baked samples only brighten or dim them within a set range
+- Rim light favours upward-facing edges and grows with distance: neutral for friends, red for enemies
+- Wall materials stay close in value; interiors are never too dark; baked lamps mark plant spots and common peeks
+- Reflections come from a picture of the level itself
+
 **Filipino identity:** with every sign hidden it must still read as Manila, not Italy, Spain or Mexico
 - 1896: *bahay na bato*, sliding capiz, *ventanillas*, *calado*, *zaguan*, *azotea*, *estero*, Binondo's Filipino-Chinese touch
 - 2026: LRT shade, jeepney, *karinderya*, *sari-sari*, *yero*, *trapal*, *rolap*, tangled wires, monobloc chairs, high *banderitas*

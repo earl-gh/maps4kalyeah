@@ -100,11 +100,11 @@ def marble(k):
 
 def wood(k):
     """Philippine hardwood, oiled dark: long strokes along the board, two knots, grain runs along U."""
-    k.wash(260, 150, 11, ["5A3826", "4A2D1F", "694430", "3F2619", "62402B"], 0.5, (-0.03, 0.03), 0.35)
-    k.wash(420, 95, 2.4, ["35200F", "7C5237", "2E1B10"], 0.42, (-0.03, 0.03), 0.7, 0.1)
+    k.wash(260, 150, 11, ["7E563C", "6C452F", "8E6346", "5F3D2A", "865D42"], 0.5, (-0.03, 0.03), 0.35)
+    k.wash(420, 95, 2.4, ["573823", "9C7050", "4C3020"], 0.42, (-0.03, 0.03), 0.7, 0.1)
     for x, y in ((130, 160), (390, 420)):
         for r in range(6, 0, -1):
-            k.dab(x, y, 9 + r * 6, 2.5 + r * 2.4, 0.0, rgb("3A2216" if r % 2 else "6B452F"), 0.5, -0.2, 2, 0)
+            k.dab(x, y, 9 + r * 6, 2.5 + r * 2.4, 0.0, rgb("57382A" if r % 2 else "8A5F44"), 0.5, -0.2, 2, 0)
 
 
 def crate(k):

@@ -103,7 +103,7 @@ namespace Branch.Editor
                     m.SetFloat("_EnvSpecIntensity", 0.5f);
                     m.SetFloat("_GrimeStrength", k.vary > 0f ? 1f : 0f); // vertex colour G is one tone per stone or the damp line
                     m.SetColor("_GrimeColor", new Color(0.66f, 0.62f, 0.58f));
-                    m.SetColor("_ShadowFloorColor", new Color(0.62f, 0.54f, 0.60f)); // the stock blue floor turns yellow lime wash teal
+                    m.SetColor("_ShadowFloorColor", new Color(0.56f, 0.55f, 0.62f)); // the stock blue floor turns yellow lime wash teal
                     m.SetFloat("_ShadowFloorStrength", 0.32f);
                 }
                 string path = $"{folder}/{m.name.Replace('@', '_')}.mat";
@@ -165,8 +165,9 @@ namespace Branch.Editor
             var sunGo = new GameObject("Sun_LateAfternoon");
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1.00f, 0.80f, 0.56f);
-            sun.intensity = 2.1f;
+            sun.color = new Color(1.00f, 0.88f, 0.70f);
+            sun.intensity = 2.2f;
+            sun.shadowAngle = 1f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 1f;
             sun.lightmapBakeType = LightmapBakeType.Mixed;
@@ -179,25 +180,54 @@ namespace Branch.Editor
             Lamp(new Vector3(-27.4f, 2.75f, 0.4f), 4f, 1.0f);
             Lamp(new Vector3(-30.2f, 2.75f, 6.0f), 4f, 1.0f);
             Lamp(new Vector3(-19.5f, 2.75f, 20.6f), 4f, 1.0f);
+            // Where a fight or a plant is likely, the eye should find the spot: A Hell, the passage, the default plant.
+            Lamp(new Vector3(-13.6f, 2.8f, 3.0f), 5f, 1.3f);
+            Lamp(new Vector3(-18.0f, 2.5f, 15.4f), 5f, 1.3f);
+            Lamp(new Vector3(-22.2f, 3.4f, 17.0f), 5f, 1.2f);
 
             var sky = new Material(Shader.Find("BRANCH/Env/DuskSkybox")) { name = "M_V10_Sky" };
             sky.SetTexture("_MainTex", Need<Texture2D>(OldTextures + "T_Sky_ManilaDusk_Painted.png"));
             sky.EnableKeyword("_USE_PANORAMA");
+            sky.SetColor("_Tint", new Color(0.94f, 0.98f, 1.08f));
             sky.SetVector("_SunDirection", -sunGo.transform.forward);
             AssetDatabase.DeleteAsset(Root + "/Materials/M_V10_Sky.mat");
             AssetDatabase.CreateAsset(sky, Root + "/Materials/M_V10_Sky.mat");
             RenderSettings.skybox = sky;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             // Bright enough that a narrow street, which sees little sky, still reads. Slightly violet above, warm below.
-            RenderSettings.ambientSkyColor = new Color(0.92f, 0.90f, 1.10f);
-            RenderSettings.ambientEquatorColor = new Color(1.00f, 0.92f, 0.86f);
-            RenderSettings.ambientGroundColor = new Color(0.80f, 0.66f, 0.58f);
+            RenderSettings.ambientSkyColor = new Color(0.82f, 0.92f, 1.22f);
+            RenderSettings.ambientEquatorColor = new Color(0.94f, 0.93f, 0.97f);
+            RenderSettings.ambientGroundColor = new Color(0.82f, 0.72f, 0.64f);
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
             RenderSettings.customReflectionTexture = Need<Cubemap>(OldTextures + "T_Cubemap_ManilaSunset_HDR.exr");
 
             var volume = new GameObject("Volume").AddComponent<Volume>();
             volume.isGlobal = true;
-            volume.sharedProfile = Need<VolumeProfile>("Assets/_Project/Settings/BRANCH_Volume_MedHigh.asset");
+            volume.sharedProfile = Grade();
+        }
+
+        /// <summary>A clean, even grade: walls stay close in value, darks stay open, and only light sources bloom.</summary>
+        private static VolumeProfile Grade()
+        {
+            string path = Root + "/Materials/V10_Grade.asset";
+            AssetDatabase.DeleteAsset(path);
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, path);
+            var tone = profile.Add<Tonemapping>();
+            tone.mode.Override(TonemappingMode.Neutral);
+            var colour = profile.Add<ColorAdjustments>();
+            colour.contrast.Override(4f);
+            colour.saturation.Override(10f);
+            var bloom = profile.Add<Bloom>();
+            bloom.threshold.Override(1.2f);
+            bloom.intensity.Override(0.16f);
+            bloom.scatter.Override(0.55f);
+            bloom.maxIterations.Override(2);
+            foreach (VolumeComponent c in profile.components)
+                AssetDatabase.AddObjectToAsset(c, profile);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
         }
 
         private static void Lamp(Vector3 at, float range, float intensity)
@@ -218,10 +248,11 @@ namespace Branch.Editor
         /// </summary>
         private static void UseProbeGroups()
         {
-            foreach (string tier in new[] { "High", "Med" })
+            foreach (string tier in new[] { "High", "Med", "Low" })
             {
                 var asset = new SerializedObject(Need<RenderPipelineAsset>($"Assets/_Project/Settings/URP_Android_{tier}.asset"));
                 asset.FindProperty("m_LightProbeSystem").intValue = 0;
+                asset.FindProperty("m_MainLightShadowsSupported").boolValue = false; // every map shadow is baked, so all phones see the same fight
                 asset.ApplyModifiedPropertiesWithoutUndo();
             }
             AssetDatabase.SaveAssets();
@@ -295,7 +326,11 @@ namespace Branch.Editor
             var model = (GameObject)PrefabUtility.InstantiatePrefab(Need<GameObject>($"Assets/_Project/Characters/Models/{Hero}.fbx"), visual);
             foreach (Transform t in model.GetComponentsInChildren<Transform>(true))
                 t.gameObject.layer = Mathf.Max(0, layer);
-            var look = Need<Material>($"Assets/_Project/Characters/Materials/M_{Hero}_LocalFade.mat");
+            var look = new Material(Need<Material>($"Assets/_Project/Characters/Materials/M_{Hero}_LocalFade.mat")) { name = $"M_V10_{Hero}" };
+            look.EnableKeyword("_GRADIENT_LAMBERT");
+            look.SetFloat("_UseGradientLambert", 1f);
+            AssetDatabase.DeleteAsset($"{Root}/Materials/{look.name}.mat");
+            AssetDatabase.CreateAsset(look, $"{Root}/Materials/{look.name}.mat");
             foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
                 r.sharedMaterials = r.sharedMaterials.Select(_ => look).ToArray();
             var fade = model.GetComponent<RendererUserValueAuthoring>();
@@ -322,7 +357,11 @@ namespace Branch.Editor
             touch.flashEvaluator = flash;
 
             var systems = new GameObject("Branch_GameSystems");
-            systems.AddComponent<BranchSceneBootstrap>().macroWashMap = Need<Texture2D>(OldTextures + "T_BRANCH_MacroPainterlyWash_V4.png");
+            var air = systems.AddComponent<BranchSceneBootstrap>();
+            air.fogHorizonColor = new Color(0.93f, 0.84f, 0.78f);
+            air.fogZenithColor = new Color(0.62f, 0.68f, 0.85f);
+            air.fogMieIntensity = 0.16f;
+            air.macroWashMap = Need<Texture2D>(OldTextures + "T_BRANCH_MacroPainterlyWash_V4.png");
             var spawnPoint = new GameObject("Spawn_Test").transform;
             spawnPoint.position = spawn;
             var rounds = systems.AddComponent<BranchRoundManager>();
@@ -350,7 +389,7 @@ namespace Branch.Editor
                 realtimeGI = false,
                 mixedBakeMode = MixedLightingMode.Shadowmask,
                 directionalityMode = LightmapsMode.NonDirectional,
-                lightmapResolution = 10f,
+                lightmapResolution = 16f,
                 lightmapMaxSize = 2048,
                 lightmapPadding = 3,
                 directSampleCount = 16,
@@ -369,6 +408,7 @@ namespace Branch.Editor
             var clock = System.Diagnostics.Stopwatch.StartNew();
             if (!Lightmapping.Bake())
                 throw new InvalidOperationException("The light bake failed.");
+            CaptureReflections();
             StaticOcclusionCulling.smallestOccluder = 2f;
             StaticOcclusionCulling.smallestHole = 0.2f;
             Debug.Log("[V10] Hidden parts baked: " + StaticOcclusionCulling.Compute() + ", " + StaticOcclusionCulling.umbraDataSize + " bytes");
@@ -382,6 +422,21 @@ namespace Branch.Editor
                 }
             Debug.Log($"[V10] {dark} static renderers without a lightmap");
             Debug.Log($"[V10] Baked {LightmapSettings.lightmaps.Length} lightmaps in {clock.Elapsed.TotalSeconds:F0} s");
+        }
+
+        /// <summary>Highlights come from a picture of this very plaza, so stone and metal reflect their own street.</summary>
+        private static void CaptureReflections()
+        {
+            var probe = new GameObject("Reflections_Plaza").AddComponent<ReflectionProbe>();
+            probe.transform.position = new Vector3(-24.5f, 2.2f, 11.0f);
+            probe.mode = ReflectionProbeMode.Baked;
+            probe.resolution = 128;
+            probe.size = new Vector3(60f, 20f, 60f);
+            string path = Root + "/Scenes/V10_Reflections.exr";
+            if (Lightmapping.BakeReflectionProbe(probe, path) && AssetDatabase.LoadAssetAtPath<Cubemap>(path) is Cubemap cube)
+                RenderSettings.customReflectionTexture = cube;
+            else
+                Debug.Log("[V10] Reflection capture failed; the painted sky is used instead.");
         }
 
         // Command line entry points -------------------------------------------------
