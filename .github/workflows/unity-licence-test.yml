@@ -36,6 +36,9 @@ jobs:
           for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
             [ -n "${!name}" ] || missing="$missing $name"
           done
+          # Typing slips only: yes or no answers, never the values.
+          [[ "$UNITY_EMAIL" =~ ^[^[:space:]]+@[^[:space:]]+\.[^[:space:]]+$ ]] && echo "Email format: ok" || echo "Email format: wrong"
+          [[ "$UNITY_PASSWORD" =~ ^[[:space:]]|[[:space:]]$ ]] && echo "Password has a stray space or line break" || echo "Password edges: ok"
           if [ -n "$missing" ]; then
             echo "::warning::Licence not tested. Missing secrets:$missing"
             echo "ready=false" >> "$GITHUB_OUTPUT"
@@ -72,7 +75,9 @@ jobs:
             unity-editor -batchmode -nographics -quit -logFile /tmp/a.log \
               -serial "$UNITY_SERIAL" -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD"
             echo "Activation exit code: $?"
-            grep -iE "licen[sc]|entitle|two.?factor" /tmp/a.log | tail -20
+            # Public log: drop the command line block and blank anything long enough to be a key.
+            awk "/COMMAND LINE ARGUMENTS/{skip=1} /^\\[|^Successfully changed/{skip=0} !skip" /tmp/a.log \
+              | grep -viE "xkb|keysym|-password|-serial|-username" | sed -E "s/[A-Za-z0-9_=-]{24,}/<long>/g" | tail -60
             unity-editor -batchmode -nographics -quit -logFile /tmp/b.log -createProject /tmp/empty
             code=$?
             grep -iE "licen[sc]|entitle|error" /tmp/b.log | tail -20
