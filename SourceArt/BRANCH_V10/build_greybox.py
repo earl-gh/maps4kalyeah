@@ -752,6 +752,10 @@ def dress():
             x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
             h = y - 0.5 * 4 * t * (1 - t)
             put("sign", [(x - 0.16, z, h), (x + 0.16, z, h), (x, z, h - 0.42)], [(0, 1, 2), (2, 1, 0)])
+
+
+def distance():
+    """Plain blocks for the skyline and the roofs that hide the edge of the map."""
     rng = random.Random(42)
     for i in range(70):  # bay skyline
         a = rng.uniform(0, 2 * math.pi)
@@ -826,6 +830,7 @@ if __name__ == "__main__":
     church()
     viaduct()
     dress()
+    distance()
     make()
     n = dump_mesh()
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "greybox.blend"), compress=True)

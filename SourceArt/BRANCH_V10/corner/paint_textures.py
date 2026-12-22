@@ -2,7 +2,8 @@
 
 Run: python corner/paint_textures.py [--only plaster,wood]
 Each texture starts from a calm base, then takes hundreds of soft brush strokes from a hand-picked palette.
-Writes colour (_BC) and normal (_N) maps into the Unity project, plus build/corner/textures.jpg to look at.
+Then layers.py adds cavities, worn edges, hue drift and painted shine.
+Writes colour (_BC), normal (_N) and shine (_ORM) maps into the Unity project, plus build/corner/textures.jpg to look at.
 """
 import argparse
 import math
@@ -10,6 +11,8 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+import layers
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[2] / "Assets/_Project/Maps/BRANCH_V10/Textures"
@@ -198,7 +201,9 @@ def main():
         k = Canvas(base, seed)
         fn(k)
         to8 = lambda q: Image.fromarray((np.clip(q, 0, 1) * 255 + 0.5).astype(np.uint8))
-        to8(k.c).save(OUT / f"T_V10_{n}_BC.png", optimize=True)
+        colour, shine = layers.finish(k.c, k.h, seed, n)
+        to8(colour).save(OUT / f"T_V10_{n}_BC.png", optimize=True)
+        to8(shine).resize((256, 256), Image.BOX).save(OUT / f"T_V10_{n}_ORM.png", optimize=True)
         to8(normal(k.h, strength)).resize((256, 256), Image.BOX).save(OUT / f"T_V10_{n}_N.png", optimize=True)
         print("PAINTED", n)
     sheet = Image.new("RGB", (5 * 400, 2 * 400))

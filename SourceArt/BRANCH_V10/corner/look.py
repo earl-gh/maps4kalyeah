@@ -9,14 +9,15 @@ from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 TEX = HERE.parents[2] / "Assets/_Project/Maps/BRANCH_V10/Textures"
-LOOKS = {m["name"]: m for m in json.loads((HERE / "looks.json").read_text(encoding="utf-8"))["looks"]}
-GRIME = 0.30  # how dark 'vary' may go, matched to the phone shader's grime maths
+_FILE = json.loads((HERE / "looks.json").read_text(encoding="utf-8"))
+LOOKS = {m["name"]: m for m in _FILE["looks"]}
+ZONES = _FILE.get("zones", {})  # which building wears which painted variant
 
 
 def name_for(m, piece):
     """A house may have its own lime wash."""
     own = f"{m}@{piece.split('@')[1]}" if "@" in piece else m
-    return own if own in LOOKS else m
+    return own if own in LOOKS else ZONES.get(own, m)
 
 
 # Wear with a cause: rain splash climbs lime plaster from the street, and basin stone darkens where it stays wet.
@@ -37,24 +38,51 @@ def damp(m, z):
     return 0
 
 
-def cut_damp(me, pts):
-    """Add edges at the damp heights, so the stain can fade across big plain walls."""
+def cut_large(me, m, groups):
+    """Give big plain faces a few extra points near their ends, so painted shade and gradients have somewhere to live."""
     bm = bmesh.new()
     bm.from_mesh(me)
-    for z, _ in pts:
-        if z > 0:
-            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z), plane_no=(0, 0, 1))
+    tag = bm.faces.layers.int.new("stone")
+    bm.faces.ensure_lookup_table()
+    for f, g in zip(bm.faces, groups):
+        f[tag] = g
+    big = []
+    for f in bm.faces if not me.name.startswith(("vista", "GB_ground")) else ():
+        n = f.normal
+        u = Vector((0, 0, 1)).cross(n).normalized() if abs(n.z) < 0.9 else Vector((1, 0, 0))
+        v = n.cross(u)
+        s = [[p.co.dot(e) for p in f.verts] for e in (u, v)]
+        lo, hi = [min(q) for q in s], [max(q) for q in s]
+        if min(hi[0] - lo[0], hi[1] - lo[1]) > 0.55 and max(hi[0] - lo[0], hi[1] - lo[1]) > 1.3:
+            big.append((f, (u, v), lo, hi))
+    for f, axes, lo, hi in big:
+        part = [f]
+        for e, a, b in zip(axes, lo, hi):
+            L = b - a
+            at = [0.3, L - 0.3] if L > 0.9 else []
+            k = int((L - 0.6) / 3.0)
+            at += [0.3 + (L - 0.6) * q / (k + 1) for q in range(1, k + 1)]
+            if abs(e.z) > 0.9 and m in DAMP:
+                at += [z - a for z, _ in DAMP[m] if 0.05 < z - a < L - 0.05]
+            for t in at:
+                geom = part + list({x for q in part for x in q.edges}) + list({x for q in part for x in q.verts})
+                got = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=e * (a + t), plane_no=e)
+                part = [x for x in got["geom"] if isinstance(x, bmesh.types.BMFace)]
+        many = [q for q in part if len(q.verts) > 4]
+        if many:  # even triangles, because long thin ones draw painted shade as rays
+            bmesh.ops.triangulate(bm, faces=many, quad_method="BEAUTY", ngon_method="BEAUTY")
     bm.to_mesh(me)
     bm.free()
     me.update()
-    return [0] * len(me.polygons)
+    got = [0] * len(me.polygons)
+    me.attributes["stone"].data.foreach_get("value", got)
+    return got
 
 
 def dress(me, m, groups):
-    """UVs in metres along the grain, and one tone per stone in vertex colour G."""
+    """UVs in metres along the grain, and one tone per stone in vertex colour G. smart.py turns that into painted colour."""
     k = LOOKS[m]
-    if m in DAMP:
-        groups = cut_damp(me, DAMP[m])
+    groups = cut_large(me, m, groups)
     if len(groups) != len(me.polygons):
         raise ValueError(f"{me.name}: {len(groups)} stones listed for {len(me.polygons)} faces")
     uv = me.uv_layers.new(name="UVMap").data
@@ -131,11 +159,19 @@ def material(name):
         nm.inputs["Strength"].default_value = k["bump"]
         t.links.new(ni.outputs["Color"], nm.inputs["Color"])
         t.links.new(nm.outputs[0], s.inputs["Normal"])
-    if k["vary"]:
-        at, sep = t.nodes.new("ShaderNodeVertexColor"), t.nodes.new("ShaderNodeSeparateColor")
+        ri, sep, add = t.nodes.new("ShaderNodeTexImage"), t.nodes.new("ShaderNodeSeparateColor"), t.nodes.new("ShaderNodeMath")
+        ri.image = bpy.data.images.load(str(TEX / f"T_V10_{k['tex']}_ORM.png"), check_existing=True)
+        ri.image.colorspace_settings.is_data = True
+        t.links.new(ri.outputs["Color"], sep.inputs[0])
+        add.use_clamp = True
+        add.operation = "ADD"
+        add.inputs[1].default_value = k["rough"] - 0.5
+        t.links.new(sep.outputs[1], add.inputs[0])
+        t.links.new(add.outputs[0], s.inputs["Roughness"])
+    if not k["glow"]:  # the painted light, shade and edges from smart.py
+        at = t.nodes.new("ShaderNodeVertexColor")
         at.layer_name = "Col"
-        t.links.new(at.outputs[0], sep.inputs[0])
-        colour = mul(colour, (1 - GRIME * 2,) * 3 + (1,), sep.outputs[1])
+        colour = mul(mul(colour, at.outputs[0]), (2, 2, 2, 1))
     if isinstance(colour, bpy.types.NodeSocket):
         t.links.new(colour, s.inputs["Base Color"])
     if k["glow"]:

@@ -133,6 +133,21 @@ Measured from the layout file, V9 collision script, textures and models. I have 
 - Painted colour with believable light response: matte plaster, satin wood, worn metal edges, glowing capiz, wet drains
 - Church tower guides to A, blue station canopy to B
 
+**Surfaces are painted in layers** (added at the user's request; order from published stylized texturing breakdowns, tools are our own):
+
+- Fill, cavities, worn edges, hue drift, light gradient, painted shine. `corner/layers.py` does this for tiles; `corner/smart.py` does it for models from baked shade, bevels, height and facing.
+- Shade moves towards wine on old materials and towards blue on new ones. It is never grey or black.
+- Large walls and floors stay calm behind players. Small props and worn wood may be rich.
+- Every variant exists for a reason in Manila, written beside it in `corner/paint_variants.py`.
+
+**Openings are shut, and props fill recesses.** Doors, shutters, block walls, crates and sacks close every opening a player cannot use. Hanging boards stay above 2.6 m.
+
+**Every business has its own name, lettering and colours** (`corner/signs.py`). Fonts are open licence and stay in `corner/fonts`; the game ships only shapes.
+
+**Meshes are clean before they are dense.** Points of one stone are joined, bevels take their light direction from the large faces, buried faces are removed, and round things get enough sides to read as round.
+
+**The V9 bridge plates mark both plant sites**: brushed silver with cyan cracks, a lip of about 4 cm.
+
 **Light and shade follow VALORANT's published method** (added at the user's request, from Riot's "VALORANT Shaders and Gameplay Clarity" and "The Art of VALORANT Map Environments"):
 - Every map shadow is baked, so all phones show the same fight; no moving shadows in play
 - Heroes use Gradient Lambert: three painted tones, redder skin in shade, never black; baked samples only brighten or dim them within a set range

@@ -2,6 +2,7 @@
 
 Run: blender -b build/corner.blend --python-exit-code 1 -P corner/export_unity.py
 The collision shape is the greybox from Review 1, so detail can never change where a player may walk.
+The only addition is the low bridge plate on each plant site.
 """
 import sys
 from pathlib import Path
@@ -14,7 +15,21 @@ OUT = ROOT.parents[1] / "Assets/_Project/Maps/BRANCH_V10/Models"
 AIR = {"GB_leaf", "GB_far", "GB_sign", "GB_dark", "GB_capiz", "GB_water"}  # never blocks a player or the camera
 
 
+def slim(me):
+    """Round paint and texture places to steps no eye can see. The file packs much smaller, which matters on mobile data."""
+    import numpy as np
+    for layer, field, width, step in [(q.data, "uv", 2, 512) for q in me.uv_layers] + [(q.data, "color", 4, 256) for q in me.color_attributes]:
+        v = np.empty(len(layer) * width, "f4")
+        layer.foreach_get(field, v)
+        layer.foreach_set(field, np.round(v * step) / step)
+    co = np.empty(len(me.vertices) * 3, "f4")
+    me.vertices.foreach_get("co", co)
+    me.vertices.foreach_set("co", np.round(co * 4096) / 4096)
+
+
 def save(name, objects):
+    for ob in objects:
+        slim(ob.data)
     bpy.ops.object.select_all(action="DESELECT")
     for ob in objects:
         ob.select_set(True)
@@ -60,6 +75,16 @@ def main():
     solids = [o for o in dst.objects if o]
     for o in solids:
         bpy.context.scene.collection.objects.link(o)
+    for site in "AB":  # the bridge plate: a 4 cm slab with sloping edges, so feet stand on the silver and never trip
+        p = [v.co for v in bpy.data.objects[f"V10_rift_{site}__silver"].data.vertices]
+        x0, x1, y0, y1, top = min(q.x for q in p), max(q.x for q in p), min(q.y for q in p), max(q.y for q in p), max(q.z for q in p)
+        e = 0.3
+        v = [(x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0), (x0 + e, y0 + e, top), (x1 - e, y0 + e, top), (x1 - e, y1 - e, top), (x0 + e, y1 - e, top)]
+        me = bpy.data.meshes.new(f"plate_{site}")
+        me.from_pydata(v, [], [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+        o = bpy.data.objects.new(f"plate_{site}", me)
+        bpy.context.scene.collection.objects.link(o)
+        solids.append(o)
     bpy.ops.object.select_all(action="DESELECT")
     for o in solids:
         o.select_set(True)

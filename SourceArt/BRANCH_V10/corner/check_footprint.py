@@ -13,7 +13,10 @@ import bpy
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = json.loads((ROOT / "branch_layout_spec_v3.json").read_text(encoding="utf-8-sig"))
 HEAD, LIMIT = 2.6, 0.15
-LOWER = {"V10_flower_stall__canvas": 2.0}  # the awning height approved in the greybox; the hero is 1.30 m tall
+LOWER = {"V10_flower_stall__canvas": 2.0, "V10_newsstand@newsstand__tarp": 2.0, "V10_tranvia__teal": 2.3, "V10_tranvia__hardwood": 2.3}
+FAR = ("V10_vista", "V10_church")  # scenery beyond the water and the outer walls, where nobody can stand
+LIP = {"V10_rift_A": 0.08, "V10_rift_B": 0.08}  # the bridge plate is walked on; it may only be a low lip
+# Stall: the awning height approved in the greybox; the hero is 1.30 m tall
 
 
 def outline(c):
@@ -43,7 +46,12 @@ def outside(p, poly):
 solids = [(b["id"], b["poly"]) for b in SPEC["buildings"]] + [(p["id"], p["poly"]) for p in SPEC["platforms"]] + [(c["id"], outline(c)) for c in SPEC["covers"] if c.get("base", 0) < 1]
 bad, worst, count = {}, 0, 0
 for ob in bpy.data.objects:
-    if not ob.name.startswith("V10_"):
+    if not ob.name.startswith("V10_") or ob.name.startswith(FAR):
+        continue
+    if ob.name.split("__")[0] in LIP:
+        high = max(v.co.z for v in ob.data.vertices)
+        if high > LIP[ob.name.split("__")[0]]:
+            bad[ob.name] = [("too high to walk over", round(high, 3))]
         continue
     for p in {(round(v.co.x, 2), round(v.co.y, 2)) for v in ob.data.vertices if 0.03 < v.co.z < LOWER.get(ob.name, HEAD)}:
         count += 1

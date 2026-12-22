@@ -73,6 +73,18 @@ namespace Branch.Editor
             foreach (Look k in JsonUtility.FromJson<Looks>(File.ReadAllText(LooksPath)).looks)
             {
                 ColorUtility.TryParseHtmlString("#" + k.tint, out Color tint);
+                if (k.name == "rift")
+                {
+                    // The living crack light of the V9 bridge keeps its own shader. It is lit from within, so it is never baked dark.
+                    Shader crack = Shader.Find("BRANCH/Env/BridgeRiftSealV7");
+                    if (crack == null)
+                        throw new InvalidOperationException("Bridge crack shader not found.");
+                    var light = new Material(crack) { name = "M_rift" };
+                    AssetDatabase.DeleteAsset(folder + "/M_rift.mat");
+                    AssetDatabase.CreateAsset(light, folder + "/M_rift.mat");
+                    made[k.name] = light;
+                    continue;
+                }
                 var m = new Material(k.glow > 0f ? glow : lit) { name = "M_" + k.name };
                 m.SetColor("_BaseColor", tint);
                 if (!string.IsNullOrEmpty(k.tex))
@@ -84,7 +96,15 @@ namespace Branch.Editor
                     m.SetFloat("_BumpScale", k.bump);
                     m.EnableKeyword("_NORMALMAP");
                     if (k.glow > 0f)
+                    {
                         m.SetTexture("_EmissionMap", colour);
+                    }
+                    else
+                    {
+                        m.SetTexture("_ORMMap", Need<Texture2D>($"{Root}/Textures/T_V10_{k.tex}_ORM.png"));
+                        m.SetFloat("_UseOrmMap", 1f);
+                        m.EnableKeyword("_ORMMAP");
+                    }
                 }
                 if (k.glow > 0f)
                 {
@@ -98,11 +118,11 @@ namespace Branch.Editor
                     m.SetFloat("_UseNormalMap", string.IsNullOrEmpty(k.tex) ? 0f : 1f);
                     m.SetFloat("_Smoothness", 1f - k.rough);
                     m.SetFloat("_Metallic", k.metal);
-                    m.SetFloat("_DielectricMinRoughness", Mathf.Clamp(k.rough, 0.08f, 0.96f));
+                    m.SetFloat("_DielectricMinRoughness", Mathf.Clamp(k.rough - 0.2f, 0.08f, 0.96f)); // leaves room for painted shine
+                    m.SetFloat("_UseSmartPaint", 1f);
+                    m.EnableKeyword("_SMART_PAINT");
                     m.SetFloat("_SpecIntensity", 0.35f);
                     m.SetFloat("_EnvSpecIntensity", 0.5f);
-                    m.SetFloat("_GrimeStrength", k.vary > 0f ? 1f : 0f); // vertex colour G is one tone per stone or the damp line
-                    m.SetColor("_GrimeColor", new Color(0.66f, 0.62f, 0.58f));
                     m.SetColor("_ShadowFloorColor", new Color(0.56f, 0.55f, 0.62f)); // the stock blue floor turns yellow lime wash teal
                     m.SetFloat("_ShadowFloorStrength", 0.32f);
                 }
@@ -129,13 +149,16 @@ namespace Branch.Editor
             foreach (MeshRenderer r in go.GetComponentsInChildren<MeshRenderer>())
             {
                 r.sharedMaterials = r.sharedMaterials.Select(m => Match(m, materials, r.name)).ToArray();
-                bool far = r.name.StartsWith("GB_far");
+                bool far = r.name.StartsWith("GB_far") || r.name.StartsWith("V10_vista") || r.name.EndsWith("__rift");
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, far
                     ? (StaticEditorFlags)0
                     : StaticEditorFlags.ContributeGI | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
                 // Small carved faces get less than one lightmap pixel each and look chipped. The fountain and balusters read probes instead.
                 bool carved = r.name.StartsWith("V10_fountain") || r.name.StartsWith("V10_azotea__stone");
-                r.scaleInLightmap = lightmapScale;
+                // The first finished area keeps sharp baked shadows. Streets further off and the church get coarser ones, to save memory.
+                Vector3 c = r.bounds.center;
+                bool near = c.x < -4f && c.z > -22f && c.z < 29f;
+                r.scaleInLightmap = lightmapScale * (near ? 1f : 0.4f);
                 r.receiveGI = carved ? ReceiveGI.LightProbes : ReceiveGI.Lightmaps;
                 r.shadowCastingMode = far ? ShadowCastingMode.Off : ShadowCastingMode.On;
             }
@@ -184,6 +207,10 @@ namespace Branch.Editor
             Lamp(new Vector3(-13.6f, 2.8f, 3.0f), 5f, 1.3f);
             Lamp(new Vector3(-18.0f, 2.5f, 15.4f), 5f, 1.3f);
             Lamp(new Vector3(-22.2f, 3.4f, 17.0f), 5f, 1.2f);
+            Glow(new Vector3(-25.2f, 0.5f, 13.4f));
+            Glow(new Vector3(-22.4f, 0.5f, 19.6f));
+            Glow(new Vector3(26.4f, 0.5f, 13.2f));
+            Glow(new Vector3(25.0f, 0.5f, 19.8f));
 
             var sky = new Material(Shader.Find("BRANCH/Env/DuskSkybox")) { name = "M_V10_Sky" };
             sky.SetTexture("_MainTex", Need<Texture2D>(OldTextures + "T_Sky_ManilaDusk_Painted.png"));
@@ -228,6 +255,14 @@ namespace Branch.Editor
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
             return profile;
+        }
+
+        /// <summary>Cool light that spills out of the bridge cracks onto the stone around them.</summary>
+        private static void Glow(Vector3 at)
+        {
+            Lamp(at, 3.2f, 0.8f);
+            Light[] all = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+            all.First(l => l.transform.position == at).color = new Color(0.30f, 0.80f, 1f);
         }
 
         private static void Lamp(Vector3 at, float range, float intensity)

@@ -144,6 +144,7 @@ def inset(line, c):
 
 def tube(m, a, b, r, sides=6, r2=None):
     stone()
+    sides = max(sides, 10 if r >= 0.04 else sides)
     a, b = Vector(a), Vector(b)
     ax = (b - a).normalized()
     s = ax.cross(Vector((0, 0, 1)) if abs(ax.z) < 0.9 else Vector((1, 0, 0))).normalized()
@@ -161,6 +162,8 @@ def tube(m, a, b, r, sides=6, r2=None):
 def turned(m, ctr, profile, n=8, shape=None, cap=True):
     """A lathe whose radius may ripple: shape(angle, step, r) returns the carved radius."""
     stone()
+    if not shape and _card != "vista":  # round things are round: about one side every 12 cm, never fewer than 10
+        n = max(n, min(40, max(10, round(52 * max(q[0] for q in profile)))))
     v = []
     for k, (r, h) in enumerate(profile):
         for i in range(n):
@@ -196,7 +199,7 @@ def band(m, poly, flags, profile):
     put(m, v, f)
 
 
-def arch_line(u0, u1, y0, y1, rise=None, steps=10):
+def arch_line(u0, u1, y0, y1, rise=None, steps=18):
     """Outline of an opening, counter-clockwise from the lower left. rise is the height of the curved head."""
     r = (u1 - u0) / 2
     rise = r if rise is None else rise
@@ -249,6 +252,7 @@ def plank_door(w, line, d, rng, straps=True):
 
 def turned_out(w, m, u, y, d, r, h, n=6):
     """A small round stud that sticks out of a wall."""
+    n = max(n, 20 if r > 0.09 else n)
     base = [w.p(u + r * math.cos(2 * math.pi * i / n), y + r * math.sin(2 * math.pi * i / n), d) for i in range(n)]
     top = [w.p(u + r * 0.5 * math.cos(2 * math.pi * i / n), y + r * 0.5 * math.sin(2 * math.pi * i / n), d + h) for i in range(n)]
     for i in range(n):

@@ -67,6 +67,9 @@ Shader "BRANCH/Env/StylizedLit"
         _MacroNoiseStrength("Legacy Macro Noise Disabled V7", Range(0, 0.25)) = 0.0
         _MacroRoughnessStrength("Subtle Macro Roughness Clamped 0p04", Range(0, 0.2)) = 0.03
 
+        [Header(V10 Smart Paint baked in Blender)]
+        [Toggle(_SMART_PAINT)] _UseSmartPaint("Vertex Colour Is Painted Light Shade And Edges", Float) = 0.0
+
         [Header(Live Damage or Event Pulse RSUV b24 to 31)]
         [HDR] _EventPulseColor("Damage or Pulse Color", Color) = (1.0, 0.675, 0.294, 1)
         _EventPulseIntensity("Pulse Intensity", Range(0, 1.5)) = 0.55
@@ -181,6 +184,7 @@ Shader "BRANCH/Env/StylizedLit"
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _ORMMAP
             #pragma shader_feature_local _LAYER_BLEND
+            #pragma shader_feature_local_fragment _SMART_PAINT
             #pragma shader_feature_local _WORLD_UV_GROUND
             #pragma shader_feature_local _WORLD_UV_WALL
             #pragma shader_feature_local _ANTI_TILE_STRIP
@@ -418,6 +422,16 @@ Shader "BRANCH/Env/StylizedLit"
                 half vColR = input.color.r * (1.0h - unpaintedWhite);
                 half vColG = input.color.g * (1.0h - unpaintedWhite);
                 half vColA = lerp(input.color.a, 1.0h, unpaintedWhite);
+            #if defined(_SMART_PAINT)
+                vColR = 0.0h;
+                vColG = 0.0h;
+                vColA = 1.0h;
+                #if defined(_ORMMAP)
+                roughness = saturate(1.0h - _Smoothness + (roughness - 0.5h) * 0.9h); // green stores painted shine, 0.5 means no change
+                #endif
+                metallic = _Metallic;
+                albedo = saturate(albedo * input.color.rgb * 2.0h); // stored at half size, so 0.5 means no change
+            #endif
 
                 // Contract B RSUV: Per-building palette hue + +/-12% value shift + grime mult
                 half3 zoneTint; half grimeMult; half winSeed; half glowBoost; half eventPulse;
@@ -1022,6 +1036,7 @@ Shader "BRANCH/Env/StylizedLit"
             #pragma shader_feature_local _WORLD_UV_GROUND
             #pragma shader_feature_local _WORLD_UV_WALL
             #pragma shader_feature_local _LAYER_BLEND
+            #pragma shader_feature_local_fragment _SMART_PAINT
             #pragma shader_feature EDITOR_VISUALIZATION
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/MetaInput.hlsl"
@@ -1090,6 +1105,11 @@ Shader "BRANCH/Env/StylizedLit"
                 half vColG = input.color.g * (1.0h - unpaintedWhite);
 
                 half3 albedo = baseTex.rgb * _BaseColor.rgb;
+            #if defined(_SMART_PAINT)
+                vColR = 0.0h;
+                vColG = 0.0h;
+                albedo = saturate(albedo * input.color.rgb * 2.0h); // stored at half size, so 0.5 means no change
+            #endif
             #if defined(_LAYER_BLEND)
                 #if defined(_WORLD_UV_GROUND)
                 if (_SoilBaseCoverage > 0.01h)

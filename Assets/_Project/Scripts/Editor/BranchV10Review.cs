@@ -29,6 +29,16 @@ namespace Branch.Editor
         private static readonly (string id, Vector3 eye, Vector3 look, float fov)[] Closeups =
         {
             ("21_fountain", new Vector3(-23.6f, 1.5f, 11.6f), new Vector3(-26.2f, 1.75f, 16.6f), 44f),
+            ("31_tranvia", new Vector3(-32.4f, 1.6f, -9.2f), new Vector3(-28.9f, 1.9f, -2.6f), 56f),
+            ("32_bridge_a", new Vector3(-19.0f, 3.4f, 9.6f), new Vector3(-26.5f, 0.6f, 17.6f), 56f),
+            ("33_bridge_b", new Vector3(21.4f, 2.6f, 9.0f), new Vector3(27.0f, 1.2f, 17.4f), 56f),
+            ("34_street_b", new Vector3(21.6f, 1.6f, -16.0f), new Vector3(20.6f, 2.8f, -4.0f), 56f),
+            ("35_arcade", new Vector3(-26.0f, 1.6f, 20.6f), new Vector3(-22.6f, 3.2f, 27.0f), 60f),
+            ("36_vista_west", new Vector3(-15.4f, 5.6f, 16.0f), new Vector3(-60f, 9.0f, 24f), 60f),
+            ("37_vista_east", new Vector3(9.0f, 5.6f, 16.0f), new Vector3(60f, 12.0f, 24f), 60f),
+            ("38_mid", new Vector3(-1.0f, 1.6f, 22.6f), new Vector3(0.6f, 3.2f, 0.0f), 60f),
+            ("41_sanglaan", new Vector3(23.2f, 2.2f, -9.2f), new Vector3(19.3f, 2.7f, -9.0f), 60f),
+            ("42_relojero", new Vector3(-27.4f, 1.7f, -13.5f), new Vector3(-34.5f, 2.6f, -3.5f), 50f),
             ("22_sign", new Vector3(-13.6f, 1.5f, -4.6f), new Vector3(-13.6f, 3.2f, 0.6f), 56f),
             ("23_street", new Vector3(-14.6f, 1.6f, -14.5f), new Vector3(-14.4f, 2.6f, 0f), 56f),
             ("24_hell", new Vector3(-23.4f, 1.5f, 17.4f), new Vector3(-16.5f, 2.4f, 17.6f), 62f)

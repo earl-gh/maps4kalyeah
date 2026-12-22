@@ -3,8 +3,10 @@
 Run: blender -b --factory-startup -P corner/build_corner.py
 Writes build/corner.blend. The rest of the map stays as greybox so every view keeps its real surroundings.
 """
+import json
 import math
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -12,11 +14,18 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kit as K  # noqa: E402
+import signs as N  # noqa: E402
+import smart as Smart  # noqa: E402
 import look as L  # noqa: E402
+import surroundings as S  # noqa: E402
 from kit import G, Wall, piece  # noqa: E402
 
 TAKEN = {"ForkA_Imprenta", "ForkA_Kiosko", "MidA_Core", "MidW_Sastreria", "W_Casa3", "W_Convento", "NA_Arcade",
-         "Imprenta_Passage", "Zaguan", "Fountain_Basin", "Fountain_Core", "A_Cargo", "A_FlowerStall", "Azotea_StairWall", "Azotea_RailS", "Azotea_RailW"}
+         "Imprenta_Passage", "Zaguan", "Fountain_Basin", "Fountain_Core", "A_Cargo", "A_FlowerStall", "Azotea_StairWall", "Azotea_RailS", "Azotea_RailW",
+         "Tranvia", "Jeepney", "Escolta_Planter", "Mid_Kiosko"} | {c["id"] for c in G.SPEC["covers"] if c["kind"] in S.COVERS} | S.GUARDS
+KEEP = ("Lintel", "Gantry", "E_TunnelRoof", "N_EsteroRail")  # small pieces that the greybox still draws
+OUTER = {b["id"]: b for b in G.SPEC["buildings"] if b["id"] not in TAKEN and not b["id"].startswith(KEEP)}
+TAKEN |= set(OUTER)
 SPEC = {k: {i["id"]: i for i in G.SPEC[k] if i["id"] in TAKEN} for k in ("buildings", "roofs", "covers")}
 for key in SPEC:
     G.SPEC[key] = [i for i in G.SPEC[key] if i["id"] not in TAKEN]
@@ -81,13 +90,14 @@ def lower_floor(poly, flags, sill, bays, rng):
             else:
                 w.panel("plaster", box, [line], 0)
                 w.reveal("stone", line, 0, -0.32)
-                w.panel("dark", line, [], -0.34)
+                if kind == "S":
+                    w.panel("joinery", line, [], -0.34)
+                else:
+                    S.shutters(w, line, -0.24, rng)
                 K.surround(w, m - r, m + r, line[0][1], top, 0.42 if kind == "S" else 0.2, rng, width=0.2)
                 w.run("stone", m - r - 0.3, m + r + 0.3, [(-0.05, line[0][1] - 0.17), (0.09, line[0][1] - 0.17), (0.13, line[0][1] - 0.08), (0.13, line[0][1]), (-0.05, line[0][1])])
                 if kind == "G":
                     K.grille(w, m - r, m + r, line[0][1], line, -0.05)
-                    for s in (-1, 1):  # inner shutters folded half open
-                        w.block("joinery", m + s * r * 0.98 - (0.3 if s > 0 else 0), m + s * r * 0.98 + (0 if s > 0 else 0.3), line[0][1] + 0.03, top - 0.22, -0.3, -0.24, 0.02)
                 else:
                     shop_window(w, m - r, m + r, line[0][1], top, rng)
         solid.append((cut, w.len))
@@ -184,8 +194,8 @@ def ventanilla(w, a, b, y0, y1, rng):
     """Low vents behind flat carved balusters."""
     n = max(4, round((b - a) / 0.2))
     h = y1 - y0
-    shut = rng.random() < 0.5
-    w.panel("joinery" if shut else "dark", [(a, y0), (b, y0), (b, y1), (a, y1)], [], -0.12)
+    rng.random()
+    w.panel("joinery", [(a, y0), (b, y0), (b, y1), (a, y1)], [], -0.12)
     for k in range(n):
         u = a + (b - a) * (k + 0.5) / n
         out = [(0.035, 0), (0.04, 0.12), (0.072, 0.32), (0.03, 0.58), (0.055, 0.8), (0.035, 1)]
@@ -200,7 +210,8 @@ def capiz_window(w, a, b, y0, y1, rng, open_share):
     gone = rng.randrange(n) if rng.random() < open_share else None
     for k in range(n):
         u0, u1, d = a + pw * k, a + pw * (k + 1), -0.09 - 0.045 * (k % 2)
-        if k == gone:  # this frame is slid behind its neighbour, the room behind is dark
+        if k == gone:  # this frame is slid behind its neighbour, so its wooden shutter is closed instead
+            S.shutters(w, [(u0, y0), (u1, y0), (u1, y1), (u0, y1)], d - 0.05, rng)
             continue
         w.panel("capiz", [(u0, y0), (u1, y0), (u1, y1), (u0, y1)], [], d - 0.02)
         for x0, x1, z0, z1 in ((u0, u0 + 0.055, y0, y1), (u1 - 0.055, u1, y0, y1), (u0 + 0.055, u1 - 0.055, y0, y0 + 0.065), (u0 + 0.055, u1 - 0.055, y1 - 0.065, y1)):
@@ -274,6 +285,11 @@ def house(bid, sill, jut, rise, seed, bays=None, floors=1, attic=0.0, open_share
     if roof:
         piece("roof_1896")
         K.teja_roof(upper, top, rise, [0.85 if f else 0.1 for f in flags], rafters=True)
+    if bid in N.TRADES:
+        walls = sorted((Wall(poly[i], poly[(i + 1) % n]) for i in range(n) if flags[i]), key=lambda q: -q.len)
+        for w in walls[:2]:
+            if w.len > 3:
+                N.hanging(w, w.len * 0.24, 2.64, N.TRADES[bid])
     return poly, upper, flags
 
 
@@ -329,7 +345,7 @@ def sign(w, y):
     """A carved hardwood board hung from iron straps: the focal point of A Short."""
     piece("imprenta_sign")
     h = 0.43
-    width = K.text_width("IMPRENTA", h)
+    width = N.width("IMPRENTA", "AbrilFatface") * h
     m = w.len / 2 + 0.42  # centred in the gap a player sees between the two overhangs
     a, b = m - width / 2 - 0.28, m + width / 2 + 0.28
     y0, y1 = y + 0.08, y + 0.86
@@ -339,7 +355,7 @@ def sign(w, y):
     inner = K.inset(line, 0.08)
     for i in range(8):  # raised gilt bead inside the edge
         K.ridge(w, "gilt", inner[i], inner[(i + 1) % 8], 0.035, 0.1, proud=0.012)
-    K.letters(w, "IMPRENTA", m - width / 2, (y0 + y1) / 2 - h / 2, h, 0.1)
+    N.write(w, "IMPRENTA", "AbrilFatface", m, (y0 + y1) / 2 - h / 2, h, 0.1, "gilt", "ink_black", 0.035)
     for u in (a + 0.42, b - 0.42):
         w.block("iron", u - 0.035, u + 0.035, y1 - 0.12, y1 + 0.14, 0.1, 0.125, 0.008)
         K.turned_out(w, "iron", u, y1 - 0.06, 0.12, 0.028, 0.03)
@@ -563,7 +579,7 @@ def paving():
             a0, a1 = 2 * math.pi * i / n + 0.006, 2 * math.pi * (i + 1) / n - 0.006
             tile([(c[0] + r * math.cos(a), c[1] + r * math.sin(a)) for r, a in ((r0, a0), (r1, a0), (r1, a1), (r0, a1))], rng, "stone" if r0 < 3 else "granite")
 
-    def field(x0, x1, z0, z1, ok, size=1.0):
+    def field(x0, x1, z0, z1, ok, size=1.0, base=0.0, m="granite"):
         z, row = z0, 0
         while z < z1 - 0.05:
             d = rng.uniform(0.62, 0.8) * size
@@ -572,27 +588,37 @@ def paving():
                 q = rng.uniform(0.8, 1.35) * size
                 p = [(max(x, x0) + 0.01, z + 0.01), (min(x + q, x1) - 0.01, z + 0.01), (min(x + q, x1) - 0.01, min(z + d, z1) - 0.01), (max(x, x0) + 0.01, min(z + d, z1) - 0.01)]
                 if p[1][0] - p[0][0] > 0.12 and any(ok(v) for v in p + [((p[0][0] + p[2][0]) / 2, (p[0][1] + p[2][1]) / 2)]):
-                    tile(p, rng, "granite")
+                    tile(p, rng, m, base)
                 x += q
             z += d
             row += 1
-    solid = [G.ccw(b["poly"]) for g in ("buildings",) for b in SPEC["buildings"].values()] + [q for i, q, base, _ in G.BLOCKS if base < 1]
+    solid = [q for i, q, base, _ in G.BLOCKS if base < 1]
     free = lambda v: not any(G.inside(v, q) for q in solid)
     away = lambda v: math.dist(v, c) > 4.12
     field(-35.5, -16.5, 8.2, 25, lambda v: free(v) and away(v))
     field(-30.8, -26.2, 4.6, 8.2, free)
-    short = lambda v: free(v) and v[1] > -21 and (v[0] > -27)
-    field(-24.0, -10.2, -20.5, 8.2, short)
+    old = lambda v: free(v) and not (-30.8 < v[0] < -26.2 and v[1] > 4.6)
+    for x0, x1, z0, z1 in ((-36, -24, -26, -9), (-36, -24, -9, 8.2), (-24, -10.2, -26, -9), (-24, -10.2, -9, 8.2), (-10.2, -5, -7, -2), (-35.6, -14, 27, 32), (-35.6, -31, 25, 27)):
+        K.zone = f"{x0}_{z0}"
+        field(x0, x1, z0, z1, old)
+    K.zone = "azotea"  # the terrace has its own floor, laid 3.8 m up
+    for x0, x1, z0, z1 in ((-16.2, -6.3, 12.8, 20.0), (-16.2, -13.0, 20.0, 25.0)):
+        field(x0, x1, z0, z1, lambda v: True, 1.1, 3.8)
+    piece("paving_2026")
+    for x0, x1, z0, z1 in ((7, 20, -26, -5), (20, 35, -23, -5), (20, 35, -5, 8), (13.5, 35, 8, 25), (-5, 5, -21, 0), (-6, 3, 0, 20), (-14, 6, -37, -21)):
+        K.zone = f"new{x0}_{z0}"
+        field(x0, x1, z0, z1, free, 2.1, 0.0, "slab")
+    K.zone = ""
 
 
-def tile(p, rng, m):
+def tile(p, rng, m, base=0.0):
     K.stone()
-    y = 0.006 + rng.uniform(0, 0.005)
+    y = base + 0.006 + rng.uniform(0, 0.005)
     q = K.inset(p, 0.012) if len(p) == 4 else p
     K.face(m, [(x, z, y) for x, z in q], (0, 0, 1))
     for i in range(len(p)):
         j = (i + 1) % len(p)
-        K.face(m, [(*p[i], -0.002), (*p[j], -0.002), (*q[j], y), (*q[i], y)], (p[i][0] + p[j][0] - p[0][0] - p[2][0], p[i][1] + p[j][1] - p[0][1] - p[2][1], 1.0))
+        K.face(m, [(*p[i], base - 0.002), (*p[j], base - 0.002), (*q[j], y), (*q[i], y)], (p[i][0] + p[j][0] - p[0][0] - p[2][0], p[i][1] + p[j][1] - p[0][1] - p[2][1], 1.0))
 
 
 def cargo():
@@ -691,7 +717,7 @@ def arcade():
             arch = line[1:] + line[:1]
             w.panel("plaster", [(u0, 0)] + arch[::-1] + [(u1, 0), (u1, 3.9), (u0, 3.9)], [], 0)
             w.reveal("stone", arch, 0, -0.42, closed=False)
-            w.panel("dark", line, [], -0.42)
+            S.blocked(w, line, -0.42, ("cargo", "door", "sacks", "boards", "door", "cargo")[k % 6], rng)
             K.surround(w, m - r, m + r, 0, 3.05, r, rng, width=0.2)
         for k in range(n + 1):
             u = min(max(w.len * k / n, 0.14), w.len - 0.14)
@@ -716,32 +742,39 @@ def zaguan():
 
 # Output ----------------------------------------------------------------------
 def make():
+    import time
+    t0 = time.time()
     for key, (v, f) in K.parts.items():
         name, m = key
+        v, f, stones = Smart.weld(v, f, K.groups[key])
         me = bpy.data.meshes.new(f"{name}__{m}")
         me.from_pydata(v, [], f)
         if me.validate():
             raise ValueError(f"Broken faces in {key}")
         me.update()
-        L.dress(me, m, K.groups[key])
+        L.dress(me, m, stones)
         ob = bpy.data.objects.new(f"V10_{name}__{m}", me)
         bpy.context.scene.collection.objects.link(ob)
-        if name == "fountain":  # carved stone reads as one soft surface
-            import bmesh
-            bm = bmesh.new()
-            bm.from_mesh(me)
-            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0004)
-            for e in bm.edges:
-                e.smooth = len(e.link_faces) == 2 and e.calc_face_angle(0) < math.radians(38)
-            for q in bm.faces:
-                q.smooth = True
-            bm.to_mesh(me)
-            bm.free()
         me.materials.append(L.material(L.name_for(m, name)))
     for ob in bpy.data.objects:  # the greybox around the corner: flat colours only, so it reads as unfinished
         if ob.name.startswith("GB_"):
             ob.data.materials.clear()
+            L.dress(ob.data, "gb_" + ob.name[3:], [0] * len(ob.data.polygons))
             ob.data.materials.append(L.material("gb_" + ob.name[3:]))
+    S.bridges()
+    print("CLOCK meshes:", round(time.time() - t0))
+    every = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("V10_", "GB_")) and "Col" in o.data.color_attributes and not o.name.endswith("__rift")]
+    Smart.paint(every, [not COOL.search(o.name) for o in every])
+    by = {}
+    for o in every:
+        key = o.name.split("__")[0].split("@")[0]
+        by[key] = by.get(key, 0) + sum(len(q.vertices) - 2 for q in o.data.polygons)
+    n = sum(by.values())
+    print("BY KIND", dict(sorted(by.items(), key=lambda q: -q[1])))
+    print("CORNER", n, "triangles after paint and clean-up,", sum(len(o.data.vertices) for o in every), "points")
+
+
+COOL = re.compile(r"__(concrete|slab|chb|paint2?|rolap|tin|steel|tarp|plastic|white|tile|glass|silver|lrt\w+|bd_(white|blue|navy|cyan|green|black))$|GB_steel")
 
 
 def main():
@@ -767,12 +800,51 @@ def main():
     paving()
     cargo()
     flower_stall()
-    G.ground(); G.buildings(); G.platforms_and_stairs()
+    for bid, b in OUTER.items():
+        if b["era"] == "2026":
+            S.shop(bid, b)
+        elif b["era"] == "fork":
+            S.civic(bid, b)
+        elif b["top"] - 3.4 > 2.4 and min(math.dist(p, q) for p, q in zip(b["poly"], b["poly"][1:])) > 1:
+            SPEC["buildings"][bid] = b
+            house(bid, 3.4 if b["top"] < 7.5 else 3.8, 0.5, 2.1, sum(map(ord, bid)), far=True)
+        else:
+            K.zone = bid
+            piece("house_lower")
+            K.prism("plaster", b["poly"], 0, b["top"], 0.05)
+    K.zone = ""
+    S.church()
+    S.viaduct()
+    S.tranvia(SPEC["covers"]["Tranvia"])
+    S.jeepney(SPEC["covers"]["Jeepney"])
+    S.planter(SPEC["covers"]["Escolta_Planter"])
+    S.newsstand(SPEC["covers"]["Mid_Kiosko"])
+    for c in SPEC["covers"].values():
+        if c["kind"] in S.COVERS:
+            S.COVERS[c["kind"]](c)
+        elif c["id"] in S.GUARDS:
+            S.guard(c)
+    S.undercroft()
+    S.eatery_sign()
+    S.rails()
+    S.vista()
+    for site in G.SPEC["sites"].values():
+        site["plants"] = {}  # the bridge plate marks the site now
+    G.ground(); G.parts.pop("track", None)
+    road = G.parts.pop("sign", ([], []))
+    G.buildings()
+    G.parts.pop("dark", None), G.parts.pop("hero", None)  # the greybox eatery sign, now a real one
+    lintels = G.parts.pop("sign", ([], []))
+    G.platforms_and_stairs()
+    G.put("steel", *G.parts.pop("sign"))  # the beam under the footbridge is structure, not a sign
+    G.put("steel", *lintels)
+    G.put("sign", *road)
     for item in G.SPEC["covers"]:
         G.cover(item)
-    G.church(); G.viaduct(); G.dress()
+    G.dress()
     G.make()
     make()
+    (G.HERE / "build/pairs.json").write_text(json.dumps(sorted({(m, name.split("@")[1]) for name, m in K.parts if "@" in name})))
     tris = K.triangles()
     by = {}
     for (name, _), n in tris.items():
