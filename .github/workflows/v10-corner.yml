@@ -1,5 +1,6 @@
 # Assembles the V10 corner in Unity, checks its cameras, photographs it, and on request builds it.
-# Put [build] in the commit message to also make test builds: web first, without waiting for the checks, then Android once they pass.
+# Put [build] in the commit message to also make test builds: web first, without waiting for the checks, and Android once they pass.
+# Put [quick] instead to make only a web build with rougher light, to try movement and looks sooner. It is never the build to approve.
 name: V10 corner
 
 on:
@@ -17,6 +18,7 @@ concurrency:
 
 env:
   GIT_LFS_SKIP_SMUDGE: 1
+  V10_QUICK: ${{ contains(github.event.head_commit.message, '[quick]') && '1' || '' }}
 
 jobs:
   assemble:
@@ -38,7 +40,7 @@ jobs:
         run: |
           source .github/unity/serial.sh
           docker run --rm --shm-size=1025m -v "$PWD:/project" -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD \
-            -e SOFTWARE_GL=1 -e GRAPHICS=-force-glcore "unityci/editor:ubuntu-$UNITY_VERSION-base-4.0.0" \
+            -e SOFTWARE_GL=1 -e GRAPHICS=-force-glcore -e V10_QUICK "unityci/editor:ubuntu-$UNITY_VERSION-base-4.0.0" \
             bash /project/.github/unity/run.sh BranchV10Corner.AssembleAndBake
       - uses: actions/cache/save@v4
         if: always()
@@ -54,6 +56,7 @@ jobs:
 
   review:
     needs: assemble
+    if: ${{ !contains(github.event.head_commit.message, '[quick]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -82,7 +85,7 @@ jobs:
 
   web:
     needs: assemble
-    if: contains(github.event.head_commit.message, '[build]') || github.event_name == 'workflow_dispatch'
+    if: contains(github.event.head_commit.message, '[build]') || contains(github.event.head_commit.message, '[quick]') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -117,7 +120,7 @@ jobs:
           key: library-webgl-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-${{ github.sha }}
 
   android:
-    needs: [review, web]
+    needs: review
     if: contains(github.event.head_commit.message, '[build]') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 120

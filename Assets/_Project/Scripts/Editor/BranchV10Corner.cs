@@ -548,6 +548,14 @@ namespace Branch.Editor
                 filteringMode = LightingSettings.FilterMode.Auto,
                 lightmapCompression = LightmapCompression.NormalQuality
             };
+            bool quick = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("V10_QUICK"));
+            if (quick) // a rougher light for trying the map sooner; the review and the final builds never use it
+            {
+                s.lightmapResolution = 8f;
+                s.indirectSampleCount = 64;
+                s.environmentSampleCount = 64;
+                s.maxBounces = 2;
+            }
             Lightmapping.lightingSettings = s;
             var clock = System.Diagnostics.Stopwatch.StartNew();
             if (!Lightmapping.Bake())
@@ -564,7 +572,7 @@ namespace Branch.Editor
                 }
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
             Debug.Log($"[V10] {dark} static renderers without a lightmap, lit by probes");
-            Debug.Log($"[V10] Baked {LightmapSettings.lightmaps.Length} lightmaps in {clock.Elapsed.TotalSeconds:F0} s");
+            Debug.Log($"[V10] Baked {LightmapSettings.lightmaps.Length} lightmaps in {clock.Elapsed.TotalSeconds:F0} s{(quick ? ", quick light" : "")}");
         }
 
         /// <summary>Average light of a probe, or not a number when any part of it is broken.</summary>
