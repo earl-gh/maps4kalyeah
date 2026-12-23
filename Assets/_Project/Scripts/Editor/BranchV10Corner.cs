@@ -665,9 +665,26 @@ namespace Branch.Editor
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true; // plays from any plain file host
             PlayerSettings.WebGL.dataCaching = false;
+            PlayerSettings.WebGL.initialMemorySize = 256; // MB. Growing it later copies everything and stops the game for a moment
+            UseFastCodeOnWeb();
             UseMediumOnWeb();
             DrawFullSizeOnWeb();
             Build(BuildTarget.WebGL, "Builds/Web");
+        }
+
+        /// <summary>
+        /// Unity keeps this setting in Library, so a fresh machine falls back to "Shorter Build Time": quick to build and slow to play.
+        /// The class comes with the web module, which the other jobs do not have, so it is looked up by name.
+        /// </summary>
+        private static void UseFastCodeOnWeb()
+        {
+            Type settings = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("UnityEditor.WebGL.UserBuildSettings")).FirstOrDefault(t => t != null);
+            var speed = settings?.GetProperty("codeOptimization");
+            if (speed == null)
+                throw new InvalidOperationException("The web module has no code optimization setting, so the page would be slow.");
+            object before = speed.GetValue(null);
+            speed.SetValue(null, Enum.Parse(speed.PropertyType, "RuntimeSpeedLTO"));
+            Debug.Log($"[V10] Web code: {before} -> {speed.GetValue(null)}");
         }
 
         /// <summary>A computer screen has far larger pixels than a phone, so the web page draws every one of them.</summary>
