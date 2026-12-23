@@ -17,6 +17,8 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 8. The camera rests close behind. When the kid walks or runs, the kid gets a little ahead and the camera matches the speed. At the stop the camera returns.
 9. Only four ways to move: forward, backward, left and right of the camera. No diagonals.
 10. No jitter. Cooler shapes, never extra actions.
+11. For now only run, crouch, dash and jump. No skills.
+12. The whole body works as one, composed for battle. Run and jump are energetic.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -126,13 +128,38 @@ The user still sees stiff, robotic motion and jitter. The numbers agree. "Snap" 
 | Blink teleports the kid | The kid flies to the marker in 0.26 s, 1 s after the toss |
 | Movement could be diagonal | The stronger direction wins, and the speed turns with the camera |
 
+**Fourth review: the whole body as one**
+
+The user still sees stiffness and names the cause: no whole body coordination. The numbers agree. In a steady run the arms and shoulders chase the legs through slow springs, so they arrive late. One stride is 360 degrees [M].
+
+| Late behind the legs | Before | After |
+|---|---|---|
+| Hips | 18 | 15 |
+| Shoulders | 67 | 25 |
+| Hands | 65 to 72 | 25 to 27 |
+| Shoulder swing | 7.5 cm | 15.3 cm |
+
+The springs now know how fast the target moves. The hands trail the hips by about 11 degrees, which reads as follow through and not as a separate part.
+
+| Move | How the body works together |
+|---|---|
+| Battle stance | Knees bent, one side turned to the enemy, chest forward, slingshot and free hand in front of the chest |
+| Run | Hips and shoulders turn against each other. The chest folds on the landing and opens on the push. The arms pump on the same beat |
+| Hard stop | Hips sink, chest folds forward, hands return to the guard |
+| Crouch | Hips low, chest over the front knee, guard up. Steps stay low and the head stays level |
+| Dash | Hips turn first into the long step. Arms trade places as the legs pass |
+| Jump | One knee drives, the arm across from it punches up, the chest opens. Then everything coils, then opens for the landing |
+| Landing | Hips, chest and arms sink together and come back up into the guard |
+
+Crouch facts: the game doc has crouch. Deadlock lowers the camera pivot from 86 to 55 in a crouch [S], and the hero drops with it. With the same drop here the kid seems to rise on the screen, so the film lowers the camera by only 2 and the hips by 17 cm. No source gives a crouch speed. Half of the run speed is a guess [J]. The game doc also says that a crouch in a run becomes a slide. The user replaced the slide with the dash, so here the kid only drops into a low, slower run.
+
 **Weak in this version**
 
 - All motion is made by rules. No animator touched it.
-- A planted foot can slip up to about 5 cm for one frame as the toe leaves the ground.
-- Random button mashing can still whip a leg: about 80 times in 5 minutes a thigh or shin turns over 90 degrees in one frame. The filmed clips do not show it.
-- The duel shows only the call, not the round.
-- Skill timing is not from the game doc. Only the blink delay (1 s) is.
+- A planted foot can slip up to about 8 cm for a moment, mostly in a left to right turn, as the toe leaves the ground.
+- Random button mashing can still whip a leg: about 40 times in 2 minutes a thigh or shin turns over 90 degrees in one frame.
+- Skills are out of the film for now. Their poses are not yet checked against the new stance.
+- The stronger arm swing raises small hand changes between frames: left hand 3.6 to 5.5 cm. The right hand is at 6.4 cm.
 - The lag amounts are guesses that follow the user's own view of the game.
 - Nothing is on Narda, and nothing is in the game.
 
