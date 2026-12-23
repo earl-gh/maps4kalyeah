@@ -90,14 +90,10 @@ def orbit(cuts):
     return out
 
 
-FLIGHT = [  # one breath through the whole map: every number is a place the drone passes
-    (-3.0, -35.0, 1.3), (-6.0, -30.5, 1.4), (-9.0, -26.3, 1.7), (-13.0, -21.5, 2.0), (-15.0, -14.0, 1.7), (-13.8, -6.5, 1.8),
-    (-12.6, -0.6, 1.9), (-16.0, 4.2, 1.9), (-19.6, 8.4, 2.0), (-24.5, 11.6, 1.9), (-30.0, 13.0, 1.8), (-31.0, 17.2, 2.4), (-28.6, 20.6, 3.6),
-    (-24.6, 22.8, 3.5), (-20.0, 23.2, 4.0), (-15.6, 22.6, 5.4), (-13.0, 19.4, 5.7), (-9.0, 16.4, 5.6), (-1.5, 15.2, 5.2), (6.0, 16.2, 5.4),
-    (12.6, 19.2, 5.5), (16.6, 19.9, 5.3), (17.4, 16.4, 3.9), (18.4, 12.2, 1.9), (22.5, 10.6, 1.6), (28.8, 11.8, 1.8), (32.0, 17.6, 1.9),
-    (35.0, 21.0, 1.7), (37.3, 18.4, 1.3), (37.3, 14.0, -0.5), (37.3, 6.0, -0.6), (37.3, -1.0, -0.4), (36.8, -6.0, 1.3), (32.6, -9.6, 1.6),
-    (31.2, -16.0, 1.7), (27.0, -22.8, 1.9), (22.4, -21.5, 1.9), (21.4, -14.0, 1.7), (21.0, -5.0, 1.7), (17.2, -2.8, 1.7), (12.5, -2.6, 1.7),
-    (7.0, 2.2, 1.9), (1.0, 0.8, 2.0), (-4.0, -3.4, 1.8), (-9.0, -4.2, 1.6), (-12.6, -1.6, 1.7), (-15.6, 3.6, 1.8), (-18.4, 7.4, 1.9)]
+FLIGHT = [  # one breath from 1896 to 2026: every number is a place the drone passes
+    (-14.9, -12.0, 1.6), (-13.8, -6.5, 1.8), (-12.6, -0.6, 1.9), (-16.0, 4.2, 1.9), (-19.6, 8.4, 2.0), (-24.5, 11.6, 1.9), (-30.0, 13.0, 1.8),
+    (-31.0, 17.2, 2.4), (-28.6, 20.6, 3.6), (-24.6, 22.8, 3.5), (-20.0, 23.2, 4.0), (-15.6, 22.6, 5.4), (-13.0, 19.4, 5.7), (-9.0, 16.4, 5.6),
+    (-1.5, 15.2, 5.2), (6.0, 16.2, 5.4), (12.6, 19.2, 5.5), (16.6, 19.9, 5.3), (17.4, 16.4, 3.9), (18.4, 12.2, 1.9)]
 
 
 def flight(tree, seconds, end):
@@ -107,7 +103,7 @@ def flight(tree, seconds, end):
     s = np.arange(0, d[-1], 0.25)
     q = np.column_stack([PchipInterpolator(d, p[:, k])(s) for k in range(3)])
     ways = [Vector((math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b))) for a in np.linspace(0, 6.28, 13)[:-1] for b in (-0.5, 0, 0.5)]
-    keep = len(q) - 34  # the dive at the end goes where it is told
+    keep = len(q) - 12  # the dive at the end goes where it is told
     for turn in range(160):
         push = np.zeros_like(q)
         for i in range(1, keep):
@@ -130,7 +126,7 @@ def flight(tree, seconds, end):
     pace = 1 / (1 + 3.2 * head)
     f = grid / d[-1]
     pace *= 0.35 + 0.65 * np.clip(f / 0.06, 0, 1)
-    pace *= 1 - 0.45 * np.exp(-((grid - d[-1] * 0.385) / 7) ** 2)
+    pace *= 1 - 0.45 * np.exp(-((grid - d[-1] * 0.62) / 7) ** 2)
     pace *= 1 - 0.55 * np.clip((f - 0.965) / 0.035, 0, 1)
     clock = np.r_[0, np.cumsum(np.diff(grid) / (0.5 * (pace[1:] + pace[:-1])))]
     where = PchipInterpolator(clock / clock[-1], grid)
@@ -162,19 +158,17 @@ def flight(tree, seconds, end):
 def film(tree):
     return [
         # 1896, slowly
-        move("wake", 5.0, [(-24.0, 11.7, 0.20), (-24.4, 11.5, 0.38), (-25.4, 11.0, 1.25)], [(-25.0, 13.1, 0.02), (-25.3, 15.4, 1.1), (-25.7, 24.0, 4.6)], [40, 48], ease="both", focus=[1.1, 3.5, 9.0]),
-        move("tram", 3.4, [(-26.9, -14.6, 0.35), (-29.2, -10.2, 0.55), (-31.3, -6.0, 1.5)], [(-28.6, -3.0, 1.4), (-28.9, -2.0, 1.7), (-28.6, 1.5, 2.0)], [44, 56], roll=[0, -3]),
-        move("lamp", 2.8, [(-12.9, -7.4, 1.0), (-13.6, -4.4, 1.7)], [(-14.6, 0.4, 3.4), (-14.2, 1.2, 2.7)], [50, 42], roll=[4, 0]),
-        move("flowers", 2.8, [(-19.2, 11.7, 1.25), (-21.5, 11.3, 1.35)], [(-21.0, 14.2, 1.35), (-21.6, 14.4, 1.4)], 40, focus=[3.0, 3.0]),
-        move("west", 4.2, [(-14.2, 16.4, 4.35), (-14.7, 16.6, 5.2), (-15.2, 16.8, 7.2)], [(-26.0, 17.0, 3.6), (-34.0, 19.0, 6.5), (-48.0, 22.0, 10.5)], [44, 58], ease="both", focus=[2.4, 14.0, 30.0]),
+        move("wake", 2.8, [(-24.5, 12.3, 0.15), (-24.6, 11.9, 0.36), (-25.4, 11.0, 1.25)], [(-25.0, 13.1, 0.02), (-25.3, 15.4, 1.1), (-25.7, 24.0, 4.6)], [40, 48], ease="both", focus=[0.8, 4.5, 10.0]),
+        move("tram", 1.7, [(-26.9, -14.6, 0.35), (-29.2, -10.2, 0.55), (-31.3, -6.0, 1.5)], [(-28.6, -3.0, 1.4), (-28.9, -2.0, 1.7), (-28.6, 1.5, 2.0)], [44, 56], roll=[0, -3]),
+        move("lamp", 1.4, [(-12.9, -7.4, 1.0), (-13.6, -4.4, 1.7)], [(-14.6, 0.4, 3.4), (-14.2, 1.2, 2.7)], [50, 42], roll=[4, 0]),
+        move("west", 2.2, [(-14.2, 16.4, 4.35), (-14.7, 16.6, 5.2), (-15.2, 16.8, 7.2)], [(-26.0, 17.0, 3.6), (-34.0, 19.0, 6.5), (-48.0, 22.0, 10.5)], [44, 58], ease="both", focus=[2.4, 14.0, 30.0]),
         # through the seam
-        move("cross", 3.8, [(-11.6, -4.6, 1.5), (-8.0, -4.2, 1.5), (-1.6, -1.2, 1.5), (2.6, 2.4, 1.6)], [(-6.0, -4.0, 1.6), (2.0, -0.4, 1.9), (6.0, 8.0, 3.2), (0.6, 17.0, 6.0)], [48, 80, 56], roll=[0, 8, 0], ease="ramp", shiver=[0, 0.2, 1, 0.2, 0]),
+        move("cross", 2.6, [(-11.6, -4.6, 1.5), (-8.0, -4.2, 1.5), (-1.6, -1.2, 1.5), (2.6, 2.4, 1.6)], [(-6.0, -4.0, 1.6), (2.0, -0.4, 1.9), (6.0, 8.0, 3.2), (0.6, 17.0, 6.0)], [48, 80, 56], roll=[0, 8, 0], ease="ramp", shiver=[0, 0.2, 1, 0.2, 0]),
         # 2026, the same moves mirrored
-        move("east", 3.8, [(13.0, 16.4, 4.35), (13.6, 16.6, 5.2), (14.2, 16.8, 7.1)], [(24.0, 17.0, 3.8), (32.0, 18.0, 6.5), (48.0, 21.0, 11.0)], [44, 58], ease="both", focus=[2.4, 14.0, 30.0]),
-        move("jeep", 2.8, [(30.4, -14.6, 0.35), (31.2, -9.6, 0.6), (31.0, -5.6, 1.4)], [(27.9, -3.5, 1.2), (27.7, -2.6, 1.4), (27.4, 1.0, 1.8)], [44, 56], roll=[0, 3]),
-        move("signs", 2.6, [(21.3, -15.6, 1.0), (20.9, -11.2, 1.7)], [(20.4, -4.0, 3.2), (19.6, -5.0, 2.7)], [50, 42], roll=[-4, 0]),
-        orbit([34, 28, 22, 17, 13, 10, 8, 6, 6, 5, 5, 5, 5, 5, 30]),
-        flight(tree, 23.0, [(-20.2, 10.4, 1.4), (-20.9, 11.5, 0.55), (-21.25, 12.05, 0.10)]),
+        move("east", 1.8, [(13.0, 16.4, 4.35), (13.6, 16.6, 5.2), (14.2, 16.8, 7.1)], [(24.0, 17.0, 3.8), (32.0, 18.0, 6.5), (48.0, 21.0, 11.0)], [44, 58], ease="both", focus=[2.4, 14.0, 30.0]),
+        move("jeep", 1.5, [(31.0, -10.6, 0.45), (31.3, -8.0, 0.75), (30.8, -5.4, 1.4)], [(27.9, -3.5, 1.2), (27.7, -2.6, 1.4), (27.4, 1.0, 1.8)], [44, 56], roll=[0, 3]),
+        orbit([20, 16, 12, 9, 7, 6, 5, 5, 16]),
+        flight(tree, 12.0, [(20.0, 11.2, 1.25), (21.2, 11.55, 0.55), (22.0, 12.0, 0.10)]),
     ]
 
 
@@ -190,13 +184,14 @@ def main():
         for a, b in zip(starts, starts[1:]):
             part = shot[a:b]
             free = [tree.find_nearest(Vector(f["eye"]))[3] for f in part]
-            hits = sum(1 for f, g in zip(part, part[1:]) if (h := tree.ray_cast(Vector(f["eye"]), Vector(g["eye"] - f["eye"]), float(np.linalg.norm(g["eye"] - f["eye"]))))[0] is not None)
+            through = [i for i, (f, g) in enumerate(zip(part, part[1:])) if tree.ray_cast(Vector(f["eye"]), Vector(g["eye"] - f["eye"]), float(np.linalg.norm(g["eye"] - f["eye"])))[0] is not None]
+            hits = len(through)
             height = []
             for f in part:
                 h = tree.ray_cast(Vector(f["eye"]), Vector((0, 0, -1)), 30)
                 height.append(h[3] if h[0] is not None else 99)
             bad += hits
-            print(f"SHOT {part[0]['shot']}: {len(part) - 1} frames, free {min(free):.2f} m at {int(np.argmin(free))}, highest {max(height):.1f} m at {int(np.argmax(height))}{f', HIT {hits}' if hits else ''}")
+            print(f"SHOT {part[0]['shot']}: {len(part) - 1} frames, free {min(free):.2f} m at {int(np.argmin(free))}, highest {max(height):.1f} m at {int(np.argmax(height))}{f', HIT {hits} at {through}' if hits else ''}")
             for i, f in enumerate(part[:-1]):
                 m, g = pose(f), pose(part[i + 1])
                 frames.append(dict(f, m=m, next=g, fov2=part[i + 1]["fov"], cut=i == 0))
@@ -216,7 +211,7 @@ def write(frames):
     for f in frames:
         turn = (f["m"].to_quaternion().rotation_difference(f["next"].to_quaternion())).angle
         turn = min(turn, 2 * math.pi - turn)
-        slide = (f["m"].translation - f["next"].translation).length / 4  # things 4 m away
+        slide = (f["m"].translation - f["next"].translation).length / 2.5  # things 2.5 m away
         blur = math.degrees(turn + slide) / f["fov"] * 1080 * 0.5  # pixels smeared while the shutter is open
         out.append(dict(shot=f["shot"], a=six(f["m"]), b=six(f["next"]), fov=round(f["fov"], 3), fov2=round(f["fov2"], 3), focus=round(f["focus"], 3), shiver=round(min(f["shiver"], 1), 3), blur=round(blur, 1)))
     b = np.array([o["blur"] for o in out])
