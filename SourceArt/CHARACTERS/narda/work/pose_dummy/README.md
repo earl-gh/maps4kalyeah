@@ -32,3 +32,13 @@ A plain gray kid mannequin for animation reference. It has real child proportion
 `act4.py` replaces the hand made clips of `act3.py`. Recorded people drive hips, legs and chest. The script adds slant, longer steps and faster timing, then layers the skills on top. It prints a check line for each clip. `cut4.py` makes the film. `scan.py` lists speed, direction, lean and air time of each recording. `pv.py` shows a recording on the dummy. `stiff2.py` compares hand made clips with real people.
 
 Recordings: 143_01 run, 16_22 walk, 49_05 leap, 102_30 forward dash, 102_28 side dashes, 143_05 played backward for the backward dash, 124_13 toss, 13_17 fighting stance. All come from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu). The licence and credit notes above apply.
+
+## Playable test: play/
+
+The current version. The player drives the body, and no recorded motion plays.
+
+- `core.js` holds the movement rules, the body and the skin. It needs no library.
+- `index.html` holds the yard, camera, buttons, sound and effects. It needs `three.min.js` (npm `three@0.147`, MIT) and `kid.json` beside it.
+- `exp.py` writes `kid.json` from `kid.npz`. It expects `kin.py` in a folder named `kid` next to its own folder.
+- `test.js` measures response, distances, foot slip and joint jumps. `soak.js seed seconds` presses random buttons. `shot.js out.png view clip...` makes picture sheets, and expects the page in `site/`.
+- Serve the folder over http, because the page loads `kid.json`.

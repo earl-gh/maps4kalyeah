@@ -12,8 +12,9 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 3. No trails and no smears. This cancels the smear, stretch and big hand ideas below.
 4. Head, body, limbs, hands and fingers work as one.
 5. The reference body is a plain gray humanoid without clothes, hair or face.
+6. Study Deadlock itself, not a motion library. The player must feel that they are the character.
 
-**Camera values** [S], from lists of the game's settings, not from Valve: distance 150, height 63, side offset 25, view angle 90. `act3.py` scales them to the 136 cm dummy, as if a Deadlock hero is 72 units tall. That height, the hero on the left side, and 90 degrees across a 16:9 screen are guesses [J]. Compare with a real screenshot.
+**Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
 **What each clip shows** (from the game doc)
 
@@ -26,6 +27,74 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 | Slingshot | Front arm out, pouch to the cheek, hold, release | 24 to release |
 
 **Coordination, measured** [M]: in the toss the hips peak one frame before the hand, and the marker leaves on the frame of top hand speed. In all standing skill clips the head stays within 2 degrees of the target. A hand never turns more than 10 degrees a frame on the wrist.
+
+## Case study: Deadlock movement and camera
+
+The user calls the recorded clips stiff and cramped, and is right. A film cannot show control. Only the player's own input can. So the new test is playable: `work/pose_dummy/play`.
+
+**[R]** read. **[S]** summary only. **[V]** visible in Valve's own store picture. **[J]** guess. Players and tools collected the numbers. Valve publishes no breakdown of its animation, and no gameplay film could be opened here.
+
+**Camera**
+
+| Fact | Value (Deadlock units, 39.37 is 1 m) | In the test |
+|---|---|---|
+| Pivot height above the feet [R] | 86 | 78, see below |
+| Distance back [R] | 135 | 122, see below |
+| Offset to the right [R] | 34 | 34 |
+| View angle [R] | 90 across | 90 across a 16:9 screen, narrower when the phone is upright |
+| Body bob [R] | removed by settings named for motion sickness | none |
+| Dash [R] | the camera has its own short action | 10 percent back, 7 percent wider, small roll. Amounts are guesses [J] |
+| Hero on screen [V] | about 35 percent from the left, head near the middle, feet cut off | same side. Pivot and distance come in a little so the kid fills the screen in a similar way |
+
+**Movement**
+
+| Fact | Deadlock | In the test |
+|---|---|---|
+| Run speed [R] | 6.2 to 8.2 m/s by hero | 6.8 m/s in Deadlock size |
+| Extra speed out of combat [R] | about 1.6 m/s | same, after 1.5 s of calm |
+| Acceleration, friction, gravity [R] | 10, 4, 800 | same. Friction is 1.6 times higher with no input [J] |
+| Ground dash [R] | 10 m in 0.62 to 0.72 s, same every time, no steering | 9.9 m in 0.62 s, any direction |
+| Air dash [R] | 8 m in 0.43 to 0.51 s | 8 m in 0.43 s |
+| Dash jump [R] | jump 0.30 to 0.55 s into the dash, 19 m | same window, 20.1 m |
+| Held inputs [R] | an early press still counts | 0.15 s, and an early jump in a dash waits for the window |
+| Shooting while dashing [R] | allowed | allowed |
+| Slide, wall jump, mantle, melee | exist | left out. The user replaced the slide with the dash |
+
+Lengths shrink by body height (a hero is taken as 72 units tall, a guess [J]; the kid is 136 cm). The old forward dash covers 2.2 m. The same Deadlock dash in kid size covers 7.4 m. That is the cramped look, in one number.
+
+**What makes a player feel like the character** (from Hagdahl's page [R] and own judgement [J])
+
+1. Input moves the body first. The picture follows. No clip decides when the body may move.
+2. The first frame after a press already changes the pose.
+3. Whole body slant comes from speed and acceleration, from the feet up. Braking tips it back.
+4. Eyes and chest stay on the crosshair. Hips turn to the travel. This twist is what makes sideways running look alive.
+5. Feet stay on their spot, and step by distance, not by time.
+6. Skills belong to the arms and chest. Legs never stop for a skill.
+7. The next input cuts the last move.
+8. The camera is calm. The body does the drama.
+
+**Measured in the test** [M]
+
+| Check | Result |
+|---|---|
+| Press to 90 percent of run speed | 6 frames at 60 a second (0.1 s) |
+| Press to a visible slant | 4 frames |
+| Full stop | 0.32 s |
+| Skill press to release | 0.15 to 0.17 s |
+| 7.5 minutes of random input | no broken pose. A planted foot leaves its spot by over 1 cm in 0.4 percent of its frames. A leg turns over 90 degrees in one frame 13 times |
+
+**Weak in the test**
+
+- All motion is made by rules. No animator touched it. The run can look too regular.
+- Standing still is quiet: most joints sleep.
+- The skill timing is not from the game doc. Blink there hops 1 s after the toss. The test hops after about 0.8 s.
+- The duel shows only the call, not the round.
+- Legs can enter a box, because the body only stops at its middle.
+- Rare leg jumps remain when the stick circles fast.
+- Speed on a real phone is not tested, only in a phone sized browser.
+- Nothing is on Narda, and nothing is in the game.
+
+**Sources**: https://github.com/Mikooboy/deadlock-cvar-list/blob/main/cvarlist.md , https://senseos.gg/guides/deadlock/movement/ , https://www.deadlockmeta.dev/en/guides/movement , https://deadlockhandbook.com/advanced/movement-tech/ , https://deadlockhandbook.com/advanced/animation-canceling/ , https://s2v.app/SchemaExplorer/deadlock/client/CAbilityDashVData , https://sites.google.com/view/realtime-animation-tips/tutorials/animation-tactile-response , https://store.steampowered.com/app/1422450 , https://deadlock.wiki/Dashing (summary only)
 
 ## Second stiffness review
 
