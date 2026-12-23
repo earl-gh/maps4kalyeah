@@ -194,6 +194,8 @@ namespace Branch.Gameplay
         private RectTransform m_FootstepRingRt;
         private Image m_FootstepRingImg;
         private RectTransform m_MinimapSpikeRt;
+        private Vector3 m_RadarCentre;
+        private float m_RadarYaw;
         private Image m_MinimapSpikeImg;
         private GameObject m_ZoneCalloutPillGo;
         private Text m_ZoneCalloutText;
@@ -647,6 +649,17 @@ namespace Branch.Gameplay
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 Vector2.zero, new Vector2(MinimapDisplaySizePx, MinimapDisplaySizePx));
 
+            AloneCanvas(radarCircle); // it turns with the player, so it is redrawn often
+            // Beyond the edge of the map the round window stays dark.
+            var backGo = new GameObject("MinimapBack");
+            backGo.transform.SetParent(radarCircle, false);
+            BranchRadarImage back = backGo.AddComponent<BranchRadarImage>();
+            back.raycastTarget = false;
+            back.color = new Color32(10, 14, 20, 255); // the ground colour of the map picture, so its rim does not show
+            back.rectTransform.anchorMin = Vector2.zero;
+            back.rectTransform.anchorMax = Vector2.one;
+            back.rectTransform.offsetMin = back.rectTransform.offsetMax = Vector2.zero;
+
             var mapGo = new GameObject("MinimapRawImage");
             mapGo.transform.SetParent(radarCircle, false);
             RectTransform mapRt = mapGo.AddComponent<RectTransform>();
@@ -654,7 +667,7 @@ namespace Branch.Gameplay
             mapRt.anchorMax = Vector2.one;
             mapRt.offsetMin = Vector2.zero;
             mapRt.offsetMax = Vector2.zero;
-            minimapImage = mapGo.AddComponent<RawImage>();
+            minimapImage = mapGo.AddComponent<BranchRadarImage>();
             minimapImage.raycastTarget = false;
             minimapImage.texture = minimapTexture;
             minimapImage.color = minimapTexture != null ? Color.white : new Color(0.08f, 0.12f, 0.18f, 0.94f);
@@ -1269,24 +1282,15 @@ namespace Branch.Gameplay
             if (heroController == null || m_PlayerArrowRt == null)
                 return;
 
-            Vector3 heroPos = heroController.transform.position;
-            Vector2 mapPos = WorldToMinimapLocalPos(heroPos);
-            m_PlayerArrowRt.anchoredPosition = mapPos;
-
-            float yaw = cameraRig != null ? cameraRig.Yaw : heroController.transform.eulerAngles.y;
-            Quaternion rotZ = Quaternion.Euler(0f, 0f, -yaw);
-            m_PlayerArrowRt.localRotation = rotZ;
-
-            if (m_PlayerConeRt != null)
-            {
-                m_PlayerConeRt.anchoredPosition = mapPos;
-                m_PlayerConeRt.localRotation = rotZ;
-            }
+            // The player stays in the middle and always looks up; the map turns under them, as in VALORANT.
+            m_RadarCentre = heroController.transform.position;
+            m_RadarYaw = cameraRig != null ? cameraRig.Yaw : heroController.transform.eulerAngles.y;
+            if (minimapImage is BranchRadarImage radar)
+                radar.Turn(m_RadarCentre, m_RadarYaw, Mathf.Max(1f, minimapWorldHalfExtent));
 
             float radiusM = heroController.CurrentAudibleFootstepRadius;
             if (m_FootstepRingImg != null && m_FootstepRingRt != null)
             {
-                m_FootstepRingRt.anchoredPosition = mapPos;
                 float targetAlpha = radiusM > 1f ? 0.85f : 0f;
                 if (radiusM > 1f)
                 {
@@ -2425,13 +2429,12 @@ namespace Branch.Gameplay
         // HELPERS & COORDINATE MATH
         // =====================================================================
 
-        private Vector2 WorldToMinimapLocalPos(Vector3 worldPos)
+        /// <summary>Where a place in the world stands on the minimap, in pixels from its middle. Places out of range stick to the rim.</summary>
+        public Vector2 WorldToMinimapLocalPos(Vector3 worldPos)
         {
-            float half = Mathf.Max(1f, minimapWorldHalfExtent);
-            float nx = Mathf.Clamp(worldPos.x / half, -1f, 1f);
-            float nz = Mathf.Clamp(worldPos.z / half, -1f, 1f);
+            Vector3 d = Quaternion.Euler(0f, -m_RadarYaw, 0f) * (worldPos - m_RadarCentre);
             float halfPx = MinimapDisplaySizePx * 0.5f;
-            return Vector2.ClampMagnitude(new Vector2(nx * halfPx, nz * halfPx), halfPx * 0.86f);
+            return Vector2.ClampMagnitude(new Vector2(d.x, d.z) * (halfPx / Mathf.Max(1f, minimapWorldHalfExtent)), halfPx * 0.86f);
         }
 
         private BranchDestructibleShutter FindAimedIntactShutter(Vector3 heroPos)

@@ -170,6 +170,7 @@ namespace Branch.Editor
             foreach (float step in Moves(hero, rig)) yield return step;
             foreach (float step in Dashes(hero, rig, cam, open)) yield return step;
             foreach (float step in SkillViews(hero, rig, cam, open)) yield return step;
+            foreach (float step in Minimap(hero, rig, cam, open)) yield return step;
             foreach (float step in Walls(hero, rig, cam)) yield return step;
             foreach (float step in Crossing(hero)) yield return step;
 
@@ -377,6 +378,24 @@ namespace Branch.Editor
             Check("the camera is back", rig.FarBlend, 0f, 0f);
             BranchTacticalSmoke.ClearAllSmokes();
             yield return 0.3f;
+        }
+
+        /// <summary>What lies ahead of the player is up on the minimap, whichever way they look.</summary>
+        private static IEnumerable<float> Minimap(DeadlockHeroController hero, DeadlockCameraRig rig, Camera cam, Vector3 from)
+        {
+            var hud = UnityEngine.Object.FindAnyObjectByType<BranchMobileHudOverlay>();
+            hero.TeleportTo(from, Quaternion.identity);
+            foreach (float yaw in new[] { 0f, 90f, 225f })
+            {
+                rig.SetYawPitch(yaw, 0f);
+                yield return 0.2f;
+                Quaternion look = Quaternion.Euler(0f, yaw, 0f);
+                Vector2 ahead = hud.WorldToMinimapLocalPos(hero.transform.position + look * Vector3.forward * 12f);
+                Vector2 right = hud.WorldToMinimapLocalPos(hero.transform.position + look * Vector3.right * 12f);
+                CheckTrue($"minimap turned to {yaw:F0}: ahead is up", ahead.y > 20f && Mathf.Abs(ahead.x) < 0.5f);
+                CheckTrue($"minimap turned to {yaw:F0}: right is right", right.x > 20f && Mathf.Abs(right.y) < 0.5f);
+                ShootWithHud(cam, $"44_minimap_{yaw:F0}_hud");
+            }
         }
 
         /// <summary>Walking into the other year starts the edge shiver once, and it ends by itself. Reduced motion keeps it off.</summary>
