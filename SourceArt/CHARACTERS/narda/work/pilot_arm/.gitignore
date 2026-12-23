@@ -1,0 +1,7 @@
+*.pkl
+*.npz
+*.npy
+*.png
+*.gif
+*.json
+__pycache__/

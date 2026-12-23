@@ -1,6 +1,6 @@
 # Narda: retopology study and plan
 
-Stage 1, 2026-12-23. Her model is not changed. The plan waits for the user's approval.
+2026-12-23. Her model is not changed. The user approved a pilot on the right arm, see section 8. The rest of the plan waits for approval.
 **Priority, set by the user: animation-ready and game-ready come first. A clean quad mesh is the way to get there, not the goal by itself.** Section 5 starts with the tests she must pass.
 Sizes are at game scale, 1.30 m tall. The scripts are `work/topo*.py`. They only read her model.
 
@@ -15,7 +15,7 @@ Sizes are at game scale, 1.30 m tall. The scripts are `work/topo*.py`. They only
 | Legs and feet | 2,178 | 91% | 82% | Recover, repair the ankle |
 | Headband | 599 | 89% | 84% | Rebuild, fewer faces |
 | Head and neck | 2,592 | 86% | 74% | Recover, clean eyes and mouth |
-| Shirt and hair, one piece | 3,201 | 65% | 52% | Cut apart, rebuild both |
+| Shirt and hair, one piece | 3,201 | 65% | 52% | Part them at one shared point, rebuild both |
 | Soles | 356 | 58% | 34% | Rebuild |
 | Necklace cord | 164 | 33% | 18% | Rebuild |
 
@@ -27,7 +27,7 @@ Mostly no. A phone always draws triangles. **Build in quads, then cut to triangl
 - **Corrected:** an earlier version said the elbow keeps 107% of its section at 100 degrees and the knee 104%, so they do not collapse. That is not proven. The same bends give 77% to 124% (elbow) and 66% to 108% (knee) when only the reach or the way of measuring changes (`work/topo_bendcheck.py`). Nobody knows yet if her joints bend well.
 - Sliding feet, the lifting skirt and first-frame jumps come from the motion, not from the mesh.
 - The mesh does cause these faults:
-  1. **Hair is welded to the shirt.** Below the neck, the head holds 0 to 1% of the hair and the shoulders and arms hold 66 to 75%. When she turns her head, the long hair stays behind.
+  1. **Hair follows the wrong bones.** Corrected: hair and shirt are not welded along the back. They share one single point, and the shirt under the hair is whole. Below the neck, the head holds 0 to 1% of the hair and the shoulders and arms hold 66 to 75%. When she turns her head, the long hair stays behind.
   2. **No clean ring at the shoulder.** The test finds no closed line of edges around it. The flattest line at the elbow wobbles by 25 to 36% of the arm's width, at the wrist 16 to 18%, at the ankle 16%, at the knee 11%.
   3. **The hair tips are a tangle** of tiny crossing faces behind the shirt. This piece crosses itself 89 times.
 - Without rings, points at the same place on a limb cannot share the same weight, so weight painting is slow and uneven.
@@ -212,9 +212,9 @@ LOD1 7,500 or less, LOD2 3,500 or less, LOD3 1,200 or less, each made by removin
 
 **Order of work**
 1. Build a joint test that passes its own test. Run the first gate on her present mesh, so every later result has a number to beat.
-   **Then a pilot: left arm, sleeve and shoulder only.** Show old and new side by side to the user, without saying which is which. If the new one does not win, stop and change the method before touching the rest.
+   **Then a pilot: right arm, sleeve and shoulder only.** Results in section 8. Show old and new side by side to the user, without saying which is which. If the new one does not win, stop and change the method before touching the rest.
 2. Recover the quads on skirt, arms, legs and head. No point moves. Prove it: 0.00 cm difference.
-3. Cut hair from shirt. Rebuild hair, shirt, headband, slippers, necklace.
+3. Part hair from shirt at their one shared point. Rebuild hair, shirt, headband, slippers, necklace.
 4. Add the joint rings and repair the fingers. Take rows from the middle of the limbs to pay for them.
 5. New weights, ring by ring. Sleeve and arm, waist and skirt share the same cuts and weights. Hair follows the head, and its tips blend to the upper back. There are no hair bones, and none are added.
 6. Make `mesh.npz` again and correct `weights.py` and the skirt solver for the new point order. The skirt test needs this.
@@ -304,3 +304,29 @@ The builder of this model is an AI that writes code. This section is against mys
 6. At most three tries on one part. Then keep the old part and say that it needs an artist.
 7. Do not touch the face points unless a test shows a fault there.
 8. No "done" before Unity and a real phone. Until then the word is "ready to test".
+
+## 8. Pilot: right arm, sleeve and shoulder
+
+Work on copies only. Her model is not changed. The user has not chosen yet.
+
+**Round 1 failed.** The user saw it at once: the new arm bent "like a hollow straw", with no volume inside, and the old one was better. The cause was my own score. It rewarded a smooth curve and punished extra volume, so it pushed the weights toward a bent tube. The numbers said "better" while the eye said "worse".
+
+**What changed.** A new test (`work/pilot_arm/body.py`) measures the flesh between the bone and the skin on every side, at 1.5, 3, 4.5 and 6 cm from the joint. It ranks the old arm above the failed one, as the user did, and it catches weights that are broken on purpose. The new weights keep both arm parts solid up to the joint.
+
+| Front of the forearm, thickness kept at 100 degrees | 1.5 cm | 3 cm | 4.5 cm | 6 cm |
+|---|---|---|---|---|
+| Old | 30% | 58% | 70% | 84% |
+| Round 1, rejected | 5% | 29% | 58% | 86% |
+| Round 2 | 55% | 87% | 99% | 99% |
+
+- Round 2 gives up a little on the upper arm next to the fold: 65% against 84% at 1.5 cm, 91% against 97% at 3 cm.
+- Shape at rest: average difference 0.05 cm, worst 0.2 cm. 194 triangles become 220, built as quads. At most 4 bones per point.
+- In 522 frames of the 87 clips the stretch at the elbow is about equal to the old arm (37.0 against 36.5). Skin crosses skin inside the fold more often (5.4 against 3.8 faces on average). That is the price of full flesh in a closed fold.
+- The elbow tip has a sharp edge at 130 degrees, seen up close from behind.
+- The elbow bone sits about 1.5 cm in front of the middle of the arm. The bones may not change, so the weights can only soften this.
+
+**The sleeve did not win.** After three tries the new sleeve was creased at the armpit or lumpy at the hem. The old sleeve stays. It is only about 4 cm long under the arm and about 20 cm over the shoulder, so it needs to be made together with the whole shirt, not as a patch.
+
+Not done: UV, bake, normals of the game file, LODs, Unity, a real phone. All pictures are plain clay.
+
+**Rule added:** a score is only a helper. Before it steers anything, it must agree with the user's eye on two examples.
