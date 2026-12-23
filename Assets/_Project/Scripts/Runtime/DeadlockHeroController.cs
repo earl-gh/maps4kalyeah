@@ -152,7 +152,6 @@ namespace Branch.Gameplay
         private float m_SlideCooldownTimer;
         private Vector3 m_SlideDir = Vector3.forward;
         private float m_CurrentSlideLeanPitch;
-        private bool m_HoldCrouchViaLeftCtrl;
 
         // V4 Anti-Penetration & Slope-Projected Contact Shadow
         private readonly Collider[] m_OverlapBuf = new Collider[12];
@@ -353,7 +352,6 @@ namespace Branch.Gameplay
             if (roundManager == null)
                 roundManager = FindAnyObjectByType<BranchRoundManager>();
 
-            HandleUtilityHotkeys();
 
             // V7 CODM-Style Buy-Phase Freeze: LOCK all translation, KEEP 360-deg camera look & Slingshot <-> Splitter switching UNLOCKED!
             if (IsBuyPhaseMovementLocked)
@@ -631,7 +629,6 @@ namespace Branch.Gameplay
                 m_CoyoteTimer = 0f;
                 m_JumpBufferTimer = 0f;
                 m_CrouchToggled = false;
-                m_HoldCrouchViaLeftCtrl = false;
 
                 // Restore standing capsule height cleanly if ceiling headroom is clear
                 if (HasHeadroomToStand())
@@ -815,7 +812,7 @@ namespace Branch.Gameplay
             m_MoveAction = EnableAction(actions, "Player/Move");
             m_JumpAction = EnableAction(actions, "Player/Jump");
             m_CrouchAction = EnableAction(actions, "Player/Crouch");
-            m_WalkAction = EnableAction(actions, "Player/Sprint"); // Left Shift = Valorant Silent Walk!
+            m_WalkAction = EnableAction(actions, "Player/Sprint");
         }
 
         private static InputAction EnableAction(InputActionAsset asset, string path)
@@ -868,7 +865,7 @@ namespace Branch.Gameplay
         {
             if (m_IsSliding || m_IsPlantingOrDefusing)
                 return true;
-            if (m_ExternalCrouch || m_CrouchToggled || m_HoldCrouchViaLeftCtrl)
+            if (m_ExternalCrouch || m_CrouchToggled)
                 return true;
             return false;
         }
@@ -880,68 +877,12 @@ namespace Branch.Gameplay
             return BranchRoundManager.IsGlobalBuyPhaseMovementLocked;
         }
 
-        private void HandleUtilityHotkeys()
-        {
-            Keyboard kb = Keyboard.current;
-            if (kb == null)
-                return;
-
-            // V7 Held-Object Switching (ALWAYS unlocked during CODM Buy-Phase Freeze AND Active Round!):
-            // 1 = Dried Guava Slingshot (Tirador), 4 = Dried Guava Splitter (Bridge Ancestral Seal Stake)
-            if (kb.digit1Key.wasPressedThisFrame)
-                SwitchHeldObject(BranchHeldObjectType.Slingshot);
-            else if (kb.digit4Key.wasPressedThisFrame)
-                SwitchHeldObject(BranchHeldObjectType.Splitter);
-
-            // Hero preview switcher on F1-F4
-            if (kb.f1Key.wasPressedThisFrame) SwitchHero(0);
-            else if (kb.f2Key.wasPressedThisFrame) SwitchHero(1);
-            else if (kb.f3Key.wasPressedThisFrame) SwitchHero(2);
-            else if (kb.f4Key.wasPressedThisFrame) SwitchHero(3);
-        }
-
         private void ReadDiscreteActions()
         {
-            Keyboard kb = Keyboard.current;
-
-            // 1. Jump / Slide-Jump (Space or InputAction Player/Jump)
-            bool jumpPressed = (m_JumpAction != null && m_JumpAction.WasPressedThisFrame()) ||
-                               (kb != null && kb.spaceKey.wasPressedThisFrame && m_JumpAction == null);
-            if (jumpPressed)
+            if (m_JumpAction != null && m_JumpAction.WasPressedThisFrame())
                 TryJump();
-
-            // 2. Crouch / Slide (C tap toggles crouch or slides when sprinting; LeftCtrl holds crouch or slides when sprinting!)
-            bool cPressed = (m_CrouchAction != null && m_CrouchAction.WasPressedThisFrame()) ||
-                            (kb != null && kb.cKey.wasPressedThisFrame && m_CrouchAction == null);
-            bool ctrlPressed = kb != null && kb.leftCtrlKey.wasPressedThisFrame;
-            bool ctrlHeld = kb != null && kb.leftCtrlKey.isPressed;
-
-            if (cPressed)
-            {
+            if (m_CrouchAction != null && m_CrouchAction.WasPressedThisFrame())
                 TryTriggerCrouchOrSlide();
-            }
-            else if (ctrlPressed)
-            {
-                if (CanStartSlide())
-                {
-                    m_HoldCrouchViaLeftCtrl = false;
-                    TryStartSlide();
-                }
-                else if (m_IsSliding)
-                {
-                    EndSlide(enterCrouch: true);
-                    m_HoldCrouchViaLeftCtrl = true;
-                }
-                else
-                {
-                    m_HoldCrouchViaLeftCtrl = true;
-                    m_CrouchToggled = false;
-                }
-            }
-            else if (m_HoldCrouchViaLeftCtrl && !ctrlHeld)
-            {
-                m_HoldCrouchViaLeftCtrl = false;
-            }
         }
 
         private void EndSlide(bool enterCrouch)
@@ -949,7 +890,7 @@ namespace Branch.Gameplay
             m_IsSliding = false;
             m_SlideCooldownTimer = slideCooldown;
 
-            if (!enterCrouch && !m_ExternalCrouch && !m_HoldCrouchViaLeftCtrl && !m_IsPlantingOrDefusing && HasHeadroomToStand())
+            if (!enterCrouch && !m_ExternalCrouch && !m_IsPlantingOrDefusing && HasHeadroomToStand())
             {
                 m_IsCrouching = false;
                 m_CrouchToggled = false;
@@ -1035,7 +976,7 @@ namespace Branch.Gameplay
 
                 if (m_SlideElapsed >= slideDuration)
                 {
-                    bool keepCrouched = m_HoldCrouchViaLeftCtrl || m_ExternalCrouch || m_IsPlantingOrDefusing;
+                    bool keepCrouched = m_ExternalCrouch || m_IsPlantingOrDefusing;
                     EndSlide(enterCrouch: keepCrouched);
                 }
             }
@@ -1109,7 +1050,7 @@ namespace Branch.Gameplay
                 Vector3 actualDelta = transform.position - preMovePos;
                 float actualHoriz = new Vector2(actualDelta.x, actualDelta.z).magnitude;
                 if (actualHoriz < preMoveSpeed * dt * 0.22f)
-                    EndSlide(enterCrouch: m_HoldCrouchViaLeftCtrl || m_ExternalCrouch);
+                    EndSlide(enterCrouch: m_ExternalCrouch);
             }
 
             bool probeHit = ProbeGround(out m_GroundNormal, out m_LastGroundPoint);

@@ -1,12 +1,12 @@
 # Assembles the V10 corner in Unity, checks its cameras, photographs it, and on request builds it.
-# Put [build] in the commit message to also make test builds: web first, without waiting for the checks, and Android once they pass.
+# Put [build] in the commit message to also make the web test build. Android is off for now: it is made only with [android], once the checks pass.
 # Put [quick] instead to make only a web build with rougher light, to try movement and looks sooner. It is never the build to approve.
 name: V10 corner
 
 on:
   workflow_dispatch:
   push:
-    branches: [claude/tender-heisenberg-fh7v62]
+    branches: [claude/tender-heisenberg-fh7v62, claude/tender-heisenberg-fh7v62-ewbul1]
     paths: [Assets/**, Packages/**, ProjectSettings/**, .github/workflows/v10-corner.yml, .github/unity/**]
 
 permissions:
@@ -121,7 +121,7 @@ jobs:
 
   android:
     needs: review
-    if: contains(github.event.head_commit.message, '[build]') || github.event_name == 'workflow_dispatch'
+    if: contains(github.event.head_commit.message, '[android]')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:

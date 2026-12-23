@@ -125,9 +125,9 @@ def deck(site):
     # A kerb of silver holds the plates to the street
     for a, b in (((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))):
         w = K.Wall(a, b)
-        for k in range(int(w.len / 0.5) if site == "B" else 0):   # the city painted a warning before it gave up
+        for k in range(int(w.len / 0.5) if site == "B" else 0):   # the city painted a warning before it gave up. Thick paint: 5 mm over the silver, or both flicker
             if k % 2:
-                K.face("lrtyellow", [w.p(0.5 * k, 0.0275, 0.0), w.p(0.5 * k + 0.4, 0.0275, 0.0), w.p(0.5 * k + 0.3, 0.0275, 0.115), w.p(0.5 * k - 0.1, 0.0275, 0.115)], (0, 0, 1))
+                K.face("lrtyellow", [w.p(0.5 * k + a, 0.0315, b) for a, b in ((0, 0.0), (0.4, 0.0), (0.3, 0.115), (-0.1, 0.115))], (0, 0, 1))
         w.run("deckmetal", -0.1, w.len + 0.1, [(-0.05, -0.2), (0.16, -0.2), (0.16, 0.012), (0.12, 0.025), (0.0, 0.026), (-0.05, 0.02)])
         for k in range(int(w.len / 0.55)):
             c = w.at(0.3 + 0.55 * k, 0.07)

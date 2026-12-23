@@ -411,10 +411,6 @@ namespace Branch.Gameplay
 
         private void Update()
         {
-            Keyboard kb = Keyboard.current;
-            if (kb != null && kb.hKey.wasPressedThisFrame)
-                SetVisible(!m_IsVisible);
-
             if (!m_IsVisible || hudCanvas == null)
                 return;
 

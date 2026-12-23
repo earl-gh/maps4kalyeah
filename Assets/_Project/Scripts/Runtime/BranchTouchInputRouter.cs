@@ -87,7 +87,6 @@ namespace Branch.Gameplay
         private void Update()
         {
             ProcessEnhancedTouchLookPad();
-            ProcessPcSkillHotkeys();
         }
 
         // =====================================================================
@@ -363,25 +362,6 @@ namespace Branch.Gameplay
 
             if (!activeLookStillAlive)
                 m_ActiveLookFingerIndex = -1;
-        }
-
-        private void ProcessPcSkillHotkeys()
-        {
-            Keyboard kb = Keyboard.current;
-            if (kb == null)
-                return;
-
-            // V6 Exact 3-Skill Hotkeys: Q = Skill 1, E = Skill 2, X = Ultimate (ZERO 4th skill binding!)
-            bool channelingSpike = spikeController != null &&
-                                   (spikeController.State == BranchSpikeState.Planting ||
-                                    spikeController.State == BranchSpikeState.Defusing);
-
-            if (kb.qKey.wasPressedThisFrame)
-                OnAbilityPressed(0);
-            else if (kb.eKey.wasPressedThisFrame && !channelingSpike)
-                OnAbilityPressed(1);
-            else if (kb.xKey.wasPressedThisFrame)
-                OnAbilityPressed(2);
         }
 
         private Vector2 NormalizeTouchLookDelta(Vector2 rawPixelDelta)

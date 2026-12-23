@@ -419,9 +419,6 @@ namespace Branch.Gameplay
         {
             if (m_ExternalInteractHeld)
                 return true;
-            Keyboard kb = Keyboard.current;
-            if (kb != null && kb.digit4Key.isPressed)
-                return true;
             return m_InteractAction != null && m_InteractAction.IsPressed();
         }
 

@@ -107,7 +107,6 @@ namespace Branch.Gameplay
         // Shoulder aim state
         private bool m_IsShoulderAim;
         private bool m_ExternalShoulderAimHeld;
-        private bool m_KeyboardAdsToggled;
         private float m_ShoulderAimBlend;
 
         // Dash and slide feel: kick runs 0..1, the rest is what it is worth right now
@@ -244,7 +243,6 @@ namespace Branch.Gameplay
             float dt = Time.deltaTime;
             m_SwapCooldownTimer = Mathf.Max(0f, m_SwapCooldownTimer - dt);
 
-            ReadKeyboardShoulderAndAds();
             ReadLookInput(dt);
             BindRoundManager();
             UpdateAds(dt);
@@ -570,7 +568,7 @@ namespace Branch.Gameplay
                 aimHeld = true;
 
             m_IsShoulderAim = aimHeld;
-            m_IsAds = m_ExternalAdsHeld || m_KeyboardAdsToggled;
+            m_IsAds = m_ExternalAdsHeld;
             float target = m_IsAds ? 1f : 0f;
             float rate = adsEaseDuration > 0.001f ? (1f / adsEaseDuration) : 100f;
             m_AdsBlend = Mathf.MoveTowards(m_AdsBlend, target, rate * dt);
@@ -653,38 +651,6 @@ namespace Branch.Gameplay
             }
         }
 
-        private void ReadKeyboardShoulderAndAds()
-        {
-            Keyboard kb = Keyboard.current;
-            if (kb != null)
-            {
-                if (kb.vKey.wasPressedThisFrame)
-                    m_KeyboardAdsToggled = !m_KeyboardAdsToggled;
-
-                if (kb.escapeKey.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked)
-                {
-                    Cursor.lockState = CursorLockMode.None;
-                    Cursor.visible = true;
-                }
-            }
-
-            // On PC/Editor (including Windows touchscreen laptops): left-clicking open Game viewport locks cursor for 360° mouse look (Esc unlocks).
-            bool allowDesktopMouseLock = lockCursorOnPlay || Application.isEditor || !Application.isMobilePlatform;
-            if (allowDesktopMouseLock && Application.isPlaying && Cursor.lockState != CursorLockMode.Locked)
-            {
-                Mouse mouse = Mouse.current;
-                if (mouse != null && mouse.leftButton.wasPressedThisFrame)
-                {
-                    bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
-                    if (!overUi)
-                    {
-                        Cursor.lockState = CursorLockMode.Locked;
-                        Cursor.visible = false;
-                    }
-                }
-            }
-        }
-
         private void ReadLookInput(float dt)
         {
             float sensMult = GetCurrentSensitivityMultiplier();
@@ -700,14 +666,12 @@ namespace Branch.Gameplay
 
             // 2. Direct Desktop/Editor mouse look (immune to Windows touchscreen hijacking <Pointer>/delta!)
             Mouse mouse = Mouse.current;
-            Keyboard kb = Keyboard.current;
             bool consumedMouse = false;
             if (mouse != null && (Application.isEditor || !Application.isMobilePlatform))
             {
                 bool cursorLocked = Cursor.lockState == CursorLockMode.Locked;
                 bool dragOrbitHeld = mouse.rightButton.isPressed ||
-                                     mouse.middleButton.isPressed ||
-                                     (kb != null && kb.leftAltKey.isPressed);
+                                     mouse.middleButton.isPressed;
                 if (cursorLocked || dragOrbitHeld)
                 {
                     Vector2 mDelta = mouse.delta.ReadValue();
@@ -718,19 +682,6 @@ namespace Branch.Gameplay
                         m_Pitch = Mathf.Clamp(m_Pitch - mDelta.y * mSens, minPitch, maxPitch);
                         consumedMouse = true;
                     }
-                }
-            }
-
-            // 3. Optional Keyboard camera look (J/L = yaw, I/K = pitch — handy on laptop trackpads!)
-            if (kb != null)
-            {
-                float kbYaw = (kb.lKey.isPressed ? 1f : 0f) - (kb.jKey.isPressed ? 1f : 0f);
-                float kbPitch = (kb.iKey.isPressed ? 1f : 0f) - (kb.kKey.isPressed ? 1f : 0f);
-                if (Mathf.Abs(kbYaw) > 0.01f || Mathf.Abs(kbPitch) > 0.01f)
-                {
-                    float kSens = gamepadSensitivity * sensMult * dt;
-                    m_Yaw = NormalizeAngle360(m_Yaw + kbYaw * kSens);
-                    m_Pitch = Mathf.Clamp(m_Pitch - kbPitch * kSens, minPitch, maxPitch);
                 }
             }
 

@@ -1,11 +1,10 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Branch.Gameplay
 {
     /// <summary>
-    /// Settings: camera shoulder (Left or Right) and reduced camera motion. Opens with Esc or the menu button.
+    /// Settings: camera shoulder (Left or Right) and reduced camera motion. Opens with the menu button.
     /// A shoulder change made during a live round waits for the next round.
     /// </summary>
     [DisallowMultipleComponent]
@@ -30,13 +29,6 @@ namespace Branch.Gameplay
                 font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             Build();
             Show(false);
-        }
-
-        private void Update()
-        {
-            Keyboard kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame)
-                Show(!IsOpen);
         }
 
         public void Show(bool open)

@@ -14,6 +14,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 import kit as K
+from cores import spread
 from kit import G
 
 GRID, SMALL, RAYS = 2.6, 1.6, 70
@@ -49,24 +50,18 @@ def cull(objects):
         v.extend(q.co for q in ob.data.vertices)
         f.extend([n + i for i in p.vertices] for p in ob.data.polygons)
     world = BVHTree.FromPolygons(v, f)
-    rng = np.random.default_rng(4)
-    before = after = 0
-    for ob in objects:
-        me = ob.data
-        tri = sum(len(p.vertices) - 2 for p in me.polygons)
-        before += tri
+
+    def unseen(k):
+        """Faces of one model that nobody can see."""
+        ob, me, rng = objects[k], objects[k].data, np.random.default_rng([4, k])
         if ob.name.startswith(KEEP):
-            after += tri
-            continue
-        sky = ob.name.startswith("V10_vista")
+            return []
+        if ob.name.startswith("V10_vista"):
+            return unseen_skyline(me, see, world, rng)
         stone = [d.value for d in me.attributes["stone"].data]
         parts = {}
         for i, s in enumerate(stone):
             parts.setdefault(s, []).append(i)
-        if sky:
-            drop(ob, unseen_skyline(me, see, world, rng))
-            after += sum(len(p.vertices) - 2 for p in me.polygons)
-            continue
         gone, found = [], []
         for ids in parts.values():
             q = np.array([me.vertices[j].co for i in ids for j in me.polygons[i].vertices])
@@ -79,11 +74,13 @@ def cull(objects):
             if not any(visible(me, me.polygons[i], see, world, rng, max(60, RAYS // max(1, len(ids_) // 3)), found) for i in ids_):
                 gone.append(ids)
         spots = favourites(found)   # a hidden-looking part gets a second chance from the places that saw its neighbours
-        gone = [i for ids in gone if not (len(spots) and any(visible(me, me.polygons[i], spots, world, rng, len(spots), every=True) for i in ids)) for i in ids]
-        after += tri - sum(len(me.polygons[i].vertices) - 2 for i in gone)
-        if gone:
-            drop(ob, gone)
-    print(f"CULL {len(see)} eyes, {before} triangles before, {after} after, {time.time() - t0:.0f} s")
+        return [i for ids in gone if not (len(spots) and any(visible(me, me.polygons[i], spots, world, rng, len(spots), every=True) for i in ids)) for i in ids]
+
+    count = lambda: sum(len(p.vertices) - 2 for ob in objects for p in ob.data.polygons)
+    before = count()
+    for ob, gone in zip(objects, spread(unseen, range(len(objects)))):
+        drop(ob, gone)
+    print(f"CULL {len(see)} eyes, {before} triangles before, {count()} after, {time.time() - t0:.0f} s")
 
 
 def favourites(found, most=40):

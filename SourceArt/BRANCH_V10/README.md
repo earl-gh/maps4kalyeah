@@ -16,7 +16,7 @@ Run from this folder, in this order:
 | Sheets | `python render_minimap.py`, `python render_sheets.py`, `python render_camera_sheet.py` |
 | Walk page | `python build_web.py`, then `python -m http.server --directory web` |
 
-Needs Python with numpy, scipy and Pillow, and Blender 5.3. `build/` and the packed web data are not committed.
+Needs Python with numpy, scipy and Pillow, and Blender 5.3 (on Linux the official `bpy==5.3.1` package gives the same results through a small wrapper). `SIDE=1 bash corner/gate.sh` runs the checks side by side. `build/` and the packed web data are not committed.
 
 ## Limits
 
@@ -37,6 +37,6 @@ Imprenta passage, A Site entrance and fountain, built over the greybox. Current 
 - `python corner/assign_variants.py`: gives each building its painted variant, after a build.
 - `corner/looks.json`: one look file, read by Blender (`corner/look.py`) and by Unity (`BranchV10Corner.cs`).
 - `blender -b build/corner.blend --python-exit-code 1 -P corner/export_unity.py`: writes the corner, its surroundings and the approved collision shape as FBX.
-- Unity runs on GitHub (`.github/workflows/v10-corner.yml`): each push assembles the test scene, bakes the light, checks the cameras and takes pictures. Put `[build]` in the commit message to also make the Android and web builds.
+- Unity runs on GitHub (`.github/workflows/v10-corner.yml`): each push assembles the test scene, bakes the light, checks the cameras and takes pictures. Put `[build]` in the commit message to also make the web build, which is played by touch on a phone. Android is made only with `[android]`.
 - Pictures: `review/corner_grey/`, `review/corner_painted/`.
 

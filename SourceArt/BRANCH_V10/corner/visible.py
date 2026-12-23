@@ -12,6 +12,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from cores import spread
 from kit import G
 
 CELL, SPLIT_Y, LOOKS = 4.0, 3.35, 700
@@ -124,37 +125,42 @@ def table(objects):
     faces = targets(v, f, own, len(objects))
     x0, z0, nx, nz = grid()
     ball, near_floor = sphere(LOOKS), high_places()
-    rng = np.random.default_rng(3)
-    seen, places = {}, {}
-    cast, rays = world.ray_cast, 0
-    for level in (0, 1):
-        for i in range(nx):
-            for j in range(nz):
-                spots = eyes((i, j), level, near_floor)
-                if not spots:
-                    continue
-                got = set()
-                if len(spots) > 18:
-                    spots = [spots[k] for k in rng.choice(len(spots), 18, replace=False)]
-                for e in spots:
-                    e = Vector(e)
-                    for d in map(Vector, turned(ball, *rng.uniform(0, 6.28, 2)).tolist()):
-                        o, left = e, 5
-                        while left:
-                            at, _, face, _ = cast(o, d)
-                            rays += 1
-                            if at is None:
-                                break
-                            k = own[face]
-                            got.add(k)
-                            if not clear[k]:
-                                break
-                            o, left = at + d * 0.01, left - 1
-                rays += aim(world, own, clear, faces, spots, got, rng)
-                seen[level, i, j], places[level, i, j] = got, spots
-    for (l, i, j), got in seen.items():   # what a neighbour cell sees is the most likely gap, so it gets many more looks
+    cast = world.ray_cast
+
+    def around(cell):
+        """What one cell sees, from where, and how many looks that took."""
+        rng, got, rays = np.random.default_rng([3, *cell]), set(), 0
+        spots = eyes(cell[1:], cell[0], near_floor)
+        if len(spots) > 18:
+            spots = [spots[k] for k in rng.choice(len(spots), 18, replace=False)]
+        for e in map(Vector, spots):
+            for d in map(Vector, turned(ball, *rng.uniform(0, 6.28, 2)).tolist()):
+                o, left = e, 5
+                while left:
+                    at, _, face, _ = cast(o, d)
+                    rays += 1
+                    if at is None:
+                        break
+                    k = own[face]
+                    got.add(k)
+                    if not clear[k]:
+                        break
+                    o, left = at + d * 0.01, left - 1
+        return got, spots, rays + (aim(world, own, clear, faces, spots, got, rng) if spots else 0)
+
+    def again(cell):
+        """What a neighbour cell sees is the most likely gap, so it gets many more looks."""
+        l, i, j = cell
+        got = set(seen[cell])
         near = set().union(*(seen.get((l, i + a, j + b), ()) for a in (-1, 0, 1) for b in (-1, 0, 1)))
-        rays += aim(world, own, clear, faces, places[l, i, j], got, rng, near - got, AGAIN)
+        return got, aim(world, own, clear, faces, places[cell], got, np.random.default_rng([5, *cell]), near - got, AGAIN)
+
+    cells = [(l, i, j) for l in (0, 1) for i in range(nx) for j in range(nz)]
+    found = {c: r for c, r in zip(cells, spread(around, cells)) if r[1]}
+    seen, places = {c: r[0] for c, r in found.items()}, {c: r[1] for c, r in found.items()}
+    more = dict(zip(seen, spread(again, seen)))
+    seen = {c: r[0] for c, r in more.items()}
+    rays = sum(r[2] for r in found.values()) + sum(r[1] for r in more.values())
     tris = np.array([sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects])
     # Cheap models stay on from two cells away. So do leaves, glass and the skyline: they show through narrow gaps that looks can miss.
     cheap = {k for k, o in enumerate(objects) if tris[k] < 600 or clear[k] or o.name.startswith("V10_vista")}
