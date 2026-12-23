@@ -26,7 +26,7 @@ for job in "$@"; do
     -executeMethod "Branch.Editor.$method" "${flags[@]}" ${TARGET:+-buildTarget "$TARGET"}
   code=$?
   grep -E "^\[V10|error CS|Exception:|Shader error|Error building|GfxDevice|Renderer:|Version:  |Failed to|Aborting|executeMethod" /tmp/run.log \
-    | grep -viE "licen|serial|username|password|token" | sort -u -k1,200 --stable | head -120
+    | grep -viE "licen|serial|username|password|token" | sort -u -k1,200 --stable | head -400
   grep -A5 "Exception: " /tmp/run.log | grep -viE "licen|serial|username|password|token" | head -14
   echo "== $method exit code $code after ${SECONDS}s"
   if [ $code -ne 0 ]; then

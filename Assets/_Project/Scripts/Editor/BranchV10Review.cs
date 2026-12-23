@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Branch.Gameplay;
 using Branch.Rendering;
 using UnityEditor;
@@ -227,6 +228,7 @@ namespace Branch.Editor
                 yield return 0.1f;
                 Shoot(cam, c.id);
             }
+            foreach (float step in Sweep(hero, cam)) yield return step;
         }
 
         private static IEnumerable<float> Speed(DeadlockHeroController hero, DeadlockCameraRig rig, Camera cam, Vector3 from, bool dash, int fps)
@@ -455,39 +457,111 @@ namespace Branch.Editor
         private static void NothingMissing(Camera cam, string id)
         {
             var table = UnityEngine.Object.FindAnyObjectByType<BranchVisibility>();
-            var small = new RenderTexture(480, 270, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            Color32[] Take(bool everything)
-            {
-                table.hideNothing = everything;
-                table.Redraw(cam.transform.position);
-                RenderTexture before = cam.targetTexture;
-                cam.targetTexture = small;
-                var request = new RenderPipeline.StandardRequest { destination = small };
-                RenderPipeline.SubmitRenderRequest(cam, request);
-                RenderTexture.active = small;
-                var p = new Texture2D(480, 270, TextureFormat.RGB24, false);
-                p.ReadPixels(new Rect(0, 0, 480, 270), 0, 0);
-                RenderTexture.active = null;
-                cam.targetTexture = before;
-                Color32[] c = p.GetPixels32();
-                UnityEngine.Object.Destroy(p);
-                return c;
-            }
-            Take(true); // the first request after a jump may still hold old data
-            Color32[] all = Take(true), some = Take(false);
-            table.fullDetail = true;
-            Color32[] full = Take(false);
-            table.fullDetail = false;
-            Take(false);
+            Small(cam, table, true, false); // the first request after a jump may still hold old data
+            Color32[] all = Small(cam, table, true, false), some = Small(cam, table, false, false), full = Small(cam, table, false, true);
+            table.Redraw(cam.transform.position);
             // The lighter levels of far models may shade a little differently, but no hole may open.
             Check($"percent of {id} that the detail levels change", Different(full, some), 0f, 1.5f);
-            UnityEngine.Object.Destroy(small);
             Check($"parts missing from {id}, percent of the picture", Different(all, some), 0f, 0.2f);
-            Check($"largest missing chunk in {id}, percent of one block", Chunk(all, some, 480), 0f, 50f);
+            Check($"largest missing chunk in {id}, percent of one block", Chunk(all, some, Wide), 0f, 50f);
+            Check($"largest chunk that the detail levels lose in {id}, percent of one block", Chunk(full, some, Wide), 0f, 50f);
+        }
+
+        private const int Wide = 480, High = 270;
+
+        /// <summary>A small picture, on request with the parts that the table hides or with every model at full detail.</summary>
+        private static Color32[] Small(Camera cam, BranchVisibility table, bool everything, bool fullDetail)
+        {
+            table.hideNothing = everything;
+            table.fullDetail = fullDetail;
+            table.Redraw(cam.transform.position);
+            table.hideNothing = table.fullDetail = false;
+            var small = RenderTexture.GetTemporary(Wide, High, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            RenderTexture before = cam.targetTexture;
+            cam.targetTexture = small;
+            RenderPipeline.SubmitRenderRequest(cam, new RenderPipeline.StandardRequest { destination = small });
+            RenderTexture.active = small;
+            var p = new Texture2D(Wide, High, TextureFormat.RGB24, false);
+            p.ReadPixels(new Rect(0, 0, Wide, High), 0, 0);
+            RenderTexture.active = null;
+            cam.targetTexture = before;
+            RenderTexture.ReleaseTemporary(small);
+            Color32[] c = p.GetPixels32();
+            UnityEngine.Object.Destroy(p);
+            return c;
+        }
+
+        /// <summary>
+        /// Walks through the map as a player can and looks every way from the near and the far camera.
+        /// The game's picture must show every face that the complete map shows. The worst places are saved: complete left, game right.
+        /// </summary>
+        private static IEnumerable<float> Sweep(DeadlockHeroController hero, Camera cam)
+        {
+            var table = UnityEngine.Object.FindAnyObjectByType<BranchVisibility>();
+            int walls = hero.GetEnvironmentMask(), solid = DeadlockCameraRig.BuildCameraCollisionMask();
+            var random = new System.Random(7);
+            var bad = new List<(float chunk, string where, Color32[] all, Color32[] some)>();
+            var cells = new HashSet<int>();
+            int seen = 0, broken = 0;
+            cam.fieldOfView = 56f;
+            var starts = new[] { new Vector3(-29.6f, 0f, 12.6f), new Vector3(-28.9f, 0f, -14.2f), new Vector3(-14.1f, 0f, -6.8f), new Vector3(-15.75f, 3.8f, 15.4f),
+                new Vector3(-1f, 0f, 22.6f), new Vector3(7f, 0f, 2f), new Vector3(21.6f, 0f, -16f), new Vector3(21.6f, 0f, 11.6f) };
+            foreach (Vector3 start in starts)
+            {
+                Vector3 feet = start;
+                for (int step = 0; step < 10; step++)
+                {
+                    for (int turn = 0; turn < 6; turn++)
+                    {
+                        Quaternion look = Quaternion.Euler(random.Next(-22, 24), turn * 60 + random.Next(60), 0f);
+                        float boom = turn % 3 == 2 ? 5.4f : 2.4f;
+                        Vector3 neck = feet + Vector3.up * 1.4f, behind = look * new Vector3(0.45f, 0.1f, -boom);
+                        float free = Physics.SphereCast(neck, 0.15f, behind.normalized, out RaycastHit wall, behind.magnitude, solid, QueryTriggerInteraction.Ignore) ? wall.distance : behind.magnitude;
+                        Vector3 eye = neck + behind.normalized * free;
+                        eye.y = Mathf.Clamp(eye.y, feet.y + 0.3f, feet.y + 3.9f);
+                        cam.transform.SetPositionAndRotation(eye, look);
+                        if (turn == 0)
+                            Small(cam, table, true, true); // the first request after a jump may still hold old data
+                        Color32[] all = Small(cam, table, true, true), some = Small(cam, table, false, false);
+                        cells.Add(table.Cell);
+                        seen++;
+                        float chunk = Chunk(all, some, Wide, false);
+                        if (chunk > 50f)
+                            broken++;
+                        if (chunk > 25f)
+                            bad.Add((chunk, $"eye {eye}, turn {look.eulerAngles}", all, some));
+                        if (bad.Count > 24)
+                            bad = bad.OrderByDescending(b => b.chunk).Take(12).ToList();
+                    }
+                    yield return 0f;
+                    for (int tries = 0; tries < 12; tries++)
+                    {
+                        Vector3 way = Quaternion.Euler(0f, random.Next(360), 0f) * Vector3.forward, chest = feet + Vector3.up;
+                        float far = Physics.SphereCast(chest, 0.3f, way, out RaycastHit hit, 6f, walls, QueryTriggerInteraction.Ignore) ? hit.distance - 0.1f : 6f;
+                        if (far < 1.5f || !Physics.Raycast(chest + way * far, Vector3.down, out RaycastHit floor, 2f, walls, QueryTriggerInteraction.Ignore))
+                            continue;
+                        feet = floor.point;
+                        break;
+                    }
+                }
+            }
+            table.Redraw(cam.transform.position);
+            bad = bad.OrderByDescending(b => b.chunk).Take(12).ToList();
+            for (int i = 0; i < bad.Count; i++)
+            {
+                var pair = new Texture2D(Wide * 2, High, TextureFormat.RGB24, false);
+                pair.SetPixels32(0, 0, Wide, High, bad[i].all);
+                pair.SetPixels32(Wide, 0, Wide, High, bad[i].some);
+                File.WriteAllBytes($"{Out}/50_sweep_{i:00}.jpg", pair.EncodeToJPG(92));
+                UnityEngine.Object.Destroy(pair);
+                Debug.Log($"[V10 SWEEP] {i:00}: {bad[i].chunk:F0}% of a block, {bad[i].where}");
+            }
+            Debug.Log($"[V10 SWEEP] {seen} views from {cells.Count} cells, {broken} with a face missing");
+            Check("views of the walk with a face missing", broken, 0f, 0f);
         }
 
         /// <summary>A player sees a chunk vanish, not single pixels. Returns the worst block of 8 by 8 pixels, in percent that differs.</summary>
-        private static float Chunk(Color32[] a, Color32[] b, int width)
+        private static float Chunk(Color32[] a, Color32[] b, int width, bool tell = true)
         {
             const int Side = 8;
             var off = new int[(width / Side + 1) * (a.Length / width / Side + 1)];
@@ -502,7 +576,7 @@ namespace Branch.Editor
                     worst = off[block];
                     at = new Vector2Int(i % width, i / width);
                 }
-            if (worst > 0)
+            if (worst > 0 && tell)
                 Debug.Log($"[V10 CHECK] worst block has {worst} pixels off near x {at.x}, y {at.y} from the bottom left");
             return worst * 100f / (Side * Side);
         }
