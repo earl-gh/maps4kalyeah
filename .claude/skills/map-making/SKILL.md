@@ -5,8 +5,21 @@ description: How to make a Kalyeah map from outline to playable web build - layo
 
 # Making a map
 
-Five phases. Each ends with a check and a stop: show the user pictures and wait for a yes. Never start art on an unapproved outline.
+Structure first, then five phases. Each ends with a check and a stop: show the user pictures and wait for a yes. Never start art on an unapproved outline.
 BRANCH V10 (`SourceArt/BRANCH_V10`) is the finished example. Its plan is `Docs/BRANCH_V10_PLAN.md`.
+
+## 0. Structure
+Draw the streets as a plain web of places and links before any wall. Offer the user two or three webs that differ in shape, not in names. Never start from another map's web: the Blend draft did, and was BRANCH again.
+
+Learned from all 13 VALORANT maps (minimaps measured, developer articles read):
+- One question makes the map ("what if attackers could pinch from both sides?"), with one signature feature that serves it. Gunfights stay familiar.
+- Each site: 3 separate ways in for Breakers, from sides over 90 degrees apart, and 2 still open when any one place is held. Keepers get 2 or more retake ways, one of them safe.
+- 7 to 13 loops of streets. No long dead ends.
+- Compare maps in seconds, not metres: our heroes are 1.3 m tall. VALORANT needs about 15 s from attackers to site and 15 s from site to site; BRANCH needs 10 and 8.
+- Both teams can change site without crossing their own spawn. Turning back late must cost time, not the round.
+- The neutral ground must be worth taking for both: it opens a flank, a second way in, or a berry bush.
+- Ways in are wide enough for two, corners shallow, one angle to clear at a time. Riot widened doors and cut deep corners on Split because attackers could not get in.
+- Every site has two or more plant spots, each defended from a different place.
 
 ## 1. Outline
 `python3 .claude/skills/map-making/new_map.py NAME` makes `SourceArt/NAME` with BRANCH's outline as an example.
