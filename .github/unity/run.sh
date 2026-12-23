@@ -26,13 +26,14 @@ for job in "$@"; do
     -executeMethod "Branch.Editor.$method" "${flags[@]}" ${TARGET:+-buildTarget "$TARGET"}
   code=$?
   grep -E "^\[V10|error CS|Exception:|Shader error|Error building|GfxDevice|Renderer:|Version:  |Failed to|Aborting|executeMethod" /tmp/run.log \
-    | grep -viE "licen|serial|username|password|token" | sort -u -k1,200 --stable | head -400
+    | grep -viE "licen|serial|username|password|token" | sort -u -k1,200 --stable | head -900
   grep -A5 "Exception: " /tmp/run.log | grep -viE "licen|serial|username|password|token" | head -14
   echo "== $method exit code $code after ${SECONDS}s"
   if [ $code -ne 0 ]; then
     # Gradle hides its cause above the Unity stack trace, so print that block first.
     grep -E -A8 "What went wrong|FAILURE: Build|Could not (resolve|download|GET)" /tmp/run.log \
       | grep -viE "licen|serial|username|password|token|entitle" | sed -E "s/[A-Za-z0-9_=-]{32,}/<long>/g" | head -60
+    grep -E "wasm-ld|emcc|emscripten|undefined symbol|Killed|out of memory|LLVM ERROR|error: " /tmp/run.log | cut -c1-400 | grep -viE "licen|serial|username|password|token|entitle" | sed -E "s/[A-Za-z0-9_=-]{32,}/<long>/g" | tail -20
     grep -viE "licen|serial|username|password|token|entitle" /tmp/run.log | sed -E "s/[A-Za-z0-9_=-]{32,}/<long>/g" | tail -80
     exit $code
   fi

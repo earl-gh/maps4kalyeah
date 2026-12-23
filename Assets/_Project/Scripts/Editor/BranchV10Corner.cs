@@ -686,7 +686,7 @@ namespace Branch.Editor
             if (speed == null)
                 throw new InvalidOperationException("The web module has no code optimization setting, so the page would be slow.");
             object before = speed.GetValue(null);
-            speed.SetValue(null, Enum.Parse(speed.PropertyType, "RuntimeSpeedLTO"));
+            speed.SetValue(null, Enum.Parse(speed.PropertyType, "RuntimeSpeed")); // not LTO: its last step fails on the build machine
             Debug.Log($"[V10] Web code: {before} -> {speed.GetValue(null)}");
         }
 

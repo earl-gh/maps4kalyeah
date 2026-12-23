@@ -6,7 +6,7 @@ description: What makes the Kalyeah web build slow or jerky on a phone and what 
 # Smooth on a phone browser
 
 - **Set the code speed in the build step** (`UseFastCodeOnWeb`). Unity keeps it in Library, so a fresh machine silently uses "Shorter Build Time" and every script runs slow.
-  The log must say `[V10] Web code: ... -> RuntimeSpeedLTO`.
+  The log must say `[V10] Web code: ... -> RuntimeSpeed`. The LTO variant failed to link on GitHub.
 - `Application.targetFrameRate = -1` on the web. Any number uses a timer and judders.
 - Starting memory near the real use. Growing it copies everything and can crash a phone.
 - A shader is built at its first use and stops the game. Draw everything once at the start (`BranchWebPhone.WarmUp`), and add new effects there.
