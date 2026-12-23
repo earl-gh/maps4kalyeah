@@ -19,12 +19,12 @@ Sizes are at game scale, 1.30 m tall. The scripts are `work/topo*.py`. They only
 | Soles | 356 | 58% | 34% | Rebuild |
 | Necklace cord | 164 | 33% | 18% | Rebuild |
 
-The pairing is automatic, so these numbers are a best case. Each part still needs a check by eye.
+The pairing is automatic, so these numbers are a best case. **A high pair number does not prove the artist's rows are back.** Cutting quads into triangles loses information, and no tool in the QuadGPT study gets the rows back perfectly, Blender included [R5]. Each part is judged by whether its rows run clean around the limb.
 
 ## 2. Do triangles make the animation hard?
 
 Mostly no. A phone always draws triangles. **Build in quads, then cut to triangles once at the end.** Quads give clean rows, easy weights and easy LODs. Triangles are not better, they are only what the game draws.
-- At a 100 degree bend the elbow keeps 107% of its section and the knee 104%. They do not collapse.
+- **Corrected:** an earlier version said the elbow keeps 107% of its section at 100 degrees and the knee 104%, so they do not collapse. That is not proven. The same bends give 77% to 124% (elbow) and 66% to 108% (knee) when only the reach or the way of measuring changes (`work/topo_bendcheck.py`). Nobody knows yet if her joints bend well.
 - Sliding feet, the lifting skirt and first-frame jumps come from the motion, not from the mesh.
 - The mesh does cause these faults:
   1. **Hair is welded to the shirt.** Below the neck, the head holds 0 to 1% of the hair and the shoulders and arms hold 66 to 75%. When she turns her head, the long hair stays behind.
@@ -56,7 +56,7 @@ Marks: **[S]** the studio or engine maker says it. **[A]** an artist, forum or t
 | Part | Best practice | Source | For Narda |
 |---|---|---|---|
 | All joints | More polygons with smooth weights does **not** give a good bend on real-time models | [S1] | Few, well placed rings |
-| Elbow, knee | No row of points exactly at the half-weight place, or the joint gets thin. Overlap is better than thin | [S1] | Two rings around the joint, none at the middle of the inside |
+| Elbow, knee | No row of points exactly at the half-weight place, or the joint gets thin. Overlap is better than thin | [S1] | Rows on both sides of the joint, none exactly at the middle of the inside |
 | Elbow, knee | V-shaped rows that open toward the stretch side bend softer and stay thick. Extra rows go on the stretch side, few on the squeeze side | [S1] | More rows on the outer elbow and front knee, few inside |
 | Forearm | Twist bones follow the wrist by 20%, 50% and 80% | [S1] | Compare her twist bones with this |
 | Order | Test many poses early, arms up included. Weights cannot repair a bone in the wrong place | [S1] | Bend test on the plain mesh, before UV and bake |
@@ -104,8 +104,8 @@ I looked at fan uploads in the Sketchfab viewer with its mesh lines on. Nothing 
 | Finger rows sit close at the knuckles | Jett | 2 rings per knuckle |
 | Sleeve flows into the chest with slanted rows at the armpit | Sage, Jett | Slanted rows into the armhole ring |
 | Hard parts hide the change from cloth to skin (shoulder pad, wrist band, boot cuff) | Killjoy, Sage, Jett | Shirt sleeve, headband and slipper straps do this job |
-| Hair is thick solid locks, separate from clothes. A ponytail is one closed form with even rows to a clean tip | Sage, Jett, Killjoy | Confirms cutting hair from shirt |
-| Loose cloth is its own even grid over the legs. The legs go on below it | Sage robe | Confirms the skirt grid and the kept legs |
+| Hair is thick solid locks, separate from clothes. A ponytail is one closed form with even rows to a clean tip | Sage, Jett, Killjoy | Agrees with cutting hair from shirt |
+| Loose cloth is its own even grid over the legs. The legs go on below it | Sage robe | Agrees with the skirt grid and the kept legs |
 | The face is the densest place, most of all the eyelids and lips. Clothes are plain | Both | Face keeps its points, cloth gives up points |
 | Folds and seams are mostly painted, not modeled | VALORANT | Folds go in the bake, unless they change the outline |
 | Even, dense grid everywhere, about three times the count | Deadlock | Not for a phone |
@@ -136,6 +136,7 @@ Not found: any triangle or topology rule from Riot, from Valve for Deadlock, fro
 - A5 https://www.artstation.com/blogs/thundercloudstudio/y1Nyv/topology-for-low-poly-game-characters-essential-tips-and-tricks-part-1
 - A6 https://80.lv/articles/setting-up-pretty-bun-hairstyle-with-gs-curvetools-for-maya and https://blenderartists.org/t/retopology-too-many-hair-strands-for-game-character/1528533
 - A7 https://docs.marmoset.co/?p=1383 and https://polycount.com/discussion/238054/weighted-normals-mid-poly-workflow-clarification
+- R1 https://arxiv.org/abs/2610.23986 (BlenderWorld), R2 https://arxiv.org/abs/2606.01057 (3DCodeBench), R3 https://arxiv.org/abs/2604.00799 (spatial inconsistencies), R4 https://arxiv.org/abs/2611.09017 (Frontier3DBench), R5 https://arxiv.org/abs/2509.21420 (QuadGPT), R6 https://arxiv.org/abs/2612.14255 (LCQRemesh). Key passages read, not every page
 - A8 https://wiki.divineskins.gg/en/docs/deadlock/models/cloth (fan modding wiki)
 - V https://sketchfab.com/models/ plus 72727d7366b44f65b18510f37dfe4e37 (Killjoy), 0cf3c77b11ee48f1956724c6def6203a (Sage), df5fa4b8b3a54b6c93f8cc2cfa5dcafd (Jett), e4d0e6d6a1d3415682c4da568f4a90de (Infernus), 6518366a185f40af862de7b4416bd566 (Shiv), 4bb49819729c4b7099586dff25ed764d (Haze), 0e5dad95ca524e018037c0c5a84762fb (Lady Geist, a fan edit)
 
@@ -151,15 +152,18 @@ If a mesh choice looks clean but fails here, this gate wins.
 
 | Test | Must pass |
 |---|---|
-| Elbow 100 and 130 degrees, knee 100 and 130 | Keeps at least 90% of its section, no sharp dent. At 100 degrees not worse than now (107% and 104%) |
+| Elbow and knee at 60, 100 and 130 degrees | Better than the old mesh in thickness, crushed faces and self-crossing. No sharp dent in the picture |
 | Arm up, forward and across the chest | Shirt and arm do not cut through each other, armpit does not collapse |
-| Wrist twist 90 degrees | Forearm keeps at least 85% of its thickness |
+| Wrist twist 90 degrees | Forearm thickness not worse than the old mesh, no candy-wrapper look |
 | Hip 100 degrees, deep crouch | Clean fold, under-shorts cover fully |
 | Fist, slingshot grip and pull | Fingers keep their shape, hands still touch the props |
 | Head turn 45 degrees, look up and down | Hair follows the head, shoulder cutting measured |
 | Skirt in all clips | Leg check not worse than now in any clip |
 | Both blink shapes | Eyes close fully, no gap |
-| All 87 clips | Same motion, 0.00 cm at the bones. No new fault against the old mesh |
+| All 87 clips | Same motion, 0.00 cm at the bones. That proves only the bones, so the skin is checked too: no new fault against the old mesh |
+
+**The test must be tested first.** A measure counts only if it changes by less than 5% when its settings change, and if it catches a joint that I break on purpose. Until then no joint number is reported as a pass.
+**The old mesh is the opponent.** A new part that is not better in this gate is thrown away and the old part stays, even if its lines look cleaner.
 
 ### Second gate: game-ready
 
@@ -170,6 +174,9 @@ If a mesh choice looks clean but fails here, this gate wins.
 | Materials | Not more than now. Each extra one costs the phone a draw |
 | Textures | 2048 at most, saved from a 4096 bake |
 | Triangle cut | Fixed once, the same in the bake, Blender and Unity |
+| Triangles in view | The whole scene has 250,000 on Medium and the map uses most of it. Ten heroes at LOD0 would be 150,000, before shadows. So only the player's own hero is LOD0 |
+| LOD distance, first guess | LOD0 to 4 m, LOD1 to 8 m, LOD2 to 18 m, LOD3 beyond. To be tuned on a real phone |
+| LOD2 | 2 bones per point at most, as now |
 | LOD change | Outline and joints hold in the run and crouch poses, not only at rest |
 | Export | FBX read back in: 0.00 cm difference, both blink shapes and all clips there |
 | Unity and a real phone | **Cannot be tested here.** Stays open until the approved import into the game |
@@ -192,26 +199,28 @@ The quad, ring and shape checks at the end of this section.
 | Headband, slippers, necklace, eyes, teeth | about 1,700 | 1,450 | Rebuild simple parts in quads |
 | **Total** | **15,373** | **about 14,150** | Limit 15,000 |
 
-LOD1 7,500 or less, LOD2 3,500 or less, LOD3 1,200 or less, each made by removing whole rings. Props: slingshot 1,200, pouch 900, stone 320, rope 320, made again as quads.
+LOD1 7,500 or less, LOD2 3,500 or less, LOD3 1,200 or less, each made by removing whole rings. **Enemies are mostly seen as LOD1 to LOD3**, so those get the same pose tests and pictures as LOD0. Props: slingshot 1,200, pouch 900, stone 320, rope 320, made again as quads.
 
 **Order of work**
-1. Run the first gate on her present mesh, so every later result has a number to beat.
+1. Build a joint test that passes its own test. Run the first gate on her present mesh, so every later result has a number to beat.
+   **Then a pilot: left arm, sleeve and shoulder only.** Show old and new side by side to the user, without saying which is which. If the new one does not win, stop and change the method before touching the rest.
 2. Recover the quads on skirt, arms, legs and head. No point moves. Prove it: 0.00 cm difference.
 3. Cut hair from shirt. Rebuild hair, shirt, headband, slippers, necklace.
 4. Add the joint rings and repair the fingers. Take rows from the middle of the limbs to pay for them.
 5. New weights, ring by ring. Sleeve and arm, waist and skirt share the same cuts and weights. Hair follows the head, and its tips blend to the upper back. There are no hair bones, and none are added.
-6. **Bend test on the plain grey mesh. If a joint fails, go back to step 4.** No UV or bake before this passes.
-7. New UVs: from 1,625 scraps to 60 or fewer, over 70% of the picture used, more pixels for the face.
-8. Bake color, normal and shade from the old model.
-9. LOD1 to LOD3. Then make `mesh.npz` again and correct `weights.py`, `paint.py` and the skirt solver for the new point order.
-10. Run all three gates on the finished model.
-11. Show her new mesh to the user and stop.
+6. Make `mesh.npz` again and correct `weights.py` and the skirt solver for the new point order. The skirt test needs this.
+7. **Bend and skirt test on the plain grey mesh. If a joint fails, go back to step 4.** No UV or bake before this passes.
+8. New UVs: from 1,625 scraps to 60 or fewer, over 70% of the picture used, more pixels for the face.
+9. Bake color, normal and shade from the old model.
+10. LOD1 to LOD3, and correct `paint.py`.
+11. Run all three gates on the finished model.
+12. Show her new mesh to the user and stop.
 
 **How the shape is kept and checked**
 - Old and new surface, both directions: average under 0.05 cm, worst under 0.3 cm. Face worst under 0.1 cm. New hair is judged by its outline, with the worst place reported.
 - Outline from 8 cameras: at least 99% the same.
-- At least 95% quads on LOD0. Triangles only where they help.
-- No doubled faces, no lone edges, no hole that is not a cloth opening. Flat closed rings at shoulder, elbow, wrist, hip, knee, ankle and knuckles.
+- About 95% quads on LOD0, as a sign and not a goal. A mesh can be all quads and still bend badly.
+- No doubled faces, no lone edges, no hole that is not a cloth opening. Closed rings at shoulder, elbow, wrist, hip, knee, ankle and knuckles. Closed does not mean flat: they may be V-shaped at elbow and knee and slanted at the armpit.
 - The same extreme poses, before and after. All 87 clips on the five backgrounds, with modest pictures only.
 - The same 114 bones, names and order.
 
@@ -229,3 +238,60 @@ LOD1 7,500 or less, LOD2 3,500 or less, LOD3 1,200 or less, each made by removin
 
 **Not checked:** Unity, a real phone, and the look of the hair in motion.
 The shirt still shows the Mulawin art. The bake keeps it unless the user chooses a new design first.
+
+## 7. Where AI like me fails
+
+The builder of this model is an AI that writes code. This section is against myself. The studies test other tasks and mostly other models, so they are a warning and not a measure of this job.
+
+### What studies show
+
+| Failure | Evidence |
+|---|---|
+| **Looks right from one camera, wrong in 3D** | The best AI met every requirement in only 42% of 223 Blender tasks. Agents lean on 2D shortcuts and struggle with contact and turning what they see into real fixes [R1] |
+| **Checks the wrong thing and calls it a pass** | An AI had to build 150 mm wooden legs. It built 102 mm, measured leg plus wheel, and reported 150.0 mm as correct [R1] |
+| **Weak eyes** | Finding the object that breaks 3D between two photos: people 85%, the best tested AI under 35%, chance 8% [R3] |
+| **Bad anatomy** | A lion cub got finger-like paws and bent eyes, and the AI did not repair them [R1] |
+| **Loose or floating parts** | The main fault left once the code runs [R2] |
+| **Moving parts hit each other** | Single actions score 83 of 100, clear movement between parts only 21 [R4] |
+| **Rows ignore movement** | The best of three automatic tools finds 36% of the artist's loops. Flat lids and lips get none unless the shape hints at it. Artists still need hours per model [R6] |
+
+### What I got wrong on Narda
+
+1. **I reported a joint number that proves nothing** (section 2). It is the same mistake as the 150 mm legs.
+2. I first called a still picture in the VALORANT viewer a loaded 3D model.
+3. My first mirror test used a guessed offset and gave a false fault of 0.52 cm.
+4. The plan had pass marks of 90% and 85%. I made them up. They had no source.
+5. The plan asked for flat rings and also for V-shaped rows. Both cannot be true.
+6. The plan tested the skirt before the skirt solver could run on the new mesh.
+7. The plan put nearly all care into LOD0 and forgot the 250,000 triangle limit for the scene. Enemies are seen in the lower LODs.
+8. I looked at only 3 VALORANT agents up close and used them to agree with what I already wanted. I did not see their weights or bones.
+9. Most artist sources are search extracts, some are weak blogs or company pages.
+
+### Against VALORANT
+
+| VALORANT has | I have |
+|---|---|
+| Artists who sculpt by hand and judge by eye | Code, numbers and still pictures |
+| Riggers and animators who test and send work back | No second person. I check my own work |
+| The game running on real machines | No Unity and no phone here |
+| Years of art direction for the whole cast | One hero at a time |
+
+**I cannot promise VALORANT quality, and a pass in my tests does not mean it.** An honest goal: the same good habits, and a Narda that moves better than now.
+
+| Part | How far to trust me |
+|---|---|
+| Counting, export, names, LOD limits, skirt grid | Good, a computer can check it |
+| Elbow, knee, wrist, weights, UV, bake | Medium, only with a tested test and the user's eye |
+| Shoulder, armpit, hips | Low to medium, the most likely place to fail |
+| Fingers, eyelids, mouth, hair shape | Low. Best done or repaired by a character artist |
+
+### Rules from this
+
+1. Test the test: break something on purpose, and the check must catch it.
+2. Say what a number does not prove, next to the number.
+3. Judge in motion and from at least 8 sides, never from one good picture.
+4. Small pilot before the whole body.
+5. Old against new without labels. The user decides, not me.
+6. At most three tries on one part. Then keep the old part and say that it needs an artist.
+7. Do not touch the face points unless a test shows a fault there.
+8. No "done" before Unity and a real phone. Until then the word is "ready to test".

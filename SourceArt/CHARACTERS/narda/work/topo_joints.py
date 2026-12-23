@@ -36,7 +36,7 @@ def ring(name,bone,par,rad,labs,off=0.):
 A=[int(x) for x in np.unique(lab)]
 for q in'lr':
     for n,b,p,r in(('elbow','lowerarm','upperarm',.022),('wrist','hand','lowerarm',.016),('shoulder','upperarm','clavicle',.035),('knee','calf','thigh',.032),('ankle','foot','calf',.03),('index knuckle','index_02','index_01',.007),('middle kn.','middle_02','middle_01',.007)):ring(n+'_'+q,b+'_'+q,p+'_'+q,r,A)
-# joint shape kept when bent: smallest section across the joint against rest, new and old weights
+# WARNING: this section number is not reliable, it changes with the reach and a hull hides dents. See topo_bendcheck.py
 def sect(V,P,n,rad):
     s=(V-P)@n;T=tri[(np.linalg.norm(V[tri].mean(1)-P,axis=1)<rad)];a=[]
     pts=[]
