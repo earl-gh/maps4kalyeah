@@ -44,3 +44,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - Serve the folder over http, because the page loads `kid.json`.
 - `jit.js` measures jitter for each clip, `slip.js` measures foot slip, `look.js` makes close picture sheets from any side.
 - `sync.js` measures how late hips, shoulders and hands are behind the legs in a run and in a crouch.
+- `arms.js` measures the arm swing, `rules.js` tests that impossible combinations do not fire.

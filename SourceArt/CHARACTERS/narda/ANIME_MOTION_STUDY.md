@@ -19,6 +19,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 10. No jitter. Cooler shapes, never extra actions.
 11. For now only run, crouch, dash and jump. No skills.
 12. The whole body works as one, composed for battle. Run and jump are energetic.
+13. Combinations stay realistic. No dash out of a crouch. No clip that joins every move at the end.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -153,13 +154,27 @@ The springs now know how fast the target moves. The hands trail the hips by abou
 
 Crouch facts: the game doc has crouch. Deadlock lowers the camera pivot from 86 to 55 in a crouch [S], and the hero drops with it. With the same drop here the kid seems to rise on the screen, so the film lowers the camera by only 2 and the hips by 17 cm. No source gives a crouch speed. Half of the run speed is a guess [J]. The game doc also says that a crouch in a run becomes a slide. The user replaced the slide with the dash, so here the kid only drops into a low, slower run.
 
+**Fifth review: the arm swing**
+
+The user calls the arm swing wrong in walking and running, and is right. The upper arm turned against the chest. The chest leans and twists, so the back elbow flew up to the shoulder with the forearm hanging, and the walking hands slid sideways over the belly [M].
+
+| In a run | Before | After |
+|---|---|---|
+| Highest elbow against the shoulder | right 10 cm above, left 2 above | both 8 cm below |
+| Hand and the middle of the body | crosses by 7 to 8 cm | stays 5 cm on its own side |
+| Left and right arm | different | same swing |
+
+Rule now: the arm hangs from the shoulder and swings along the travel, measured from straight down. The back hand passes the hip, the front hand rises toward the chin, and the elbow opens a little on the way down. Dash, jump and landing use the same rule. In a crouch the guard stays up and moves only a little.
+
+Realistic combinations: a dash needs a standing body, so it does not fire during a crouch or on the way up. The air dash leaves the film as well, because a body cannot push off from nothing. The code still has it, since Deadlock has it.
+
 **Weak in this version**
 
 - All motion is made by rules. No animator touched it.
 - A planted foot can slip up to about 8 cm for a moment, mostly in a left to right turn, as the toe leaves the ground.
 - Random button mashing can still whip a leg: about 40 times in 2 minutes a thigh or shin turns over 90 degrees in one frame.
 - Skills are out of the film for now. Their poses are not yet checked against the new stance.
-- The stronger arm swing raises small hand changes between frames: left hand 3.6 to 5.5 cm. The right hand is at 6.4 cm.
+- The biggest sudden change of a hand between frames is still about 5 cm.
 - The lag amounts are guesses that follow the user's own view of the game.
 - Nothing is on Narda, and nothing is in the game.
 

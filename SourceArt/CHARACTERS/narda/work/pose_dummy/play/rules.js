@@ -1,0 +1,3 @@
+// combinations that a real body cannot do must not fire
+require('./core.js');const K=require('./kid.json');const go=(n,fn,want)=>{const P=new KidPlayer(K,[]);let d=[];for(let f=0;f<150;f++){P.update(Object.assign({mx:0,my:1,yaw:0,pitch:-7},fn(f)),1/60);if(P.events.some(e=>e.k=='dash'))d.push(f);P.events=[]}console.log((d.length>0)==want?'ok  ':'BAD ',n,'dash at frame',d.join()||'never')};
+go('dash while crouched',f=>({crouch:true,dash:f==60}),false);go('dash as the crouch key lets go',f=>({crouch:f<60,dash:f==60}),false);go('dash 0.1 s after the crouch',f=>({crouch:f<60,dash:f==66}),false);go('dash once standing',f=>({crouch:f<60,dash:f==80}),true);go('dash and crouch pressed together',f=>({crouch:f>=60,dash:f==60}),false);go('dash in a run',f=>({dash:f==60}),true);
