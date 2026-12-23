@@ -5,7 +5,7 @@ a=sys.argv[sys.argv.index('--')+1:];K=np.load('kid.npz');P=np.load(a[0]);out=a[1
 bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;s.render.engine='BLENDER_EEVEE';s.render.resolution_x,s.render.resolution_y=w,h;s.view_settings.view_transform='Standard';s.eevee.taa_render_samples=6 if fast else 12
 F=[[int(i) for i in f if i>=0] for f in K['F']]+[[int(i) for i in f if i>=0] for f in K['caps']]
 me=bpy.data.meshes.new('kid');me.from_pydata(K['V'].tolist(),[],F);ob=bpy.data.objects.new('kid',me);s.collection.objects.link(ob);ob.scale=(.01,)*3
-ca=me.color_attributes.new('c','FLOAT_COLOR','CORNER');cc=np.repeat(K['FC'],[len(f) for f in F],0);ca.data.foreach_set('color',np.c_[cc,np.ones(len(cc))].astype('f4').ravel());me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
+ca=me.color_attributes.new('c','FLOAT_COLOR','CORNER');cc=np.repeat(K['FC'],[len(f) for f in F],0)*(1.9 if fast else 1);ca.data.foreach_set('color',np.c_[cc,np.ones(len(cc))].astype('f4').ravel());me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
 if not fast:m=ob.modifiers.new('s','SUBSURF');m.levels=m.render_levels=1
 m=bpy.data.materials.new('m');m.use_nodes=True;nt=m.node_tree;b=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED');c=nt.nodes.new('ShaderNodeVertexColor');c.layer_name='c';nt.links.new(c.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.45;me.materials.append(m)
 W=bpy.data.worlds.new('w');s.world=W;W.use_nodes=True;n=next(x for x in W.node_tree.nodes if x.type=='BACKGROUND');n.inputs[0].default_value=(.35,.42,.52,1);n.inputs[1].default_value=.5
@@ -16,7 +16,12 @@ cd=bpy.data.cameras.new('c');cd.sensor_fit='VERTICAL';co=bpy.data.objects.new('c
 if fast:
     s.render.engine='BLENDER_WORKBENCH';d=s.display.shading;d.light='STUDIO';d.color_type='VERTEX';d.show_shadows=True;d.shadow_intensity=.45;d.show_cavity=True;s.display.render_aa='5';d.background_type='VIEWPORT';d.background_color=(.30,.36,.44)
     ga=g.color_attributes.new('c','FLOAT_COLOR','CORNER');ga.data.foreach_set('color',[.16,.18,.20,1]*4)
-    gv=[(x,y,.002) for x in np.arange(-6,6,.5) for y in np.arange(-6,6,.5) if (int(round(x*2))+int(round(y*2)))%2==0];vv=[(x+a_,y+b_,.002) for x,y,_ in gv for a_,b_ in((0,0),(.5,0),(.5,.5),(0,.5))];t=bpy.data.meshes.new('t');t.from_pydata(vv,[],[tuple(range(4*k,4*k+4)) for k in range(len(gv))]);tc=t.color_attributes.new('c','FLOAT_COLOR','CORNER');tc.data.foreach_set('color',[.115,.13,.15,1]*len(vv));s.collection.objects.link(bpy.data.objects.new('t',t));mm=ob.modifiers.new('s','SUBSURF');mm.levels=mm.render_levels=1
+    gv=[(x,y,.002) for x in np.arange(-14,14,.5) for y in np.arange(-14,14,.5) if (int(round(x*2))+int(round(y*2)))%2==0];vv=[(x+a_,y+b_,.002) for x,y,_ in gv for a_,b_ in((0,0),(.5,0),(.5,.5),(0,.5))];t=bpy.data.meshes.new('t');t.from_pydata(vv,[],[tuple(range(4*k,4*k+4)) for k in range(len(gv))]);tc=t.color_attributes.new('c','FLOAT_COLOR','CORNER');tc.data.foreach_set('color',[.115,.13,.15,1]*len(vv));s.collection.objects.link(bpy.data.objects.new('t',t));mm=ob.modifiers.new('s','SUBSURF');mm.levels=mm.render_levels=1
 for i in range(part,len(P['cam']),parts):
+    if 'trail' in P.files:
+        q=P['trail'][P['pose'][i]][0]/100;w_=np.linalg.norm(q[-1,1]-q[-1,0])
+        if 'TR' not in globals():
+            TM=bpy.data.meshes.new('tr');TM.from_pydata([(0,0,-9)]*32,[],[(2*k_,2*k_+1,2*k_+3,2*k_+2) for k_ in range(15)]);kk=TM.color_attributes.new('c','FLOAT_COLOR','CORNER');kk.data.foreach_set('color',[1.,.62,.12,1]*60);TR=bpy.data.objects.new('tr',TM);s.collection.objects.link(TR)
+        TM.vertices.foreach_set('co',(q if w_>.005 else q*0-9).astype('f4').ravel());TM.update()
     c=P['cam'][i];me.vertices.foreach_set('co',P['X'][P['pose'][i]].astype('f4').ravel());me.update();cd.angle=math.radians(c[6]);co.location=c[:3]/100;co.rotation_euler=(Vector(c[3:6])-Vector(c[:3])).to_track_quat('-Z','Y').to_euler();s.render.filepath=os.path.abspath(f'{out}/{i:04d}.png');bpy.ops.render.render(write_still=True)
 print('OUT',part,'done')

@@ -113,6 +113,40 @@ Cure: key joint angles, not hand points. Keep each joint inside its limit. Test 
 
 Not done: hair, cloth, face, props, game camera, run and air versions. Nothing is on Narda yet.
 
+## Why the first dummy clips were robotic, and the new method
+
+The user called them awkward, robotic and stiff. That is correct. Each clip was three hand-typed poses with sliding between them.
+
+| Fault | Measured |
+|---|---|
+| Lockstep: hips, chest, elbow and hand reach top speed on the same frame | All three clips, frame 9 [M] |
+| Real throws: hips reach top speed before the hand | 67 to 92 ms earlier, in four throws [M] |
+| Dead hold after the hit | Body drifts about 0.3 cm a frame [M] |
+| Straight hand path | 1.09 to 1.25 times a straight line [M] |
+| No real reference. The poses came from numbers, not from a person | [J] |
+
+| Study | What it says | What we take |
+|---|---|---|
+| Shadow Fight, by its technical director [R] | Body and legs gather speed first and almost stop BEFORE the fast part of the strike. The center of mass always moves smoothly | Never start hips and hand together |
+| Zenless Zone Zero, producer [S] | Hand keys where they look better, heavy rework of motion capture elsewhere. Impact comes from held frames and frame timing | Real motion plus strong rework |
+| Action animator interview [R] | "We move subconsciously", so always use reference. Hand drags behind the forearm. "Linear paths make robotic movement" | Start from a real person |
+| Game Anim excerpt, Jonathan Cooper [S] | Drag, overlap, and a strong pose held in the follow-through | Hold the hit, not the middle |
+| Youth pitching research [S] | Order is pelvis, trunk, arm, forearm, hand, also in young pitchers | The order test in `order.py` |
+
+**New method:** a real performance first, then anime on top. Hold the wind up, cut the hit to 3 or 4 frames, push the back further, drop the hips, stretch the arm for 2 frames, add a trail, hold the end pose with slow drift.
+
+**Harsh view of the new clips**
+
+- Much better weight and twist. The step, the arm circle and the fall into the throw come from a real person.
+- The snap still squeezes the order. At 30 frames a second hips and chest peak only one frame before the hand. It needs 2 to 3.
+- The duel hand is weaker than before, 30 cm a frame. An Ultimate needs more.
+- Wrists are nearly straight all the time, because the capture has almost no wrist and no finger motion. Fingers are typed by hand.
+- The source people are adults. A kid needs quicker, bouncier motion.
+- No street game gesture yet: the duel is a baseball pitch with a fist, not Bato-Bato-Pik.
+- Blindman's Flick has no good source clip yet. It needs a video of a real flick, or hand keys.
+- The high kick of the pitch is cut, because Narda wears a skirt. The clips still need the skirt check on Narda.
+- Blends from and to idle and run are missing. Cast times are not matched to the game yet.
+
 ## What can go wrong
 
 - Hand scaling needs scale keys. The clip files hold only turning and moving now. Not tried, and not tested in Unity.
@@ -140,5 +174,11 @@ Not done: hair, cloth, face, props, game camera, run and air versions. Nothing i
 - Street Fighter V hit stop: https://game.capcom.com/cfn/sfv/column/131545?lang=en
 - Mie: https://en.wikipedia.org/wiki/Mie_(pose)
 - VALORANT agent design, a portfolio and not Riot: https://sebastianbolatto.com/portfolio/valorant-agent-design-gaucho/
+- Shadow Fight strikes: https://80.lv/articles/separation-compensation-principle-in-strikes-animation
+- Zenless Zone Zero producer, reposted by a fan account (summary only): https://x.com/mihoyonewsbylg/status/2116925628851339575
+- Action animator interview: https://80.lv/articles/insight-into-character-action-animation
+- Game Anim excerpt: https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games
+- Youth pitching: https://pmc.ncbi.nlm.nih.gov/articles/PMC10324285
+- CMU motion capture: https://mocap.cs.cmu.edu and https://github.com/Shriinivas/cmubvh
 - Piko: https://folklore.usc.edu/piko-filipino-hopscotch-game/
-- No good source was found for Genshin Impact, Honkai or Zenless Zone Zero animation, or for the gestures of Pitik Bulag and Bato-Bato-Pik.
+- No good source was found for Genshin Impact or Honkai animation, or for the gestures of Pitik Bulag and Bato-Bato-Pik.

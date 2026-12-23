@@ -7,3 +7,10 @@ A plain gray kid mannequin for animation reference. It has real child proportion
 - Order: `body.py` (makes the dummy), `poses.py` (key poses), `film.py` (motion and joint test), `go.sh file.npz folder width height [fast]` (Blender pictures), `lay.py` (sheet and film frames).
 - `kin.py` holds the joints. Each one is an anatomical angle with a hard limit: elbow 3 to 140, palm up 85, palm down 80, wrist 60 each way, knee 2 to 138, foot up 32. A lunge may pass the foot limit by a few degrees. `film.py` prints it.
 - `slinky.py` tests Narda's clips for flips. It needs the files of `../pilot_arm`.
+
+## Real motion with anime on top
+
+- Source: CMU Graphics Lab Motion Capture Database, BVH conversion by Bruce Hahne (cgspeed), read from the public repo `Shriinivas/cmubvh`. Its readme quotes CMU: "This data is free for use in research and commercial projects worldwide." CMU also does not allow resale of the data itself. Check mocap.cs.cmu.edu before the game ships, because that site could not be opened here.
+- Credit line that CMU asks for: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+- Clips used: 124_13 underhand fast pitch, 75_13 hopscotch, 124_01 baseball pitch. Unpack the BVH files to `../mc/raw`. They are not in this repo.
+- `mocap.py` puts a clip on the dummy, `anime.py` adds timing, bigger poses, stretch and trail, `look.py` shows raw clips, `stiff.py` and `order.py` measure lockstep, `cut.py` makes the film.

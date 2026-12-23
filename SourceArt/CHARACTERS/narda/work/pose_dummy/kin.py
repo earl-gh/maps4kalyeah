@@ -27,7 +27,8 @@ SP=['spine_01','spine_02','spine_03'];FN=['index','middle','ring','pinky']
 def slerpR(R0,R1,t):
     M=R0.T@R1;a=np.degrees(np.arccos(np.clip((np.trace(M)-1)/2,-1,1)))
     if a<1e-6:return R0
-    v=np.array([M[2,1]-M[1,2],M[0,2]-M[2,0],M[1,0]-M[0,1]]);return R0@rot(v,a*t)
+    v=np.array([M[2,1]-M[1,2],M[0,2]-M[2,0],M[1,0]-M[0,1]])
+    return R0 if np.linalg.norm(v)<1e-9 else R0@rot(v,a*t)
 def controls(p):
     """authoring values to joint values: arm directions become turns against the chest"""
     c=dict(p);c['hip']=eul(*p['hip']);b=[lim(k,v,'back ') for k,v in zip(('lean','tip','turn'),p['back'])];c['back']=np.array(b);ch=c['hip']@eul(*b);c['look']=eul(*p['look'])
