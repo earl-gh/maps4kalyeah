@@ -14,3 +14,9 @@ A plain gray kid mannequin for animation reference. It has real child proportion
 - Credit line that CMU asks for: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
 - Clips used: 124_13 underhand fast pitch, 75_13 hopscotch, 124_01 baseball pitch. Unpack the BVH files to `../mc/raw`. They are not in this repo.
 - `mocap.py` puts a clip on the dummy, `anime.py` adds timing, bigger poses, stretch and trail, `look.py` shows raw clips, `stiff.py` and `order.py` measure lockstep, `cut.py` makes the film.
+
+## Designed anime poses
+
+- `style.py` turns the plain scan shape (`kid_scan.npz`, a copy of what `body.py` writes) into the action dummy `kid.npz`: longer limbs, bigger hands, feet and head (6.3 heads tall), elbow points, kneecaps, calves, shoulders, a line that shows the gaze. The biceps swells when the elbow bends.
+- `cool.py` holds 15 key poses and the balance test. `act2.py` moves between them with a spring on every joint and prints the checks. `cut2.py` makes the film.
+- `film.py` and `anime.py` are the two older tries. They run on the older body too.

@@ -147,6 +147,40 @@ The user called them awkward, robotic and stiff. That is correct. Each clip was 
 - The high kick of the pitch is cut, because Narda wears a skirt. The clips still need the skirt check on Narda.
 - Blends from and to idle and run are missing. Cast times are not matched to the game yet.
 
+## Principles of human movement, and how the clips use them
+
+The user found real motion too normal and asked for cooler poses, posture and gestures. So the poses are designed first, and movement rules carry them. These are common animation rules. The sources below support the ones marked [S].
+
+| Principle | Rule | In the clips |
+|---|---|---|
+| Line of action [S] | One line runs through the whole body | Toss hit: back foot to casting hand |
+| Twist [S] | Hips and chest turn against each other | Up to 38 degrees at the waist, on top of the hip turn |
+| Balance [S] | The weight sits over the feet in a hold. Off balance means movement | `cool.py` prints it. The one-leg finish has 94% of the weight on the standing foot |
+| Uneven body [S] | Left and right never copy each other | Each pose has one high and one low hand, one loaded leg |
+| Silhouette [S] | The pose reads as a black shape | Arms open, seen from the front and from the player camera |
+| Anticipation [S] | Go the other way first | 8 frames before each hit |
+| Hips lead | The power starts at the ground and ends in the hand | Hips start first, then chest, arm, forearm and fingers |
+| Drag and overlap [S] | Light parts arrive late | Each joint is a spring with its own speed |
+| Overshoot and settle | Energy goes past the pose and comes back | Same springs, damping 0.58 to 0.80 |
+| Arcs | Joints move on curves | Joints turn, hands never slide on straight lines |
+| Moving hold | A held pose still lives | The body sinks 1.6 cm and breathes |
+| Planted feet | A foot that carries weight does not slide | 0 cm measured |
+| Joint limits | See `BODY_STUDY.md` | Checked in each frame. Loaded ankles pass 32 degrees by up to 14 |
+| Foreshortening [S] | A low, near, wide camera makes hands and feet big | Hero camera only. The player camera stays normal |
+
+**Gestures.** Toss ends in a one-leg piko balance with two fingers up. Flick hides behind the hand at the glasses, whips open, and ends with the other hand at the glasses. Duel charges the fist in the palm, lifts it, slams it and holds the stare. Rock is low and closed, paper is wide open, scissors is a sharp side lean.
+
+**Harsh view**
+
+- The pose shapes are much stronger than in both earlier tries. Only the user can say if they are cool.
+- At 30 frames a second the hips still lead the hand by only 1 to 2 frames in the hit. Real throws have 2 to 3.
+- The idle is weak and still looks like a toy.
+- The one-leg finish holds for about half a second. In a match the player must be able to cancel it.
+- The hands of the body model close into a loose fist, not a hard one.
+- Rock and flick read less well from the player camera, because the body hides the hand.
+- The raised knee in the duel call and the one-leg finish need the skirt check on Narda. If the skirt fails, the knee goes down.
+- No run, jump, slide or slingshot poses yet. Nothing is on Narda.
+
 ## What can go wrong
 
 - Hand scaling needs scale keys. The clip files hold only turning and moving now. Not tried, and not tested in Unity.
@@ -180,5 +214,7 @@ The user called them awkward, robotic and stiff. That is correct. Each clip was 
 - Game Anim excerpt: https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games
 - Youth pitching: https://pmc.ncbi.nlm.nih.gov/articles/PMC10324285
 - CMU motion capture: https://mocap.cs.cmu.edu and https://github.com/Shriinivas/cmubvh
+- Posing (summaries): https://animationmentor.com/blog/solid-drawing-the-12-basic-principles-of-animation and https://courses.cs.washington.edu/courses/cse459/10wi/reading/posing.pdf
+- Foreshortening (summary): https://posemy.art/blog/how-to-draw-dynamic-anime-poses/
 - Piko: https://folklore.usc.edu/piko-filipino-hopscotch-game/
 - No good source was found for Genshin Impact or Honkai animation, or for the gestures of Pitik Bulag and Bato-Bato-Pik.

@@ -33,7 +33,7 @@ def controls(p):
     """authoring values to joint values: arm directions become turns against the chest"""
     c=dict(p);c['hip']=eul(*p['hip']);b=[lim(k,v,'back ') for k,v in zip(('lean','tip','turn'),p['back'])];c['back']=np.array(b);ch=c['hip']@eul(*b);c['look']=eul(*p['look'])
     for q in 'lr':
-        d,bow,fl,pr,wr,cu=p['arm_'+q];a=A[q];F=fr(wv(d),wv(bow));F0=fr(a['u'],-nz(a['f']-a['u']*(a['f']@a['u'])));c['up_'+q]=ch.T@F@F0.T;c['an_'+q]=np.array([lim('elbow',fl,q+' '),lim('pron',pr,q+' '),lim('wrist',wr,q+' ')]+list(cu),float)
+        d,bow,fl,pr,wr,cu=p['arm_'+q];a=A[q];F=fr(wv(d),wv(bow));F0=fr(a['u'],-nz(a['f']-a['u']*(a['f']@a['u'])));c['up_'+q]=ch.T@F@F0.T;c['an_'+q]=np.array([lim('elbow',fl,q+' '),lim('pron',pr,q+' '),lim('wrist',wr,q+' ')]+list(cu if len(cu)==6 else (cu[0],)*4+tuple(cu[1:])),float);c['sh_'+q]=np.array([p.get('sh_'+q,0.)])
     return c
 def solve(c):
     R={};P={};R['Root']=np.eye(3);P['Root']=h('Root');R['pelvis']=c['hip'];P['pelvis']=h('pelvis')+np.array([c['pel'][0],-c['pel'][1],c['pel'][2]])
@@ -44,9 +44,10 @@ def solve(c):
     for q in 'lr':
         a=A[q];s=a['s'];U=c['up_'+q];d=U@a['u'];el=np.degrees(np.arcsin(np.clip(d[2],-1,1)));fw=-d[1]
         # shoulder girdle: a third of the lift comes from here, and it follows the reach
-        ra=rot((0,1,0),-s*np.clip((el+35)*.24,0,28))@rot((0,0,1),-s*np.clip(fw*14,-12,14));kid('clavicle_'+q,ch@ra);G=ch@U;kid('upperarm_'+q,G)
-        fl,pr,wr,cu,th,sp=c['an_'+q];E=G@rot(a['ax'],fl-a['f0']);kid('lowerarm_'+q,E@rot(a['f'],a['off']-s*pr));M=R['lowerarm_'+q]@rot(a['k'],-s*wr);kid('hand_'+q,M);TW[q]=(G,E,a['off']-s*pr)
+        ra=rot((0,1,0),-s*np.clip((el+35)*.24+c['sh_'+q][0],-6,32))@rot((0,0,1),-s*np.clip(fw*14,-12,14));kid('clavicle_'+q,ch@ra);G=ch@U;kid('upperarm_'+q,G)
+        fl,pr,wr=c['an_'+q][:3];cus=c['an_'+q][3:7];th,sp=c['an_'+q][7:];E=G@rot(a['ax'],fl-a['f0']);kid('lowerarm_'+q,E@rot(a['f'],a['off']-s*pr));M=R['lowerarm_'+q]@rot(a['k'],-s*wr);kid('hand_'+q,M);TW[q]=(G,E,a['off']-s*pr)
         for j,fn in enumerate(FN):
+            cu=cus[j]
             for i,m in enumerate((86,104,70)):
                 b=f'{fn}_0{i+1}_{q}';p=BN[PA[ix[b]]];kid(b,R[p]@(rot(a['pn'],s*sp*(1.5-j)*7*(1-cu)) if i==0 else np.eye(3))@rot(a['k'],-s*(m*cu-8*(i==0)*0)))
         for i,m in enumerate((22,38,55)):
@@ -66,6 +67,9 @@ V,W=K['V'],K['W'];SEG={}
 for q in 'lr':
     for b,c in(('upperarm','lowerarm'),('lowerarm','hand')):
         a,e=h(b+'_'+q),h(c+'_'+q);t=np.clip((V-a)@(e-a)/((e-a)@(e-a)),0,1);SEG[b+'_'+q]=t
+BIC={}
+for q in 'lr':
+    a=A[q];t=SEG['upperarm_'+q];o=V-h('upperarm_'+q);o=o-np.outer(o@a['u'],a['u']);ins=nz(a['f']-a['u']*(a['f']@a['u']));BIC[q]=np.outer(np.clip(o@ins,0,None)*np.exp(-((t-.55)/.2)**2)*W[:,ix['upperarm_'+q]],ins)
 def skin(R,P,TW):
     X=np.zeros_like(V)
     for i,b in enumerate(BN):
@@ -76,6 +80,7 @@ def skin(R,P,TW):
             q=b[-1];G,E,tw=TW[q];t=SEG[b][m]
             if b[:5]=='upper':     # shoulder end follows the shoulder, elbow end follows the elbow: the turn is spread
                 ch=R['clavicle_'+q];d0=A[q]['u'];S=swing(ch@d0,G@d0)@ch;Q=S.T@G;a_=np.degrees(np.arctan2(np.array([Q[2,1]-Q[1,2],Q[0,2]-Q[2,0],Q[1,0]-Q[0,1]])@d0/2,(np.trace(Q)-1)/2));base,axis,am=S,d0,a_*np.clip(t*1.15,0,1)
+                L=L+(BIC[q]*.38*np.clip((ang(G@A[q]['u'],E@A[q]['f'])-30)/90,0,1))[m]          # the biceps swells when the elbow bends
             else:base,axis,am=E,A[q]['f'],tw*np.clip((t-.12)/.88,0,1)
             r=np.radians(am)[:,None];LL=L*np.cos(r)+np.cross(axis,L)*np.sin(r)+axis*(L@axis)[:,None]*(1-np.cos(r));Y=LL@base.T
         else:Y=L@R[b].T
