@@ -32,6 +32,15 @@ Mostly no. A phone always draws triangles. **Build in quads, then cut to triangl
   3. **The hair tips are a tangle** of tiny crossing faces behind the shirt. This piece crosses itself 89 times.
 - Without rings, points at the same place on a limb cannot share the same weight, so weight painting is slow and uneven.
 
+### Second opinion on the joints
+
+The map session has its own checker (`joint_check.py`, commit fc93fc4). It ran here on her original source file and on the polished test export. Neither is the same file as the one in the game, whose joint row counts are reported lower.
+- **Right elbow at 100 degrees: 39 to 52% thickness kept, in both files and at every setting.** The first real suspect.
+- Left elbow 31 to 70%, knees 45 to 60%, hips 45 to 59%. These move too much with the settings to trust.
+- Wrist twist 78 to 82% and shoulder 74 to 80% are steady, with no fault flagged.
+- The polished test export has 30 points with more than 4 bones. The original has none. Correct this before any export.
+- No posed picture was looked at, so none of this is a verdict yet.
+
 ## 3. Other measurements
 
 - LOD0: 14,999 triangles, 0 quads, 7,810 points, 17 separate pieces and one lone edge, 2 doubled faces. With the new glasses: 15,373.
