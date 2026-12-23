@@ -1,6 +1,6 @@
 from PIL import Image,ImageDraw,ImageFont
 import glob,sys,os
-O='/opt/kalyeah-hero-study/narda/out/';F=ImageFont.truetype('arial.ttf',20)
+O='/opt/kalyeah-hero-study/narda/out/';F=ImageFont.truetype('DejaVuSans.ttf',20)
 def J(rows,out,labels,scale=1):
     I=[[Image.open(f'{O}_{x}.png').convert('RGB') for x in r] for r in rows];w,h=I[0][0].size;im=Image.new('RGB',(w*max(map(len,I)),(h+0)*len(I)),(30,30,30));d=ImageDraw.Draw(im)
     for y,r in enumerate(I):

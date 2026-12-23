@@ -32,6 +32,15 @@ Show the study and Narda's new mesh to the user before the other heroes start.
 5. `m0.blend` is not here. `bash work/b.sh "narda/work/master.py"` makes it from `narda/src/`.
 6. `bash work/b.sh "SCRIPT -- ARGS"` runs Blender jobs in order.
 
-Paths in the scripts, the `opn` test in `n.py` and `work/b.sh` are already changed for Linux. **None of this has run on Linux yet.** `joinp.py` still asks for `arial.ttf`.
+Paths in the scripts, the `opn` test in `n.py` and `work/b.sh` are already changed for Linux.
+
+**Tested on Linux, 2026-12-23**, on a machine with 4 cores and no graphics card, using a full copy of the folder:
+- Work: `master.py`, `imp.py`, `props.py`, `out.py`, `fin.py -- new` (still pose and backgrounds, clip rows not run), `build.py` (3 clips), `post.py`, `ck.py`, `joinck.py`. The join numbers match `HANDOFF.md`. The exported motion differs by 0.00 cm.
+- EEVEE and Workbench need a software driver first: `apt-get install -y libegl1 libgl1-mesa-dri libegl-mesa0 mesa-vulkan-drivers`. One 480 pixel EEVEE picture takes about 10 seconds. Cycles works without it.
+- Set the process count in `X(8)` and `X(9)` to the number of cores.
+- `joinp.py` uses DejaVuSans now. It has not run, because it needs all clip rows.
+- Not run: `export.py`, `weights.py`, `paint.py`, `fxart.py`, the full `build.py`, the clip rows of `fin.py`.
+
+The Narda retopology study and plan is in `narda/RETOPO_PLAN.md`.
 
 All these originals are identical to the public files in characters4kalyeah (checked by hash). No pictures are published here: see `HANDOFF.md` section 11 before adding any.

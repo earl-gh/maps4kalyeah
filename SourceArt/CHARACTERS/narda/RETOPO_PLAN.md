@@ -1,0 +1,154 @@
+# Narda: retopology study and plan
+
+Stage 1, 2026-12-23. Her model is not changed. The plan waits for the user's approval.
+Sizes are at game scale, 1.30 m tall. The scripts are `work/topo*.py`. They only read her model.
+
+## 1. Main result
+
+**Most of her body is already a quad mesh that an export cut into triangles.** Join the triangles back in pairs and no point moves, so the shape stays exactly the same.
+
+| Part | Triangles | Triangles that pair back into quads | Points where 4 edges meet | Decision |
+|---|---|---|---|---|
+| Skirt | 3,520 | 98% | 97% | Recover, then thin out |
+| Arms and hands | 1,688 | 95% | 87% | Recover, repair the fingers |
+| Legs and feet | 2,178 | 91% | 82% | Recover, repair the ankle |
+| Headband | 599 | 89% | 84% | Rebuild, fewer faces |
+| Head and neck | 2,592 | 86% | 74% | Recover, clean eyes and mouth |
+| Shirt and hair, one piece | 3,201 | 65% | 52% | Cut apart, rebuild both |
+| Soles | 356 | 58% | 34% | Rebuild |
+| Necklace cord | 164 | 33% | 18% | Rebuild |
+
+The pairing is automatic, so these numbers are a best case. Each part still needs a check by eye.
+
+## 2. Do triangles make the animation hard?
+
+Mostly no. A phone always draws triangles.
+- At a 100 degree bend the elbow keeps 107% of its section and the knee 104%. They do not collapse.
+- Sliding feet, the lifting skirt and first-frame jumps come from the motion, not from the mesh.
+- The mesh does cause these faults:
+  1. **Hair is welded to the shirt.** Below the neck, the head holds 0 to 1% of the hair and the shoulders and arms hold 66 to 75%. When she turns her head, the long hair stays behind.
+  2. **No clean ring at the shoulder.** The test finds no closed line of edges around it. The flattest line at the elbow wobbles by 25 to 36% of the arm's width, at the wrist 16 to 18%, at the ankle 16%, at the knee 11%.
+  3. **The hair tips are a tangle** of tiny crossing faces behind the shirt. This piece crosses itself 89 times.
+- Without rings, points at the same place on a limb cannot share the same weight, so weight painting is slow and uneven.
+
+## 3. Other measurements
+
+- LOD0: 14,999 triangles, 0 quads, 7,810 points, 17 separate pieces and one lone edge, 2 doubled faces. With the new glasses: 15,373.
+- 33 open borders. Most are normal cloth openings. No edge joins three faces.
+- 1,226 thin triangles (over 4 to 1), 173 very thin (over 10 to 1).
+- About 1,910 faces are never seen in the rest pose. Many are legs under the skirt and must stay, because the skirt moves.
+- The skirt is one single sheet with no thickness.
+- UV: **1,625 scraps**, 524 of them a single triangle, 51% of the picture used. 751 scraps are in the shirt and hair. This causes seams and wasted memory.
+- Fingers have between about 2 and 10 sides. Ring and little finger are the weakest.
+- LOD1 and LOD2 are automatic cuts. Only 67% and 42% of their triangles pair up, so their joints are worse.
+- Slingshot (3,496) and rope (912) are clean quads. Pouch (3,434) and stone (2,408) are mostly quads. The lighter versions made on the PC are automatic cuts to triangles.
+- Two blink shapes exist (left and right eye). They must be kept.
+
+## 4. Study
+
+Marks: **[S]** the studio or engine maker says it. **[A]** an artist, forum or thesis says it. **[G]** my guess.
+**Limit:** this machine's network blocks most of these sites. I read them through search extracts, not as full pages, except the Android page. I did not see studio wireframe pictures, so no fact here is marked as seen by me.
+
+### What the sources say, part by part
+
+| Part | Best practice | Source | For Narda |
+|---|---|---|---|
+| All joints | More polygons with smooth weights does **not** give a good bend on real-time models | [S1] | Few, well placed rings |
+| Elbow, knee | No row of points exactly at the half-weight place, or the joint gets thin. Overlap is better than thin | [S1] | Two rings around the joint, none at the middle of the inside |
+| Weights | Points with the same weight sit together in a ring | [S1] | Rings first, weights after |
+| Elbow, knee | Two triangles at the hollow keep volume better than pure quads in a small test | [A1] | Triangles allowed there |
+| Shoulder | Loops run from the chest over the shoulder. Too little at the armpit stretches, too much folds badly | [A1] | A real armhole ring on shirt and arm |
+| Hips | V-shaped flow at the front, fewer points at the front and side, more behind | [A2] | Under-shorts follow this |
+| Clothes over body | Cloth and body use the same rings and the same weights, or they cut through each other | [S1] [A3] | Sleeve matches arm, waist matches skirt top |
+| Skirt | Even grid, diagonals in one direction, single sheet with two-sided shading, slight thickness at open edges | [A3] | Keep the grid, add a small folded hem |
+| Hands | Two or three rings per main knuckle, clean flow from palm to fingers | [A4] | 8 sides per finger, 2 rings per knuckle |
+| Face | Two or three rings around each eye, rings around the mouth out to nose and cheeks | [A5] | Keep the present layout, clean it |
+| Hair | Big solid locks for the shape, or a cap plus sheets. See-through sheets cost phones more [G] | [A6] | Solid locks, no see-through |
+| Hard props and glasses | Same outline as the detailed model, triangulate before baking, hard edges only where the UV is cut | [S2] [A7] | Keep outline, few hard edges |
+| Every part | Each polygon helps the outline or the bend. Avoid long thin triangles. Cut to triangles yourself, so nothing changes later | [S2] | Final check for each LOD |
+| LOD | Halve each level. Keep triangles above 10 pixels in area | [S3] | Section 5 budgets |
+| LOD in Unity | The automatic Mesh LOD ignores weights and face shapes | [S4] | Make LODs by removing rings |
+
+### Shipped games
+
+| Game | Fact | What we take |
+|---|---|---|
+| Guilty Gear Xrd (Arc System Works) | About 40,000 triangles per fighter, no normal maps, normals edited by hand [S5] [S6] | Shape and normals carry the look |
+| Dota 2 (Valve) | Budgets counted in triangles, 4 bones per point, triangulate before sending [S2] | Same rules |
+| IDOLY PRIDE (phone) | 27,000 to 28,000 per character. All heads share one layout, point order and UV [S7] | **One shared head and hand layout for all 12 heroes** |
+| Isekai Isekai (Colopl, phone) | Usually kept under 30,000 per character, 100 to 150 bones, face normals all point forward [S8] | Face normals set for clean light |
+| Maga-tsu Wahrheit (phone, up to 100 players) | Armor 3,000, hair 600, face 300 [S9] | Shows what crowds need at LOD2 and LOD3 |
+
+Not found: any triangle or topology rule from Riot for VALORANT, from Valve for Deadlock, from Epic for Fortnite, or from miHoYo for Genshin Impact.
+
+### Links
+
+- S1 https://www.docswell.com/s/ASW_Academy/56JDMV-GG-Skinning
+- S2 https://help.steampowered.com/en/faqs/view/5FB8-4078-8B2A-C52B
+- S3 https://developer.android.com/games/optimize/geometry (read in full, based on Arm's work)
+- S4 https://docs.unity3d.com/6000.2/Documentation/Manual/lod/mesh-lod-introduction.html
+- S5 https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf
+- S6 https://www.docswell.com/s/ASW_Academy/5D2VY6-GG-Modeling
+- S7 https://cgworld.jp/feature/202107-idolypride.html
+- S8 https://gamemakers.jp/article/2026_09_16_145061/
+- S9 https://cgworld.jp/feature/201905-cgw250-hs3maga.html
+- A1 https://www.diva-portal.org/smash/get/diva2:1218697/FULLTEXT01.pdf (student thesis, models of about 1,900 triangles)
+- A2 https://note.com/hibikine_kage/n/n419eaf47d26c and other artists' notes in the same search
+- A3 http://wiki.reallusion.com/Content_Dev:CC_Garment_Creation_Guide (Reallusion, a tool maker)
+- A4 https://www.tripo3d.ai/blog/explore/smart-mesh-topology-for-hands-fingers-low-poly (weak source)
+- A5 https://www.artstation.com/blogs/thundercloudstudio/y1Nyv/topology-for-low-poly-game-characters-essential-tips-and-tricks-part-1
+- A6 https://80.lv/articles/setting-up-pretty-bun-hairstyle-with-gs-curvetools-for-maya and https://blenderartists.org/t/retopology-too-many-hair-strands-for-game-character/1528533
+- A7 https://docs.marmoset.co/?p=1383 and https://polycount.com/discussion/238054/weighted-normals-mid-poly-workflow-clarification
+
+### Why not a one-click quad tool
+
+Tested on throwaway copies with Blender's QuadriFlow. It gives 100% quads but loses the shape: the arm is off by up to 3.5 cm, the skirt 3.1 cm, the legs 2.4 cm, the head 1.0 cm. It also does not know where the joints are. **Not used for the final mesh.**
+
+## 5. Plan
+
+| Part | LOD0 now | LOD0 goal | Method |
+|---|---|---|---|
+| Head, neck | 2,592 | 2,400 | Join pairs, fix eye and mouth rings, keep both blink shapes |
+| Hair | about 2,200 | 2,600 | Cut from the shirt, new solid locks over the old shape |
+| Shirt | about 1,000 | 1,100 | New clean grid, armhole ring, hem, sleeve edge |
+| Skirt | 3,520 | 2,300 | Join pairs, remove rows that add nothing, keep folds and hem line, small folded hem |
+| Arms, hands | 1,688 | 1,900 | Join pairs, rings at elbow and wrist, 8-sided fingers |
+| Legs, feet, under-shorts | 2,178 | 1,900 | Join pairs, rings at hip, knee, ankle. Kept under the skirt |
+| Glasses | 510 | 500 | Keep the new shape |
+| Headband, slippers, necklace, eyes, teeth | about 1,700 | 1,450 | Rebuild simple parts in quads |
+| **Total** | **15,373** | **about 14,150** | Limit 15,000 |
+
+LOD1 7,500 or less, LOD2 3,500 or less, LOD3 1,200 or less, each made by removing whole rings. Props: slingshot 1,200, pouch 900, stone 320, rope 320, made again as quads.
+
+**Order of work**
+1. Recover the quads on skirt, arms, legs and head. No point moves. Prove it: 0.00 cm difference.
+2. Cut hair from shirt. Rebuild hair, shirt, headband, slippers, necklace.
+3. Add the joint rings and repair the fingers.
+4. New UVs: from 1,625 scraps to 60 or fewer, over 70% of the picture used, more pixels for the face.
+5. Bake color, normal and shade from the old model. One fixed cut into triangles for baking, Blender and Unity.
+6. New weights, ring by ring. Hair follows the head, and its tips blend to the upper back. There are no hair bones, and none are added.
+7. LOD1 to LOD3. Then make `mesh.npz` again and correct `weights.py`, `paint.py` and the skirt solver for the new point order.
+8. Show her new mesh to the user and stop.
+
+**How the shape is kept and checked**
+- Old and new surface, both directions: average under 0.05 cm, worst under 0.3 cm. Face worst under 0.1 cm. New hair is judged by its outline, with the worst place reported.
+- Outline from 8 cameras: at least 99% the same.
+- At least 95% quads on LOD0. Triangles only where they help.
+- No doubled faces, no lone edges, no hole that is not a cloth opening. Flat closed rings at shoulder, elbow, wrist, hip, knee, ankle and knuckles.
+- The same extreme poses, before and after. All 87 clips on the five backgrounds, with modest pictures only.
+- The same 114 bones, names and order.
+
+## 6. Risks
+
+| Risk | Answer |
+|---|---|
+| Face changes a little | The face keeps its points. Rebuild only broken spots |
+| Baked picture gets blurry | Bake at 4096, save at 2048, compare close up |
+| Old seams and stains are baked in again | Repaint those places after the bake |
+| Skirt solver acts differently | Do this before the second clip round. Run the same leg check before and after |
+| Hair cuts through the shoulders when it follows the head | Blend at the tips, test head turns of 45 degrees. Some clipping can stay without hair bones |
+
+**Weak without hand sculpting:** fine locks at the hair tips, natural finger shapes and nails, soft cloth folds on the shirt, and a stronger smile or eyelid shape. I build these with code and measure them. A character artist does them better.
+
+**Not checked:** Unity, a real phone, and the look of the hair in motion.
+The shirt still shows the Mulawin art. The bake keeps it unless the user chooses a new design first.
