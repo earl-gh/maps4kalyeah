@@ -91,11 +91,27 @@ Clips run at 30 frames per second. Doc facts: Hopscotch Blink reaches 12 m and h
 | Reload | One stone tossed up and caught in the pouch |
 | Plant and pull | Plant: kneel and stamp. Pull: both feet braced, body leans back further at the checkpoint |
 
-## Test sketches
+## Why her limbs look like jelly
 
-`work/pilot_arm/keyposes.py` draws six key poses on a plain mannequin with her real bones, next to the poses of today, from the game side and the enemy side. The held elbows, knees and ankles in the sketches stay inside the real limits. These are still poses: no fingers, no face, no skirt, no movement yet.
+The user saw it, and the test agrees. Measured between neighboring frames in all clips [M]:
 
-Weak points seen in the sketches: in the flick wind up the hand is half hidden behind her head, and in the duel hit the fist looks small from the front. The camera in the sketch is only close to the game camera.
+| | Original 80 clips | Polished 87 clips |
+|---|---|---|
+| Elbow side jumps over 40 degrees in one frame | 37 | 45 |
+| Hand turns over 45 degrees in one frame | 33 | 63 |
+| Frames with a wrist bent over 50 degrees | 37% | 32% |
+
+Worst: the elbow swings 157 degrees in one frame in the duel throws, the hand 178 in Piko_CrouchThrow. The polish made the flips worse, not better.
+
+Causes: the clips move the hand to a point and let the elbow find its own place, so it can switch sides. The finger direction is keyed apart from the forearm, so the wrist hangs. The skin bend at the elbow is spread too wide, so there is no hard corner.
+
+Cure: key joint angles, not hand points. Keep each joint inside its limit. Test every clip for jumps.
+
+## Pose dummy
+
+`work/pose_dummy` holds a gray kid mannequin with real proportions and limited joints, and the three skills as rough moving clips on it. It replaces the first sketches of `work/pilot_arm/keyposes.py`, which looked like balloons. In these three clips the largest elbow swing in one frame is 53 degrees and the largest hand turn is 22. Both happen inside the snap.
+
+Not done: hair, cloth, face, props, game camera, run and air versions. Nothing is on Narda yet.
 
 ## What can go wrong
 
@@ -106,7 +122,8 @@ Weak points seen in the sketches: in the flick wind up the hand is half hidden b
 
 ## Order
 
-1. Hopscotch Blink toss, standing: full clip with skirt, hair, fingers and face. Film from the game camera, old and new side by side.
+1. The user approves the motion on the gray dummy.
+1. Hopscotch Blink toss, standing: full clip on Narda with skirt, hair, fingers and face. Film from the game camera, old and new side by side.
 2. The user judges. If it is not clearly cooler, change the method, not the numbers.
 3. Then depart and arrive, the flick, the duel, then the run and air versions, then movement.
 4. Repair the right foot and wrist limits inside the same clips.

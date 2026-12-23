@@ -1,0 +1,8 @@
+an/
+dl/
+v/
+p*/
+*.npz
+*.png
+*.mp4
+__pycache__/
