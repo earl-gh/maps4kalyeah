@@ -20,3 +20,9 @@ A plain gray kid mannequin for animation reference. It has real child proportion
 - `style.py` turns the plain scan shape (`kid_scan.npz`, a copy of what `body.py` writes) into the action dummy `kid.npz`: longer limbs, bigger hands, feet and head (6.3 heads tall), elbow points, kneecaps, calves, shoulders, a line that shows the gaze. The biceps swells when the elbow bends.
 - `cool.py` holds 15 key poses and the balance test. `act2.py` moves between them with a spring on every joint and prints the checks. `cut2.py` makes the film.
 - `film.py` and `anime.py` are the two older tries. They run on the older body too.
+
+## Current version: only the action
+
+- `style.py` now builds the hands bone by bone (palm, three segments for each finger, round joints, a thumb that opposes) and draws no face line.
+- `act3.py` holds the nine current clips: marker toss, spark flick, duel call, duel round, slingshot, ready stance, run (motion capture), jump and slide. It also draws the slingshot, marker, spark and a wall, sets the player camera, and prints the checks. `cut3.py` makes the film.
+- `cool.py` and `act2.py` stay because `act3.py` uses their spring and pose code. The user rejected their extra finish poses and trails.

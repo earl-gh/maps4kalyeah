@@ -21,6 +21,7 @@ for q in 'lr':
     s=1 if q=='l' else -1;u,f=nz(h('lowerarm_'+q)-h('upperarm_'+q)),nz(h('hand_'+q)-h('lowerarm_'+q));ax=nz(np.cross(u,f));k=nz(h('index_01_'+q)-h('pinky_01_'+q));g=nz(h('middle_01_'+q)-h('hand_'+q));pn=nz(np.cross(k,g))*s   # pn: out of the palm
     # thumb side points along the inside of the elbow bend when the forearm is neutral
     R0=lambda p:rot(f,p);ins=nz(-u-f*(-u@f));kk=nz(k-f*(k@f));off=np.degrees(np.arctan2(np.cross(kk,ins)@f,kk@ins))
+    k=nz(k-g*(k@g));pn=nz(np.cross(k,g))*s
     A[q]=dict(s=s,u=u,f=f,ax=ax,f0=ang(u,f),k=k,g=g,pn=pn,off=off,L1=np.linalg.norm(h('lowerarm_'+q)-h('upperarm_'+q)),L2=np.linalg.norm(h('hand_'+q)-h('lowerarm_'+q)))
     A[q]['palm_check']=None
 SP=['spine_01','spine_02','spine_03'];FN=['index','middle','ring','pinky']
@@ -35,6 +36,14 @@ def controls(p):
     for q in 'lr':
         d,bow,fl,pr,wr,cu=p['arm_'+q];a=A[q];F=fr(wv(d),wv(bow));F0=fr(a['u'],-nz(a['f']-a['u']*(a['f']@a['u'])));c['up_'+q]=ch.T@F@F0.T;c['an_'+q]=np.array([lim('elbow',fl,q+' '),lim('pron',pr,q+' '),lim('wrist',wr,q+' ')]+list(cu if len(cu)==6 else (cu[0],)*4+tuple(cu[1:])),float);c['sh_'+q]=np.array([p.get('sh_'+q,0.)])
     return c
+def fingers(R,kid,q,cus,th,sp):
+    a=A[q];s=a['s']
+    for j,fn in enumerate(FN):
+        cu=float(np.clip(cus[j],0,1))
+        for i,m in enumerate((94,112,58)):
+            b=f'{fn}_0{i+1}_{q}';p=BN[PA[ix[b]]];kid(b,R[p]@(rot(a['pn'],s*(1.5-j)*(7*sp*(1-cu)-3.0*cu)) if i==0 else np.eye(3))@rot(a['k'],-s*m*cu))
+    d0=nz(h('thumb_02_'+q)-h('thumb_01_'+q));S_=swing(d0,nz(d0*(1-th)+nz(a['g']*.86-a['k']*.05-a['pn']*.62)*th+1e-6));kid('thumb_01_'+q,R['hand_'+q]@S_);t0=S_.T@nz(-a['k']+a['g']*.0);dd=nz(h('thumb_03_'+q)-h('thumb_02_'+q));axx=nz(np.cross(dd,t0))
+    kid('thumb_02_'+q,R['thumb_01_'+q]@rot(axx,52*th));kid('thumb_03_'+q,R['thumb_02_'+q]@rot(axx,42*th))
 def solve(c):
     R={};P={};R['Root']=np.eye(3);P['Root']=h('Root');R['pelvis']=c['hip'];P['pelvis']=h('pelvis')+np.array([c['pel'][0],-c['pel'][1],c['pel'][2]])
     def kid(b,M):
@@ -46,12 +55,7 @@ def solve(c):
         # shoulder girdle: a third of the lift comes from here, and it follows the reach
         ra=rot((0,1,0),-s*np.clip((el+35)*.24+c['sh_'+q][0],-6,32))@rot((0,0,1),-s*np.clip(fw*14,-12,14));kid('clavicle_'+q,ch@ra);G=ch@U;kid('upperarm_'+q,G)
         fl,pr,wr=c['an_'+q][:3];cus=c['an_'+q][3:7];th,sp=c['an_'+q][7:];E=G@rot(a['ax'],fl-a['f0']);kid('lowerarm_'+q,E@rot(a['f'],a['off']-s*pr));M=R['lowerarm_'+q]@rot(a['k'],-s*wr);kid('hand_'+q,M);TW[q]=(G,E,a['off']-s*pr)
-        for j,fn in enumerate(FN):
-            cu=cus[j]
-            for i,m in enumerate((86,104,70)):
-                b=f'{fn}_0{i+1}_{q}';p=BN[PA[ix[b]]];kid(b,R[p]@(rot(a['pn'],s*sp*(1.5-j)*7*(1-cu)) if i==0 else np.eye(3))@rot(a['k'],-s*(m*cu-8*(i==0)*0)))
-        for i,m in enumerate((22,38,55)):
-            b=f'thumb_0{i+1}_{q}';p=BN[PA[ix[b]]];tx=nz(np.cross(nz(h('thumb_03_'+q)-h('thumb_01_'+q)),nz(a['pn']*.6+(h('pinky_01_'+q)-h('index_01_'+q))/np.linalg.norm(h('pinky_01_'+q)-h('index_01_'+q)))));kid(b,R[p]@rot(tx,m*th))
+        fingers(R,kid,q,cus,th,sp)
         # leg: the foot is placed, the knee is worked out
         bx,by,bz,pit,yaw,kn=c['leg_'+q];Rf=rot((0,0,1),yaw)@rot((1,0,0),pit);ball=np.array([bx,-by,h('ball_'+q)[2]+bz]);an=ball-Rf@(h('ball_'+q)-h('foot_'+q));kid('thigh_'+q,np.eye(3));hp=P['thigh_'+q];l1=np.linalg.norm(h('calf_'+q)-h('thigh_'+q));l2=np.linalg.norm(h('foot_'+q)-h('calf_'+q));v=an-hp;D=np.linalg.norm(v)
         mx=np.sqrt(l1*l1+l2*l2+2*l1*l2*np.cos(np.radians(LIM['knee'][0])))

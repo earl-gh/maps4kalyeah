@@ -50,13 +50,7 @@ def fk(J,cu_l=(.35,.3,.1),cu_r=(.35,.3,.1),big=None):
     for b in SP+['neck_01','head']:kid(b,J[b])
     for q in 'lr':
         a=A[q];s=a['s'];kid('clavicle_'+q,J['clavicle_'+q]);G=J['upperarm_'+q];kid('upperarm_'+q,G);Fm=J['lowerarm_'+q];kid('lowerarm_'+q,Fm);E=swing(G@a['f'],Fm@a['f'])@G;T_=E.T@Fm;tw=np.degrees(np.arctan2(np.array([T_[2,1]-T_[1,2],T_[0,2]-T_[2,0],T_[1,0]-T_[0,1]])@a['f']/2,(np.trace(T_)-1)/2));TW[q]=(G,E,tw);kid('hand_'+q,J['hand_'+q])
-        cu,th,sp=cu_l if q=='l' else cu_r
-        for j,fn in enumerate(FN):
-            for i,m in enumerate((86,104,70)):
-                b=f'{fn}_0{i+1}_{q}';p=BN[PA[ix[b]]];kid(b,R[p]@(rot(a['pn'],s*sp*(1.5-j)*7*(1-cu)) if i==0 else np.eye(3))@rot(a['k'],-s*m*cu))
-        pi=h('pinky_01_'+q)-h('index_01_'+q)
-        for i,m in enumerate((22,38,55)):
-            b=f'thumb_0{i+1}_{q}';p=BN[PA[ix[b]]];tx=nz(np.cross(nz(h('thumb_03_'+q)-h('thumb_01_'+q)),nz(a['pn']*.6+pi/np.linalg.norm(pi))));kid(b,R[p]@rot(tx,m*th))
+        cc_=cu_l if q=='l' else cu_r;cc_=cc_ if len(cc_)==6 else (cc_[0],)*4+tuple(cc_[1:]);fingers(R,kid,q,cc_[:4],cc_[4],cc_[5])
         kid('thigh_'+q,J['thigh_'+q]);hp=P['thigh_'+q];an=J['ank_'+q];r1,r2=h('calf_'+q)-h('thigh_'+q),h('foot_'+q)-h('calf_'+q);l1,l2=np.linalg.norm(r1),np.linalg.norm(r2);v=an-hp;D=np.linalg.norm(v);mx=(l1+l2)*.9985
         if D>mx:an=hp+v/D*mx;v=an-hp;D=mx
         x=(l1*l1-l2*l2+D*D)/(2*D);y=np.sqrt(max(l1*l1-x*x,0));u=v/D;k_=J['thigh_'+q]@np.array([0,-1.,0]);k_=nz(k_-u*(k_@u));kp=hp+u*x+k_*y;fw=np.array([0,-1.,0]);kid('thigh_'+q,fr(kp-hp,k_)@fr(r1,fw).T);kid('calf_'+q,fr(an-kp,k_)@fr(r2,fw).T);kid('foot_'+q,J['foot_'+q]);kid('ball_'+q,J['toe_'+q])

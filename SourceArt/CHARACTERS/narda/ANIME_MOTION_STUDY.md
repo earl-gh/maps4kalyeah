@@ -5,6 +5,37 @@
 **[R]** read in the source. **[S]** search summary only, the source itself was not opened. **[M]** measured on Narda. **[J]** own judgement.
 The Guilty Gear talk is the most important source, and its file could not be opened. Watch the talk before trusting details.
 
+## Direction from the user (newest, wins over everything below)
+
+1. The default camera is the third person view of Deadlock. Judge each clip there first.
+2. A skill clip shows what the skill does. When the action ends, the hero goes back to ready. No finish pose, no flourish.
+3. No trails and no smears. This cancels the smear, stretch and big hand ideas below.
+4. Head, body, limbs, hands and fingers work as one.
+5. The reference body is a plain gray humanoid without clothes, hair or face.
+
+**Camera values** [S], from lists of the game's settings, not from Valve: distance 150, height 63, side offset 25, view angle 90. `act3.py` scales them to the 136 cm dummy, as if a Deadlock hero is 72 units tall. That height, the hero on the left side, and 90 degrees across a 16:9 screen are guesses [J]. Compare with a real screenshot.
+
+**What each clip shows** (from the game doc)
+
+| Clip | Action | Length at 30 a second |
+|---|---|---|
+| Hopscotch Blink | Hand swings back low, front foot steps, the marker leaves the open hand | 11 frames to release, back in ready by about 26 |
+| Blindman's Flick | Hand rises beside the head, middle finger loads on the thumb, snaps, the spark curves around a wall | 11 to release |
+| Rock Paper Duel, call | Fist loads at the shoulder, drives at the enemy, stops | hit at about 13 |
+| Rock Paper Duel, round | Fist bounces twice, third beat shows the choice | choice at about 29 |
+| Slingshot | Front arm out, pouch to the cheek, hold, release | 24 to release |
+
+**Coordination, measured** [M]: in the toss the hips peak one frame before the hand, and the marker leaves on the frame of top hand speed. In all standing skill clips the head stays within 2 degrees of the target. A hand never turns more than 10 degrees a frame on the wrist.
+
+**Still weak**
+
+- The wind up times are not checked against the game's cast times.
+- Marker, spark and scissors fingers are small in the player camera. The game needs a clear effect or sound for them.
+- Finger joints are rigid pieces like a posable figure, not soft skin.
+- Jump and slide are hand made. Only the run comes from a real person. The run does not loop yet.
+- Ankles pass the limit by up to 10 degrees in jump and slide.
+- Slide and jump need the skirt check before they go on Narda.
+
 ## Why her skills do not look cool yet
 
 1. **The body stands straight while one arm works.** In the toss the hips drop 6 cm and turn 23 degrees [M]. The line from foot to hand is vertical, not a diagonal.
@@ -208,6 +239,7 @@ The user found real motion too normal and asked for cooler poses, posture and ge
 - Street Fighter V hit stop: https://game.capcom.com/cfn/sfv/column/131545?lang=en
 - Mie: https://en.wikipedia.org/wiki/Mie_(pose)
 - VALORANT agent design, a portfolio and not Riot: https://sebastianbolatto.com/portfolio/valorant-agent-design-gaucho/
+- Deadlock camera settings: https://github.com/Mikooboy/deadlock-cvar-list/blob/main/cvarlist.md and https://developer.valvesoftware.com/wiki/List_of_Deadlock_console_commands_and_variables (summaries)
 - Shadow Fight strikes: https://80.lv/articles/separation-compensation-principle-in-strikes-animation
 - Zenless Zone Zero producer, reposted by a fan account (summary only): https://x.com/mihoyonewsbylg/status/2116925628851339575
 - Action animator interview: https://80.lv/articles/insight-into-character-action-animation
