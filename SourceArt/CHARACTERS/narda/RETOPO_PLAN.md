@@ -322,8 +322,10 @@ Work on copies only. Her model is not changed. The user has not chosen yet.
 - Round 2 gives up a little on the upper arm next to the fold: 65% against 84% at 1.5 cm, 91% against 97% at 3 cm.
 - Shape at rest: average difference 0.05 cm, worst 0.2 cm. 194 triangles become 220, built as quads. At most 4 bones per point.
 - In 522 frames of the 87 clips the stretch at the elbow is about equal to the old arm (37.0 against 36.5). Skin crosses skin inside the fold more often (5.4 against 3.8 faces on average). That is the price of full flesh in a closed fold.
-- The elbow tip has a sharp edge at 130 degrees, seen up close from behind.
+- (Round 2) The elbow tip has a sharp edge at 130 degrees, seen up close from behind.
 - The elbow bone sits about 1.5 cm in front of the middle of the arm. The bones may not change, so the weights can only soften this.
+
+**Round 3.** The user saw that the upper arm gets thinner than the forearm. `BODY_STUDY.md` holds the study of real bodies and the new numbers. The upper arm now keeps 98 to 100% of its front beside the fold. The user has not chosen yet.
 
 **The sleeve did not win.** After three tries the new sleeve was creased at the armpit or lumpy at the hem. The old sleeve stays. It is only about 4 cm long under the arm and about 20 cm over the shoulder, so it needs to be made together with the whole shirt, not as a patch.
 
