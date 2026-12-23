@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Branch V10 phone test</title>
+<meta name="claude:search" content="Playable touch test of the Branch V10 map from the game Kalyeah: a stone plaza of 1896 beside a modern train station. Tap Start, then walk, look, aim and jump with on-screen buttons. A full-screen 3D game made for a phone held sideways.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#3a1f16;color:#fff3dc;font:17px/1.45 system-ui,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;background:#3a1f16}
+#cover{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:linear-gradient(#f2a765,#c8543a 55%,#3a1f16)}
+#cover[hidden]{display:none}
+h1{margin:0;font-size:clamp(30px,6vw,48px);line-height:1.05}
+p{margin:0;max-width:34em}
+button{min-height:56px;padding:0 40px;border:0;border-radius:28px;background:#0f6f78;color:#fff;font:700 20px system-ui,sans-serif}
+button:focus-visible{outline:3px solid #fff}
+progress{width:min(420px,80vw);height:14px;accent-color:#6fe0ea}
+[hidden]{display:none!important}
+#error{background:#3a1f16;padding:10px 14px;border-radius:8px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="cover">
+  <h1>Branch V10</h1>
+  <p id="note">Hold your phone sideways. Starting downloads about <b id="size">100 MB</b>, so use Wi-Fi if you can.</p>
+  <button id="start">Start</button>
+  <progress id="bar" max="1" value="0" hidden></progress>
+  <p id="state" role="status" hidden></p>
+  <p id="error" hidden></p>
+</div>
+<script>
+{
+  const $ = id => document.getElementById(id), realFetch = window.fetch.bind(window);
+  let list, got = 0;
+  const fail = m => { $('error').hidden = false; $('error').textContent = 'It stopped: ' + (m && m.message || m); $('start').hidden = false; $('start').textContent = 'Try again'; $('start').onclick = () => location.reload(); };
+  const mb = n => Math.round(n / 1e6);
+
+  // The game is cut in pieces. This joins and unpacks them while they arrive, so the packed file never sits whole in memory.
+  const joined = (parts, type) => {
+    let i = 0, reader = null;
+    const packed = new ReadableStream({ async pull(out) {
+      for (;;) {
+        if (!reader) {
+          if (i === parts.length) return out.close();
+          const r = await realFetch(parts[i++]);
+          if (!r.ok) throw new Error('piece ' + i + ' of the game did not load (' + r.status + ')');
+          reader = r.body.getReader();
+        }
+        const { done, value } = await reader.read();
+        if (done) { reader = null; continue; }
+        got += value.length;
+        $('bar').value = got / list.total;
+        $('state').textContent = got < list.total ? mb(got) + ' of ' + mb(list.total) + ' MB' : 'Opening the map. This can take a minute.';
+        return out.enqueue(value);
+      }
+    } });
+    return new Response(packed.pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } });
+  };
+  window.fetch = (url, o) => {
+    const u = String(url && url.url || url);
+    if (list && u.endsWith('game.data')) return Promise.resolve(joined(list.data, 'application/octet-stream'));
+    if (list && u.endsWith('game.wasm')) return Promise.resolve(joined(list.wasm, 'application/wasm'));
+    return realFetch(url, o);
+  };
+  window.addEventListener('contextmenu', e => e.preventDefault());
+
+  $('start').onclick = async () => {
+    try { document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape').catch(() => {}), () => {}); } catch {}
+    $('start').hidden = true; $('bar').hidden = $('state').hidden = false; $('state').textContent = 'Starting';
+    try {
+      list = await (await realFetch('build/list.json')).json();
+      await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'build/loader.js'; s.onload = ok; s.onerror = () => no(new Error('the loader did not load')); document.body.append(s); });
+      await createUnityInstance($('unity-canvas'), {
+        arguments: [], dataUrl: 'build/game.data', codeUrl: 'build/game.wasm', frameworkUrl: 'build/framework.js', streamingAssetsUrl: 'StreamingAssets',
+        companyName: 'Kalyeah', productName: 'BRANCH V10 corner', productVersion: '0.1.0',
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2), // a browser is slower than an app, so very sharp screens draw a little less
+        showBanner: (m, type) => type === 'error' && fail(m),
+      }, () => {});
+      $('cover').hidden = true;
+    } catch (e) { fail(e); }
+  };
+  realFetch('build/list.json').then(r => r.json()).then(l => { $('size').textContent = mb(l.total) + ' MB'; }).catch(() => {});
+}
+</script>
+</body>
+</html>
