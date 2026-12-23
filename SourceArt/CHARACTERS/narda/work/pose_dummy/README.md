@@ -47,3 +47,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `arms.js` measures the arm swing, `rules.js` tests that impossible combinations do not fire.
 - `clips_g.js` holds the ground and grip test. Run `CL=./clips_g.js node film.js ...` for it. `ground.js` measures feet on the ground and hands on the thing.
 - `KidTerr` in `core.js` holds the test grounds and `KidThing` the test things.
+- `hold.js` measures how deep a held thing cuts into the skin, by body part. `handj.js` measures sudden jumps of the held thing.

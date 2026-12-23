@@ -21,6 +21,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 12. The whole body works as one, composed for battle. Run and jump are energetic.
 13. Combinations stay realistic. No dash out of a crouch. No clip that joins every move at the end.
 14. Study inverse kinematics and Fortnite movement, then correct the moves. Test feet on uneven and slanted ground, and hands on things of different thickness and weight.
+15. Fix stairs and bumps. A held thing never cuts into the body, and it is turned the way a person holds it.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -211,18 +212,30 @@ Realistic combinations: a dash needs a standing body, so it does not fire during
 - Finger bend follows thickness, scaled to a small hand [G for the scale].
 - Weight lowers the hips, widens the feet, slows the run and calms the arm swing. A heavy thing in front straightens the back. From about 6 kg up, dash and jump are off [G for every amount].
 
-**Measured on the test clips** (`ground.js`)
+**Second pass: stairs, bumps and held things**
 
-- Both hands always reach their grip points in the six clips with two hands. In the three clips with one hand the thing is fixed to the hand, so there is nothing to measure.
-- Foot height error in 95 of 100 planted frames: under 0.5 cm on hills, side slopes and stairs, up to 2.6 cm on bumps.
-- Worst plain run slip fell from 4.8 to 1.0 cm. Random button mashing fell from 2.99 to 1.85 percent of planted frames in the same 40 second test. Legs still whip 11 times in it, as before. Jitter stays the same.
+- Stairs: a walk puts one foot on each step and slows down for it. The foot lands on the middle of the step, toes first on the way down. The heel stays above the edge until it has passed it.
+- Bumps: heel and ball rest on the ground and the toes bend to what lies ahead. The sole turns to the landing spot before it lands.
+- Heel strike turns round the heel. Before, it turned round the ball and pushed the heel into the ground, also on flat ground.
+- A held thing collides with the real skin of chest, hips, thighs and shoulder, and moves clear of them. Then the hands follow.
+- Each finger joint closes until it touches the surface.
+- Stick and pipe: held near the end, tip forward and up. Pole: slanted across the body, one hand high. Thick post: on the right shoulder. Ball, box: hands at the sides. Log, crate: hands below [G for the choice of each hold].
+
+**Measured on the test clips** (`ground.js`, `hold.js`, `handj.js`)
+
+- Deepest cut of a thing into chest, legs, arms or head: crate 8.1 to 0 cm, box 9.9 to 0, ball 8.7 to 0, log 5.3 to 0, post 4.2 to 0, pole 1.7 to 0, stick 0.8 to 0, pipe 2.4 to 2.3. The pipe brushes the thigh in 3 of 100 frames, before in 25. Cuts under 0.3 cm are not counted.
+- Fingers press up to 0.6 cm into the surface, before up to 2.9.
+- Both hands always reach their grip points in the six clips with two hands.
+- Stairs: the leg comes up 1.6 cm short at worst, before 11.4. A moving foot cuts 0.4 cm into a step, before 13.
+- Bumps in a run: a planted foot sinks 2.5 cm at worst, before 5.7. In a walk 3.3, before 4.4.
+- Worst plain run slip fell from 4.8 to 1.0 cm. Random button mashing fell from 2.99 to 1.85 percent of planted frames in the same 40 second test. Legs still whip in it, as before. Jitter stays the same.
 
 **Weak in this part**
 
-- On the way down the stairs the leg comes up to 11 cm short for about 4 frames, and a heel can graze a step edge for a frame.
-- On bumps a stiff sole can sink up to 6 cm at one end for a moment. The toes do not mold to the ground.
+- On bumps a planted foot can still float or sink a few cm for a moment.
+- The pipe brushes the thigh for a moment as the walk starts.
 - The kid does not pick things up or put them down yet. The thing is already in the hands.
-- Fingers follow the thickness, not real contact, so a fingertip can float or sink a little.
+- Things do not react to walls or to the ground.
 
 **Sources**: https://dev.epicgames.com/documentation/en-us/unreal-engine/pose-warping-in-unreal-engine , https://dev.epicgames.com/documentation/en-us/unreal-engine/game-animation-sample-project-in-unreal-engine , https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/FootPlacementPelvisSettings?application_version=5.4 , https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/FootPlacementPlantSettings?application_version=5.4 , https://forums.unrealengine.com/t/talks-and-demos-unreal-engine-5-4-animation-deep-dive-gdc-2024/1815528 , https://forums.unrealengine.com/t/native-player-locomotion-animation-overrides-uefn-v44-00/2878576 , https://pmc.ncbi.nlm.nih.gov/articles/PMC6339738/ , https://pmc.ncbi.nlm.nih.gov/articles/PMC12592170 , https://stacks.cdc.gov/view/cdc/189155 (summary only), https://www.mdpi.com/1424-8220/23/2/609 (summary only)
 
