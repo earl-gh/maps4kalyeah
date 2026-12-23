@@ -13,6 +13,8 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 4. Head, body, limbs, hands and fingers work as one.
 5. The reference body is a plain gray humanoid without clothes, hair or face.
 6. Study Deadlock itself, not a motion library. The player must feel that they are the character.
+7. Show a video, not a controllable page. Normal speed, a label on each part, gray world, gray kid. Control means how it feels to watch the kid move.
+8. The camera rests close behind. When the kid walks or runs, the kid gets a little ahead and the camera matches the speed. At the stop the camera returns.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -30,7 +32,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 
 ## Case study: Deadlock movement and camera
 
-The user calls the recorded clips stiff and cramped, and is right. A film cannot show control. Only the player's own input can. So the new test is playable: `work/pose_dummy/play`.
+The user calls the recorded clips stiff and cramped, and is right. So the body no longer plays clips. Timed input drives it, and the film records the result: `work/pose_dummy/play`.
 
 **[R]** read. **[S]** summary only. **[V]** visible in Valve's own store picture. **[J]** guess. Players and tools collected the numbers. Valve publishes no breakdown of its animation, and no gameplay film could be opened here.
 
@@ -38,13 +40,33 @@ The user calls the recorded clips stiff and cramped, and is right. A film cannot
 
 | Fact | Value (Deadlock units, 39.37 is 1 m) | In the test |
 |---|---|---|
-| Pivot height above the feet [R] | 86 | 78, see below |
-| Distance back [R] | 135 | 122, see below |
+| Pivot height above the feet [R] | 86 | 78 |
+| Distance back [R] | 135 | 118 at rest, 142 in a run |
 | Offset to the right [R] | 34 | 34 |
 | View angle [R] | 90 across | 90 across a 16:9 screen, narrower when the phone is upright |
 | Body bob [R] | removed by settings named for motion sickness | none |
-| Dash [R] | the camera has its own short action | 10 percent back, 7 percent wider, small roll. Amounts are guesses [J] |
-| Hero on screen [V] | about 35 percent from the left, head near the middle, feet cut off | same side. Pivot and distance come in a little so the kid fills the screen in a similar way |
+| Dash [R] | the camera has its own short action | lag, 4.5 percent wider, small roll. Amounts are guesses [J] |
+| Hero on screen [V] | about 35 percent from the left, head near the middle, feet cut off | same side, similar size at rest |
+
+**How the camera follows**
+
+The user plays the game and describes this: near when idle, the hero gets ahead when moving, the camera then keeps the same speed, and it returns at the stop. The game data supports it:
+
+- Camera defaults for each hero: 86 up, 135 back, 34 right, 110 back when aiming [R].
+- The camera has six kinds of small action. One is named Lag. Valve's own notes on it: "How long to let the value lag behind before springing to the default value", a top speed "while lagging behind", and a spring that pulls it back. One switch raises the spring "to try to keep the target on screen" [R].
+- Both the ground dash and the air dash have a slot for such actions [R]. The values in the slots are not public, so the amounts below are guesses [J].
+- No source describes the follow of plain walking and running. That part rests on the user's own play.
+
+| State | Camera distance in the film (Deadlock units) [M] |
+|---|---|
+| Idle | 118 |
+| Walk, 2.0 m/s in kid size | 126 |
+| Run | 142 |
+| Forward dash | 155 at the peak after about 0.4 s, then falls back during the dash |
+| Backward dash | 100 at the closest |
+| After a stop | back at 118 in about 0.8 s |
+
+Sideways the camera lags half as much, so the kid never covers the crosshair.
 
 **Movement**
 
@@ -86,15 +108,14 @@ Lengths shrink by body height (a hero is taken as 72 units tall, a guess [J]; th
 **Weak in the test**
 
 - All motion is made by rules. No animator touched it. The run can look too regular.
-- Standing still is quiet: most joints sleep.
+- Standing still is small motion: breathing, weight from leg to leg, a slow head turn.
 - The skill timing is not from the game doc. Only the blink delay (1 s) is.
 - The duel shows only the call, not the round.
 - Legs can enter a box, because the body only stops at its middle.
 - Rare leg jumps remain when the stick circles fast.
-- Speed on a real phone is not tested, only in a phone sized browser.
 - Nothing is on Narda, and nothing is in the game.
 
-**Sources**: https://github.com/Mikooboy/deadlock-cvar-list/blob/main/cvarlist.md , https://senseos.gg/guides/deadlock/movement/ , https://www.deadlockmeta.dev/en/guides/movement , https://deadlockhandbook.com/advanced/movement-tech/ , https://deadlockhandbook.com/advanced/animation-canceling/ , https://s2v.app/SchemaExplorer/deadlock/client/CAbilityDashVData , https://sites.google.com/view/realtime-animation-tips/tutorials/animation-tactile-response , https://store.steampowered.com/app/1422450 , https://deadlock.wiki/Dashing (summary only)
+**Sources**: https://github.com/Mikooboy/deadlock-cvar-list/blob/main/cvarlist.md , https://senseos.gg/guides/deadlock/movement/ , https://www.deadlockmeta.dev/en/guides/movement , https://deadlockhandbook.com/advanced/movement-tech/ , https://deadlockhandbook.com/advanced/animation-canceling/ , https://s2v.app/SchemaExplorer/deadlock/client/CAbilityDashVData , https://s2v.app/SchemaExplorer/deadlock/client/CitadelCameraOperationDef_t , https://s2v.app/SchemaExplorer/deadlock/client/CitadelCameraSettings_t , https://sites.google.com/view/realtime-animation-tips/tutorials/animation-tactile-response , https://store.steampowered.com/app/1422450 , https://deadlock.wiki/Dashing (summary only)
 
 ## Second stiffness review
 

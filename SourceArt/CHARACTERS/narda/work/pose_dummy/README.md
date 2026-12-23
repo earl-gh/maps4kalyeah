@@ -33,9 +33,9 @@ A plain gray kid mannequin for animation reference. It has real child proportion
 
 Recordings: 143_01 run, 16_22 walk, 49_05 leap, 102_30 forward dash, 102_28 side dashes, 143_05 played backward for the backward dash, 124_13 toss, 13_17 fighting stance. All come from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu). The licence and credit notes above apply.
 
-## Playable test: play/
+## Current version: play/
 
-The current version. The player drives the body, and no recorded motion plays.
+Input drives the body, and no recorded motion plays. The user wants films, so `film.html` (gray world, following camera), `clips.js` (labels and timed input) and `film.js` (records one file for each clip, at normal speed) make the film. `camlog.js` prints the camera distance. `index.html` is the older page with buttons.
 
 - `core.js` holds the movement rules, the body and the skin. It needs no library.
 - `index.html` holds the yard, camera, buttons, sound and effects. It needs `three.min.js` (npm `three@0.147`, MIT) and `kid.json` beside it.
