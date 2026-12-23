@@ -26,3 +26,9 @@ A plain gray kid mannequin for animation reference. It has real child proportion
 - `style.py` now builds the hands bone by bone (palm, three segments for each finger, round joints, a thumb that opposes) and draws no face line.
 - `act3.py` holds the nine current clips: marker toss, spark flick, duel call, duel round, slingshot, ready stance, run (motion capture), jump and slide. It also draws the slingshot, marker, spark and a wall, sets the player camera, and prints the checks. `cut3.py` makes the film.
 - `cool.py` and `act2.py` stay because `act3.py` uses their spring and pose code. The user rejected their extra finish poses and trails.
+
+## Newest clips: act4.py
+
+`act4.py` replaces the hand made clips of `act3.py`. Recorded people drive hips, legs and chest. The script adds slant, longer steps and faster timing, then layers the skills on top. It prints a check line for each clip. `cut4.py` makes the film. `scan.py` lists speed, direction, lean and air time of each recording. `pv.py` shows a recording on the dummy. `stiff2.py` compares hand made clips with real people.
+
+Recordings: 143_01 run, 16_22 walk, 49_05 leap, 102_30 forward dash, 102_28 side dashes, 143_05 played backward for the backward dash, 124_13 toss, 13_17 fighting stance. All come from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu). The licence and credit notes above apply.

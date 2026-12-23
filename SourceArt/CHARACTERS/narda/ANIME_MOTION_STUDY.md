@@ -27,7 +27,39 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 
 **Coordination, measured** [M]: in the toss the hips peak one frame before the hand, and the marker leaves on the frame of top hand speed. In all standing skill clips the head stays within 2 degrees of the target. A hand never turns more than 10 degrees a frame on the wrist.
 
-**Still weak**
+## Second stiffness review
+
+The user called the clips above stiff, robotic and unnatural. The numbers agree [M]. "Asleep" means a joint turns less than one degree in a frame. "Glued" means both feet stand still.
+
+| Clips | Joints asleep | Both feet glued |
+|---|---|---|
+| Hand made standing skills | 50 to 63 percent | 58 to 78 percent |
+| Real people, four recordings | 6 to 13 percent | 0 to 11 percent |
+| New walk, run and jumps | 2 to 11 percent | 0 percent |
+| New dashes, with the stance around them | 20 to 22 percent | 3 percent |
+| New casts on the move | 2 to 11 percent | 0 percent |
+| New standing casts | 17 to 28 percent | 0 to 3 percent |
+
+**Cause**: two or three designed poses with springs between them. The arm acts and the rest waits.
+
+**Rules from this review**
+
+1. A recorded person drives hips, legs and chest. Design goes on top, never below.
+2. Slant shows intent. The body tips from the feet toward the travel: run 27 degrees on average, walk 13, forward dash up to 64.
+3. A dash starts to move within about four frames, covers its path in about 15, and returns to the stance.
+4. A cast never stops the legs. The throw fades in from the waist up, and the release waits for the front foot.
+5. Cut from one motion to the next where the legs match.
+6. The slide clip is out. The user wants a dash in every direction instead.
+
+**Weak in this version**
+
+- Diagonal dashes do not exist yet. A game can blend them from the four directions.
+- The backward dash is a forward jump played backward. It needs a real recording or a hand pass.
+- Dash distance (about 2.3 m) and speed are not from the game doc.
+- Arms of the flick, duel call and slingshot are still designed, not recorded.
+- Feet can slip a little where two motions join.
+
+**Weak in the older hand made version**
 
 - The wind up times are not checked against the game's cast times.
 - Marker, spark and scissors fingers are small in the player camera. The game needs a clear effect or sound for them.

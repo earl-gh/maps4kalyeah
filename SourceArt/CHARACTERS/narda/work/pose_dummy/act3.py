@@ -102,11 +102,11 @@ def props(c,S):
         if c['kind']=='spark':
             if f==rel or f==rel-1:sp=pt[f]
             elif f>rel:
-                u=min((f-rel)/13,1);p0,p1,p2=P0,P0+np.array([55,-560,30]),np.array([-190,-560,120.]);sp=(1-u)**2*p0+2*u*(1-u)*p1+u*u*p2
-                if u>=1:sp=np.array([-190,-560,120.])
+                u=min((f-rel)/13,1);wy=c.get('wy',0);p0,p1,p2=P0,np.array([20,-560+wy,150.]),np.array([-190,-560+wy,120.]);sp=(1-u)**2*p0+2*u*(1-u)*p1+u*u*p2
+                if u>=1:sp=np.array([-190,-560+wy,120.])
         k=1.
         if c['kind']=='spark' and f>rel+13:k=max(1+5*np.sin(np.pi*min((f-rel-13)/4,1)),.01) if f<rel+17 else .01
-        X+=[STX+st,SPX*k+sp,WAX if c['kind']=='spark' else WAX*0+away];out.append(np.concatenate(X).astype('f4'))
+        w_=np.array([0,c.get('wy',0),0.]);X+=[STX+st,SPX*k+sp,WAX+w_ if c['kind']=='spark' else WAX*0+away];out.append(np.concatenate(X).astype('f4'))
     return out
 def job3(a):
     k,c=a;HIT.clear();S=solved(c);n=len(S);X=np.array([skin(*s) for s in S],dtype='f4')
