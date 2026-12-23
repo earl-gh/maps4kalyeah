@@ -22,6 +22,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 13. Combinations stay realistic. No dash out of a crouch. No clip that joins every move at the end.
 14. Study inverse kinematics and Fortnite movement, then correct the moves. Test feet on uneven and slanted ground, and hands on things of different thickness and weight.
 15. Fix stairs and bumps. A held thing never cuts into the body, and it is turned the way a person holds it.
+16. Judge every main move against a fast shooter seen from behind, then fix the dashes, jumps, forward run, stance, crouch and framing.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -238,6 +239,31 @@ Realistic combinations: a dash needs a standing body, so it does not fire during
 - Things do not react to walls or to the ground.
 
 **Sources**: https://dev.epicgames.com/documentation/en-us/unreal-engine/pose-warping-in-unreal-engine , https://dev.epicgames.com/documentation/en-us/unreal-engine/game-animation-sample-project-in-unreal-engine , https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/FootPlacementPelvisSettings?application_version=5.4 , https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/FootPlacementPlantSettings?application_version=5.4 , https://forums.unrealengine.com/t/talks-and-demos-unreal-engine-5-4-animation-deep-dive-gdc-2024/1815528 , https://forums.unrealengine.com/t/native-player-locomotion-animation-overrides-uefn-v44-00/2878576 , https://pmc.ncbi.nlm.nih.gov/articles/PMC6339738/ , https://pmc.ncbi.nlm.nih.gov/articles/PMC12592170 , https://stacks.cdc.gov/view/cdc/189155 (summary only), https://www.mdpi.com/1424-8220/23/2/609 (summary only)
+
+## Readability review: main moves from behind
+
+Verdict on the video before this pass: 5 of 10 [J]. The body answers fast enough, but from behind most moves look alike.
+
+| Fault seen in the frames | Fix |
+|---|---|
+| Dash forward looks like a run on pause | Push with one arm wide, body low and banked, then the legs and arms trade places, then a planted step |
+| Dash backward looks like sitting down | Chest leans over the feet, hips lead, one leg swings to the side, arms open |
+| Jump keeps one raised knee until landing | Long going up, tight tuck at the top, arms and legs open to reach for the ground |
+| Running jump hangs on one straight leg | Lead knee high and wide, trailing heel kicks up, chest banks |
+| Forward run bobs and looks narrow | Hips stay level, shoulders and hips twist more, elbows wider |
+| Crouch looks like the stance | Stance higher, crouch lower, knees wider |
+| Feet are below the edge of the picture | Camera pivot lower, 55 in place of 72 units. Distance to the kid at rest stays the same |
+| Arms jump back to the takeoff pose for a moment at landing | The last air pose stays and fades out |
+
+**Measured, before and after**: head bob in a full run 16.6 to 10.5 cm. Hip bob 10.8 to 5.0 cm. Head drop from stance to crouch 24 to 35 cm. Mean worst hand snap 5.2 to 4.4 cm. Feet and knees snap about the same. Speeds, dash distance and jump height do not change.
+
+**Weak in this part**
+
+- From straight behind, the forward lean of the run still hides. The camera cannot show it.
+- A foot still leaves the picture for a moment in walks backward, runs backward and hard landings.
+- In a side run up to 1.8 percent of planted frames slide, before 0.9. The worst slide falls from 6.1 to 3.6 cm.
+- Longest time in which the pose changes by less than 18 cm: standing jump 0.30 to 0.25 s, dash forward 0.15 to 0.12, dash to the side 0.18 to 0.13. Dash backward goes from 0.15 to 0.17, running jump and side jump from 0.20 to 0.22. Those three get a clearer shape, not a shorter hold.
+- No side by side test against footage of the reference games.
 
 ## Second stiffness review
 
