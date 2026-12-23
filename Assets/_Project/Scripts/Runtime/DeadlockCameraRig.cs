@@ -23,6 +23,7 @@ namespace Branch.Gameplay
     /// - Zero yaw/pitch SmoothDamp input lag. The shoulder side comes from BranchPlayerSettings, never from a key or HUD button.
     /// - Tight-wall Hero RSUV b3..7 Bayer 4x4 fade (1.15m -> 0.55m, full clip < 0.45m) via RendererUserValueAuthoring.
     /// </summary>
+    [DefaultExecutionOrder(-10)] // the pivot moves before Cinemachine reads it, or the picture runs one frame behind the thumb
     [DisallowMultipleComponent]
     public sealed class DeadlockCameraRig : MonoBehaviour
     {
@@ -54,6 +55,16 @@ namespace Branch.Gameplay
         [Header("V10 Shoulder Aim")]
         public float shoulderAimBoomDistance = 1.90f;
         public float shoulderAimFieldOfView = 48.0f;
+
+        [Header("V10 Far View (aiming an area skill)")]
+        [Tooltip("Metres behind the hero. The hero is small in the picture and the ground ahead is open, as in the area ultimates of Marvel Rivals.")]
+        public float farBoomDistance = 5.4f;
+        public float farPivotRise = 0.45f;
+        public float farShoulderX = 0.20f;
+        public float farFieldOfView = 60.0f;
+        [Tooltip("Degrees the view tips down by itself, so the ground is in the middle.")] public float farTilt = 12.0f;
+        [Tooltip("The map is only finished as seen from this height over the hero's feet or lower (HEIGHTS in corner/cull.py).")] public float farMostHeight = 3.9f;
+        public float farOutSeconds = 0.32f, farBackSeconds = 0.40f;
 
         [Header("V10 Dash and Slide Speed Feel")]
         public float dashLagMetres = 0.60f;
@@ -109,6 +120,10 @@ namespace Branch.Gameplay
         private bool m_ExternalShoulderAimHeld;
         private float m_ShoulderAimBlend;
 
+        // Far view state
+        private bool m_WantsFar;
+        private float m_FarBlend;
+
         // Dash and slide feel: kick runs 0..1, the rest is what it is worth right now
         private DeadlockHeroController m_Hero;
         private BranchRoundManager m_BoundRoundManager;
@@ -141,6 +156,8 @@ namespace Branch.Gameplay
         public bool IsAiming => m_IsAds || m_IsShoulderAim;
         public float ShoulderAimBlend => m_ShoulderAimBlend;
         public float SpeedKick => m_Kick;
+        /// <summary>How far out the camera is for an area skill, 0 to 1.</summary>
+        public float FarBlend => m_FarBlend;
         public float CameraSide => m_CameraSide;
         public bool IsRightShoulder => m_TargetRightShoulder;
         public float ShoulderSign => Mathf.Lerp(-1.0f, 1.0f, m_CameraSide);
@@ -246,6 +263,7 @@ namespace Branch.Gameplay
             ReadLookInput(dt);
             BindRoundManager();
             UpdateAds(dt);
+            m_FarBlend = Mathf.MoveTowards(m_FarBlend, m_WantsFar ? 1f : 0f, dt / Mathf.Max(0.01f, m_WantsFar ? farOutSeconds : farBackSeconds));
             UpdateShoulderSwap(dt);
             UpdateSpeedKick(dt);
 
@@ -258,9 +276,10 @@ namespace Branch.Gameplay
             m_CurrentPivotHeight = Mathf.Lerp(m_CurrentPivotHeight, targetPivotH, dampT);
             m_CurrentShoulderY = Mathf.Lerp(m_CurrentShoulderY, targetShoulderY, dampT);
 
-            cameraPivot.localPosition = new Vector3(0f, m_CurrentPivotHeight, 0f);
+            float far = BranchCameraFraming.Ease(m_FarBlend);
+            cameraPivot.localPosition = new Vector3(0f, m_CurrentPivotHeight + farPivotRise * far, 0f);
             ApplySpeedLag();
-            cameraPivot.rotation = Quaternion.Euler(m_Pitch, m_Yaw, 0f);
+            cameraPivot.rotation = Quaternion.Euler(ViewPitch, m_Yaw, 0f);
 
             ApplyRigDynamicMetrics();
             UpdateHeroTightWallFade();
@@ -285,6 +304,15 @@ namespace Branch.Gameplay
         {
             m_ExternalAdsHeld = !m_ExternalAdsHeld;
         }
+
+        /// <summary>Pulls the camera out while an area skill is aimed, and lets it back in after.</summary>
+        public void SetFarView(bool active)
+        {
+            m_WantsFar = active;
+        }
+
+        /// <summary>The pitch of the picture: the player's own, plus the tilt of the far view, never past the steepest look.</summary>
+        private float ViewPitch => Mathf.Clamp(m_Pitch + farTilt * BranchCameraFraming.Ease(m_FarBlend), minPitch, maxPitch);
 
         public void SetShoulderAim(bool active)
         {
@@ -391,7 +419,7 @@ namespace Branch.Gameplay
             m_Pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
 
             if (cameraPivot != null)
-                cameraPivot.rotation = Quaternion.Euler(m_Pitch, m_Yaw, 0f);
+                cameraPivot.rotation = Quaternion.Euler(ViewPitch, m_Yaw, 0f);
             ApplyRigDynamicMetrics();
         }
 
@@ -542,18 +570,28 @@ namespace Branch.Gameplay
                 var lens = cinemachineCamera.Lens;
                 lens.FieldOfView = BranchCameraFraming.Blend(hipFieldOfView, shoulderAimFieldOfView, adsFieldOfView, m_ShoulderAimBlend, m_AdsBlend)
                     + m_KickFov * BranchCameraFraming.Ease(m_Kick);
+                lens.FieldOfView = Mathf.Lerp(lens.FieldOfView, farFieldOfView, BranchCameraFraming.Ease(m_FarBlend));
                 cinemachineCamera.Lens = lens;
             }
 
             if (thirdPersonFollow != null)
             {
-                float sx = Mathf.Lerp(hipShoulderX, adsShoulderX, m_AdsBlend);
+                float far = BranchCameraFraming.Ease(m_FarBlend);
+                float sx = Mathf.Lerp(Mathf.Lerp(hipShoulderX, adsShoulderX, m_AdsBlend), farShoulderX, far);
                 thirdPersonFollow.ShoulderOffset = new Vector3(sx, 0.0f, 0f);
                 thirdPersonFollow.VerticalArmLength = m_CurrentShoulderY;
                 thirdPersonFollow.CameraSide = m_CameraSide;
-                thirdPersonFollow.CameraDistance = ComputePitchAdaptiveBoom(m_Pitch, m_AdsBlend, m_ShoulderAimBlend);
+                thirdPersonFollow.CameraDistance = Mathf.Lerp(ComputePitchAdaptiveBoom(m_Pitch, m_AdsBlend, m_ShoulderAimBlend), FarBoom(ViewPitch), far);
                 thirdPersonFollow.Damping = followDamping;
             }
+        }
+
+        /// <summary>The far boom, shorter for a steep look down, so the camera never rises above what the map was made for.</summary>
+        private float FarBoom(float pitch)
+        {
+            float rise = farMostHeight - (m_CurrentPivotHeight + farPivotRise + m_CurrentShoulderY);
+            float up = Mathf.Sin(Mathf.Max(0f, pitch) * Mathf.Deg2Rad);
+            return pitch < -4f ? Mathf.Lerp(farBoomDistance, upwardMinBoom, Mathf.InverseLerp(-4f, -30f, pitch)) : Mathf.Min(farBoomDistance, rise / Mathf.Max(up, 0.01f));
         }
 
         private void UpdateAds(float dt)
@@ -567,8 +605,9 @@ namespace Branch.Gameplay
             if (pad != null && pad.leftTrigger.ReadValue() > 0.35f)
                 aimHeld = true;
 
+            aimHeld &= !m_WantsFar;
             m_IsShoulderAim = aimHeld;
-            m_IsAds = m_ExternalAdsHeld;
+            m_IsAds = m_ExternalAdsHeld && !m_WantsFar;
             float target = m_IsAds ? 1f : 0f;
             float rate = adsEaseDuration > 0.001f ? (1f / adsEaseDuration) : 100f;
             m_AdsBlend = Mathf.MoveTowards(m_AdsBlend, target, rate * dt);

@@ -255,7 +255,7 @@ namespace Branch.Gameplay
         private readonly Image[] m_SkillIcons = new Image[ExactSkillSlotCount];
         private readonly Text[] m_SkillCooldownTexts = new Text[ExactSkillSlotCount];
         private readonly float[] m_LocalSkillCooldownTimers = new float[ExactSkillSlotCount];
-        private readonly float[] m_LocalSkillCooldownMax = { 16f, 12f, 45f };
+        private readonly float[] m_LocalSkillCooldownMax = { 10f, 12f, 12f };
 
         // Bottom-Center-Right Backed Frosted Vitals & Guava Slingshot (Tirador) Pill
         private Text m_HpText;
@@ -372,11 +372,13 @@ namespace Branch.Gameplay
         private void OnEnable()
         {
             BranchZoneCallout.OnZoneChanged += HandleZoneChanged;
+            BranchSkillCast.OnCast += HandleCast;
         }
 
         private void OnDisable()
         {
             BranchZoneCallout.OnZoneChanged -= HandleZoneChanged;
+            BranchSkillCast.OnCast -= HandleCast;
         }
 
         private void OnDestroy()
@@ -595,6 +597,9 @@ namespace Branch.Gameplay
             BuildFullScreenBlindOverlays(atlasLayer);
         }
 
+        /// <summary>Parts that move in every frame get a canvas of their own. Otherwise each move rebuilds the whole HUD, which a phone browser feels.</summary>
+        private static void AloneCanvas(RectTransform part) => part.gameObject.AddComponent<Canvas>();
+
         private int CountActiveSkillButtons()
         {
             int count = 0;
@@ -662,6 +667,7 @@ namespace Branch.Gameplay
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 Vector2.zero, new Vector2(MinimapDisplaySizePx, MinimapDisplaySizePx));
 
+            AloneCanvas(radarIconsRoot);
             m_FootstepRingImg = CreateAtlasImage("FootstepAudioRing", radarIconsRoot, "Minimap_Footstep_Ring",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(88f, 88f), new Color(1f, 1f, 1f, 0f), raycast: false);
@@ -828,6 +834,7 @@ namespace Branch.Gameplay
                 new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0.5f, 0.5f),
                 m_ThumbRestPos, new Vector2(196f, 196f), new Color(1f, 1f, 1f, 0.88f), raycast: false);
             m_ThumbBaseRt = baseImg.rectTransform;
+            AloneCanvas(m_ThumbBaseRt);
 
             m_ThumbKnobImg = CreateAtlasImage("Thumbstick_Knob", m_ThumbBaseRt, "Thumbstick_Knob",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
@@ -989,11 +996,6 @@ namespace Branch.Gameplay
                 new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0.5f),
                 splitterPos + new Vector2(0f, -19f), new Vector2(66f, 15f), "SPLITTER");
 
-            CreateStyledText("KeyTag_Splitter4", arcTextRoot, font, 10, FontStyle.Normal,
-                TextAnchor.MiddleCenter, ColTealSoft,
-                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0.5f),
-                splitterPos + new Vector2(24f, 22f), new Vector2(18f, 16f), "4");
-
             // --- EXACTLY 3 SKILLS ONLY (2 ABILITIES + 1 ULTIMATE — 4TH SKILL DELETED!) ---
             Vector2[] skillArcPos =
             {
@@ -1001,15 +1003,15 @@ namespace Branch.Gameplay
                 new Vector2(-288f, 322f), // Skill 2 (E): Ability 2 (Pop Flash / Utility)
                 new Vector2(-186f, 424f)  // Skill 3 (X): Ultimate Orb/Diamond w/ Charge Pips
             };
-            string[] skillIcons = { "Icon_Ability_1_Smoke", "Icon_Ability_2_Flash", "Icon_Ability_X_Ult" };
-            string[] skillKeys  = { "Q", "E", "X" };
+            string[] skillIcons = { "Icon_Ability_1_Smoke", "Icon_AutoRun", "Icon_Ability_X_Ult" };
+            string[] skillWords = { "SMOKE", "DASH", "AREA" };
             string[] skillNames = { "Btn_Skill_1", "Btn_Skill_2", "Btn_Skill_Ultimate" };
 
             for (int i = 0; i < ExactSkillSlotCount; i++)
             {
                 int slotIdx = i;
                 bool isUlt = i == 2;
-                float size = isUlt ? 70f : 62f;
+                float size = isUlt ? 90f : 86f; // wide enough for a thumb
                 Vector2 pos = skillArcPos[i];
 
                 Image bg = CreateAtlasImage(skillNames[i], arcRoot,
@@ -1020,7 +1022,7 @@ namespace Branch.Gameplay
 
                 Image abIcon = CreateAtlasImage("Icon", bg.transform, skillIcons[i],
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    Vector2.zero, new Vector2(isUlt ? 36f : 32f, isUlt ? 36f : 32f), isUlt ? ColAmberGold : ColIvory, raycast: false);
+                    new Vector2(0f, 6f), new Vector2(isUlt ? 36f : 32f, isUlt ? 36f : 32f), isUlt ? ColAmberGold : ColIvory, raycast: false);
 
                 Image radial = CreateRadialRingOverlay("CooldownRing", bg.transform, size, isUlt ? ColAmberGold : ColTeal);
                 radial.fillAmount = 1f;
@@ -1036,13 +1038,13 @@ namespace Branch.Gameplay
                         new Vector2(px, -8f), new Vector2(7f, 7f), isUlt ? ColAmberGold : ColTealSoft, raycast: false);
                 }
 
-                // Keycap tag (Q / E / X) + Cooldown countdown strictly in Pass 4 (Layer_AllHudText)
-                CreateStyledText($"KeyTag_{skillKeys[i]}", arcTextRoot, font, 10, FontStyle.Normal,
+                // What it does, under the picture. This HUD is for thumbs, so it names no keys.
+                CreateStyledText($"Lbl_Skill_{i}", arcTextRoot, font, 13, FontStyle.Bold,
                     TextAnchor.MiddleCenter, isUlt ? ColAmberGold : ColTealSoft,
                     new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0.5f),
-                    pos + new Vector2(size * 0.36f, -size * 0.34f), new Vector2(20f, 16f), skillKeys[i]);
+                    pos + new Vector2(0f, -size * 0.30f), new Vector2(size, 18f), skillWords[i]);
 
-                Text cdTxt = CreateStyledText($"CooldownText_{skillKeys[i]}", arcTextRoot, font, 16, FontStyle.Normal,
+                Text cdTxt = CreateStyledText($"CooldownText_{i}", arcTextRoot, font, 16, FontStyle.Normal,
                     TextAnchor.MiddleCenter, ColIvory,
                     new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0.5f),
                     pos, new Vector2(size, size), string.Empty);
@@ -1160,6 +1162,7 @@ namespace Branch.Gameplay
             RectTransform xhairRoot = CreateEmptyRect("Center_DynamicCrosshair", atlasLayer,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(64f, 64f));
+            AloneCanvas(xhairRoot);
             m_CrosshairGroup = xhairRoot.gameObject.AddComponent<CanvasGroup>();
             m_CrosshairGroup.blocksRaycasts = false;
             m_CrosshairGroup.interactable = false;
@@ -1580,7 +1583,7 @@ namespace Branch.Gameplay
 
                 if (m_SkillRadialFills[i] != null)
                 {
-                    m_SkillRadialFills[i].fillAmount = cooling ? Mathf.Clamp01(1f - rem / Mathf.Max(0.1f, maxCd)) : 1f;
+                    m_SkillRadialFills[i].fillAmount = cooling ? Mathf.Round(Mathf.Clamp01(1f - rem / Mathf.Max(0.1f, maxCd)) * 36f) / 36f : 1f;
                     m_SkillRadialFills[i].color = cooling
                         ? new Color(0.65f, 0.72f, 0.82f, 0.75f)
                         : (isUlt ? ColAmberGold : ColTeal);
@@ -1670,6 +1673,8 @@ namespace Branch.Gameplay
             float targetSpread = weaponConvergence != null ? weaponConvergence.CurrentCrosshairSpreadPx : 4.5f;
             targetSpread = Mathf.Clamp(targetSpread, 3.5f, 26f);
             m_SmoothedSpreadPx = Mathf.Lerp(m_SmoothedSpreadPx, targetSpread, 1f - Mathf.Exp(-24f * dt));
+            if (Mathf.Abs(m_SmoothedSpreadPx - targetSpread) < 0.05f)
+                m_SmoothedSpreadPx = targetSpread;
 
             float offset = 5f + m_SmoothedSpreadPx;
             if (m_CrossTickTop != null)   m_CrossTickTop.anchoredPosition   = new Vector2(0f, offset);
@@ -1962,11 +1967,20 @@ namespace Branch.Gameplay
                 return;
 
             if (touchInputRouter != null)
-                touchInputRouter.OnAbilityPressed(slotIndex);
+            {
+                if (!touchInputRouter.OnAbilityPressed(slotIndex))
+                    return; // the player still aims it; HandleCast starts the wait
+            }
             else if (slotIndex == 1 && heroController != null && heroController.signatureAbilityEnabled)
                 heroController.TryUseSignatureAbility();
 
             if (slotIndex != 1 || heroController == null || !heroController.signatureAbilityEnabled)
+                m_LocalSkillCooldownTimers[slotIndex] = m_LocalSkillCooldownMax[slotIndex];
+        }
+
+        private void HandleCast(int slotIndex)
+        {
+            if (slotIndex >= 0 && slotIndex < ExactSkillSlotCount)
                 m_LocalSkillCooldownTimers[slotIndex] = m_LocalSkillCooldownMax[slotIndex];
         }
 

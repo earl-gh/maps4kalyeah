@@ -174,7 +174,7 @@ Shader "BRANCH/Env/StylizedLit"
             Tags { "LightMode" = "UniversalForward" }
 
             ZWrite On
-            Cull Back
+            Cull Off // awnings, tarps and shutters are single sheets: their back must never vanish
             AlphaToMask [_AlphaToMask]
 
             HLSLPROGRAM
@@ -300,7 +300,7 @@ Shader "BRANCH/Env/StylizedLit"
                 return output;
             }
 
-            half4 EnvLitFrag(Varyings input) : SV_Target
+            half4 EnvLitFrag(Varyings input, bool isFront : SV_IsFrontFace) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
@@ -531,6 +531,10 @@ Shader "BRANCH/Env/StylizedLit"
                 normalWS = NormalizeNormalPerPixel(normalWS);
             #endif
 
+                // The back of a sheet faces the other way, so the sun on its front never lights it.
+                if (!isFront)
+                    normalWS = -normalWS;
+
                 // Apply RSUV per-building hue/value shift cleanly across architecture
                 albedo = lerp(albedo, albedo * zoneTint, _TintStrength);
 
@@ -616,6 +620,8 @@ Shader "BRANCH/Env/StylizedLit"
 
                 // URP 17.5 Directional Lightmap / Shadowmask / APV GI helper
                 BRANCH_SAMPLE_BAKED_GI(input, inputData);
+                if (!isFront)
+                    inputData.bakedGI *= 0.6h; // the baked light belongs to the front
                 half4 shadowMask = CalculateShadowMask(inputData);
 
                 // 7. Main Directional Sun (V7 Crisp Graphic VALORANT Ascent/Sunset Wrap!)
@@ -801,7 +807,7 @@ Shader "BRANCH/Env/StylizedLit"
 
             ZWrite On
             ColorMask R
-            Cull Back
+            Cull Off // awnings, tarps and shutters are single sheets: their back must never vanish
 
             HLSLPROGRAM
             #pragma target 2.0
@@ -887,7 +893,7 @@ Shader "BRANCH/Env/StylizedLit"
             Tags { "LightMode" = "DepthNormals" }
 
             ZWrite On
-            Cull Back
+            Cull Off // awnings, tarps and shutters are single sheets: their back must never vanish
 
             HLSLPROGRAM
             #pragma target 3.5

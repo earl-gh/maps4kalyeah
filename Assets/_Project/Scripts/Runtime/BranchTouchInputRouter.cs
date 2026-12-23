@@ -33,6 +33,8 @@ namespace Branch.Gameplay
         public BranchWeaponConvergence weaponConvergence;
         public BranchSpikeController spikeController;
         public BranchFlashEvaluator flashEvaluator;
+        [Tooltip("Aims skill 1 on the map and the ultimate from the far view. Without it both land straight ahead.")]
+        public BranchSkillCast skillCast;
 
         public const float ReferenceScreenHeight = 864.0f;
 
@@ -112,6 +114,8 @@ namespace Branch.Gameplay
         public void OnFireButtonDown(int pointerId = -1)
         {
             m_ActiveFireDragPointerId = pointerId;
+            if (skillCast != null && skillCast.Now != BranchSkillCast.View.None)
+                return; // a skill is being aimed: the button casts it on release
             if (weaponConvergence != null)
                 weaponConvergence.SetTriggerHeld(true);
         }
@@ -128,6 +132,8 @@ namespace Branch.Gameplay
                 m_ActiveFireDragPointerId = int.MinValue;
             if (weaponConvergence != null)
                 weaponConvergence.SetTriggerHeld(false);
+            if (skillCast != null && skillCast.Now == BranchSkillCast.View.Far)
+                skillCast.Confirm();
         }
 
         public void OnAdsButtonPressed()
@@ -251,6 +257,11 @@ namespace Branch.Gameplay
             switch (slotIndex)
             {
                 case 0:
+                    if (skillCast != null)
+                    {
+                        skillCast.Toggle(BranchSkillCast.View.Map, slotIndex);
+                        return false; // it goes off when the player confirms
+                    }
                     DeploySmokeAhead();
                     break;
                 case 1:
@@ -260,6 +271,11 @@ namespace Branch.Gameplay
                         TriggerPopFlashAhead();
                     break;
                 case 2:
+                    if (skillCast != null)
+                    {
+                        skillCast.Toggle(BranchSkillCast.View.Far, slotIndex);
+                        return false;
+                    }
                     TriggerUltimateAbility();
                     break;
             }

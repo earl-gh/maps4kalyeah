@@ -46,14 +46,18 @@ namespace Branch.Gameplay
         public float meleeRunSpeed = 6.4f;
         public float silentWalkSpeed = 3.0f;
         public float crouchSpeed = 2.4f;
-        public float groundAccel = 46.0f;
-        public float counterStrafeDecel = 58.0f;
+        [Tooltip("How fast the hero reaches the wanted speed, per second. 14 gives 63% after 0.07 s and all of it after 0.2 s: quick, but with a rise.")]
+        public float groundResponse = 14.0f;
+        [Tooltip("The same for letting go of the stick or turning back.")]
+        public float stopResponse = 13.0f;
         public float airAccel = 14.0f;
         public float airControl = 0.45f;
         public float turnSpeed = 22.0f;
         public float accurateSpeedDeadzone = 1.45f;
         public float crouchSpreadMultiplier = 0.85f;
         public float mobileSilentWalkStickThreshold = 0.60f;
+        [Tooltip("The stick reaches full run at this share of its way.")]
+        public float mobileFullRunStick = 0.92f;
 
         [Header("V6 Jump, Coyote Time & Jump Buffer (STRICTLY NO CLIMBING!)")]
         public bool enableClimbing = false;
@@ -86,9 +90,10 @@ namespace Branch.Gameplay
         public bool signatureAbilityEnabled = false;
         public int signatureMaxCharges = 1;
         public float signatureCooldown = 12.0f;
-        public float signatureDashDistance = 6.5f;
-        public float signatureDashDuration = 0.22f;
-        public float signatureWeaponDelay = 0.35f;
+        public float signatureDashDistance = 6.0f;
+        public float signatureDashDuration = 0.42f;
+        [Tooltip("Zero keeps the slingshot up: the hero aims and shoots during the dash. More lowers it for the dash and this long after.")]
+        public float signatureWeaponDelay = 0f;
         public float signatureAudioRadius = 30.0f;
 
         /// <summary>
@@ -101,6 +106,7 @@ namespace Branch.Gameplay
         private BranchSlingshotAttachment m_SlingshotAttachment;
         private BranchWeaponConvergence m_WeaponConvergence;
         private Animator m_ActiveAnimator;
+        private BranchHeroBody m_Body;
         private bool m_HasAnimSpeed;
         private bool m_HasAnimMoveForward;
         private bool m_HasAnimMoveRight;
@@ -158,6 +164,7 @@ namespace Branch.Gameplay
         private Transform m_ActiveContactShadow;
         private Vector3 m_ContactShadowBaseScale = new Vector3(1.05f, 1.15f, 1.0f);
         private const float MaxFrameDeltaTime = 1f / 30f;
+        private const float MaxCatchUp = 0.12f; // a slow phone still moves at full speed; a long hitch does not throw the hero across the map
         private const float MaxSubStepHoriz = 0.15f;
         private const float PlayableHalfExtent = 38.075f;
         private const float PlayableMinY = -2.25f;
@@ -168,6 +175,7 @@ namespace Branch.Gameplay
         private bool m_IsSignatureDashing;
         private float m_SignatureDashTimer;
         private Vector3 m_SignatureDashDir;
+        private float m_DashAskedTimer; // a press just before the dash is ready still counts
 
         // V7 Held Object & Buy-Phase QA Override
         private BranchHeldObjectType m_HeldObject = BranchHeldObjectType.Slingshot;
@@ -333,8 +341,8 @@ namespace Branch.Gameplay
 
         private void Update()
         {
-            // Clamp dt <= 1/30s so mobile GC/PSO hitches can NEVER cause multi-meter wall-tunneling jumps!
-            float dt = Mathf.Min(Time.deltaTime, MaxFrameDeltaTime);
+            // Slow frames are played as several short steps, so a wall is never jumped through and the hero never runs in slow motion.
+            float dt = Mathf.Min(Time.deltaTime, MaxCatchUp);
             if (dt <= 0f)
                 return;
 
@@ -347,6 +355,12 @@ namespace Branch.Gameplay
                 m_SignatureCooldownTimer = Mathf.Max(0f, m_SignatureCooldownTimer - dt);
                 if (m_SignatureCooldownTimer <= 0f && m_SignatureCharges < signatureMaxCharges)
                     m_SignatureCharges++;
+            }
+            if (m_DashAskedTimer > 0f)
+            {
+                m_DashAskedTimer -= dt;
+                if (m_SignatureCharges > 0 && !m_IsSignatureDashing)
+                    TryUseSignatureAbility();
             }
 
             if (roundManager == null)
@@ -383,7 +397,8 @@ namespace Branch.Gameplay
 
             ReadDiscreteActions();
             UpdateCrouchState();
-            UpdateTacticalMovement(dt);
+            for (int steps = Mathf.CeilToInt(dt / MaxFrameDeltaTime - 0.001f), i = 0; i < steps; i++)
+                UpdateTacticalMovement(dt / steps);
             UpdateCombatFacing(dt);
             UpdateFootstepAudio(dt);
             UpdateAnimator();
@@ -698,7 +713,12 @@ namespace Branch.Gameplay
             if (!signatureAbilityEnabled || m_MovementLocked || m_IsSignatureDashing)
                 return false;
             if (m_SignatureCharges <= 0)
+            {
+                if (m_DashAskedTimer <= 0f && m_SignatureCooldownTimer < 0.2f)
+                    m_DashAskedTimer = 0.2f;
                 return false;
+            }
+            m_DashAskedTimer = 0f;
 
             if (m_IsSliding)
                 EndSlide(enterCrouch: false);
@@ -715,7 +735,8 @@ namespace Branch.Gameplay
             m_SignatureDashDir = dashDir.normalized;
             m_IsSignatureDashing = true;
             m_SignatureDashTimer = signatureDashDuration;
-            m_WeaponLoweredTimer = Mathf.Max(m_WeaponLoweredTimer, signatureDashDuration + signatureWeaponDelay);
+            if (signatureWeaponDelay > 0f)
+                m_WeaponLoweredTimer = Mathf.Max(m_WeaponLoweredTimer, signatureDashDuration + signatureWeaponDelay);
             EmitTacticalAudio(transform.position, signatureAudioRadius, "SignatureAbility");
             return true;
         }
@@ -844,6 +865,16 @@ namespace Branch.Gameplay
             return m_WalkAction != null && m_WalkAction.IsPressed();
         }
 
+        /// <summary>The stick is not a switch: a small push walks slowly, a full push runs. Up to 60% of its way the steps stay silent.</summary>
+        private float StickSpeed(float push, float most)
+        {
+            const float Dead = 0.10f, Slowest = 1.2f;
+            float speed = push <= mobileSilentWalkStickThreshold
+                ? Mathf.Lerp(Slowest, silentWalkSpeed, Mathf.InverseLerp(Dead, mobileSilentWalkStickThreshold, push))
+                : Mathf.Lerp(silentWalkSpeed, m_IsMeleeEquipped ? meleeRunSpeed : rifleRunSpeed, Mathf.InverseLerp(mobileSilentWalkStickThreshold, mobileFullRunStick, push));
+            return Mathf.Min(speed, most);
+        }
+
         private bool CanStartSlide()
         {
             if (m_MovementLocked || !m_IsGrounded || m_IsSliding || m_IsCrouching || m_IsSilentWalking)
@@ -936,16 +967,19 @@ namespace Branch.Gameplay
             if (m_IsSignatureDashing)
             {
                 m_SignatureDashTimer -= dt;
-                float dashVel = signatureDashDistance / Mathf.Max(0.05f, signatureDashDuration);
+                // Starts hard and runs out into a run, or into a walk when the stick is free. The area under the line is the dash distance.
+                float length = Mathf.Max(0.05f, signatureDashDuration);
+                float end = hasInput ? rifleRunSpeed : silentWalkSpeed;
+                float start = 2f * signatureDashDistance / length - end;
+                float middle = Mathf.Clamp01(1f - (m_SignatureDashTimer + 0.5f * dt) / length); // half way through this step, so the distance holds at any frame rate
+                float dashVel = Mathf.Lerp(start, end, middle);
+                if (hasInput) // a little steering, as in a slide
+                    m_SignatureDashDir = Vector3.RotateTowards(m_SignatureDashDir, desiredDir.normalized, slideSteerDegreesPerSec * Mathf.Deg2Rad * dt, 0f).normalized;
                 m_Velocity.x = m_SignatureDashDir.x * dashVel;
                 m_Velocity.z = m_SignatureDashDir.z * dashVel;
                 m_Velocity.y = m_IsGrounded ? -2.0f : m_Velocity.y + gravity * 0.5f * dt;
                 if (m_SignatureDashTimer <= 0f)
-                {
                     m_IsSignatureDashing = false;
-                    m_Velocity.x = m_SignatureDashDir.x * rifleRunSpeed;
-                    m_Velocity.z = m_SignatureDashDir.z * rifleRunSpeed;
-                }
             }
             else if (m_IsSliding)
             {
@@ -987,6 +1021,8 @@ namespace Branch.Gameplay
                 float targetSpeed = m_IsCrouching
                     ? crouchSpeed
                     : (m_IsSilentWalking ? silentWalkSpeed : baseMaxSpeed);
+                if (m_UseExternalMove && hasInput)
+                    targetSpeed = StickSpeed(moveInput.magnitude, targetSpeed);
 
                 Vector3 currentHoriz = new Vector3(m_Velocity.x, 0f, m_Velocity.z);
                 Vector3 nextHoriz;
@@ -1004,10 +1040,16 @@ namespace Branch.Gameplay
                 {
                     Vector3 targetHoriz = hasInput ? desiredDir.normalized * targetSpeed : Vector3.zero;
                     bool isStoppingOrReversing = !hasInput || Vector3.Dot(currentHoriz, targetHoriz) < 0f;
-                    float rate = m_IsGrounded
-                        ? (isStoppingOrReversing ? counterStrafeDecel : groundAccel)
-                        : (airAccel * airControl);
-                    nextHoriz = Vector3.MoveTowards(currentHoriz, targetHoriz, rate * dt);
+                    if (m_IsGrounded)
+                    {
+                        // Quick at first and soft at the end, like a body with weight. The small steady part finishes the move.
+                        nextHoriz = Vector3.Lerp(currentHoriz, targetHoriz, 1f - Mathf.Exp(-(isStoppingOrReversing ? stopResponse : groundResponse) * dt));
+                        nextHoriz = Vector3.MoveTowards(nextHoriz, targetHoriz, 3f * dt);
+                    }
+                    else
+                    {
+                        nextHoriz = Vector3.MoveTowards(currentHoriz, targetHoriz, airAccel * airControl * dt);
+                    }
                 }
 
                 m_Velocity.x = nextHoriz.x;
@@ -1245,7 +1287,7 @@ namespace Branch.Gameplay
             if (visualRoot == null)
                 return;
 
-            float targetPitch = m_IsSliding ? slideVisualLeanPitchDeg : 0f;
+            float targetPitch = m_IsSliding && m_Body == null ? slideVisualLeanPitchDeg : 0f;
             float lerpT = 1f - Mathf.Exp(-14f * Mathf.Max(0.001f, dt));
             m_CurrentSlideLeanPitch = Mathf.Lerp(m_CurrentSlideLeanPitch, targetPitch, lerpT);
             if (Mathf.Abs(m_CurrentSlideLeanPitch) < 0.05f && !m_IsSliding)
@@ -1427,6 +1469,7 @@ namespace Branch.Gameplay
         private void CacheAnimatorParams(Animator anim)
         {
             m_ActiveAnimator = anim;
+            m_Body = anim != null ? GetComponent<BranchHeroBody>() : null;
             m_HasAnimSpeed = false;
             m_HasAnimMoveForward = false;
             m_HasAnimMoveRight = false;
@@ -1467,6 +1510,24 @@ namespace Branch.Gameplay
             float invNorm = 1f / Mathf.Max(0.1f, rifleRunSpeed);
             float localFwd = Mathf.Clamp(Vector3.Dot(horizVel, transform.forward) * invNorm, -1.25f, 1.25f);
             float localRight = Mathf.Clamp(Vector3.Dot(horizVel, transform.right) * invNorm, -1.25f, 1.25f);
+
+            if (m_Body != null && m_Body.isActiveAndEnabled)
+            {
+                // The body script turns the hips, bends the knees and drops into the dash. The clips give a run, a stand and the aim.
+                m_Body.Drive(Time.deltaTime);
+                bool low = m_IsSignatureDashing || m_IsSliding;
+                float run = low ? 0f : m_Body.RunForward;
+                if (m_HasAnimSpeed) m_ActiveAnimator.SetFloat(AnimSpeedHash, Mathf.Abs(run) * rifleRunSpeed);
+                if (m_HasAnimMoveForward) m_ActiveAnimator.SetFloat(AnimMoveForwardHash, run);
+                if (m_HasAnimMoveRight) m_ActiveAnimator.SetFloat(AnimMoveRightHash, 0f);
+                if (m_HasAnimGrounded) m_ActiveAnimator.SetBool(AnimGroundedHash, m_IsGrounded || low);
+                if (m_HasAnimCrouching) m_ActiveAnimator.SetBool(AnimIsCrouchingHash, false);
+                if (m_HasAnimSilentWalk) m_ActiveAnimator.SetBool(AnimIsSilentWalkHash, false);
+                if (m_HasAnimAds) m_ActiveAnimator.SetBool(AnimIsAdsHash, low || (cameraRig != null && cameraRig.IsAiming));
+                if (m_HasAnimVaulting) m_ActiveAnimator.SetBool(AnimIsVaultingHash, false);
+                if (m_HasAnimPlanting) m_ActiveAnimator.SetBool(AnimIsPlantingHash, m_IsPlantingOrDefusing);
+                return;
+            }
 
             if (m_HasAnimSpeed)
                 m_ActiveAnimator.SetFloat(AnimSpeedHash, horizVel.magnitude);

@@ -48,7 +48,11 @@ namespace Branch.Gameplay
         private void Awake()
         {
             if (Application.isPlaying)
+#if UNITY_WEBGL && !UNITY_EDITOR
+                Application.targetFrameRate = -1; // the browser paces the frames to the screen; any other number uses a timer, which stutters
+#else
                 Application.targetFrameRate = targetFrameRate;
+#endif
 
             RestoreBakedCellBatchLightmaps();
             PushHeightFogGlobals();

@@ -129,7 +129,7 @@ class Atelier(unittest.TestCase):
 
     def test_far_window_panes_stay_whole(self):
         """The importer thins a flat pane by dropping half of it, which breaks the capiz windows seen from the deck."""
-        code = (ASSETS / "Scripts/Runtime/BranchVisibility.cs").read_text(encoding="utf-8")
+        code = (ASSETS / "Scripts/Editor/BranchDetailLevels.cs").read_text(encoding="utf-8")
         for pane in ("__capiz", "__glass", "__paper"):
             self.assertIn(f'model.Contains("{pane}")', code)
 

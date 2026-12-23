@@ -7,8 +7,10 @@ namespace Branch.Rendering
     /// Draws only what the camera can see from where it stands. The table is worked out in Blender (corner/visible.py):
     /// the map in cells of a few metres on two levels, one bit per renderer. Work is done only when the camera enters another cell.
     /// Models far from the cell use the lighter detail levels that the importer made. They change only with the cell, so nothing flickers.
+    /// A lighter level drops whole triangles, so each model says from how far away its own loss is too small to see (BranchDetailLevels).
     /// Outside the table everything is drawn, so a gap can cost speed but never hide a player's cover.
     /// </summary>
+    [DefaultExecutionOrder(200)] // after the camera has moved, so a new cell is never one frame late
     [DisallowMultipleComponent]
     public sealed class BranchVisibility : MonoBehaviour
     {
@@ -23,13 +25,14 @@ namespace Branch.Rendering
         public TextAsset table;
         [Tooltip("In the order of the names in the table.")] public Renderer[] renderers;
 
-        [Tooltip("Metres from which a model uses detail level 1.")] [Min(4f)] public float middle = 14f;
-        [Tooltip("Metres from which a model uses detail level 2.")] [Min(8f)] public float far = 28f;
+        [Tooltip("Metres from which each model may use detail level 1. Zero: never.")] public float[] middle;
+        [Tooltip("Metres from which each model may use detail level 2. Zero: never.")] public float[] far;
+        [Tooltip("Per cell, how much sooner the lighter levels start, so the heaviest places stay in the triangle budget. One: not at all.")] public float[] hurry;
         [Tooltip("For checks: draw the parts that the table hides.")] public bool hideNothing;
+        [Tooltip("For checks: draw every model at full detail.")] public bool fullDetail;
 
         private Table _table;
         private Bounds[] _box;
-        private int[] _levels;
         private byte[][] _bits;
         private Camera _camera;
         private int _shown = int.MinValue;
@@ -43,23 +46,25 @@ namespace Branch.Rendering
             if (_table.names.Length != renderers.Length || _table.cells.Length != 2 * _table.nx * _table.nz)
                 throw new InvalidOperationException("The visibility table does not fit this scene. Export again.");
             _box = new Bounds[renderers.Length];
-            _levels = new int[renderers.Length];
             for (int k = 0; k < renderers.Length; k++)
-            {
                 _box[k] = renderers[k].bounds;
-                _levels[k] = renderers[k].TryGetComponent(out MeshFilter f) && f.sharedMesh != null ? Mathf.Min(f.sharedMesh.lodCount, Levels(renderers[k].name)) : 1;
-            }
             _bits = new byte[_table.cells.Length][];
             for (int i = 0; i < _bits.Length; i++)
                 _bits[i] = string.IsNullOrEmpty(_table.cells[i]) ? null : Convert.FromBase64String(_table.cells[i]);
         }
 
-        /// <summary>
-        /// How many detail levels a model may use. The importer thins a flat pane by dropping one of its two triangles,
-        /// so window panes always stay whole, and roof tiles stop at the middle level before leaves show through them.
-        /// </summary>
-        private static int Levels(string model) =>
-            model.Contains("__capiz") || model.Contains("__glass") || model.Contains("__paper") ? 1 : model.Contains("__teja") ? 2 : int.MaxValue;
+        /// <summary>The middle of a cell, at the height of a player's eyes.</summary>
+        public static Vector3 Centre(Table t, int cell)
+        {
+            int flat = cell % (t.nx * t.nz);
+            return new Vector3(t.x0 + (flat / t.nz + 0.5f) * t.cell, cell == flat ? 1.6f : 5f, t.z0 + (flat % t.nz + 0.5f) * t.cell);
+        }
+
+        /// <summary>Metres to the nearest side of a model from anywhere in the cell. The camera may stand in a corner of it.</summary>
+        public static float Away(Table t, Bounds box, Vector3 centre) => Mathf.Sqrt(box.SqrDistance(centre)) - t.cell * 0.71f;
+
+        public static int Level(float away, float middle, float far, float hurry) =>
+            far > 0f && away >= far * hurry ? 2 : middle > 0f && away >= middle * hurry ? 1 : 0;
 
         private void OnDisable() => Show(-1);
 
@@ -93,22 +98,17 @@ namespace Branch.Rendering
                 return;
             _shown = cell;
             byte[] bits = cell < 0 ? null : _bits[cell];
-            Vector3 centre = default;
-            if (bits != null)
-            {
-                int flat = cell % (_table.nx * _table.nz);
-                centre = new Vector3(_table.x0 + (flat / _table.nz + 0.5f) * _table.cell, cell == flat ? 1.6f : 5f, _table.z0 + (flat % _table.nz + 0.5f) * _table.cell);
-            }
-            float half = _table == null ? 0f : _table.cell * 0.71f; // the camera may stand in a corner of the cell
+            Vector3 centre = bits == null ? default : Centre(_table, cell);
+            float sooner = bits == null || hurry == null || hurry.Length == 0 ? 1f : hurry[cell];
             for (int k = 0; k < renderers.Length; k++)
             {
                 if (renderers[k] == null)
                     continue;
                 renderers[k].forceRenderingOff = !hideNothing && bits != null && (bits[k >> 3] & (1 << (k & 7))) == 0;
-                if (_levels == null)
+                if (_box == null)
                     continue;
-                float away = bits == null ? 0f : Mathf.Sqrt(_box[k].SqrDistance(centre)) - half;
-                renderers[k].forceMeshLod = (short)(_levels[k] < 2 ? 0 : away < middle ? -1 : Mathf.Min(away < far ? 1 : 2, _levels[k] - 1));
+                // Never minus one: that lets the engine thin a model by its size on screen, and faces go missing right in front of the player.
+                renderers[k].forceMeshLod = (short)(fullDetail || bits == null || middle == null || k >= middle.Length ? 0 : Level(Away(_table, _box[k], centre), middle[k], far[k], sooner));
             }
         }
     }

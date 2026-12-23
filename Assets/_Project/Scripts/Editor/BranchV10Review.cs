@@ -122,6 +122,8 @@ namespace Branch.Editor
             BranchPlayerSettings.ReducedCameraMotion = false;
             yield return 0.6f;
             Camera cam = Camera.main;
+            BranchWebPhone.WarmUp(); // the web page does this at its start, so an error in it must show here
+            yield return 0.2f;
 
             // Cameras, standing in the open plaza.
             var open = new Vector3(-29.6f, 0.05f, 12.6f);
@@ -164,6 +166,9 @@ namespace Branch.Editor
                 foreach (float step in Speed(hero, rig, cam, open, false, fps)) yield return step;
             }
             Time.captureFramerate = 60;
+            foreach (float step in Moves(hero, rig)) yield return step;
+            foreach (float step in Dashes(hero, rig, cam, open)) yield return step;
+            foreach (float step in SkillViews(hero, rig, cam, open)) yield return step;
             foreach (float step in Walls(hero, rig, cam)) yield return step;
             foreach (float step in Crossing(hero)) yield return step;
 
@@ -248,6 +253,127 @@ namespace Branch.Editor
             Check(name + " never turns the aim", rig.Yaw, yaw, 0.001f);
             yield return 1.2f;
             Check(name + " camera catches up", rig.SpeedKick, 0f, 0.001f);
+        }
+
+        /// <summary>The stick is a slider, the start and stop have a rise, and a slow phone does not walk in slow motion.</summary>
+        private static IEnumerable<float> Moves(DeadlockHeroController hero, DeadlockCameraRig rig)
+        {
+            var from = new Vector3(-29.6f, 0.05f, 12.6f);
+            foreach (var (push, speed) in new[] { (0.3f, 2.0f), (0.6f, 3.0f), (0.76f, 4.1f), (1f, 5.2f) })
+            {
+                hero.TeleportTo(from, Quaternion.Euler(0f, 180f, 0f));
+                yield return 0.2f;
+                hero.SetMobileMoveInput(new Vector2(0f, push));
+                yield return 0.6f;
+                Check($"speed with the stick at {push * 100f:F0}%", hero.HorizontalSpeed, speed, 0.2f);
+                hero.ClearSyntheticInput();
+                yield return 0.6f;
+                Check($"standing after {push * 100f:F0}%", hero.HorizontalSpeed, 0f, 0.05f);
+            }
+            foreach (int fps in new[] { 60, 20 })
+            {
+                Time.captureFramerate = fps;
+                hero.TeleportTo(from, Quaternion.Euler(0f, 180f, 0f));
+                yield return 0.3f;
+                hero.SetMobileMoveInput(Vector2.up);
+                yield return 0.5f;
+                Vector3 a = hero.transform.position;
+                float t = Time.time;
+                yield return 0.5f;
+                Check($"metres a second on the ground at {fps} FPS", Vector3.Distance(a, hero.transform.position) / (Time.time - t), 5.2f, 0.25f);
+                hero.ClearSyntheticInput();
+            }
+            Time.captureFramerate = 60;
+            yield return 0.4f;
+        }
+
+        /// <summary>The dash goes where the stick points, never turns the aim, and the leading foot reaches that way.</summary>
+        private static IEnumerable<float> Dashes(DeadlockHeroController hero, DeadlockCameraRig rig, Camera cam, Vector3 from)
+        {
+            var body = hero.GetComponent<BranchHeroBody>();
+            CheckTrue("the body script reaches the hero's bones", body != null && body.isActiveAndEnabled);
+            foreach (var (name, stick) in new[] { ("forward", Vector2.up), ("right", Vector2.right), ("left", Vector2.left), ("back", Vector2.down), ("back right", new Vector2(0.71f, -0.71f)) })
+            {
+                hero.TeleportTo(from, Quaternion.Euler(0f, 180f, 0f));
+                yield return 0.5f;
+                hero.NotifyEliminationForSignatureReset();
+                if (name == "right")
+                {
+                    hero.TeleportTo(from + Vector3.right * 2f, Quaternion.Euler(0f, 180f, 0f)); // room for six metres before the wall
+                    yield return 0.3f;
+                }
+                Vector3 a = hero.transform.position, want = rig.PlanarRight * stick.x + rig.PlanarForward * stick.y;
+                hero.SetMobileMoveInput(stick);
+                CheckTrue($"dash {name} starts", hero.TryUseSignatureAbility());
+                yield return 0.2f;
+                Vector3 foot = hero.transform.TransformDirection(body.LeadFoot);
+                foot.y = 0f;
+                Check($"dash {name}: the leading foot reaches that way", Vector3.Dot(foot.normalized, want.normalized), 1f, 0.15f);
+                CheckTrue($"dash {name} keeps the slingshot up", !hero.IsWeaponLowered);
+                Shoot(cam, "40_dash_" + name.Replace(' ', '_'));
+                while (hero.IsSignatureDashing)
+                    yield return 0f;
+                Vector3 went = hero.transform.position - a;
+                went.y = 0f;
+                Check($"dash {name}, metres", went.magnitude, hero.signatureDashDistance, 0.5f);
+                Check($"dash {name}, degrees off the stick", Vector3.Angle(went, want), 0f, 4f);
+                hero.ClearSyntheticInput();
+                yield return 0.5f;
+            }
+            foreach (var (name, stick) in new[] { ("run_forward", Vector2.up), ("run_right", Vector2.right), ("run_back_left", new Vector2(-0.71f, -0.71f)) })
+            {
+                hero.TeleportTo(from, Quaternion.Euler(0f, 180f, 0f));
+                hero.SetMobileMoveInput(stick);
+                yield return 0.55f;
+                Shoot(cam, "41_" + name);
+                hero.ClearSyntheticInput();
+                yield return 0.4f;
+            }
+        }
+
+        /// <summary>Skill 1 on the map and the ultimate from the far view, through the same calls as the buttons.</summary>
+        private static IEnumerable<float> SkillViews(DeadlockHeroController hero, DeadlockCameraRig rig, Camera cam, Vector3 from)
+        {
+            var cast = UnityEngine.Object.FindAnyObjectByType<BranchSkillCast>();
+            var touch = UnityEngine.Object.FindAnyObjectByType<BranchTouchInputRouter>();
+            hero.TeleportTo(from, Quaternion.Euler(0f, 180f, 0f));
+            yield return 0.6f;
+            touch.OnAbilityPressed(0);
+            CheckTrue("skill 1 opens the map view", cast.Now == BranchSkillCast.View.Map);
+            Vector3 one = from + new Vector3(8f, 0f, -14f), two = from + new Vector3(18f, 0f, -20f);
+            cast.Mark(one);
+            cast.Mark(two);
+            cast.Mark(from + new Vector3(60f, 0f, 0f));
+            Check("marks on the map", cast.MarkCount, 3f, 0f);
+            cast.Mark(one);
+            Check("a tap on a mark takes it away", cast.MarkCount, 2f, 0f);
+            yield return 0.1f;
+            ShootWithHud(cam, "42_map_view");
+            CheckTrue("the smokes are cast", cast.Confirm() && cast.Now == BranchSkillCast.View.None);
+            yield return 0.8f;
+            Check("smokes before they land", BranchTacticalSmoke.ActiveSmokes.Count, 0f, 0f);
+            yield return 0.6f;
+            Check("smokes after they land", BranchTacticalSmoke.ActiveSmokes.Count, 2f, 0f);
+            BranchTacticalSmoke.ClearAllSmokes();
+
+            touch.OnAbilityPressed(2);
+            yield return 0.6f;
+            CheckTrue("the ultimate opens the far view", cast.Now == BranchSkillCast.View.Far);
+            Check("the camera is out", rig.FarBlend, 1f, 0f);
+            CheckTrue("the camera is far behind the hero", rig.ActualCameraDistance > 3.5f);
+            Check("camera height over the feet in the far view", cam.transform.position.y - hero.transform.position.y, 2.6f, 1.4f);
+            CheckTrue("the circle can be cast in the open", cast.CanCastHere);
+            Shoot(cam, "43_far_view");
+            ShootWithHud(cam, "43_far_view_hud");
+            touch.OnFireButtonDown();
+            touch.OnFireButtonUp();
+            yield return 0.5f;
+            Check("the camera stays out while it lands", rig.FarBlend, 1f, 0f);
+            Check("the area skill landed", BranchTacticalSmoke.ActiveSmokes.Count, 1f, 0f);
+            yield return 1f;
+            Check("the camera is back", rig.FarBlend, 0f, 0f);
+            BranchTacticalSmoke.ClearAllSmokes();
+            yield return 0.3f;
         }
 
         /// <summary>Walking into the other year starts the edge shiver once, and it ends by itself. Reduced motion keeps it off.</summary>
@@ -348,13 +474,12 @@ namespace Branch.Editor
             }
             Take(true); // the first request after a jump may still hold old data
             Color32[] all = Take(true), some = Take(false);
-            float middle = table.middle, far = table.far;
-            table.middle = table.far = 9999f;
+            table.fullDetail = true;
             Color32[] full = Take(false);
-            table.middle = middle;
-            table.far = far;
+            table.fullDetail = false;
             Take(false);
-            Debug.Log($"[V10 CHECK] detail levels change {Different(full, some):F2} percent of {id}");
+            // The lighter levels of far models may shade a little differently, but no hole may open.
+            Check($"percent of {id} that the detail levels change", Different(full, some), 0f, 1.5f);
             UnityEngine.Object.Destroy(small);
             Check($"parts missing from {id}, percent of the picture", Different(all, some), 0f, 0.2f);
             Check($"largest missing chunk in {id}, percent of one block", Chunk(all, some, 480), 0f, 50f);

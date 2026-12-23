@@ -22,6 +22,9 @@ SEE_THROUGH = ("foliage", "cable", "spark", "glass", "aura")
 KEEP = ("V10_rift_plate", "V10_rift_glow", "V10_paving", "V10_street", "GB_")   # floors: always near a player
 
 
+HEIGHTS = (0.7, 2.5, 4.1)   # metres over the floor: a low camera, the highest normal one, and the pulled-back view of an area skill
+
+
 def eyes():
     s = G.SPEC
     floors = [(p["poly"], p.get("y", p.get("top"))) for p in s["platforms"] + s["decks"]]
@@ -32,8 +35,8 @@ def eyes():
         z = z0 + GRID / 2
         while z < z1:
             if not any(base < 1.5 and G.inside((x, z), q) for _, q, base, _ in G.BLOCKS):
-                out += [(x, z, 0.7), (x, z, 2.5)]
-            out += [(x, z, y + h) for q, y in floors if G.inside((x, z), q) for h in (0.7, 2.5)]
+                out += [(x, z, h) for h in HEIGHTS]
+            out += [(x, z, y + h) for q, y in floors if G.inside((x, z), q) for h in HEIGHTS]
             z += GRID
         x += GRID
     return np.array(out)

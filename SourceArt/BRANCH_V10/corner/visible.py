@@ -17,7 +17,8 @@ from kit import G
 
 CELL, SPLIT_Y, LOOKS = 4.0, 3.35, 700
 AIMED, AGAIN = 10, 60   # looks sent straight at a model that the looks all round did not meet
-HEIGHTS = ((0.35, 1.0, 1.7, 2.5, 3.2), (3.5, 4.4, 5.4, 6.6))
+HEIGHTS = ((0.35, 1.0, 1.7, 2.5, 3.2), (3.5, 4.4, 5.4, 6.6, 8.0))
+PULLED = 4.6   # the pulled-back view of an area skill rises this high over any street, not only near terraces
 CLEAR = ("foliage", "glass", "cable", "spark", "aura")   # a look goes on behind these
 
 
@@ -51,16 +52,16 @@ def eyes(cell, level, near_floor):
             x, z = x0 + (i + a) * CELL, z0 + (j + b) * CELL
             if not (lo[0] < x < hi[0] and lo[1] < z < hi[1]):
                 continue
-            if level and not near_floor(x, z):
-                continue
             for y in HEIGHTS[level]:
+                if y > PULLED and not near_floor(x, z):
+                    continue
                 if not any(base < y < top + 0.2 and G.inside((x, z), q) for _, q, base, top in G.BLOCKS):
                     out.append((x, z, y))
     return out
 
 
 def high_places():
-    """Where a camera can be above head height: terraces, decks and stairs, with the length of the camera boom round them."""
+    """Where a normal camera can be above head height: terraces, decks and stairs, with the length of the camera boom round them."""
     s = G.SPEC
     spots = [np.array(q["poly"], float) for q in s["platforms"] + s["decks"]] + [np.array([q["from"], q["to"]], float) for q in s["stairs"]]
     boxes = [(p[:, 0].min() - 3.2, p[:, 0].max() + 3.2, p[:, 1].min() - 3.2, p[:, 1].max() + 3.2) for p in spots]

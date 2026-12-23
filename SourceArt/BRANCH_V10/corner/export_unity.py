@@ -13,6 +13,7 @@ import bmesh
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from backs import backs  # noqa: E402
 from bridge import PIT  # noqa: E402
 from cull import cull  # noqa: E402
 from lift import lift  # noqa: E402
@@ -136,6 +137,7 @@ def main():
         sys.exit(f"No shape or unknown material: {wrong}")
     lift([o for o in art if not o.name.startswith(("V10_vista", "V10_rift_plate"))]   # the plate is fitted tight already
           + [o for o in around if o.name != "GB_far"])
+    backs(art + around)
     whole = art
     art = []
     for o in whole:   # a mesh that spans half the map would be drawn from everywhere

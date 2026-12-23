@@ -19,7 +19,7 @@ namespace Branch.Gameplay
 
         private GameObject m_Window;
         private Image m_Left, m_Right, m_Motion;
-        private Text m_MotionLabel;
+        private Text m_MotionLabel, m_Speed;
 
         public bool IsOpen => m_Window != null && m_Window.activeSelf;
 
@@ -40,6 +40,12 @@ namespace Branch.Gameplay
                 Cursor.visible = true;
             }
             Refresh();
+        }
+
+        private void Update()
+        {
+            if (IsOpen && m_Speed.text != Rendering.BranchWebPhone.Readout)
+                m_Speed.text = Rendering.BranchWebPhone.Readout;
         }
 
         private void Refresh()
@@ -81,6 +87,7 @@ namespace Branch.Gameplay
             Label(window.transform, "A change during a round starts next round.", 20, new Vector2(0f, -14f));
             m_Motion = Choice(window.transform, string.Empty, new Vector2(0f, -80f), 640f, () => BranchPlayerSettings.ReducedCameraMotion = !BranchPlayerSettings.ReducedCameraMotion);
             m_MotionLabel = m_Motion.GetComponentInChildren<Text>();
+            m_Speed = Label(window.transform, string.Empty, 20, new Vector2(0f, 146f));
             Choice(window.transform, "Close", new Vector2(0f, -178f), 300f, () => Show(false));
         }
 

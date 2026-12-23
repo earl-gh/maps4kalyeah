@@ -227,6 +227,7 @@ namespace Branch.Editor
             if (lost.Length > 0)
                 throw new InvalidOperationException($"{lost.Length} renderers of the visibility table are not in the scene, first {lost[0]}. Export again.");
             v.renderers = names.Select(n => byName[n]).ToArray();
+            BranchDetailLevels.Fit(v);
         }
 
         private static Material Match(Material from, Dictionary<string, Material> materials, string owner)
@@ -464,12 +465,20 @@ namespace Branch.Editor
             rig.thirdPersonFollow = follow;
             var hero = player.AddComponent<DeadlockHeroController>();
             hero.cameraRig = rig;
-            hero.signatureAbilityEnabled = true; // E is the dash here, so its camera can be felt
+            hero.signatureAbilityEnabled = true; // skill 2 is the dash here, so its camera can be felt
+            hero.signatureCooldown = 3f; // short, for testing
 
             var visual = new GameObject("VisualRoot").transform;
             visual.SetParent(player.transform, false);
             hero.visualRoot = visual;
             var model = (GameObject)PrefabUtility.InstantiatePrefab(Need<GameObject>($"Assets/_Project/Characters/Models/{Hero}.fbx"), visual);
+            // The importer hides the bones to save time. The body script needs them, and there is only one hero here.
+            PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            Animator bones = model.GetComponentInChildren<Animator>();
+            AnimatorUtility.DeoptimizeTransformHierarchy(bones.gameObject);
+            foreach (string bone in new[] { "pelvis", "spine_03", "head", "thigh_l", "calf_r", "foot_l", "hand_r" })
+                if (BranchHeroBody.Find(bones.transform, bone) == null)
+                    throw new InvalidOperationException($"The hero has no bone {bone} to move.");
             foreach (Transform t in model.GetComponentsInChildren<Transform>(true))
                 t.gameObject.layer = Mathf.Max(0, layer);
             var look = new Material(Need<Material>($"Assets/_Project/Characters/Materials/M_{Hero}_LocalFade.mat")) { name = $"M_V10_{Hero}" };
@@ -487,6 +496,9 @@ namespace Branch.Editor
             if (animator != null)
                 animator.runtimeAnimatorController = Need<RuntimeAnimatorController>($"Assets/_Project/Characters/Animators/AOC_{Hero}.overrideController");
             hero.heroVisualInstances = new[] { model };
+            var moves = player.AddComponent<BranchHeroBody>();
+            moves.hero = hero;
+            moves.rig = rig;
             rig.heroRsuvAuthoring = fade;
             rig.ConfigureCinemachine();
 
@@ -522,6 +534,12 @@ namespace Branch.Editor
             hud.minimapTexture = Need<Texture2D>(Root + "/UI/T_V10_Radar.png");
             hud.hudFont = Need<Font>("Assets/_Project/UI/Fonts/Inter-SemiBold.ttf");
             systems.AddComponent<BranchSettingsPanel>().font = hud.hudFont;
+            var cast = systems.AddComponent<BranchSkillCast>();
+            cast.hero = hero;
+            cast.rig = rig;
+            cast.font = hud.hudFont;
+            cast.mapTexture = hud.minimapTexture;
+            touch.skillCast = cast;
         }
 
         [MenuItem("BRANCH/V10/Bake corner light")]
