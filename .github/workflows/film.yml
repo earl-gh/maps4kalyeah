@@ -11,59 +11,105 @@ permissions:
   contents: read
   actions: read
 
-concurrency:
-  group: unity-licence
-  cancel-in-progress: false
-
 env:
   GIT_LFS_SKIP_SMUDGE: 1
   SCENE_RUN: 51256673224
 
 jobs:
-  film:
+  player: # the only part that needs a Unity licence
     runs-on: ubuntu-latest
     timeout-minutes: 70
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2]
+    concurrency:
+      group: unity-licence
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-      - run: bash .github/unity/fetch.sh
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache@v4
+        id: made
+        with:
+          path: Builds/Player
+          key: film-player-${{ env.SCENE_RUN }}-${{ hashFiles('SourceArt/BRANCH_V10/film/*.cs') }}
+      - if: steps.made.outputs.cache-hit != 'true'
+        run: bash .github/unity/fetch.sh
+      - if: steps.made.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
         with:
           path: Library
           key: library-review-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-film
           restore-keys: library-review-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}-
-      - uses: actions/download-artifact@v4
+      - if: steps.made.outputs.cache-hit != 'true'
+        uses: actions/download-artifact@v4
         with:
           name: corner-scene
           run-id: ${{ env.SCENE_RUN }}
           github-token: ${{ github.token }}
-      - name: Film
+      - name: Build the film player
+        if: steps.made.outputs.cache-hit != 'true'
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          FILM_PART: ${{ matrix.part }}/2
-          FILM_STEP: ${{ contains(github.event.head_commit.message, '[test]') && '24' || '1' }}
         run: |
-          (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg) > /dev/null 2>&1 &
-          cp SourceArt/BRANCH_V10/film/BranchV10Film.cs Assets/_Project/Scripts/Editor/
+          cp SourceArt/BRANCH_V10/film/BranchFilm.cs Assets/_Project/Scripts/Runtime/
+          cp SourceArt/BRANCH_V10/film/BranchFilmBuild.cs Assets/_Project/Scripts/Editor/
           source .github/unity/serial.sh
-          docker run --rm --shm-size=1025m -v "$PWD:/project" -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD -e FILM_PART -e FILM_STEP \
-            -e SOFTWARE_GL=1 -e GRAPHICS=-force-glcore "unityci/editor:ubuntu-$UNITY_VERSION-base-4.0.0" \
-            bash /project/.github/unity/run.sh BranchV10Film.Run:play
-          wait
-          if [ "$FILM_STEP" = 1 ]; then
-            mkdir -p film && ffmpeg -v error -framerate 24 -pattern_type glob -i 'Builds/Film/*.jpg' -c:v libx264 -preset medium -crf 10 -pix_fmt yuv420p "film/part${{ matrix.part }}.mp4"
-          else
-            mv Builds/Film film
-          fi
-          ls -la film | head -40
+          docker run --rm --shm-size=1025m -v "$PWD:/project" -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD \
+            -e GRAPHICS=-nographics -e TARGET=Linux64 "unityci/editor:ubuntu-$UNITY_VERSION-base-4.0.0" \
+            bash /project/.github/unity/run.sh BranchFilmBuild.Run
+          sudo chown -R "$USER" Builds && du -sh Builds/Player
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film-player
+          path: Builds/Player
+
+  shoot: # many machines side by side, each with its share of the frames
+    needs: player
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: SourceArt/BRANCH_V10/film
+      - uses: actions/download-artifact@v4
+        with:
+          name: film-player
+          path: player
+      - name: Shoot
+        run: |
+          sudo apt-get update > /dev/null && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0 libgl1 libglu1-mesa > /dev/null
+          chmod +x player/film.x86_64
+          xvfb-run -a -s "-screen 0 640x360x24" player/film.x86_64 -force-glcore -screen-width 640 -screen-height 360 -screen-fullscreen 0 -logFile "$PWD/log.txt" \
+            -film SourceArt/BRANCH_V10/film/film.json -out "$PWD/frames" -part ${{ matrix.part }}/18 -step ${{ contains(github.event.head_commit.message, '[test]') && '24' || '1' }} || code=$?
+          grep -E "V10 FILM|Exception|rror" log.txt | head -80
+          ls frames | wc -l
+          exit ${code:-0}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: film-${{ matrix.part }}
-          path: film
-          if-no-files-found: warn
+          name: frames-${{ matrix.part }}
+          path: frames
+          compression-level: 0
+
+  join:
+    needs: shoot
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: frames
+          merge-multiple: true
+      - run: |
+          sudo apt-get update > /dev/null && sudo apt-get install -y --no-install-recommends ffmpeg > /dev/null
+          ls frames | wc -l
+          ffmpeg -v error -framerate 24 -pattern_type glob -i 'frames/*.jpg' -c:v libx264 -preset slow -crf 10 -pix_fmt yuv420p master.mp4
+          ls -la master.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film
+          path: master.mp4
+          compression-level: 0
