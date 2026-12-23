@@ -227,7 +227,10 @@ namespace Branch.Editor
             if (lost.Length > 0)
                 throw new InvalidOperationException($"{lost.Length} renderers of the visibility table are not in the scene, first {lost[0]}. Export again.");
             v.renderers = names.Select(n => byName[n]).ToArray();
-            BranchDetailLevels.Fit(v);
+            int light = v.renderers.Count(r => r.GetComponent<MeshFilter>().sharedMesh.lodCount > 1);
+            Debug.Log($"[V10] {light} of {v.renderers.Length} models have lighter detail levels");
+            if (light < v.renderers.Length / 4)
+                throw new InvalidOperationException("The import lost the detail levels.");
         }
 
         private static Material Match(Material from, Dictionary<string, Material> materials, string owner)

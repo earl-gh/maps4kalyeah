@@ -18,6 +18,8 @@ namespace Branch.Editor
     /// </summary>
     public sealed class ModelImportRules : AssetPostprocessor
     {
+        public override uint GetVersion() => 2; // raise it when the rules change, or old imports stay
+
         public const string SharedHeroAvatarSourcePath = "Assets/_Project/Characters/Models/C01_Narda.fbx";
 
         public static bool SuppressOptimizeGameObjects = false;
@@ -143,9 +145,11 @@ namespace Branch.Editor
             importer.generateSecondaryUV = false;
 
             // Unity 6.5 Hybrid Mesh LOD (single shared vertex buffer, GRD-native).
-            importer.generateMeshLods = !skipAutoLod;
+            importer.generateMeshLods = !skipAutoLod && !OwnLevels(normalizedPath); // its levels halve panes and doors
             importer.maximumMeshLod = 2;
         }
+
+        private static bool OwnLevels(string path) => path.IndexOf("/BRANCH_V10/", StringComparison.OrdinalIgnoreCase) >= 0 && path.IndexOf("_NoAutoLOD", StringComparison.OrdinalIgnoreCase) < 0;
 
         public static void ConfigureCharacterModel(ModelImporter importer)
         {
@@ -322,6 +326,8 @@ namespace Branch.Editor
                     {
                         Unwrapping.GenerateSecondaryUVSet(mesh);
                     }
+                    if (OwnLevels(normalizedPath))
+                        LighterLevels.AddTo(mesh, go.transform.lossyScale.x);
                 }
 
                 // V2 Rule (#82): globalIlluminationMeshLod = 0 on focal kits so recessed moldings & bevels bake razor-crisp!

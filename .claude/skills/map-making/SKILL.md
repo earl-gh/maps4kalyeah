@@ -56,7 +56,7 @@ Repeat phase 3 lane by lane, then phase 4 for the whole map. Test on the user's 
 ## Mistakes already paid for
 | Seen | Cause | Rule |
 |---|---|---|
-| Faces missing at some angles | Backs deleted, parts hidden, or detail cut too far | `check_backs`, `check_visible` and the Unity sweep must all pass |
+| Faces missing at some angles | Unity's own detail levels halve the triangles, so half a pane goes missing. Also deleted backs and hidden parts | Use `LighterLevels.cs`: add the new map's folder to `OwnLevels` in `ModelImportRules.cs`. `check_backs`, `check_visible` and the Unity sweep must all pass |
 | Flicker | Two faces in one place | `check_double` |
 | Props sunk in walls or steps | Placed by number, never looked at | `check_clip`, `check_footprint` |
 | Map unfinished from above | Camera higher than planned | Finish what is seen from 4.1 m over the floor |
