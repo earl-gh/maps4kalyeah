@@ -50,3 +50,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `hold.js` measures how deep a held thing cuts into the skin, by body part. `handj.js` measures sudden jumps of the held thing.
 - `still.js` measures how long a pose stays nearly the same inside a dash or a jump.
 - `jogt.js` measures the combat jog and its change into a run.
+- `alive.js` measures how much each body part takes part in a move. `clips_j.js` holds the jog on stairs and bumps.

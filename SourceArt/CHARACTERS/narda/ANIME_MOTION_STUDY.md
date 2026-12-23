@@ -24,6 +24,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 15. Fix stairs and bumps. A held thing never cuts into the body, and it is turned the way a person holds it.
 16. Judge every main move against a fast shooter seen from behind, then fix the dashes, jumps, forward run, stance, crouch and framing.
 17. Replace the slow walk with a combat jog.
+18. Every move must feel as natural as the run. Fix the stiff ones and the weak points of the jog.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -272,12 +273,40 @@ Deadlock has no slow walk. The published control list has no walk key and no spr
 
 - Speed: 380 cm/s, 75 percent of the run. No sprint builds up in it.
 - Body: guard stays up and pumps a little, hips lower, less lean than in the run, quick short steps.
-- Head bob 3.9 cm, against 9.2 in a full sprint. 4.9 steps in a second.
+- Head bob 7.2 cm, against 9.2 in a full sprint. The first jog had 3.9 and looked stiff. 4.9 steps in a second.
 - The change between jog and run is smooth: the head snaps 0.8 cm at worst, a hand 1.7 cm.
-- Weak: a knee snaps 21 cm at the start of the side jog, as in the side run.
-- The ground and stairs test still uses the slow walk. The jog is not tested on stairs or bumps.
+- On stairs the jog takes two steps at a time. On bumps a planted foot sinks 1.5 cm at worst. See the next section.
 
 Sources: https://www.shacknews.com/article/141162/deadlock-pc-controls-keybindings , https://deadlock.wiki/Move_Speed , https://deadlock.wiki/Sprinting
+
+## Third stiffness review: why only the run feels alive
+
+`alive.js` measures how far each body part travels in a steady move. In the run the whole body works. In the other moves the legs work under a still upper body.
+
+| Move | Elbow bend range | Hand travel | Hip turn | Chest against hips |
+|---|---|---|---|---|
+| Run, the reference | 23 | 44 cm | 38 | 121 |
+| Combat jog | 11 to 18 | 19 to 29 cm | 29 to 31 | 69 to 86 |
+| Crouch forward | 7 to 15 | 8 to 21 cm | 10 to 29 | 28 to 88 |
+| Jog backward | 7 to 15 | 12 to 27 cm | 29 to 31 | 70 to 87 |
+| Battle stance | 0 to 14 | 1 to 7 cm | 0 to 10 | 7 to 16 |
+
+Angles are in degrees, before and after. Causes and fixes:
+
+- Hips, chest and hands moved at the same instant. Now the hips lead, the chest follows and the hands come last. In the full run they stay close together.
+- The stance was a statue. Now the weight goes from foot to foot, and knees, hips, guard and heel answer.
+- The rear shin dragged in a crouch walk. The hips ride higher and the feet lift.
+- Moving backward was a forward run in reverse, with high knees and an upright chest. Now the chest leans over the feet and low steps reach back and land on the ball.
+- A knee snapped as the leg went straight. The last 1.6 cm of stretch now comes softly. Worst knee snap in the run 22 to 15 cm, in the side jog 21 to 13.
+- A foot that lifted early jumped back to its old place. It now goes on from where it is.
+- The camera lets the kid stay ahead in moves backward and follows a fall faster, so the feet stay in the picture longer.
+
+**Weak in this part**
+
+- Going up stairs in a jog, a toe grazes the next step for single frames, up to 7 cm deep.
+- Running jump and dash jump still snap a knee by about 22 cm at the landing step.
+- On a hard landing a foot still touches the lower edge of the picture for a moment.
+- Dashes keep the shapes of the last pass.
 
 ## Second stiffness review
 
