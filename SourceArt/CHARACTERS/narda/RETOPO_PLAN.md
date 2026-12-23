@@ -1,6 +1,7 @@
 # Narda: retopology study and plan
 
 Stage 1, 2026-12-23. Her model is not changed. The plan waits for the user's approval.
+**Priority, set by the user: animation-ready and game-ready come first. A clean quad mesh is the way to get there, not the goal by itself.** Section 5 starts with the tests she must pass.
 Sizes are at game scale, 1.30 m tall. The scripts are `work/topo*.py`. They only read her model.
 
 ## 1. Main result
@@ -22,7 +23,7 @@ The pairing is automatic, so these numbers are a best case. Each part still need
 
 ## 2. Do triangles make the animation hard?
 
-Mostly no. A phone always draws triangles.
+Mostly no. A phone always draws triangles. **Build in quads, then cut to triangles once at the end.** Quads give clean rows, easy weights and easy LODs. Triangles are not better, they are only what the game draws.
 - At a 100 degree bend the elbow keeps 107% of its section and the knee 104%. They do not collapse.
 - Sliding feet, the lifting skirt and first-frame jumps come from the motion, not from the mesh.
 - The mesh does cause these faults:
@@ -47,7 +48,8 @@ Mostly no. A phone always draws triangles.
 ## 4. Study
 
 Marks: **[S]** the studio or engine maker says it. **[A]** an artist, forum or thesis says it. **[G]** my guess.
-**Limit:** this machine's network blocks most of these sites. I read them through search extracts, not as full pages, except the Android page. I did not see studio wireframe pictures, so no fact here is marked as seen by me.
+**[V]** I see it in the mesh lines of an online viewer.
+**Limit:** the network blocks many of these sites, so I read most of them through search extracts. I read the Android page and the Arc System Works slides [S1] in full.
 
 ### What the sources say, part by part
 
@@ -55,6 +57,10 @@ Marks: **[S]** the studio or engine maker says it. **[A]** an artist, forum or t
 |---|---|---|---|
 | All joints | More polygons with smooth weights does **not** give a good bend on real-time models | [S1] | Few, well placed rings |
 | Elbow, knee | No row of points exactly at the half-weight place, or the joint gets thin. Overlap is better than thin | [S1] | Two rings around the joint, none at the middle of the inside |
+| Elbow, knee | V-shaped rows that open toward the stretch side bend softer and stay thick. Extra rows go on the stretch side, few on the squeeze side | [S1] | More rows on the outer elbow and front knee, few inside |
+| Forearm | Twist bones follow the wrist by 20%, 50% and 80% | [S1] | Compare her twist bones with this |
+| Order | Test many poses early, arms up included. Weights cannot repair a bone in the wrong place | [S1] | Bend test on the plain mesh, before UV and bake |
+| Hair, clothes, extras | Separate pieces while working, joined at the end | [S1] | Hair leaves the shirt |
 | Weights | Points with the same weight sit together in a ring | [S1] | Rings first, weights after |
 | Elbow, knee | Two triangles at the hollow keep volume better than pure quads in a small test | [A1] | Triangles allowed there |
 | Shoulder | Loops run from the chest over the shoulder. Too little at the armpit stretches, too much folds badly | [A1] | A real armhole ring on shirt and arm |
@@ -79,11 +85,42 @@ Marks: **[S]** the studio or engine maker says it. **[A]** an artist, forum or t
 | Isekai Isekai (Colopl, phone) | Usually kept under 30,000 per character, 100 to 150 bones, face normals all point forward [S8] | Face normals set for clean light |
 | Maga-tsu Wahrheit (phone, up to 100 players) | Armor 3,000, hair 600, face 300 [S9] | Shows what crowds need at LOD2 and LOD3 |
 
-Not found: any triangle or topology rule from Riot for VALORANT, from Valve for Deadlock, from Epic for Fortnite, or from miHoYo for Genshin Impact.
+### VALORANT and Deadlock
+
+I looked at fan uploads in the Sketchfab viewer with its mesh lines on. Nothing was downloaded or copied, and no picture of them is in this repo.
+**How sure:** Riot and Valve publish no topology rules that I could find. The VALORANT uploads of Sage and Jett keep Unreal part names, and different uploads have nearly the same counts, so they are likely the real game meshes [G]. The Deadlock counts are less sure: some include a weapon, and some are fan edits.
+
+| Game | Character | Triangles | Note |
+|---|---|---|---|
+| VALORANT (PC) | Neon, Sage, Jett, Killjoy, Omen | 19,952 / 19,831 / 21,517 / 22,086 / 22,774 | 3 to 4 material parts on Sage, Jett and Killjoy |
+| Deadlock (PC) | Infernus, Shiv, Haze | 70,321 / 67,272 / 74,854 | Shiv and Haze include their weapons |
+| **Narda (phone)** | goal | **about 14,150** | About two thirds of a VALORANT agent, for a smaller screen |
+
+| What the lines show [V] | Where | For Narda |
+|---|---|---|
+| Triangles, but in neat rows. The rows run around the arms and legs, so the source was likely quads [G] | Both | Quads for work, triangles at export |
+| Wide faces on the thigh, about 5 close rows at the knee | Killjoy | Take rows from the middle of limbs, spend them at joints |
+| Close rows at the elbow, wide ones between | Sage sleeve, Jett arm | Same |
+| Finger rows sit close at the knuckles | Jett | 2 rings per knuckle |
+| Sleeve flows into the chest with slanted rows at the armpit | Sage, Jett | Slanted rows into the armhole ring |
+| Hard parts hide the change from cloth to skin (shoulder pad, wrist band, boot cuff) | Killjoy, Sage, Jett | Shirt sleeve, headband and slipper straps do this job |
+| Hair is thick solid locks, separate from clothes. A ponytail is one closed form with even rows to a clean tip | Sage, Jett, Killjoy | Confirms cutting hair from shirt |
+| Loose cloth is its own even grid over the legs. The legs go on below it | Sage robe | Confirms the skirt grid and the kept legs |
+| The face is the densest place, most of all the eyelids and lips. Clothes are plain | Both | Face keeps its points, cloth gives up points |
+| Folds and seams are mostly painted, not modeled | VALORANT | Folds go in the bake, unless they change the outline |
+| Even, dense grid everywhere, about three times the count | Deadlock | Not for a phone |
+| A very coarse layer around the hips, much simpler than the body | Lady Geist | Maybe a cloth helper mesh or thin fabric [G] |
+
+**Rigs:** the viewer does not show the bones, so I have not seen the weights or the skeletons.
+- The part numbers in the files hint at about 110 bones for Infernus and Shiv [G]. Narda has 114.
+- A Deadlock modding wiki says: at most 4 bones per point, never change the hero's own bones, hair and tails move on bone chains, and a simple one-sided helper mesh drives a detailed skirt or coat [A8].
+- For Narda: her skeleton stays, and her skirt columns line up with the skirt bone chains, so each column follows its bones cleanly.
+
+Not found: any triangle or topology rule from Riot, from Valve for Deadlock, from Epic for Fortnite, or from miHoYo for Genshin Impact.
 
 ### Links
 
-- S1 https://www.docswell.com/s/ASW_Academy/56JDMV-GG-Skinning
+- S1 https://www.docswell.com/s/ASW_Academy/56JDMV-GG-Skinning (read in full)
 - S2 https://help.steampowered.com/en/faqs/view/5FB8-4078-8B2A-C52B
 - S3 https://developer.android.com/games/optimize/geometry (read in full, based on Arm's work)
 - S4 https://docs.unity3d.com/6000.2/Documentation/Manual/lod/mesh-lod-introduction.html
@@ -99,12 +136,49 @@ Not found: any triangle or topology rule from Riot for VALORANT, from Valve for 
 - A5 https://www.artstation.com/blogs/thundercloudstudio/y1Nyv/topology-for-low-poly-game-characters-essential-tips-and-tricks-part-1
 - A6 https://80.lv/articles/setting-up-pretty-bun-hairstyle-with-gs-curvetools-for-maya and https://blenderartists.org/t/retopology-too-many-hair-strands-for-game-character/1528533
 - A7 https://docs.marmoset.co/?p=1383 and https://polycount.com/discussion/238054/weighted-normals-mid-poly-workflow-clarification
+- A8 https://wiki.divineskins.gg/en/docs/deadlock/models/cloth (fan modding wiki)
+- V https://sketchfab.com/models/ plus 72727d7366b44f65b18510f37dfe4e37 (Killjoy), 0cf3c77b11ee48f1956724c6def6203a (Sage), df5fa4b8b3a54b6c93f8cc2cfa5dcafd (Jett), e4d0e6d6a1d3415682c4da568f4a90de (Infernus), 6518366a185f40af862de7b4416bd566 (Shiv), 4bb49819729c4b7099586dff25ed764d (Haze), 0e5dad95ca524e018037c0c5a84762fb (Lady Geist, a fan edit)
 
 ### Why not a one-click quad tool
 
 Tested on throwaway copies with Blender's QuadriFlow. It gives 100% quads but loses the shape: the arm is off by up to 3.5 cm, the skirt 3.1 cm, the legs 2.4 cm, the head 1.0 cm. It also does not know where the joints are. **Not used for the final mesh.**
 
 ## 5. Plan
+
+### First gate: animation-ready
+
+If a mesh choice looks clean but fails here, this gate wins.
+
+| Test | Must pass |
+|---|---|
+| Elbow 100 and 130 degrees, knee 100 and 130 | Keeps at least 90% of its section, no sharp dent. At 100 degrees not worse than now (107% and 104%) |
+| Arm up, forward and across the chest | Shirt and arm do not cut through each other, armpit does not collapse |
+| Wrist twist 90 degrees | Forearm keeps at least 85% of its thickness |
+| Hip 100 degrees, deep crouch | Clean fold, under-shorts cover fully |
+| Fist, slingshot grip and pull | Fingers keep their shape, hands still touch the props |
+| Head turn 45 degrees, look up and down | Hair follows the head, shoulder cutting measured |
+| Skirt in all clips | Leg check not worse than now in any clip |
+| Both blink shapes | Eyes close fully, no gap |
+| All 87 clips | Same motion, 0.00 cm at the bones. No new fault against the old mesh |
+
+### Second gate: game-ready
+
+| Test | Must pass |
+|---|---|
+| Triangles | LOD0 15,000 or less, LOD1 7,500, LOD2 3,500, LOD3 1,200 |
+| Bones | Same 114, same names and order. At most 4 per point, weights add up to 1 |
+| Materials | Not more than now. Each extra one costs the phone a draw |
+| Textures | 2048 at most, saved from a 4096 bake |
+| Triangle cut | Fixed once, the same in the bake, Blender and Unity |
+| LOD change | Outline and joints hold in the run and crouch poses, not only at rest |
+| Export | FBX read back in: 0.00 cm difference, both blink shapes and all clips there |
+| Unity and a real phone | **Cannot be tested here.** Stays open until the approved import into the game |
+
+### Third gate: clean mesh
+
+The quad, ring and shape checks at the end of this section.
+
+### Budget
 
 | Part | LOD0 now | LOD0 goal | Method |
 |---|---|---|---|
@@ -121,14 +195,17 @@ Tested on throwaway copies with Blender's QuadriFlow. It gives 100% quads but lo
 LOD1 7,500 or less, LOD2 3,500 or less, LOD3 1,200 or less, each made by removing whole rings. Props: slingshot 1,200, pouch 900, stone 320, rope 320, made again as quads.
 
 **Order of work**
-1. Recover the quads on skirt, arms, legs and head. No point moves. Prove it: 0.00 cm difference.
-2. Cut hair from shirt. Rebuild hair, shirt, headband, slippers, necklace.
-3. Add the joint rings and repair the fingers.
-4. New UVs: from 1,625 scraps to 60 or fewer, over 70% of the picture used, more pixels for the face.
-5. Bake color, normal and shade from the old model. One fixed cut into triangles for baking, Blender and Unity.
-6. New weights, ring by ring. Hair follows the head, and its tips blend to the upper back. There are no hair bones, and none are added.
-7. LOD1 to LOD3. Then make `mesh.npz` again and correct `weights.py`, `paint.py` and the skirt solver for the new point order.
-8. Show her new mesh to the user and stop.
+1. Run the first gate on her present mesh, so every later result has a number to beat.
+2. Recover the quads on skirt, arms, legs and head. No point moves. Prove it: 0.00 cm difference.
+3. Cut hair from shirt. Rebuild hair, shirt, headband, slippers, necklace.
+4. Add the joint rings and repair the fingers. Take rows from the middle of the limbs to pay for them.
+5. New weights, ring by ring. Sleeve and arm, waist and skirt share the same cuts and weights. Hair follows the head, and its tips blend to the upper back. There are no hair bones, and none are added.
+6. **Bend test on the plain grey mesh. If a joint fails, go back to step 4.** No UV or bake before this passes.
+7. New UVs: from 1,625 scraps to 60 or fewer, over 70% of the picture used, more pixels for the face.
+8. Bake color, normal and shade from the old model.
+9. LOD1 to LOD3. Then make `mesh.npz` again and correct `weights.py`, `paint.py` and the skirt solver for the new point order.
+10. Run all three gates on the finished model.
+11. Show her new mesh to the user and stop.
 
 **How the shape is kept and checked**
 - Old and new surface, both directions: average under 0.05 cm, worst under 0.3 cm. Face worst under 0.1 cm. New hair is judged by its outline, with the worst place reported.
