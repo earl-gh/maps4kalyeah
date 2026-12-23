@@ -35,7 +35,7 @@ Show the study and Narda's new mesh to the user before the other heroes start.
 Paths in the scripts, the `opn` test in `n.py` and `work/b.sh` are already changed for Linux.
 
 **Tested on Linux, 2026-12-23**, on a machine with 4 cores and no graphics card, using a full copy of the folder:
-- Work: `master.py`, `imp.py`, `props.py`, `out.py`, `fin.py -- new` (still pose and backgrounds, clip rows not run), `build.py` (3 clips), `post.py`, `ck.py`, `joinck.py`. The join numbers match `HANDOFF.md`. The exported motion differs by 0.00 cm.
+- Work: `master.py`, `imp.py`, `props.py`, `out.py`, `fin.py -- new` and `-- old` (still pose and backgrounds, clip rows not run), `fxprev.py`, `build.py` (3 clips), `post.py`, `ck.py`, `joinck.py`. The join numbers match `HANDOFF.md`. The exported motion differs by 0.00 cm.
 - EEVEE and Workbench need a software driver first: `apt-get install -y libegl1 libgl1-mesa-dri libegl-mesa0 mesa-vulkan-drivers`. One 480 pixel EEVEE picture takes about 10 seconds. Cycles works without it.
 - Set the process count in `X(8)` and `X(9)` to the number of cores.
 - `joinp.py` uses DejaVuSans now. It has not run, because it needs all clip rows.
