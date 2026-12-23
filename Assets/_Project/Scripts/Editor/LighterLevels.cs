@@ -36,12 +36,13 @@ namespace Branch.Editor
             public int[] tri;
         }
 
-        /// <summary>Gives an imported mesh its detail levels. Scale turns its units into metres. A mesh without baked light loses its light map layout.</summary>
+        /// <summary>Gives an imported mesh its detail levels. Scale turns its units into metres. Only a lightmapped mesh needs levels that follow its light map.</summary>
         public static void AddTo(Mesh mesh, float scale, bool lightmapped)
         {
             if (mesh.subMeshCount != 1 || mesh.GetTopology(0) != MeshTopology.Triangles)
                 return;
-            var s = new Shape { at = mesh.vertices, normal = mesh.normals, tangent = mesh.tangents, uv = mesh.uv, light = lightmapped ? mesh.uv2 : new Vector2[0], shade = mesh.colors, tri = mesh.triangles };
+            Vector2[] layout = mesh.uv2;
+            var s = new Shape { at = mesh.vertices, normal = mesh.normals, tangent = mesh.tangents, uv = mesh.uv, light = lightmapped ? layout : new Vector2[0], shade = mesh.colors, tri = mesh.triangles };
             List<int[]> levels = Make(s, scale);
             if (levels.Count == 0)
                 return;
@@ -51,7 +52,9 @@ namespace Branch.Editor
             mesh.normals = s.normal;
             if (s.tangent.Length > 0) mesh.tangents = s.tangent;
             if (s.uv.Length > 0) mesh.uv = s.uv;
-            mesh.uv2 = s.light.Length > 0 ? s.light : null;
+            if (s.light.Length == 0 && layout.Length > 0) // lit by probes: the bake still reads the layout of the full shape
+                Array.Resize(ref layout, s.at.Length);
+            mesh.uv2 = s.light.Length > 0 ? s.light : layout;
             if (s.shade.Length > 0) mesh.colors32 = Array.ConvertAll(s.shade, c => (Color32)c); // four bytes a point, not sixteen
             var all = new List<int>(s.tri);
             var ranges = new List<MeshLodRange> { new MeshLodRange(0, (uint)s.tri.Length) };

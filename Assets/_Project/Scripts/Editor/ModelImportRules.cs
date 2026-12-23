@@ -18,7 +18,7 @@ namespace Branch.Editor
     /// </summary>
     public sealed class ModelImportRules : AssetPostprocessor
     {
-        public override uint GetVersion() => 3; // raise it when the rules change, or old imports stay
+        public override uint GetVersion() => 4; // raise it when the rules change, or old imports stay
 
         public const string SharedHeroAvatarSourcePath = "Assets/_Project/Characters/Models/C01_Narda.fbx";
 
@@ -326,6 +326,8 @@ namespace Branch.Editor
                     {
                         Unwrapping.GenerateSecondaryUVSet(mesh);
                     }
+                    if (OwnLevels(normalizedPath) && BranchV10Corner.Scenery(name))
+                        mesh.uv2 = null; // no part in the bake
                     if (OwnLevels(normalizedPath))
                         LighterLevels.AddTo(mesh, go.transform.lossyScale.x, BranchV10Corner.Lightmapped(name));
                 }

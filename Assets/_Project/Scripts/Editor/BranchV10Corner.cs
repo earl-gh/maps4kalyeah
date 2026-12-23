@@ -187,7 +187,7 @@ namespace Branch.Editor
         }
 
         /// <summary>Far scenery and pure light: outside the baked light.</summary>
-        private static bool Scenery(string n) =>
+        public static bool Scenery(string n) =>
             n.StartsWith("GB_far") || n.StartsWith("V10_vista") || n.EndsWith("__spark") || n.EndsWith("__sparkv") || n.EndsWith("__aura") || n.EndsWith("__abyss");
 
         /// <summary>
@@ -593,6 +593,8 @@ namespace Branch.Editor
             var clock = System.Diagnostics.Stopwatch.StartNew();
             if (!Lightmapping.Bake())
                 throw new InvalidOperationException("The light bake failed.");
+            if (LightmapSettings.lightmaps.Length == 0) // Unity calls this a success
+                throw new InvalidOperationException("The light bake made no light maps.");
             CaptureReflections();
             HealProbes();
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
