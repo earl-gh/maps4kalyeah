@@ -109,22 +109,22 @@ def playable(spec):
     return w, lab == i
 
 
-def draw_map(spec, px, window, labels=True, detail=True, split=None):
-    split = split or spec["split"]
+def spawn_area(w, play, points):
+    """The room around the spawn points. Players are frozen in the buy phase, so nothing else belongs to a team."""
+    xs, zs = [p[0] for p in points], [p[1] for p in points]
+    return play & (w.X > min(xs) - 3.5) & (w.X < max(xs) + 3.5) & (w.Z > min(zs) - 3.5) & (w.Z < max(zs) + 3.5)
+
+
+def draw_map(spec, px, window, labels=True, detail=True):
     m = Map(spec, px, window)
     w, play = playable(spec)
-    north = w.Z > split[1]
-    zone_d = play & (north | (w.floor > 3))
-    for s in spec["sites"].values():
-        zone_d |= play & w.mask(s["poly"])
-    zone_a = play & (w.Z < split[0])
     walk = m.raster(play, spec)
     edge = walk.filter(ImageFilter.MaxFilter(2 * max(1, round(px * 0.1)) + 1))
     m.img.paste(WHITE, mask=edge)
     m.img.paste(MID, mask=walk)
     layer = Image.new("RGB", m.size, MID)
-    layer.paste(ATT, mask=m.raster(zone_a, spec))
-    layer.paste(DEF, mask=m.raster(zone_d, spec))
+    layer.paste(ATT, mask=m.raster(spawn_area(w, play, spec["spawns"]["attackers"]), spec))
+    layer.paste(DEF, mask=m.raster(spawn_area(w, play, spec["spawns"]["defenders"]), spec))
     m.img.paste(layer, mask=walk)
     m.d = ImageDraw.Draw(m.img, "RGBA")
     for s in spec["sites"].values():
@@ -185,11 +185,9 @@ def main():
     spec = lc.load()
     S = 2
     x0, x1, z0, z1 = spec["bounds"]
-    m = draw_map(spec, 2000 * S / max(x1 - x0, z1 - z0), (x0 - 0.5, x1 + 0.5, z0 - 0.5, z1 + 0.5))
-    # Buy barriers follow the walls: each line is cut to the open ground it crosses.
-    _, play = playable(spec)
-    for side, a, b in spec["barriers"]:
-        m.d.line([m.at(*a), m.at(*b)], fill=TEAL if side == "att" else RED, width=round(0.3 * m.px))
+    m = draw_map(spec, 2000 * S / max(x1 - x0, z1 - z0), (x0 - 0.5, x1 + 0.5, z0 - 6, z1 + 0.5))
+    for p in spec.get("berries", []):  # berry bushes: one Ultimate point a round
+        m.disc(p, 0.75, fill=(196, 74, 150, 255), line=WHITE, width=0.12)
     big = {"A Site", "B Site", "Attacker Spawn", "Defender Spawn"}
     for n, x, z in spec["callouts"]:
         m.text(x, z, n, 1.2 if n in big else 0.92, bold="Bold" if n in big else "SemiBold")
@@ -208,17 +206,16 @@ def main():
     d.rectangle([40 * S, y - 34 * S, W - 40 * S, y + 34 * S], fill=(16, 21, 30, 255), outline=(52, 62, 78, 255), width=S)
     x = 62 * S
     f = font(18 * S)
-    for kind, color, name in (("box", ATT, "Attackers"), ("box", DEF, "Defenders"), ("box", SITE, "Site"), ("box", (186, 134, 142), "Upper level"),
+    for kind, color, name in (("box", ATT, "Attacker spawn"), ("box", DEF, "Defender spawn"), ("box", SITE, "Site"), ("box", (186, 134, 142), "Upper level"),
                               ("box", (52, 57, 67), "Tall cover"), ("box", (118, 122, 130), "Crouch cover"), ("dash", (225, 230, 238), "Roof above"),
-                              ("dash", AMBER, "Room below"), ("bar", None, "Buy barriers"), ("num", AMBER, "Plants: 1 safe, 2 default, 3 open")):
+                              ("dash", AMBER, "Room below"), ("num", AMBER, "Plants: 1 safe, 2 default, 3 open"), *([("berry", None, "Berries")] if spec.get("berries") else [])):
         if kind == "box":
             d.rectangle([x, y - 10 * S, x + 20 * S, y + 10 * S], fill=color, outline=WHITE, width=S)
         elif kind == "dash":
             for q in range(3):
                 d.line([(x + q * 8 * S, y), (x + q * 8 * S + 5 * S, y)], fill=color, width=3 * S)
-        elif kind == "bar":
-            d.line([(x, y - 5 * S), (x + 22 * S, y - 5 * S)], fill=TEAL, width=4 * S)
-            d.line([(x, y + 5 * S), (x + 22 * S, y + 5 * S)], fill=RED, width=4 * S)
+        elif kind == "berry":
+            d.ellipse([x, y - 10 * S, x + 20 * S, y + 10 * S], fill=(196, 74, 150), outline=WHITE, width=S)
         else:
             d.ellipse([x, y - 11 * S, x + 22 * S, y + 11 * S], outline=AMBER, width=2 * S)
         d.text((x + 30 * S, y), name, font=f, fill=WHITE, anchor="lm")

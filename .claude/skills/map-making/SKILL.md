@@ -26,7 +26,7 @@ Learned from all 13 VALORANT maps (minimaps measured, developer articles read):
 `python3 .claude/skills/map-making/new_map.py NAME` makes `SourceArt/NAME` with BRANCH's outline as an example.
 
 - Edit `layout.json` only: it is the single source of truth. Metres, x east, z north, y up. Replace every place, keep the keys.
-- `plays` (name: site, five routes, wait) and `via` (route: points) drive the bots. `barriers` are lines on the minimap only; the game freezes players in the buy phase.
+- `plays` (name: site, five routes, wait) and `via` (route: points) drive the bots. No buy barriers: the game freezes players in the buy phase, so the minimap colors only the spawn rooms. `berries` lists the Berry Bushes.
 - Put landmark shapes in `landmarks.py`, cameras in `key_views.json`.
 - Centre the map on 0,0 and stay within 48 m each way, or the map picture cuts it off.
 

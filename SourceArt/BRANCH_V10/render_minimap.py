@@ -109,21 +109,25 @@ def playable(spec):
     return w, lab == i
 
 
-def draw_map(spec, px, window, labels=True, detail=True, split=(-21.5, 19.6)):
+# The two spawn rooms: x from, x to, z from, z to. Players are frozen in the buy phase, so nothing else belongs to a team.
+SPAWN_ROOMS = {"attackers": (-12.4, 10.6, -39, -27.6), "defenders": (-9, 8.3, 25.2, 39)}
+
+
+def spawn_area(w, play, team):
+    x0, x1, z0, z1 = SPAWN_ROOMS[team]
+    return play & (w.X > x0) & (w.X < x1) & (w.Z > z0) & (w.Z < z1)
+
+
+def draw_map(spec, px, window, labels=True, detail=True):
     m = Map(spec, px, window)
     w, play = playable(spec)
-    north = w.Z > split[1]
-    zone_d = play & (north | (w.floor > 3))
-    for s in spec["sites"].values():
-        zone_d |= play & w.mask(s["poly"])
-    zone_a = play & (w.Z < split[0])
     walk = m.raster(play, spec)
     edge = walk.filter(ImageFilter.MaxFilter(2 * max(1, round(px * 0.1)) + 1))
     m.img.paste(WHITE, mask=edge)
     m.img.paste(MID, mask=walk)
     layer = Image.new("RGB", m.size, MID)
-    layer.paste(ATT, mask=m.raster(zone_a, spec))
-    layer.paste(DEF, mask=m.raster(zone_d, spec))
+    layer.paste(ATT, mask=m.raster(spawn_area(w, play, "attackers"), spec))
+    layer.paste(DEF, mask=m.raster(spawn_area(w, play, "defenders"), spec))
     m.img.paste(layer, mask=walk)
     m.d = ImageDraw.Draw(m.img, "RGBA")
     for s in spec["sites"].values():
@@ -179,20 +183,10 @@ def draw_map(spec, px, window, labels=True, detail=True, split=(-21.5, 19.6)):
     return m
 
 
-BARRIERS = [("att", (-27.0, -21.5), (-13.6, -21.5)), ("att", (6.9, -21.5), (13.1, -21.5)),
-            ("att", (19.3, -21.5), (31.9, -21.5)),
-            ("def", (-31.1, 6.6), (-26.0, 6.6)), ("def", (-3.2, 20.2), (1.7, 20.2)), ("def", (22.7, 7.8), (27.7, 7.8)),
-            ("def", (13.4, 6.9), (18.2, 6.9)), ("def", (35, 17.0), (39.5, 17.0)), ("def", (-6.2, 13), (-6.2, 17.5)), ("def", (3.1, 13), (3.1, 17.5))]
-
-
 def main():
     spec = lc.load()
     S = 2
     m = draw_map(spec, 23 * S, (-42.5, 46.5, -46.5, 42.5))
-    # Buy barriers follow the walls: each line is cut to the open ground it crosses.
-    _, play = playable(spec)
-    for side, a, b in BARRIERS:
-        m.d.line([m.at(*a), m.at(*b)], fill=TEAL if side == "att" else RED, width=round(0.3 * m.px))
     big = {"A Site", "B Site", "Attacker Spawn", "Defender Spawn"}
     for n, x, z in spec["callouts"]:
         m.text(x, z, n, 1.2 if n in big else 0.74 if n == "Underpass" else 0.92, bold="Bold" if n in big else "SemiBold")
@@ -211,17 +205,14 @@ def main():
     d.rectangle([40 * S, y - 34 * S, W - 40 * S, y + 34 * S], fill=(16, 21, 30, 255), outline=(52, 62, 78, 255), width=S)
     x = 62 * S
     f = font(18 * S)
-    for kind, color, name in (("box", ATT, "Attackers"), ("box", DEF, "Defenders"), ("box", SITE, "Site"), ("box", (186, 134, 142), "Upper level"),
+    for kind, color, name in (("box", ATT, "Attacker spawn"), ("box", DEF, "Defender spawn"), ("box", SITE, "Site"), ("box", (186, 134, 142), "Upper level"),
                               ("box", (52, 57, 67), "Tall cover"), ("box", (118, 122, 130), "Crouch cover"), ("dash", (225, 230, 238), "Roof above"),
-                              ("dash", AMBER, "Room below"), ("bar", None, "Buy barriers"), ("num", AMBER, "Plants: 1 safe, 2 default, 3 open")):
+                              ("dash", AMBER, "Room below"), ("num", AMBER, "Plants: 1 safe, 2 default, 3 open")):
         if kind == "box":
             d.rectangle([x, y - 10 * S, x + 20 * S, y + 10 * S], fill=color, outline=WHITE, width=S)
         elif kind == "dash":
             for q in range(3):
                 d.line([(x + q * 8 * S, y), (x + q * 8 * S + 5 * S, y)], fill=color, width=3 * S)
-        elif kind == "bar":
-            d.line([(x, y - 5 * S), (x + 22 * S, y - 5 * S)], fill=TEAL, width=4 * S)
-            d.line([(x, y + 5 * S), (x + 22 * S, y + 5 * S)], fill=RED, width=4 * S)
         else:
             d.ellipse([x, y - 11 * S, x + 22 * S, y + 11 * S], outline=AMBER, width=2 * S)
         d.text((x + 30 * S, y), name, font=f, fill=WHITE, anchor="lm")

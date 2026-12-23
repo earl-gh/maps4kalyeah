@@ -178,8 +178,8 @@ def before_after():
     P = 900
     px = P * S / 90
     pg = Page(1920, 1500, "BRANCH  BEFORE AND AFTER", "Same scale, same rules. Left: V9, now in the repository. Right: V10 greybox.")
-    for spec, x, tag, split in ((old, 40, "V9", (-14.5, 18)), (new, 980, "V10", (-21.5, 19.6))):
-        m = draw_map(spec, px, (-44.5, 45.5, -45, 45), labels=True, detail=False, split=split)
+    for spec, x, tag in ((old, 40, "V9"), (new, 980, "V10")):
+        m = draw_map(spec, px, (-44.5, 45.5, -45, 45), labels=True, detail=False)
         for s, v in spec["sites"].items():
             p = np.array(v["poly"], float)
             m.text(p[:, 0].min() + 2.2 if s == "A" else p[:, 0].max() - 2.2, p[:, 1].max() - 2.2, s, 2.4, bold="Bold")
