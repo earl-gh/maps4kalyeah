@@ -2,9 +2,9 @@
 const once=(t,a)=>t>=a&&t<a+1/60-1e-6,B=(t,a,b)=>t>=a&&t<b?1:0;
 const C=[];const add=(n,sub,T,fn,o)=>C.push(Object.assign({n,sub,T,fn},o||{}));
 add('Battle stance','Low, guard up, ready to go',2.6,t=>({}));
-add('Walk forward','',3.2,t=>({my:.4*B(t,.4,2.4)}));
-add('Walk left and right','',3.4,t=>({mx:t<.3?0:t<1.5?.4:t<2.7?-.4:0}));
-add('Walk backward','',2.6,t=>({my:-.4*B(t,.3,1.9)}));
+add('Combat jog forward','Guard up, eyes on the aim',3.2,t=>({my:.75*B(t,.4,2.4)}));
+add('Combat jog left and right','',3.4,t=>({mx:t<.3?0:t<1.5?.75:t<2.7?-.75:0}));
+add('Combat jog backward','',2.6,t=>({my:-.75*B(t,.3,1.9)}));
 add('Run forward','Start, full speed, hard stop',4.6,t=>({my:B(t,.5,3.3)}));
 add('Run, turning','Aim turns, whole body follows',4.0,t=>({my:t>.2?1:0,yaw:t<.8?0:t<2?45*Math.sin((t-.8)/1.2*Math.PI/2):t<3.4?45*Math.cos((t-2)/1.4*Math.PI/1.6):-32}));
 add('Run left and right','Eyes stay on the aim',3.8,t=>({mx:t<.3?0:t<1.5?1:t<2.7?-1:t<3.1?1:0}));

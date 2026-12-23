@@ -49,3 +49,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `KidTerr` in `core.js` holds the test grounds and `KidThing` the test things.
 - `hold.js` measures how deep a held thing cuts into the skin, by body part. `handj.js` measures sudden jumps of the held thing.
 - `still.js` measures how long a pose stays nearly the same inside a dash or a jump.
+- `jogt.js` measures the combat jog and its change into a run.

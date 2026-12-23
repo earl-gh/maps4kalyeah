@@ -23,6 +23,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 14. Study inverse kinematics and Fortnite movement, then correct the moves. Test feet on uneven and slanted ground, and hands on things of different thickness and weight.
 15. Fix stairs and bumps. A held thing never cuts into the body, and it is turned the way a person holds it.
 16. Judge every main move against a fast shooter seen from behind, then fix the dashes, jumps, forward run, stance, crouch and framing.
+17. Replace the slow walk with a combat jog.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -264,6 +265,19 @@ Verdict on the video before this pass: 5 of 10 [J]. The body answers fast enough
 - In a side run up to 1.8 percent of planted frames slide, before 0.9. The worst slide falls from 6.1 to 3.6 cm.
 - Longest time in which the pose changes by less than 18 cm: standing jump 0.30 to 0.25 s, dash forward 0.15 to 0.12, dash to the side 0.18 to 0.13. Dash backward goes from 0.15 to 0.17, running jump and side jump from 0.20 to 0.22. Those three get a clearer shape, not a shorter hold.
 - No side by side test against footage of the reference games.
+
+## Combat jog
+
+Deadlock has no slow walk. The published control list has no walk key and no sprint key [R]. A hero moves at one normal speed, sprints without a key press, and drops to about 75 percent of normal speed while firing [R, search summaries of the wiki, the pages do not open here]. So the slow walk leaves the main moves and a combat jog takes its place.
+
+- Speed: 380 cm/s, 75 percent of the run. No sprint builds up in it.
+- Body: guard stays up and pumps a little, hips lower, less lean than in the run, quick short steps.
+- Head bob 3.9 cm, against 9.2 in a full sprint. 4.9 steps in a second.
+- The change between jog and run is smooth: the head snaps 0.8 cm at worst, a hand 1.7 cm.
+- Weak: a knee snaps 21 cm at the start of the side jog, as in the side run.
+- The ground and stairs test still uses the slow walk. The jog is not tested on stairs or bumps.
+
+Sources: https://www.shacknews.com/article/141162/deadlock-pc-controls-keybindings , https://deadlock.wiki/Move_Speed , https://deadlock.wiki/Sprinting
 
 ## Second stiffness review
 
