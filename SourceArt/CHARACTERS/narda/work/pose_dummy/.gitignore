@@ -2,6 +2,7 @@ an/
 dl/
 v/
 p*/
+!play/
 *.npz
 *.png
 *.mp4

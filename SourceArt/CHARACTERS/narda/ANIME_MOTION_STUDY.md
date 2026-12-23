@@ -81,13 +81,13 @@ Lengths shrink by body height (a hero is taken as 72 units tall, a guess [J]; th
 | Press to a visible slant | 4 frames |
 | Full stop | 0.32 s |
 | Skill press to release | 0.15 to 0.17 s |
-| 7.5 minutes of random input | no broken pose. A planted foot leaves its spot by over 1 cm in 0.4 percent of its frames. A leg turns over 90 degrees in one frame 13 times |
+| 7.5 minutes of random input | no broken pose. A planted foot leaves its spot by over 1 cm in 0.4 percent of its frames. A leg turns over 90 degrees in one frame 14 times |
 
 **Weak in the test**
 
 - All motion is made by rules. No animator touched it. The run can look too regular.
 - Standing still is quiet: most joints sleep.
-- The skill timing is not from the game doc. Blink there hops 1 s after the toss. The test hops after about 0.8 s.
+- The skill timing is not from the game doc. Only the blink delay (1 s) is.
 - The duel shows only the call, not the round.
 - Legs can enter a box, because the body only stops at its middle.
 - Rare leg jumps remain when the stick circles fast.
