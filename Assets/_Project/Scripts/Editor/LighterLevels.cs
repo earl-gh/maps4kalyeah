@@ -237,11 +237,15 @@ namespace Branch.Editor
                 size[home] = (size.TryGetValue(home, out float sum) ? sum : 0f) + area;
                 // A small face still gets its chance, and a huge one is sampled a thousand times at most.
                 float each = Mathf.Max(spot, area / 1000f);
+                // Paving lies 8 mm over the ground: a part this thin may move by half its thickness, or it sinks into what is under it.
+                Vector3 wide = span[home].size;
+                float thin = Mathf.Min(wide.x, Mathf.Min(wide.y, wide.z));
+                float reach = thin * scale < 0.03f && area * scale * scale > 0.02f ? Mathf.Min(error * 2f, Mathf.Max(thin * 0.5f, 0.002f / scale)) : error * 2f;
                 for (owed += area; owed >= each; owed -= each)
                 {
                     float u = Mathf.Sqrt((float)random.NextDouble()), v = (float)random.NextDouble();
                     Vector3 p = a * (1f - u) + b * (u * (1f - v)) + c * (u * v);
-                    if (near.Has(p, cross.normalized, error * 2f))
+                    if (near.Has(p, cross.normalized, reach))
                         continue;
                     lost[home] = (lost.TryGetValue(home, out float l) ? l : 0f) + each;
                     Vector3Int block = Vector3Int.FloorToInt(p / (8f * error));
