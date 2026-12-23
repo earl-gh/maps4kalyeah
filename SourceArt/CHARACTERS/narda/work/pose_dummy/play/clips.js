@@ -7,7 +7,7 @@ add('Run, then stop','Kid pulls further ahead, camera returns at the stop',4.8,t
 add('Run, steering','Aim turns, body follows',4.2,t=>({my:t>.2?1:0,yaw:t<.8?0:t<2?45*Math.sin((t-.8)/1.2*Math.PI/2):t<3.4?45*Math.cos((t-2)/1.4*Math.PI/1.6):-32}));
 add('Run left and right','Eyes stay on the aim',3.8,t=>({mx:t<.3?0:t<1.5?1:t<2.7?-1:t<3.1?1:0}));
 add('Run backward','',2.6,t=>({my:t>.3&&t<1.9?-1:0}));
-for(const [n,x,y] of [['forward',0,1],['right',1,0],['left',-1,0],['backward',0,-1],['diagonal',.7,.7]])add('Dash '+n,'Camera lags, then catches up',1.9,t=>({mx:t<1.02?x*(t>.4):0,my:t<1.02?y*(t>.4):0,dash:once(t,.4)}));
+for(const [n,x,y] of [['forward',0,1],['right',1,0],['left',-1,0],['backward',0,-1]])add('Dash '+n,'Camera lags, then catches up',1.9,t=>({mx:t<1.02?x*(t>.4):0,my:t<1.02?y*(t>.4):0,dash:once(t,.4)}));
 add('Run into dash','',2.9,t=>({my:t>.2&&t<2.1?1:0,dash:once(t,1)}));
 add('Jump','Standing',1.7,t=>({jump:once(t,.4)}));
 add('Running jump','',2.6,t=>({my:t<2.0?1:0,jump:once(t,.8)}));
@@ -19,5 +19,5 @@ for(const k in mv)add("Blindman's Flick",k+': flick a spark around the corner',2
 for(const k in mv)add('Rock Paper Duel',k+': call the enemy to a duel',1.9,t=>({my:t<1.5?mv[k]:0,duel:once(t,.6)}),{posts:[[0,-1500]]});
 add('Slingshot','Standing',2.2,t=>({fire:t>.3&&t<1.75}),{posts:[[0,-1100]]});
 add('Slingshot','Running sideways',2.8,t=>({mx:t<1.4?1:-1,fire:t>.3&&t<2.6}),{posts:[[0,-1300],[-240,-1500]]});
-add('Everything together','Run, dash jump, air dash, blink, side dash, duel, stop',9,t=>({my:t<8?(t>5.6&&t<6.25?.2:1):0,mx:t>2.7&&t<3.2?1:t>5.6&&t<6.25?-1:0,dash:once(t,.9)||once(t,1.8)||once(t,5.6),jump:once(t,1.28),toss:once(t,3.4),duel:once(t,6.8)}),{posts:[[560,-7300]]});
+add('Everything together','Run, dash jump, air dash, blink, side dash, duel, stop',9,t=>{const side=t>2.8&&t<3.2?1:t>5.6&&t<6.25?-1:0;return{mx:side,my:side||t>8?0:1,dash:once(t,.9)||once(t,1.8)||once(t,5.6),jump:once(t,1.28),toss:once(t,3.5),duel:once(t,6.8)}},{posts:[[420,-7300]]});
 C.forEach((c,i)=>{c.i=i;c.t0=i*2.7});module.exports=C;

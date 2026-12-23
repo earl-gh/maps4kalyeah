@@ -42,3 +42,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `exp.py` writes `kid.json` from `kid.npz`. It expects `kin.py` in a folder named `kid` next to its own folder.
 - `test.js` measures response, distances, foot slip and joint jumps. `soak.js seed seconds` presses random buttons. `shot.js out.png view clip...` makes picture sheets, and expects the page in `site/`.
 - Serve the folder over http, because the page loads `kid.json`.
+- `jit.js` measures jitter for each clip, `slip.js` measures foot slip, `look.js` makes close picture sheets from any side.

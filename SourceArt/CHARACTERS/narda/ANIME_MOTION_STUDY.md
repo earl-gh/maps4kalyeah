@@ -15,6 +15,8 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 6. Study Deadlock itself, not a motion library. The player must feel that they are the character.
 7. Show a video, not a controllable page. Normal speed, a label on each part, gray world, gray kid. Control means how it feels to watch the kid move.
 8. The camera rests close behind. When the kid walks or runs, the kid gets a little ahead and the camera matches the speed. At the stop the camera returns.
+9. Only four ways to move: forward, backward, left and right of the camera. No diagonals.
+10. No jitter. Cooler shapes, never extra actions.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -40,12 +42,12 @@ The user calls the recorded clips stiff and cramped, and is right. So the body n
 
 | Fact | Value (Deadlock units, 39.37 is 1 m) | In the test |
 |---|---|---|
-| Pivot height above the feet [R] | 86 | 78 |
-| Distance back [R] | 135 | 118 at rest, 142 in a run |
-| Offset to the right [R] | 34 | 34 |
+| Pivot height above the feet [R] | 86 | 72 |
+| Distance back [R] | 135 | 98 at rest, 115 in a run |
+| Offset to the right [R] | 34 | 31 |
 | View angle [R] | 90 across | 90 across a 16:9 screen, narrower when the phone is upright |
 | Body bob [R] | removed by settings named for motion sickness | none |
-| Dash [R] | the camera has its own short action | lag, 4.5 percent wider, small roll. Amounts are guesses [J] |
+| Dash [R] | the camera has its own short action | lag, 5 percent wider, eased in, no roll. Amounts are guesses [J] |
 | Hero on screen [V] | about 35 percent from the left, head near the middle, feet cut off | same side, similar size at rest |
 
 **How the camera follows**
@@ -59,12 +61,14 @@ The user plays the game and describes this: near when idle, the hero gets ahead 
 
 | State | Camera distance in the film (Deadlock units) [M] |
 |---|---|
-| Idle | 118 |
-| Walk, 2.0 m/s in kid size | 126 |
-| Run | 142 |
-| Forward dash | 155 at the peak after about 0.4 s, then falls back during the dash |
-| Backward dash | 100 at the closest |
-| After a stop | back at 118 in about 0.8 s |
+| Idle | 98 |
+| Walk, 2.0 m/s in kid size | 104 |
+| Run | 115 |
+| Forward dash | 123 at the peak, then falls back during the dash |
+| Backward dash | 85 at the closest |
+| After a stop | back at 98 in about 0.8 s |
+
+The user finds 118 at rest too far and asks for a camera slightly nearer, so the film rests nearer than the listed 135.
 
 Sideways the camera lags half as much, so the kid never covers the crosshair.
 
@@ -75,7 +79,7 @@ Sideways the camera lags half as much, so the kid never covers the crosshair.
 | Run speed [R] | 6.2 to 8.2 m/s by hero | 6.8 m/s in Deadlock size |
 | Extra speed out of combat [R] | about 1.6 m/s | same, after 1.5 s of calm |
 | Acceleration, friction, gravity [R] | 10, 4, 800 | same. Friction is 1.6 times higher with no input [J] |
-| Ground dash [R] | 10 m in 0.62 to 0.72 s, same every time, no steering | 9.9 m in 0.62 s, any direction |
+| Ground dash [R] | 10 m in 0.62 to 0.72 s, same every time, no steering | about 10 m in 0.62 s, four directions, fast burst and a slower tail |
 | Air dash [R] | 8 m in 0.43 to 0.51 s | 8 m in 0.43 s |
 | Dash jump [R] | jump 0.30 to 0.55 s into the dash, 19 m | same window, 20.1 m |
 | Held inputs [R] | an early press still counts | 0.15 s, and an early jump in a dash waits for the window |
@@ -95,24 +99,41 @@ Lengths shrink by body height (a hero is taken as 72 units tall, a guess [J]; th
 7. The next input cuts the last move.
 8. The camera is calm. The body does the drama.
 
-**Measured in the test** [M]
+**Third stiffness review**
 
-| Check | Result |
+The user still sees stiff, robotic motion and jitter. The numbers agree. "Snap" is the worst sudden change of a joint between frames, averaged over all clips [M].
+
+| Joint | Before | After |
+|---|---|---|
+| Hips | 29.7 cm | 2.2 cm |
+| Head | 29.6 cm | 3.2 cm |
+| Left hand | 30.1 cm | 3.6 cm |
+| Right hand (the skill hand) | 31.9 cm | 8.4 cm |
+| Feet | 27 to 34 cm | about 9 cm |
+| Knees | 32 to 37 cm | about 13 cm |
+
+| Fault | Cure |
 |---|---|
-| Press to 90 percent of run speed | 6 frames at 60 a second (0.1 s) |
-| Press to a visible slant | 4 frames |
-| Full stop | 0.32 s |
-| Skill press to release | 0.15 to 0.17 s |
-| 7.5 minutes of random input | no broken pose. A planted foot leaves its spot by over 1 cm in 0.4 percent of its frames. A leg turns over 90 degrees in one frame 14 times |
+| The hips drop at once when a planted leg cannot reach | The hips never obey the foot. The heel lifts instead |
+| Feet jump to a new place at each start, stop, landing and dash end | Each foot move starts with the place and the speed the foot already has |
+| Arms cut from pose to pose, sometimes the long way round | Each arm turns on a spring. Hand and elbow trail and settle by themselves |
+| The dash holds one frozen pose with a waving arm | One long low step: push, reach, legs pass, land into the next move. Arms stay low |
+| The dash has one flat speed | A burst, then a tail |
+| The run has no push and no drive | Trailing leg stretches, heel folds, knee drives, elbows pump, hips and shoulders turn against each other |
+| Backward dash looks like sitting, backward run kicks | Shorter, quicker steps |
+| Jump arms stick out | One arm forward and bent, one back. The knee drives, then the legs pass and open to land |
+| The camera zoom jumps on a dash and tilts sideways | The zoom eases in. No tilt |
+| Blink teleports the kid | The kid flies to the marker in 0.26 s, 1 s after the toss |
+| Movement could be diagonal | The stronger direction wins, and the speed turns with the camera |
 
-**Weak in the test**
+**Weak in this version**
 
-- All motion is made by rules. No animator touched it. The run can look too regular.
-- Standing still is small motion: breathing, weight from leg to leg, a slow head turn.
-- The skill timing is not from the game doc. Only the blink delay (1 s) is.
+- All motion is made by rules. No animator touched it.
+- A planted foot can slip up to about 5 cm for one frame as the toe leaves the ground.
+- Random button mashing can still whip a leg: about 80 times in 5 minutes a thigh or shin turns over 90 degrees in one frame. The filmed clips do not show it.
 - The duel shows only the call, not the round.
-- Legs can enter a box, because the body only stops at its middle.
-- Rare leg jumps remain when the stick circles fast.
+- Skill timing is not from the game doc. Only the blink delay (1 s) is.
+- The lag amounts are guesses that follow the user's own view of the game.
 - Nothing is on Narda, and nothing is in the game.
 
 **Sources**: https://github.com/Mikooboy/deadlock-cvar-list/blob/main/cvarlist.md , https://senseos.gg/guides/deadlock/movement/ , https://www.deadlockmeta.dev/en/guides/movement , https://deadlockhandbook.com/advanced/movement-tech/ , https://deadlockhandbook.com/advanced/animation-canceling/ , https://s2v.app/SchemaExplorer/deadlock/client/CAbilityDashVData , https://s2v.app/SchemaExplorer/deadlock/client/CitadelCameraOperationDef_t , https://s2v.app/SchemaExplorer/deadlock/client/CitadelCameraSettings_t , https://sites.google.com/view/realtime-animation-tips/tutorials/animation-tactile-response , https://store.steampowered.com/app/1422450 , https://deadlock.wiki/Dashing (summary only)
