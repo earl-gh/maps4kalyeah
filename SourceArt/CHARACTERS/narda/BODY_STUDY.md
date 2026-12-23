@@ -29,17 +29,26 @@ The sources were read as search summaries, not as full papers. Check the full pa
 | Ankle | About 20 degrees up and 50 down [K] | Girth 99 to 100% [M] | Limit the clips, see below |
 | Fingers | Knuckles come out as hard corners, the palm side folds [K]. No usable numbers were found | Not measured | Look at pictures first |
 
-## Clips that pass what a body can do
+## Real joint limits, and clips that pass them
 
-The mesh cannot look right if the pose is impossible. Ten frames of each of the 87 clips were measured [M]. Real limits are [K].
+The first version of this section used limits from memory. This one uses sources. All 2,586 frames of the 87 clips are measured, not a sample [M].
 
-| Joint | Most in the clips | About the real limit |
-|---|---|---|
-| Right hand twist against the forearm | 179 degrees, PitikBulag_CrouchFlickR | About 80 to 90 each way from the middle |
-| Right wrist bend | 141 degrees, Piko_AirThrow | About 80 to 90 |
-| Foot pulled up | 102 degrees, Piko_AirBlinkDepart | About 20, perhaps 40 under load |
+| Joint | Real limit | Source | Narda |
+|---|---|---|---|
+| Elbow bend | 150 degrees | S12, girls 9 to 19 | Most 144. Good |
+| Knee bend | 142 | S12 | Most 153. Only 0.5% of frames pass it, in the blink and slide clips. Small |
+| Hip bend | 135 forward, 20 back | S12 | Not tested frame by frame |
+| Shoulder lift | 172 | S12 | Most about 143. Good |
+| Forearm turn | 81 palm down, 90 palm up, 171 in all | S12 | Right arm reaches 178 from the rest pose in the flick clips. Impossible in the forearm alone |
+| Wrist bend | About 60 to 80 each way | S13, adults | Left passes 86 in 9.9% of frames, right in 2.8%. Worst 116 in Slide, 141 for one frame in Piko_AirThrow |
+| Foot pulled up | 17 with no weight on it. A lunge with weight reaches about 30 to 40 | S12, S14 for the weighted value | **Right foot passes 50 in 24% of all frames.** Worst about 100 in the blink clips, 76 in the duel throw. Left foot 3% |
+| Foot pointed down | 57 | S12 | Most 55. Good |
 
-These are the worst frames. No picture of them was looked at yet, and a fast frame may never be noticed. They belong to the animation work.
+The foot is the largest real fault found, and nobody had seen it. The test counts from the rest pose, where she stands with the shin 7 degrees off vertical, so a value can be about 7 degrees wrong. The skirt hides much of it.
+
+**Still missing for a full anatomy study:** each muscle and where it shows, the shoulder blade, finger limits, limits of neck and back per bone, and limits that depend on each other (a bent wrist turns less).
+
+**Anime may break these limits, on purpose, for one or two frames.** A held pose may not. See `ANIME_MOTION_STUDY.md`.
 
 ## What changed on the right arm (round 3, test copy only)
 
@@ -51,7 +60,7 @@ These are the worst frames. No picture of them was looked at yet, and a fast fra
 
 - At most 0.27 cm of flesh was added above the elbow. The new surface is 0.05 cm from the old one on average, 0.21 cm at worst.
 - The front of the upper arm keeps 98 to 100% beside the fold. Round 2 kept 65%.
-- The price: more skin crosses skin inside the closed fold (8.0 faces on average, original 3.8), and stretch near the elbow is 8% higher.
+- The price, in the 87 clips: the arm cuts into itself more than the original in 45% of the frames checked and less in 1%. Elbow stretch is worse in 66% and better in 29%. More skin crosses skin inside the closed fold (8.0 faces on average, original 3.8), and stretch near the elbow is 8% higher.
 - **It still cannot swell.** Bones alone turn flesh, they do not inflate it. A real biceps bulge needs a corrective shape driven by the elbow angle, which needs a small script in the game. That needs the user's decision.
 - The forearm is still a little thicker than the upper arm in a bend (21.1 against 20.2 cm). To change that at rest, the whole upper arm under the sleeve has to grow, and that changes her look.
 
@@ -68,3 +77,23 @@ These are the worst frames. No picture of them was looked at yet, and a fast fra
 - S9 Knee: https://www.physio-pedia.com/Functional_Anatomy_of_the_Knee
 - S10 Knee and hip surface change: https://koreascience.kr/article/JAKO200402637274486.page?lang=ko
 - S11 Thigh and calf contact: https://www.pubmed.gov/17512647/ and https://uwspace.uwaterloo.ca/handle/10012/12847
+- S12 Normal Joint Range of Motion Study, CDC, read in full: https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html
+- S13 Wrist and forearm range, 30 healthy adults: https://pmc.ncbi.nlm.nih.gov/articles/PMC6692155/
+- S14 Weighted ankle bend, search summary: https://link.springer.com/10.1186/s13047-018-0306-x
+
+## Harsh review of the round 3 arm
+
+Scores are one opinion, from the maker of the arm. Ten means ready for a game like VALORANT.
+
+| Point | Score | Why |
+|---|---|---|
+| Mesh order | 8 | 110 quads, no triangles, every inner point has 4 edges, no corner more than 16 degrees off square |
+| Shape at rest | 6 | Upper arm is right now, but only on one side. The left arm is still thin, so she is uneven |
+| Bend, still picture | 5 | Good volume. A small notch shows inside the fold at 60 and 100 degrees. The elbow is round where a real one shows a hard point |
+| Bend, in the clips | 4 | By our own two clip tests it is worse than the original, not better |
+| Muscle life | 2 | Nothing swells or tightens |
+| Ready for the game | 1 | No texture layout on the new faces, no farther versions, never opened in Unity |
+
+What went wrong in the way of working: three rounds of tuning went to one joint in three test bends. The score was written by the same hand that made the arm, so it praised what it was told to praise. The clips, which the player really sees, were tested last.
+
+**Decision to put to the user:** do not copy this arm to the left side yet. First close the notch and beat the original in the clip tests.

@@ -1,0 +1,127 @@
+# Anime motion for Narda: study and plan
+
+2026-12-23. The user wants very cool, anime-like poses for movement, skill casting and skills. Study only, never copy.
+
+**[R]** read in the source. **[S]** search summary only, the source itself was not opened. **[M]** measured on Narda. **[J]** own judgement.
+The Guilty Gear talk is the most important source, and its file could not be opened. Watch the talk before trusting details.
+
+## Why her skills do not look cool yet
+
+1. **The body stands straight while one arm works.** In the toss the hips drop 6 cm and turn 23 degrees [M]. The line from foot to hand is vertical, not a diagonal.
+2. **The casting hand hides from the player.** In the toss and the duel call it ends in front of her chest, and the game camera is behind her. The player never sees the hit [M, looked at in pictures].
+3. **Weak contrast.** The flick moves at most 16 to 19 cm per frame, the toss 28 [M]. The aim and arrive clips never go over 10.
+4. **Little is thrown away.** No smear, no overshoot, no shake at the end of a pose.
+5. **The run cast has no wind up at all** (0 cm) [M].
+6. **The off hand is asleep.** It holds the slingshot low in every skill.
+
+## Case studies
+
+| Study | What it does | What Kalyeah takes |
+|---|---|---|
+| Guilty Gear Xrd [S] | Each frame is its own key pose, as in stop motion. Smooth in-betweens made it look more 3D. Arms, hands and feet are scaled to force perspective. The mesh is bent by hand on key frames | Pose first. Snap between poses. Scale the casting hand for one or two frames |
+| Skullgirls talk [R] | Silhouette is the main tool. Even one frame of anticipation helps: "You don't even see it, but you feel it." Favor key poses, use smears, overshoot by one frame, break limbs | The checklist below |
+| Kanada style [R] | Straight arms and legs, triangular body shapes, sudden pose changes called snapping, very wide spacing, uneven rhythm | Straight casting arm, triangle stance, snap in 1 or 2 frames |
+| Overwatch [S], Mei [R] | Smears for the briefest moment, in place of motion blur. The animator breaks the rig. Mei does not get the hero stance: poses must fit the person, tested as black shapes | Narda is a clever playground kid, not a soldier. Test every pose as a black shape |
+| Hi-Fi Rush [R] | Every action is stretched or squeezed so that it lands on the beat | Pose, sound and effect hit on the same frame |
+| Spider-Verse [S] | Many poses are held for two frames | Not for the whole hero: at 30 FPS on weak phones it looks like lag [J]. Good for effects |
+| Street Fighter V [S] | On a hit both sides freeze for a moment, 8 frames in one example | An online 5v5 cannot freeze players [J]. Hold only her pose and the effect |
+| Kabuki mie [S] | The actor strikes a strong pose and freezes | One held pose at the end of the Ultimate call |
+| VALORANT [S] | An effect must say who cast it, what it does and how dangerous it is, in one look | Cool never hides the warning to the enemy |
+
+## Rules for every skill clip
+
+1. **One line.** Back foot to casting hand makes one diagonal or one curve.
+2. **Opposite first.** Before going right, go left. 2 to 4 frames, not more, so that the button feels fast.
+3. **Snap.** Wind up to hit in 1 or 2 frames.
+4. **Overshoot, then settle.** One frame too far, then back 10%.
+5. **Hold.** 5 to 8 frames of near stillness on the hit pose. Hair, skirt and pouch keep moving.
+6. **Read from behind.** The casting hand must pass outside the body shape in the game camera.
+7. **Both hands act.**
+8. **Hips lead,** then chest, then arm, then fingers, one frame apart.
+9. **Break the body for one or two frames only.** A held pose stays inside the real limits of `BODY_STUDY.md`.
+10. **Never touch fairness.** Aim direction, hit shapes, cast moment and doc times stay as they are. Smears are picture only.
+11. **Modest always.** The skirt cloth runs again for each new pose, and each clip is looked at from every side.
+12. **Filipino game first.** The pose comes from the street game, the anime only makes it loud.
+
+## Storyboards
+
+Clips run at 30 frames per second. Doc facts: Hopscotch Blink reaches 12 m and hops 1 s after the toss. Blindman's Flick blinds 1.5 s and bursts 0.5 s after the corner. Rock Paper Duel reaches 20 m and lasts at most 10 s. All frame numbers below are proposals.
+
+**Hopscotch Blink: "Akin 'to!"**
+
+| Frame | Pose |
+|---|---|
+| 0 to 3 | Coil on the back foot. Stone arm stretched far back, free arm points at the target |
+| 4 | Snap. Stone hand 1.3 times larger for this frame, chalk streak behind it |
+| 5 to 11 | Hold: deep lunge, one straight line from the back foot to the high hand |
+| 12 to 23 | Recover, able to be cut short |
+| Depart, about 1 s after the toss | One-foot piko hop, body squeezes thin and tall for 2 frames, chalk squares flash |
+| Arrive | Lands on **one** foot, arms wide, 3 frames of wobble, then the second foot stamps |
+
+**Blindman's Flick: the glasses skill**
+
+| Frame | Pose |
+|---|---|
+| 0 to 3 | Curl low. Thumb holds back the finger next to the glasses, lens flashes |
+| 4 | Snap. Arm whips open to the side of the curve, finger smear |
+| 5 to 11 | Hold: whole body leans along the curve, so a teammate can read left or right from the shape alone |
+| 12 to 21 | Free hand pushes the glasses up |
+
+**Rock Paper Duel: the Ultimate**
+
+| Frame | Pose |
+|---|---|
+| 0 to 6 | Lean back on one leg, fist high, other palm at the target. Longest wind up of the kit, because the enemy deserves a warning |
+| 7, 8 | Slam: foot and fist land together, small camera shake for the caster only |
+| 9 to 20 | The mie: deep triangle stance, held, only hair and skirt move |
+| Duel throws | Rock, paper and scissors need three different **body** shapes: rock low and closed, paper wide open, scissors a sharp side lean |
+| Win, lose | Win: hop and spin, tongue-out grin. Lose: whole body droops in one drop |
+
+**Movement**
+
+| Clip | Idea |
+|---|---|
+| Run | More forward lean, longer reach of arms and legs, both feet off the ground for 2 frames. No arms-back ninja run: it is a borrowed trademark look and it hides the slingshot |
+| Spawn boost | Lean further, first step is a leap |
+| Slide | One hand draws a line on the ground, other arm high as balance |
+| Slide jump | Tuck, then open into a star. Skirt check is strict here |
+| Jump, fall, land | Stretch up, tuck, arms float, low landing with one hand near the floor |
+| Side steps | Hips turn, chest stays on the aim. Quick crossing steps |
+| Slingshot | Draw bends the whole back like the rubber. Release kicks the front hand and the hair |
+| Reload | One stone tossed up and caught in the pouch |
+| Plant and pull | Plant: kneel and stamp. Pull: both feet braced, body leans back further at the checkpoint |
+
+## Test sketches
+
+`work/pilot_arm/keyposes.py` draws six key poses on a plain mannequin with her real bones, next to the poses of today, from the game side and the enemy side. The held elbows, knees and ankles in the sketches stay inside the real limits. These are still poses: no fingers, no face, no skirt, no movement yet.
+
+Weak points seen in the sketches: in the flick wind up the hand is half hidden behind her head, and in the duel hit the fist looks small from the front. The camera in the sketch is only close to the game camera.
+
+## What can go wrong
+
+- Hand scaling needs scale keys. The clip files hold only turning and moving now. Not tried, and not tested in Unity.
+- A deep lunge while the player runs needs the legs to keep running. So each skill needs a standing, a running and an air version with the same upper body line.
+- More pose means more skin stretch. The shoulder is weak today, because the collarbone hardly moves.
+- Numbers do not prove cool. Only the user's eye in motion does.
+
+## Order
+
+1. Hopscotch Blink toss, standing: full clip with skirt, hair, fingers and face. Film from the game camera, old and new side by side.
+2. The user judges. If it is not clearly cooler, change the method, not the numbers.
+3. Then depart and arrive, the flick, the duel, then the run and air versions, then movement.
+4. Repair the right foot and wrist limits inside the same clips.
+
+## Sources
+
+- Skullgirls talk notes: https://80.lv/articles/tips-on-making-fluid-and-powerful-animations
+- Mei talk notes: https://80.lv/articles/david-gibson-animating-mei-in-overwatch
+- Kanada: https://animetudes.com/2021/06/19/looking-back-looking-forward-kanadas-late-period/
+- Hi-Fi Rush: https://gameranx.com/updates/id/436553/article/hi-fi-rush-is-a-huge-technical-achievement-heres-how-tango-gameworks-pulled-it-off/
+- Guilty Gear Xrd: https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf (not opened) and https://videohighlight.com/v/yhGjCzxJV3E (summary)
+- Overwatch smears: https://kotaku.com/this-is-not-an-overwatch-glitch-1777612546
+- Spider-Verse: https://creativebloq.com/features/how-into-the-spider-verse-got-its-mind-blowing-look
+- Street Fighter V hit stop: https://game.capcom.com/cfn/sfv/column/131545?lang=en
+- Mie: https://en.wikipedia.org/wiki/Mie_(pose)
+- VALORANT agent design, a portfolio and not Riot: https://sebastianbolatto.com/portfolio/valorant-agent-design-gaucho/
+- Piko: https://folklore.usc.edu/piko-filipino-hopscotch-game/
+- No good source was found for Genshin Impact, Honkai or Zenless Zone Zero animation, or for the gestures of Pitik Bulag and Bato-Bato-Pik.
