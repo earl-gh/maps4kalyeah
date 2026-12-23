@@ -3,6 +3,7 @@
 Run: python phone/pack.py <folder of test-build-webgl> <new folder>
 """
 import gzip
+import hashlib
 import json
 import shutil
 import sys
@@ -16,10 +17,10 @@ sizes = {}
 for kind in ("data", "wasm"):
     raw = (src / f"Web.{kind}.unityweb").read_bytes()
     parts = [raw[i:i + PIECE] for i in range(0, len(raw), PIECE)]
-    sizes[kind] = [f"build/{kind}{n}.bin" for n in range(len(parts))]
-    for name, part in zip(sizes[kind], parts):
-        (out / name).write_bytes(part)
-sizes["total"] = sum(p.stat().st_size for p in build.iterdir())
+    sizes[kind] = [{"url": f"build/{kind}{n}.bin", "id": hashlib.sha256(p).hexdigest()[:16], "size": len(p)} for n, p in enumerate(parts)]
+    for q, part in zip(sizes[kind], parts):
+        (out / q["url"]).write_bytes(part)
+sizes["total"] = sum(q["size"] for kind in ("data", "wasm") for q in sizes[kind])
 (build / "framework.js").write_bytes(gzip.decompress((src / "Web.framework.js.unityweb").read_bytes()))
 shutil.copy(src / "Web.loader.js", build / "loader.js")
 (build / "list.json").write_text(json.dumps(sizes))
