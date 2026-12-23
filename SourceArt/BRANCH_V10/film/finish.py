@@ -76,7 +76,7 @@ class Glass:
 
     def reach(self, t):
         """How far the cracks have run: a jump on each beat, then they creep."""
-        jumps = [(12.0, 330), (12.75, 420), (13.125, 700), (13.3, 1500)]
+        jumps = [(CRACK, 330), (12.75, 420), (13.125, 700), (13.3, 1500)]
         return sum(far * (1 - np.exp(-(t - at) / 0.07)) * (1 + 0.25 * (t - at)) for at, far in jumps if t > at)
 
     def lines(self, t):
@@ -100,7 +100,7 @@ class Glass:
                 self.lay(img, past, poly, poly + self.slip[k] * loose * (1.5 + 3 * max(0, t - 12.75)), 1.0)
         gap = np.clip(cv2.GaussianBlur(crack, (0, 0), 1.0) * 1.5, 0, 1)[..., None]
         img = img * (1 - gap) + now * gap
-        return self.shine(img, crack, 0.55 + 0.45 * np.exp(-min(abs(t - b) for b in (12.0, 12.75, 13.125, 13.3) if t >= b) / 0.12))
+        return self.shine(img, crack, 0.55 + 0.45 * np.exp(-min(abs(t - b) for b in (CRACK, 12.75, 13.125, 13.3) if t >= b) / 0.12))
 
     @staticmethod
     def shine(img, mask, power):
@@ -180,7 +180,7 @@ def frame(i):
     if len(on) == 2 and on[0]["name"] == "past" and on[1]["name"] == "now":
         GLASS = GLASS or Glass()
         past, now = picture(on[0], i), picture(on[1], i)
-        img = GLASS.broken(past, now, t) if t < BREAK - 1e-6 else GLASS.burst(past, now, t) if t < GONE else now
+        img = past if t < CRACK else GLASS.broken(past, now, t) if t < BREAK - 1e-6 else GLASS.burst(past, now, t) if t < GONE else now
     elif len(on) == 2:
         u = (i - on[1]["first"] + 1) / (on[0]["first"] + on[0]["count"] - on[1]["first"] + 1)
         u = u * u * (3 - 2 * u)
