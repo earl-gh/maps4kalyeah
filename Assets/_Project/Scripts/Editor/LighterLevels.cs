@@ -18,6 +18,8 @@ namespace Branch.Editor
         // meshoptimizer 1.3, MIT licence. Built by .github/unity/meshopt/build.sh
         private const string Library = ".github/unity/meshopt/libmeshopt.so";
         private const uint Absolute = 4, Prune = 8;
+        private const float Margin = 0.05f; // metres a surface may run past its piece of the light map: under one of its pixels
+        private const float Far = 0.25f; // metres that light may be off: four of those pixels
         private const float Box = 0.5f; // metres: how finely space is divided to look for surfaces
 
         [DllImport("libdl.so.2")] private static extern IntPtr dlopen(string file, int flags);
@@ -34,12 +36,12 @@ namespace Branch.Editor
             public int[] tri;
         }
 
-        /// <summary>Gives an imported mesh its detail levels. Scale turns its units into metres.</summary>
-        public static void AddTo(Mesh mesh, float scale)
+        /// <summary>Gives an imported mesh its detail levels. Scale turns its units into metres. A mesh without baked light loses its light map layout.</summary>
+        public static void AddTo(Mesh mesh, float scale, bool lightmapped)
         {
             if (mesh.subMeshCount != 1 || mesh.GetTopology(0) != MeshTopology.Triangles)
                 return;
-            var s = new Shape { at = mesh.vertices, normal = mesh.normals, tangent = mesh.tangents, uv = mesh.uv, light = mesh.uv2, shade = mesh.colors, tri = mesh.triangles };
+            var s = new Shape { at = mesh.vertices, normal = mesh.normals, tangent = mesh.tangents, uv = mesh.uv, light = lightmapped ? mesh.uv2 : new Vector2[0], shade = mesh.colors, tri = mesh.triangles };
             List<int[]> levels = Make(s, scale);
             if (levels.Count == 0)
                 return;
@@ -49,8 +51,8 @@ namespace Branch.Editor
             mesh.normals = s.normal;
             if (s.tangent.Length > 0) mesh.tangents = s.tangent;
             if (s.uv.Length > 0) mesh.uv = s.uv;
-            if (s.light.Length > 0) mesh.uv2 = s.light;
-            if (s.shade.Length > 0) mesh.colors = s.shade;
+            mesh.uv2 = s.light.Length > 0 ? s.light : null;
+            if (s.shade.Length > 0) mesh.colors32 = Array.ConvertAll(s.shade, c => (Color32)c); // four bytes a point, not sixteen
             var all = new List<int>(s.tri);
             var ranges = new List<MeshLodRange> { new MeshLodRange(0, (uint)s.tri.Length) };
             foreach (int[] level in levels)
@@ -78,15 +80,38 @@ namespace Branch.Editor
             var corner = new Dictionary<(int place, int sheet), int>();
             for (int i = 0; i < bare.Length; i++)
                 corner[(bare[i], sheet[s.tri[i]])] = s.tri[i];
-            var edge = new Dictionary<int, Rect>(); // the part of the light map that belongs to a sheet
-            if (s.light.Length > 0)
-                foreach (int i in s.tri)
-                    edge[sheet[i]] = edge.TryGetValue(sheet[i], out Rect r)
-                        ? Rect.MinMaxRect(Mathf.Min(r.xMin, s.light[i].x), Mathf.Min(r.yMin, s.light[i].y), Mathf.Max(r.xMax, s.light[i].x), Mathf.Max(r.yMax, s.light[i].y))
-                        : new Rect(s.light[i], Vector2.zero);
+            var lit = new Lit(s, bare);
 
             var own = new Dictionary<(int place, int from), int>();
-            Finder find = null;
+            var find = new Finder(s.at, s.tri, BranchVisibility.Errors[BranchVisibility.Errors.Length - 1] / scale, Box / scale);
+
+            // Parts whose new surface runs over a break in the light map: it would take its light from somewhere else.
+            HashSet<int> Strays(int[] light, Vector3[] at, int[] parts, float error)
+            {
+                var set = new HashSet<int>();
+                for (int t = 0; t < light.Length && s.light.Length > 0; t += 3)
+                {
+                    if (set.Contains(parts[light[t]]))
+                        continue;
+                    Vector3 a = at[light[t]], b = at[light[t + 1]], c = at[light[t + 2]];
+                    Vector3 cross = Vector3.Cross(b - a, c - a), middle = (a + b + c) / 3f;
+                    int from = find.Under(middle, cross.normalized, error);
+                    bool stray = lit.Strays(light[t], a, from * 3, Margin / scale) || lit.Strays(light[t + 1], b, from * 3, Margin / scale) || lit.Strays(light[t + 2], c, from * 3, Margin / scale);
+                    if (!stray && cross.magnitude * scale * scale > 0.1f) // smaller ones cannot be far off
+                    {
+                        Vector2 la = lit.At(light[t], a, from * 3), lb = lit.At(light[t + 1], b, from * 3), lc = lit.At(light[t + 2], c, from * 3);
+                        foreach (var (u, v, w) in new[] { (0.34f, 0.33f, 0.33f), (0.6f, 0.2f, 0.2f), (0.2f, 0.6f, 0.2f), (0.2f, 0.2f, 0.6f), (0.45f, 0.45f, 0.1f), (0.1f, 0.45f, 0.45f), (0.45f, 0.1f, 0.45f) })
+                        {
+                            Vector3 p = a * u + b * v + c * w;
+                            stray |= lit.Off(la * u + lb * v + lc * w, p, find.Under(p, cross.normalized, error) * 3) > Far / scale;
+                        }
+                    }
+                    if (stray)
+                        set.Add(parts[light[t]]);
+                }
+                return set;
+            }
+
             var more = new More(s);
             int[] part = Sheets(spots.Length, bare);
             var span = new Dictionary<int, Bounds>();
@@ -103,11 +128,13 @@ namespace Branch.Editor
                 int[] light = Run(bare, spots, error);
                 // The simplifier only estimates its error. Where the old surface shows a gap, that part gets a finer try, and stays whole if the gap remains.
                 HashSet<int> gone = Gone(bare, light, spots, part, span, error, scale);
+                gone.UnionWith(Strays(light, spots, part, error));
                 List<int> kept = new List<int>();
                 if (gone.Count > 0)
                 {
                     int[] fine = Pick(Run(bare, spots, error * 0.4f), part, gone, true).ToArray();
                     HashSet<int> whole = Gone(bare, fine, spots, part, span, error, scale);
+                    whole.UnionWith(Strays(fine, spots, part, error));
                     whole.IntersectWith(gone);
                     light = Pick(light, part, gone, false).Concat(Pick(fine, part, whole, false)).ToArray();
                     for (int t = 0; t < bare.Length; t += 3)
@@ -120,7 +147,6 @@ namespace Branch.Editor
                     continue;
                 }
                 before = light.Length + kept.Count;
-                find ??= new Finder(s.at, s.tri, BranchVisibility.Errors[BranchVisibility.Errors.Length - 1] / scale, Box / scale);
                 var made = new int[light.Length];
                 for (int t = 0; t < light.Length; t += 3)
                 {
@@ -133,7 +159,7 @@ namespace Branch.Editor
                         int p = light[t + k];
                         // On a thin roof a corner of the top may land on one of the underside, which has the wrong light and shade.
                         if ((!corner.TryGetValue((p, home), out int v) || Vector3.Dot(more.Normal(v), up) < 0.3f) && !own.TryGetValue((p, from), out v))
-                            own[(p, from)] = v = more.Add(spots[p], from * 3, edge.TryGetValue(home, out Rect r) ? r : default);
+                            own[(p, from)] = v = more.Add(spots[p], from * 3, lit.At(p, spots[p], from * 3));
                         made[t + k] = v;
                     }
                 }
@@ -268,6 +294,87 @@ namespace Branch.Editor
             return up;
         }
 
+        /// <summary>How much of the second and the third corner of an old triangle makes up a place in its plane.</summary>
+        private static (float v, float w) Share(Shape s, int t, Vector3 p)
+        {
+            Vector3 a = s.at[s.tri[t]], ab = s.at[s.tri[t + 1]] - a, ac = s.at[s.tri[t + 2]] - a, ap = p - a;
+            float bb = Vector3.Dot(ab, ab), bc = Vector3.Dot(ab, ac), cc = Vector3.Dot(ac, ac), pb = Vector3.Dot(ap, ab), pc = Vector3.Dot(ap, ac);
+            float area = bb * cc - bc * bc;
+            return area > 0f ? ((cc * pb - bc * pc) / area, (bb * pc - bc * pb) / area) : (0f, 0f);
+        }
+
+        /// <summary>Where a place lies on the light map. Stones that touch often share one piece of it, though each has its own texture.</summary>
+        private sealed class Lit
+        {
+            private readonly Shape _s;
+            private readonly int[] _piece;
+            private readonly Dictionary<(int place, int piece), Vector2> _at = new Dictionary<(int, int), Vector2>();
+            private readonly Dictionary<int, Rect> _edge = new Dictionary<int, Rect>();
+
+            public Lit(Shape s, int[] bare)
+            {
+                _s = s;
+                if (s.light.Length == 0)
+                    return;
+                var joined = new List<int>(s.tri);
+                var first = new Dictionary<(Vector3, Vector2), int>();
+                for (int i = 0; i < s.at.Length; i++)
+                {
+                    if (first.TryGetValue((s.at[i], s.light[i]), out int j))
+                        joined.AddRange(new[] { i, j, j });
+                    else
+                        first[(s.at[i], s.light[i])] = i;
+                }
+                _piece = Sheets(s.at.Length, joined);
+                for (int i = 0; i < bare.Length; i++)
+                {
+                    int v = s.tri[i], piece = _piece[v];
+                    Vector2 l = s.light[v];
+                    _at[(bare[i], piece)] = l;
+                    _edge[piece] = _edge.TryGetValue(piece, out Rect r)
+                        ? Rect.MinMaxRect(Mathf.Min(r.xMin, l.x), Mathf.Min(r.yMin, l.y), Mathf.Max(r.xMax, l.x), Mathf.Max(r.yMax, l.y))
+                        : new Rect(l, Vector2.zero);
+                }
+            }
+
+            private Vector2 Beyond(Vector3 p, int t)
+            {
+                (float v, float w) = Share(_s, t, p);
+                Vector2 a = _s.light[_s.tri[t]];
+                return a + (_s.light[_s.tri[t + 1]] - a) * v + (_s.light[_s.tri[t + 2]] - a) * w;
+            }
+
+            public bool Strays(int place, Vector3 p, int t, float margin)
+            {
+                int piece = _piece[_s.tri[t]];
+                if (_at.ContainsKey((place, piece)))
+                    return false;
+                Vector2 l = Beyond(p, t);
+                Rect r = _edge[piece];
+                float wide = (_s.light[_s.tri[t + 1]] - _s.light[_s.tri[t]]).magnitude / Mathf.Max((_s.at[_s.tri[t + 1]] - _s.at[_s.tri[t]]).magnitude, 1e-9f) * margin;
+                return l.x < r.xMin - wide || l.y < r.yMin - wide || l.x > r.xMax + wide || l.y > r.yMax + wide;
+            }
+
+            /// <summary>How far away the place is from which a surface would take its light.</summary>
+            public float Off(Vector2 light, Vector3 p, int t)
+            {
+                float wide = (_s.light[_s.tri[t + 1]] - _s.light[_s.tri[t]]).magnitude / Mathf.Max((_s.at[_s.tri[t + 1]] - _s.at[_s.tri[t]]).magnitude, 1e-9f);
+                return (light - Beyond(p, t)).magnitude / Mathf.Max(wide, 1e-9f);
+            }
+
+            public Vector2 At(int place, Vector3 p, int t)
+            {
+                if (_s.light.Length == 0)
+                    return default;
+                int piece = _piece[_s.tri[t]];
+                if (_at.TryGetValue((place, piece), out Vector2 l))
+                    return l;
+                l = Beyond(p, t);
+                Rect r = _edge[piece];
+                return new Vector2(Mathf.Clamp(l.x, r.xMin, r.xMax), Mathf.Clamp(l.y, r.yMin, r.yMax));
+            }
+        }
+
         /// <summary>New points, each worked out from the old triangle that its surface lies on.</summary>
         private sealed class More
         {
@@ -290,13 +397,10 @@ namespace Branch.Editor
 
             public Vector3 Normal(int i) => _normal[i];
 
-            public int Add(Vector3 p, int t, Rect home)
+            public int Add(Vector3 p, int t, Vector2 light)
             {
                 int a = _s.tri[t], b = _s.tri[t + 1], c = _s.tri[t + 2];
-                Vector3 ab = _s.at[b] - _s.at[a], ac = _s.at[c] - _s.at[a], ap = p - _s.at[a];
-                float bb = Vector3.Dot(ab, ab), bc = Vector3.Dot(ab, ac), cc = Vector3.Dot(ac, ac), pb = Vector3.Dot(ap, ab), pc = Vector3.Dot(ap, ac);
-                float area = bb * cc - bc * bc;
-                float v = area > 0f ? (cc * pb - bc * pc) / area : 0f, w = area > 0f ? (bb * pc - bc * pb) / area : 0f;
+                (float v, float w) = Share(_s, t, p);
                 // Texture runs on past the old edge. Shade and direction stay as they were at the edge.
                 float v1 = Mathf.Clamp01(v), w1 = Mathf.Clamp(w, 0f, 1f - v1);
                 _at.Add(p);
@@ -306,10 +410,7 @@ namespace Branch.Editor
                 if (_s.uv.Length > 0)
                     _uv.Add(_s.uv[a] + (_s.uv[b] - _s.uv[a]) * v + (_s.uv[c] - _s.uv[a]) * w);
                 if (_s.light.Length > 0)
-                {
-                    Vector2 l = _s.light[a] + (_s.light[b] - _s.light[a]) * v + (_s.light[c] - _s.light[a]) * w;
-                    _light.Add(new Vector2(Mathf.Clamp(l.x, home.xMin, home.xMax), Mathf.Clamp(l.y, home.yMin, home.yMax)));
-                }
+                    _light.Add(light);
                 if (_s.shade.Length > 0)
                     _shade.Add(_s.shade[a] * (1f - v1 - w1) + _s.shade[b] * v1 + _s.shade[c] * w1);
                 return _at.Count - 1;

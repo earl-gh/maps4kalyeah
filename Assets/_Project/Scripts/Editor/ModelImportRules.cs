@@ -18,7 +18,7 @@ namespace Branch.Editor
     /// </summary>
     public sealed class ModelImportRules : AssetPostprocessor
     {
-        public override uint GetVersion() => 2; // raise it when the rules change, or old imports stay
+        public override uint GetVersion() => 3; // raise it when the rules change, or old imports stay
 
         public const string SharedHeroAvatarSourcePath = "Assets/_Project/Characters/Models/C01_Narda.fbx";
 
@@ -327,7 +327,7 @@ namespace Branch.Editor
                         Unwrapping.GenerateSecondaryUVSet(mesh);
                     }
                     if (OwnLevels(normalizedPath))
-                        LighterLevels.AddTo(mesh, go.transform.lossyScale.x);
+                        LighterLevels.AddTo(mesh, go.transform.lossyScale.x, BranchV10Corner.Lightmapped(name));
                 }
 
                 // V2 Rule (#82): globalIlluminationMeshLod = 0 on focal kits so recessed moldings & bevels bake razor-crisp!

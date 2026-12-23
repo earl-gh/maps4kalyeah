@@ -186,6 +186,22 @@ namespace Branch.Editor
             return asset;
         }
 
+        /// <summary>Far scenery and pure light: outside the baked light.</summary>
+        private static bool Scenery(string n) =>
+            n.StartsWith("GB_far") || n.StartsWith("V10_vista") || n.EndsWith("__spark") || n.EndsWith("__sparkv") || n.EndsWith("__aura") || n.EndsWith("__abyss");
+
+        /// <summary>
+        /// Small carved faces get less than one lightmap pixel each and look chipped. The fountain and balusters read probes instead.
+        /// The plaster between the arcade stones reads them too: its own lightmap came out dark beside the bright stone.
+        /// </summary>
+        private static bool Carved(string n) =>
+            n.StartsWith("V10_fountain") || n.StartsWith("V10_azotea__stone") || n.StartsWith("V10_azotea__plaster") || n.StartsWith("V10_jeepney")
+            || n.EndsWith("__foliage") || n.StartsWith("V10_tranvia") || n.StartsWith("V10_flower_stall") || n.StartsWith("V10_cart") || n.StartsWith("V10_planter") || n.StartsWith("V10_pole")
+            || (n.StartsWith("V10_rift_plate") && !n.EndsWith("__silver") && !n.EndsWith("__adobe") && !n.EndsWith("__rock"));
+
+        /// <summary>Whether a model takes its light from the light map. The import needs to know: only then must the lighter levels follow it.</summary>
+        public static bool Lightmapped(string model) => !Scenery(model) && !Carved(model);
+
         private static GameObject Place(string model, Dictionary<string, Material> materials, float lightmapScale)
         {
             var go = (GameObject)PrefabUtility.InstantiatePrefab(Need<GameObject>($"{Root}/Models/{model}.fbx"));
@@ -193,21 +209,15 @@ namespace Branch.Editor
             foreach (MeshRenderer r in go.GetComponentsInChildren<MeshRenderer>())
             {
                 r.sharedMaterials = r.sharedMaterials.Select(m => Match(m, materials, r.name)).ToArray();
-                bool far = r.name.StartsWith("GB_far") || r.name.StartsWith("V10_vista") || r.name.EndsWith("__spark") || r.name.EndsWith("__sparkv") || r.name.EndsWith("__aura") || r.name.EndsWith("__abyss");
-                bool holed = r.name.StartsWith("V10_rift_plate"); // players look through it, so it must not hide what is below
+                bool far = Scenery(r.name);
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, far
                     ? (StaticEditorFlags)0
                     : StaticEditorFlags.ContributeGI);
-                // Small carved faces get less than one lightmap pixel each and look chipped. The fountain and balusters read probes instead.
-                // The plaster between the arcade stones reads them too: its own lightmap came out dark beside the bright stone.
-                bool carved = r.name.StartsWith("V10_fountain") || r.name.StartsWith("V10_azotea__stone") || r.name.StartsWith("V10_azotea__plaster") || r.name.StartsWith("V10_jeepney")
-                    || r.name.EndsWith("__foliage") || r.name.StartsWith("V10_tranvia") || r.name.StartsWith("V10_flower_stall") || r.name.StartsWith("V10_cart") || r.name.StartsWith("V10_planter") || r.name.StartsWith("V10_pole")
-                    || (holed && !r.name.EndsWith("__silver") && !r.name.EndsWith("__adobe") && !r.name.EndsWith("__rock"));
                 // The first finished area keeps sharp baked shadows. Streets further off and the church get coarser ones, to save memory.
                 Vector3 c = r.bounds.center;
                 bool near = c.x < -4f && c.z > -22f && c.z < 29f;
                 r.scaleInLightmap = lightmapScale * (near ? 1f : 0.4f);
-                r.receiveGI = carved ? ReceiveGI.LightProbes : ReceiveGI.Lightmaps;
+                r.receiveGI = Carved(r.name) ? ReceiveGI.LightProbes : ReceiveGI.Lightmaps;
                 bool lamp = r.name.StartsWith("V10_lamp") || r.name.EndsWith("__tubeglow"); // a lantern must not shade its own light
                 r.shadowCastingMode = far || lamp ? ShadowCastingMode.Off : ShadowCastingMode.On;
             }
