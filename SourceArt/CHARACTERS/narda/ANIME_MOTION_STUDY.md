@@ -213,7 +213,7 @@ Realistic combinations: a dash needs a standing body, so it does not fire during
 
 **Measured on the test clips** (`ground.js`)
 
-- Hands leave the thing by 0.0 cm in all nine holding clips.
+- Both hands always reach their grip points in the six clips with two hands. In the three clips with one hand the thing is fixed to the hand, so there is nothing to measure.
 - Foot height error in 95 of 100 planted frames: under 0.5 cm on hills, side slopes and stairs, up to 2.6 cm on bumps.
 - Worst plain run slip fell from 4.8 to 1.0 cm. Random button mashing fell from 2.99 to 1.85 percent of planted frames in the same 40 second test. Legs still whip 11 times in it, as before. Jitter stays the same.
 
