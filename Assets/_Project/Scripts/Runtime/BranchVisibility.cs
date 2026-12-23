@@ -25,9 +25,9 @@ namespace Branch.Rendering
         public TextAsset table;
         [Tooltip("In the order of the names in the table.")] public Renderer[] renderers;
 
-        [Tooltip("Metres from which each model may use detail level 1. Zero: never.")] public float[] middle;
-        [Tooltip("Metres from which each model may use detail level 2. Zero: never.")] public float[] far;
-        [Tooltip("Per cell, how much sooner the lighter levels start, so the heaviest places stay in the triangle budget. One: not at all.")] public float[] hurry;
+        [Tooltip("Metres from which each model may use detail level 1, one after another for every step of thrift. Zero: never.")] public byte[] middle;
+        [Tooltip("The same for detail level 2.")] public byte[] far;
+        [Tooltip("Per cell, how thrifty it has to be to stay in the triangle budget. Zero: only what nobody can see.")] public byte[] thrift;
         [Tooltip("For checks: draw the parts that the table hides.")] public bool hideNothing;
         [Tooltip("For checks: draw every model at full detail.")] public bool fullDetail;
 
@@ -63,8 +63,7 @@ namespace Branch.Rendering
         /// <summary>Metres to the nearest side of a model from anywhere in the cell. The camera may stand in a corner of it.</summary>
         public static float Away(Table t, Bounds box, Vector3 centre) => Mathf.Sqrt(box.SqrDistance(centre)) - t.cell * 0.71f;
 
-        public static int Level(float away, float middle, float far, float hurry) =>
-            far > 0f && away >= far * hurry ? 2 : middle > 0f && away >= middle * hurry ? 1 : 0;
+        public static int Level(float away, byte middle, byte far) => far > 0 && away >= far ? 2 : middle > 0 && away >= middle ? 1 : 0;
 
         private void OnDisable() => Show(-1);
 
@@ -99,7 +98,8 @@ namespace Branch.Rendering
             _shown = cell;
             byte[] bits = cell < 0 ? null : _bits[cell];
             Vector3 centre = bits == null ? default : Centre(_table, cell);
-            float sooner = bits == null || hurry == null || hurry.Length == 0 ? 1f : hurry[cell];
+            bool whole = fullDetail || bits == null || thrift == null || thrift.Length == 0;
+            int step = whole ? 0 : thrift[cell] * renderers.Length;
             for (int k = 0; k < renderers.Length; k++)
             {
                 if (renderers[k] == null)
@@ -108,7 +108,7 @@ namespace Branch.Rendering
                 if (_box == null)
                     continue;
                 // Never minus one: that lets the engine thin a model by its size on screen, and faces go missing right in front of the player.
-                renderers[k].forceMeshLod = (short)(fullDetail || bits == null || middle == null || k >= middle.Length ? 0 : Level(Away(_table, _box[k], centre), middle[k], far[k], sooner));
+                renderers[k].forceMeshLod = (short)(whole ? 0 : Level(Away(_table, _box[k], centre), middle[step + k], far[step + k]));
             }
         }
     }

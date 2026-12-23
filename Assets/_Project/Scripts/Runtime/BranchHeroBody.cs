@@ -66,6 +66,8 @@ namespace Branch.Gameplay
             _animator = GetComponentInChildren<Animator>();
             if (_animator == null)
                 return;
+            // Out of the camera's sight the animator would stop writing the bones, and this script would add its pose to its own old pose.
+            _animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             Transform root = _animator.transform;
             _pelvis = Find(root, "pelvis");
             _head = Find(root, "head");

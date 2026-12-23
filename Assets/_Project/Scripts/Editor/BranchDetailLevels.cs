@@ -9,25 +9,26 @@ namespace Branch.Editor
 {
     /// <summary>
     /// The importer makes lighter detail levels by dropping triangles. This measures what each level really loses and
-    /// finds the distance from which a player cannot see the loss. A model that loses too much keeps its full detail everywhere.
+    /// finds the distance from which a player cannot see the loss. Where a place has too many triangles, the models that lose the
+    /// fewest pixels for each triangle saved go first, so a small bolt gives way long before a wall does.
     /// </summary>
     internal static class BranchDetailLevels
     {
         private const float Pixel = 0.97e-3f;     // metres per metre of distance: one pixel of a picture 720 high in ADS, the closest zoom
         private const float Shift = 2.5f;         // pixels a surface may move
-        private const float Hole = 40f;           // pixels in all that may move further than that or go missing
+        private const float Hole = 20f;           // pixels in all that may move further than that or go missing
         private const float Spot = 0.008f;        // square metres that one sample stands for
         private const int MostSamples = 60000;
         private const long Budget = 225000;       // triangles of map in one view: the plan's 250,000 less the hero, the slingshot and effects
-        private static readonly float[] Distances = { 8f, 10f, 12f, 14f, 17f, 20f, 24f, 28f, 34f, 40f, 48f, 58f, 70f };
-        private static readonly float[] Hurries = { 1f, 0.85f, 0.7f, 0.55f, 0.42f, 0.3f };
+        private static readonly byte[] Distances = { 8, 10, 12, 14, 17, 20, 24, 28, 34, 40, 48, 58, 70 };
+        private static readonly float[] Prices = { 0f, 0.06f, 0.12f, 0.25f, 0.5f, 1f, 2f, 4f, 8f }; // pixels that may be lost for each triangle saved
 
         public static void Fit(BranchVisibility v)
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
             int n = v.renderers.Length;
-            v.middle = new float[n];
-            v.far = new float[n];
+            v.middle = new byte[n * Prices.Length];
+            v.far = new byte[n * Prices.Length];
             var counts = new long[n][];
             var jobs = new List<(int k, Vector3[] at, int[] full, int[][] lighter)>();
             for (int k = 0; k < n; k++)
@@ -44,12 +45,19 @@ namespace Branch.Editor
             }
             Parallel.ForEach(jobs, job =>
             {
-                float one = From(job.at, job.full, job.lighter[0]);
-                float two = job.lighter.Length > 1 ? From(job.at, job.full, job.lighter[1]) : 0f;
-                v.middle[job.k] = one;
-                v.far[job.k] = two > 0f && one > 0f ? Mathf.Max(two, one) : two;
+                for (int level = 0; level < job.lighter.Length; level++)
+                {
+                    float[] lost = Lost(job.at, job.full, job.lighter[level]);
+                    float saved = (job.full.Length - job.lighter[level].Length) / 3f;
+                    for (int s = 0; s < Prices.Length && saved > 0f; s++)
+                    {
+                        int d = Array.FindIndex(lost, pixels => pixels <= Mathf.Max(Hole, Prices[s] * saved));
+                        (level == 0 ? v.middle : v.far)[s * n + job.k] = d < 0 ? (byte)0 : Distances[d];
+                    }
+                }
             });
-            Debug.Log($"[V10] Detail levels of {jobs.Count} models measured in {clock.Elapsed.TotalSeconds:F0} s; level 1 fits {v.middle.Count(d => d > 0f)} models, from {Median(v.middle):F0} m, level 2 fits {v.far.Count(d => d > 0f)}, from {Median(v.far):F0} m");
+            byte[] near = v.middle.Take(n).ToArray(), away = v.far.Take(n).ToArray();
+            Debug.Log($"[V10] Detail levels of {jobs.Count} models measured in {clock.Elapsed.TotalSeconds:F0} s; level 1 fits {near.Count(d => d > 0)} models, from {Median(near)} m, level 2 fits {away.Count(d => d > 0)}, from {Median(away)} m");
             KeepBudget(v, counts);
         }
 
@@ -60,17 +68,17 @@ namespace Branch.Editor
         private static int Most(string model) =>
             model.Contains("__capiz") || model.Contains("__glass") || model.Contains("__paper") ? 1 : model.Contains("__teja") ? 2 : 3;
 
-        private static float Median(float[] all)
+        private static int Median(byte[] all)
         {
-            float[] used = all.Where(d => d > 0f).OrderBy(d => d).ToArray();
-            return used.Length == 0 ? 0f : used[used.Length / 2];
+            byte[] used = all.Where(d => d > 0).OrderBy(d => d).ToArray();
+            return used.Length == 0 ? 0 : used[used.Length / 2];
         }
 
-        /// <summary>The first distance from which the lighter level looks the same as the full one, or zero.</summary>
-        private static float From(Vector3[] at, int[] full, int[] light)
+        /// <summary>How many pixels of the model go missing or move too far with the lighter level, at each distance.</summary>
+        private static float[] Lost(Vector3[] at, int[] full, int[] light)
         {
             if (light.Length == 0 || light.Length >= full.Length)
-                return 0f;
+                return Distances.Select(_ => float.MaxValue).ToArray();
             float area = 0f;
             for (int i = 0; i < full.Length; i += 3)
                 area += Vector3.Cross(at[full[i + 1]] - at[full[i]], at[full[i + 2]] - at[full[i]]).magnitude * 0.5f;
@@ -95,23 +103,17 @@ namespace Branch.Editor
                         off[d]++;
                 }
             }
-            for (int d = 0; d < Distances.Length; d++)
-            {
-                float pixel = Distances[d] * Pixel;
-                if (off[d] * spot <= Hole * pixel * pixel)
-                    return Distances[d];
-            }
-            return 0f;
+            return Distances.Select((d, i) => off[i] * spot / (d * Pixel * d * Pixel)).ToArray();
         }
 
         /// <summary>
-        /// Walks through every cell, looks round, and counts the triangles in view. Where the budget breaks, the lighter levels start sooner there.
+        /// Walks through every cell, looks round, and counts the triangles in view. Where the budget breaks, the cell becomes thriftier.
         /// </summary>
         private static void KeepBudget(BranchVisibility v, long[][] counts)
         {
             BranchVisibility.Table t = JsonUtility.FromJson<BranchVisibility.Table>(v.table.text);
             Bounds[] box = v.renderers.Select(r => r.bounds).ToArray();
-            v.hurry = Enumerable.Repeat(1f, t.cells.Length).ToArray();
+            v.thrift = new byte[t.cells.Length];
             var worst = new long[t.cells.Length];
             Matrix4x4 lens = Matrix4x4.Perspective(56f, 2.22f, 0.07f, 450f);
             var planes = new Plane[6];
@@ -130,16 +132,17 @@ namespace Branch.Editor
                     GeometryUtility.CalculateFrustumPlanes(lens * eye, planes);
                     views.Add(Enumerable.Range(0, seen.Length).Where(i => GeometryUtility.TestPlanesAABB(planes, box[seen[i]])).ToArray());
                 }
-                foreach (float hurry in Hurries)
+                for (byte s = 0; s < Prices.Length; s++)
                 {
-                    v.hurry[cell] = hurry;
-                    worst[cell] = views.Max(view => view.Sum(i => counts[seen[i]][BranchVisibility.Level(away[i], v.middle[seen[i]], v.far[seen[i]], hurry)]));
+                    v.thrift[cell] = s;
+                    int step = s * box.Length;
+                    worst[cell] = views.Max(view => view.Sum(i => counts[seen[i]][BranchVisibility.Level(away[i], v.middle[step + seen[i]], v.far[step + seen[i]])]));
                     if (worst[cell] <= Budget)
                         break;
                 }
             }
             long[] used = worst.Where(w => w > 0).OrderBy(w => w).ToArray();
-            Debug.Log($"[V10] Worst view per cell: median {used[used.Length / 2]}, heaviest {used[used.Length - 1]} triangles of map; {v.hurry.Count(h => h < 1f)} of {used.Length} cells use lighter levels sooner, {used.Count(w => w > Budget)} stay above {Budget}");
+            Debug.Log($"[V10] Worst view per cell: median {used[used.Length / 2]}, heaviest {used[used.Length - 1]} triangles of map; cells per step of thrift {string.Join(" ", Enumerable.Range(0, Prices.Length).Select(s => v.thrift.Where((h, c) => h == s && worst[c] > 0).Count()))}, {used.Count(w => w > Budget)} stay above {Budget}");
         }
 
         /// <summary>Triangles sorted into boxes of space, to find the nearest one that faces the same way.</summary>

@@ -307,6 +307,7 @@ namespace Branch.Editor
                 CheckTrue($"dash {name} starts", hero.TryUseSignatureAbility());
                 yield return 0.2f;
                 Vector3 foot = hero.transform.TransformDirection(body.LeadFoot);
+                Check($"dash {name}: the leading foot is a step away", new Vector2(foot.x, foot.z).magnitude, 0.38f, 0.12f);
                 foot.y = 0f;
                 Check($"dash {name}: the leading foot reaches that way", Vector3.Dot(foot.normalized, want.normalized), 1f, 0.15f);
                 CheckTrue($"dash {name} keeps the slingshot up", !hero.IsWeaponLowered);
