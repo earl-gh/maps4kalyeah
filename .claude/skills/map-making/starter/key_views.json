@@ -1,0 +1,12 @@
+[
+ {"id": "01_sangang_daan", "name": "Attacker spawn: the fork", "at": [-1.4, -34.7], "look": [-0.6, -28, 3.0], "focus": "Teatro prow: left to A, right to B", "enemy": null},
+ {"id": "02_a_long", "name": "A Long: Calle Escolta", "at": [-28.9, -14.2], "look": [-29.2, -2.6, 1.8], "focus": "Tranvia on the bend", "enemy": [-32.6, -7.4]},
+ {"id": "03_a_site", "name": "A Site from A Long", "at": [-29.8, 6.4], "look": [-26.0, 18.0, 2.9], "focus": "Fountain under the church tower", "enemy": [-22.0, 17.4]},
+ {"id": "04_imprenta", "name": "A Short: Imprenta passage", "at": [-14.1, -6.8], "look": [-14.3, 2.0, 2.3], "focus": "Dark timber passage over the street", "enemy": [-13.2, 0.6]},
+ {"id": "05_mid", "name": "Mid: stair and footbridge", "at": [-2.4, -3.0], "look": [-0.4, 12.0, 3.0], "focus": "Footbridge crossing the street", "enemy": [-0.9, 5.2]},
+ {"id": "06_azotea", "name": "Azotea: over A Site", "at": [-15.75, 15.4, 3.8], "look": [-26.3, 15.4, 0.9], "focus": "Fountain, crates and the A Long mouth", "enemy": [-28.5, 12.2]},
+ {"id": "07_karinderya", "name": "B Short: karinderya", "at": [21.7, -11.0], "look": [21.2, 0.0, 2.0], "focus": "Lit eatery mouth and its sign", "enemy": [21.4, -1.4]},
+ {"id": "08_b_long", "name": "B Long: under the LRT", "at": [31.0, -6.6], "look": [27.4, 0.8, 1.8], "focus": "Jeepney and the gantry into B", "enemy": [29.4, 3.4]},
+ {"id": "09_b_site", "name": "B Site from B Short", "at": [18.4, 11.0], "look": [25.8, 16.6, 2.9], "focus": "Kiosk and pylon under the station canopy", "enemy": [27.0, 12.4]},
+ {"id": "10_estero", "name": "Estero: the defenders' way to A", "at": [-17.4, 29.2], "look": [-26.0, 37.0, 3.9], "focus": "Church across the canal", "enemy": [-29.6, 29.6]}
+]
