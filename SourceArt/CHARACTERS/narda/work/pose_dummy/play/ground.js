@@ -1,0 +1,9 @@
+// feet on the ground and hands on the thing, measured on the test clips
+require('./core.js');const C=require('./clips_g.js'),K=require('./kid.json'),{mv,add,sub,len,D2,nz,dot,mul}=KidMath,F=x=>x.toFixed(1);
+for(const c of C){const P=new KidPlayer(K,[]);P.terr=c.terr?KidTerr[c.terr]:null;P.p[2]=P.gz(0,0,99);P.take(c.hold?KidThing[c.hold]:null);const g=(x,y)=>P.gz(x,y,1e4);let n=0,gap=0,pen=0,tilt=0,slip=0,sn=0,sb=0,sw=0,hd=0,miss=0,wr=0,pr=null,h1,h2,ov=0;const gs=[],ps=[];
+ for(let f=0;f<40+c.T*60;f++){P.update(Object.assign({mx:0,my:0,yaw:0,pitch:-7},f<40?{}:c.fn((f-40)/60+1e-7)),1/60);if(f<30)continue;const B=P.B,q={};
+  for(const s of'lr'){const R=B.R['foot_'+s],b=B.P['ball_'+s],a=B.P['foot_'+s],hb=B.h('ball_'+s)[2],hf=B.h('foot_'+s)[2],sole=add(b,mv(R,[0,0,-hb])),heel=add(a,mv(R,[0,3.5,-hf])),toe=add(b,mv(B.R['ball_'+s],[0,-6.5,-hb]));const lo=Math.min(...[sole,heel,toe].map(v=>v[2]-g(v[0],v[1])));
+   if(P.foot[s].plant){n++;const d=sole[2]-g(sole[0],sole[1]);gs.push(Math.abs(d));ps.push(Math.max(0,-lo));if(P.B.ov[s]>ov)ov=P.B.ov[s];q[s]=b.slice();if(P.info.sp<5&&c.terr){const N=P.nrm(b[0],b[1],0);tilt=Math.max(tilt,Math.acos(Math.min(1,dot(nz(mv(R,[0,0,1])),N)))/D2)}if(pr&&pr[s])slip=Math.max(slip,Math.hypot(b[0]-pr[s][0],b[1]-pr[s][1]))}else sw=Math.max(sw,-lo)}
+  pr=q;const h=B.P.pelvis[2];if(h2!==undefined)sn=Math.max(sn,Math.abs(h-2*h1+h2));h2=h1;h1=h;
+  if(P.hold&&P.hold.hands==2){hd=Math.max(hd,P.B.arv.l,P.B.arv.r)}if(P.hold)wr=Math.max(wr,P.B.wrist.r||0,P.B.wrist.l||0)}
+ const p95=a=>a.sort((x,y)=>x-y)[Math.floor(a.length*.95)]||0,m=a=>a[a.length-1]||0;console.log((c.n).padEnd(27),'foot gap',F(p95(gs)),'max',F(m(gs)),'| into ground',F(p95(ps)),'max',F(m(ps)),'swing',F(sw),'| tilt still',F(tilt),'| slip',F(slip),'| leg short',F(ov),'| hip jerk',F(sn),P.hold?'| hand miss '+F(hd)+' wrist '+F(wr):'')}

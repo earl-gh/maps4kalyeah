@@ -20,6 +20,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 11. For now only run, crouch, dash and jump. No skills.
 12. The whole body works as one, composed for battle. Run and jump are energetic.
 13. Combinations stay realistic. No dash out of a crouch. No clip that joins every move at the end.
+14. Study inverse kinematics and Fortnite movement, then correct the moves. Test feet on uneven and slanted ground, and hands on things of different thickness and weight.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -171,7 +172,7 @@ Realistic combinations: a dash needs a standing body, so it does not fire during
 **Weak in this version**
 
 - All motion is made by rules. No animator touched it.
-- A planted foot can slip up to about 8 cm for a moment, mostly in a left to right turn, as the toe leaves the ground.
+- A planted foot can slip up to about 6 cm for a moment in a left to right turn. A plain run slips 1 cm at most.
 - Random button mashing can still whip a leg: about 40 times in 2 minutes a thigh or shin turns over 90 degrees in one frame.
 - Skills are out of the film for now. Their poses are not yet checked against the new stance.
 - The biggest sudden change of a hand between frames is still about 5 cm.
@@ -179,6 +180,51 @@ Realistic combinations: a dash needs a standing body, so it does not fire during
 - Nothing is on Narda, and nothing is in the game.
 
 **Sources**: https://github.com/Mikooboy/deadlock-cvar-list/blob/main/cvarlist.md , https://senseos.gg/guides/deadlock/movement/ , https://www.deadlockmeta.dev/en/guides/movement , https://deadlockhandbook.com/advanced/movement-tech/ , https://deadlockhandbook.com/advanced/animation-canceling/ , https://s2v.app/SchemaExplorer/deadlock/client/CAbilityDashVData , https://s2v.app/SchemaExplorer/deadlock/client/CitadelCameraOperationDef_t , https://s2v.app/SchemaExplorer/deadlock/client/CitadelCameraSettings_t , https://sites.google.com/view/realtime-animation-tips/tutorials/animation-tactile-response , https://store.steampowered.com/app/1422450 , https://deadlock.wiki/Dashing (summary only)
+
+## Case study: inverse kinematics, Fortnite, slopes and loads
+
+[R] means the page was read. [S] means only a search summary was seen. [G] means a guess.
+
+**What Epic says**
+
+- Fortnite Battle Royale rebuilt its walk and run on Motion Matching: the game keeps a big set of recorded moves and picks the best frame all the time [R, talk description only]. The talk itself could not be watched here, so no Fortnite pose, angle or timing below comes from Epic.
+- Players still ask for the older Chapter 4 movement in December 2026 [R, one forum post].
+- Stride Warping: step length equals real speed divided by the speed of the clip. It has a clamp, and it pulls the hips down with a spring [R].
+- Orientation Warping: the legs turn to the travel, and the spine turns back step by step so the aim stays [R].
+- Foot Placement: a setting decides if the heel lifts before the hips drop. A foot is planted below one speed and fully free above a second speed. The range between is the roll of the foot. A locked foot lets go past a set distance or angle. In flight the foot follows a smoother ground than the real one [R].
+- Game Animation Sample: lean follows sideways acceleration times speed. Light and heavy landings are separate [R].
+
+**What body studies say**
+
+- Finger bend falls as a thing gets thicker. Index finger, first two joints: 66 and 106 degrees at 1 cm, 40 and 48 at 6 cm, 32 and 24 at 12 cm. Adult men [R].
+- Uphill run: more steps, shorter steps, less air time, more knee and hip bend. Downhill run: longer steps, heel first [R].
+- A load in front tips the back the other way and shortens the step [S].
+
+**What changed in the body**
+
+- A planted leg that is too short lifts the heel first, then lowers the hips. This also cured most foot slip on flat ground.
+- Each foot tilts to the ground under its own heel, toe and edges, and only as it lands.
+- The hips follow the ground averaged over one step, so a bump never kicks them. A raised foot never pushes them up.
+- The swinging foot clears what lies under it. On stairs it aims for the middle of a step.
+- Uphill is slower with more steps. Lean follows the slope.
+- Both arms now reach for grip points. A thing out of reach moves closer to the chest.
+- Finger bend follows thickness, scaled to a small hand [G for the scale].
+- Weight lowers the hips, widens the feet, slows the run and calms the arm swing. A heavy thing in front straightens the back. From about 6 kg up, dash and jump are off [G for every amount].
+
+**Measured on the test clips** (`ground.js`)
+
+- Hands leave the thing by 0.0 cm in all nine holding clips.
+- Foot height error in 95 of 100 planted frames: under 0.5 cm on hills, side slopes and stairs, up to 2.6 cm on bumps.
+- Worst plain run slip fell from 4.8 to 1.0 cm. Random button mashing fell from 2.99 to 1.85 percent of planted frames in the same 40 second test. Legs still whip 11 times in it, as before. Jitter stays the same.
+
+**Weak in this part**
+
+- On the way down the stairs the leg comes up to 11 cm short for about 4 frames, and a heel can graze a step edge for a frame.
+- On bumps a stiff sole can sink up to 6 cm at one end for a moment. The toes do not mold to the ground.
+- The kid does not pick things up or put them down yet. The thing is already in the hands.
+- Fingers follow the thickness, not real contact, so a fingertip can float or sink a little.
+
+**Sources**: https://dev.epicgames.com/documentation/en-us/unreal-engine/pose-warping-in-unreal-engine , https://dev.epicgames.com/documentation/en-us/unreal-engine/game-animation-sample-project-in-unreal-engine , https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/FootPlacementPelvisSettings?application_version=5.4 , https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/FootPlacementPlantSettings?application_version=5.4 , https://forums.unrealengine.com/t/talks-and-demos-unreal-engine-5-4-animation-deep-dive-gdc-2024/1815528 , https://forums.unrealengine.com/t/native-player-locomotion-animation-overrides-uefn-v44-00/2878576 , https://pmc.ncbi.nlm.nih.gov/articles/PMC6339738/ , https://pmc.ncbi.nlm.nih.gov/articles/PMC12592170 , https://stacks.cdc.gov/view/cdc/189155 (summary only), https://www.mdpi.com/1424-8220/23/2/609 (summary only)
 
 ## Second stiffness review
 
