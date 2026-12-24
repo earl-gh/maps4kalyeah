@@ -1,4 +1,5 @@
 """The painted surfaces, the leaves and the seam between the two years."""
+import ctypes
 import json
 import math
 import re
@@ -6,6 +7,7 @@ import sys
 import unittest
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,6 +134,25 @@ class Atelier(unittest.TestCase):
         code = (ASSETS / "Scripts/Editor/ModelImportRules.cs").read_text(encoding="utf-8")
         self.assertIn("generateMeshLods = !skipAutoLod && !OwnLevels(", code)
         self.assertIn("LighterLevels.AddTo(mesh", code)
+
+    def test_lighter_levels_keep_the_painted_shade(self):
+        """A flat wall has points only for its shade. A simplifier that sees the shape alone drops them, and the dark foot of the wall fades."""
+        from scipy.spatial import Delaunay
+        lib = ctypes.CDLL(str(ROOT.parents[1] / ".github/unity/meshopt/libmeshopt.so"))
+        u, z = np.meshgrid(np.linspace(0, 14, 29), np.linspace(0, 8, 17))
+        at = np.c_[u.ravel(), np.zeros(u.size), z.ravel()].astype(np.float32)
+        shade = np.repeat((0.35 + 0.15 * np.clip(at[:, 2:] / 1.5, 0, 1)), 3, 1).astype(np.float32)
+        tri = Delaunay(at[:, [0, 2]]).simplices.astype(np.uint32).copy()
+        out, n, size = np.empty_like(tri), ctypes.c_size_t, lambda a: a.ctypes.data_as(ctypes.c_void_p)
+        weight = np.full(3, 0.15 / (0.02 * 3 ** 0.5 * 14), np.float32)
+        lib.meshopt_simplifyWithAttributes.restype = n
+        count = lib.meshopt_simplifyWithAttributes(size(out), size(tri), n(tri.size), size(at), n(len(at)), n(12), size(shade), n(12), size(weight), n(3), None, n(0), ctypes.c_float(0.15), 12, None)
+        kept = set(at[out.ravel()[:count], 2].round(1).tolist())
+        self.assertLess(count, tri.size / 4)
+        self.assertTrue(any(1 <= h <= 2 for h in kept), f"the dark foot is gone, points stand at {kept}")
+        code = (ASSETS / "Scripts/Editor/LighterLevels.cs").read_text(encoding="utf-8")
+        self.assertIn('"meshopt_simplifyWithAttributes"', code)
+        self.assertIn("Dim = 0.02f", code)
 
     def test_the_rift_stays_blue_beside_its_panels(self):
         looks = {k["name"]: k for k in json.loads((ROOT / "corner/looks.json").read_text(encoding="utf-8"))["looks"]}

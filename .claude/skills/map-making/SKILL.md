@@ -72,6 +72,7 @@ Repeat phase 3 lane by lane, then phase 4 for the whole map. Test on the user's 
 | Seen | Cause | Rule |
 |---|---|---|
 | Faces missing at some angles | Unity's own detail levels halve the triangles, so half a pane goes missing. Also deleted backs and hidden parts | Use `LighterLevels.cs`: add the new map's folder to `OwnLevels` in `ModelImportRules.cs`. `check_backs`, `check_visible` and the Unity sweep must all pass |
+| The dark foot of a wall fades from a few steps away | The simplifier saw the shape alone and dropped the points that hold the painted shade | It must weigh vertex colour too (`Dim` in `LighterLevels.cs`) |
 | Dark patches on simplified ground | A lighter level took its baked light from another stone | Name parts without baked light in `Scenery` or `Carved`; the rest must follow the light map |
 | Flicker | Two faces in one place | `check_double` |
 | Props sunk in walls or steps | Placed by number, never looked at | `check_clip`, `check_footprint` |

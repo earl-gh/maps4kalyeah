@@ -18,7 +18,7 @@ namespace Branch.Editor
     /// </summary>
     public sealed class ModelImportRules : AssetPostprocessor
     {
-        public override uint GetVersion() => 4; // raise it when the rules change, or old imports stay
+        public override uint GetVersion() => 5; // raise it when the rules change, or old imports stay
 
         public const string SharedHeroAvatarSourcePath = "Assets/_Project/Characters/Models/C01_Narda.fbx";
 

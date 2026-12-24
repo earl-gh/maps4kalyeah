@@ -10,7 +10,7 @@ namespace Branch.Editor
 {
     /// <summary>
     /// Makes the lighter detail levels of the map. The importer's own levels halve the triangles whatever that breaks, so half a window pane goes missing.
-    /// Here a level stops as soon as a surface would move further than BranchVisibility.Errors allows. Only the shape is simplified. Each new corner
+    /// Here a level stops as soon as a surface would move further than BranchVisibility.Errors allows, or lose its painted shade. Each new corner
     /// then takes texture, baked light and shade from the old surface it lies on, so nothing smears.
     /// </summary>
     public static class LighterLevels
@@ -20,11 +20,12 @@ namespace Branch.Editor
         private const uint Absolute = 4, Prune = 8;
         private const float Margin = 0.05f; // metres a surface may run past its piece of the light map: under one of its pixels
         private const float Far = 0.25f; // metres that light may be off: four of those pixels
+        private const float Dim = 0.02f; // how far painted shade may be off, of 1. It darkens the foot of a wall, and a flat wall has points for nothing else
         private const float Box = 0.5f; // metres: how finely space is divided to look for surfaces
 
         [DllImport("libdl.so.2")] private static extern IntPtr dlopen(string file, int flags);
         [DllImport("libdl.so.2")] private static extern IntPtr dlsym(IntPtr library, string name);
-        private delegate UIntPtr Simplify(int[] to, int[] from, UIntPtr count, Vector3[] at, UIntPtr points, UIntPtr stride, UIntPtr target, float error, uint options, IntPtr result);
+        private delegate UIntPtr Simplify(int[] to, int[] from, UIntPtr count, Vector3[] at, UIntPtr points, UIntPtr stride, Vector3[] shade, UIntPtr shadeStride, float[] weights, UIntPtr shades, IntPtr locked, UIntPtr target, float error, uint options, IntPtr result);
         private static Simplify _simplify;
 
         public sealed class Shape
@@ -79,6 +80,7 @@ namespace Branch.Editor
         {
             var levels = new List<int[]>();
             int[] bare = Joined(s, out Vector3[] spots);
+            Vector3[] dim = Shades(s, bare, spots.Length);
             int[] sheet = Sheets(s.at.Length, s.tri);
             var corner = new Dictionary<(int place, int sheet), int>();
             for (int i = 0; i < bare.Length; i++)
@@ -128,14 +130,14 @@ namespace Branch.Editor
             for (int level = 1; level < BranchVisibility.Errors.Length; level++)
             {
                 float error = BranchVisibility.Errors[level] / scale;
-                int[] light = Run(bare, spots, error);
+                int[] light = Run(bare, spots, dim, error);
                 // The simplifier only estimates its error. Where the old surface shows a gap, that part gets a finer try, and stays whole if the gap remains.
                 HashSet<int> gone = Gone(bare, light, spots, part, span, error, scale);
                 gone.UnionWith(Strays(light, spots, part, error));
                 List<int> kept = new List<int>();
                 if (gone.Count > 0)
                 {
-                    int[] fine = Pick(Run(bare, spots, error * 0.4f), part, gone, true).ToArray();
+                    int[] fine = Pick(Run(bare, spots, dim, error * 0.4f), part, gone, true).ToArray();
                     HashSet<int> whole = Gone(bare, fine, spots, part, span, error, scale);
                     whole.UnionWith(Strays(fine, spots, part, error));
                     whole.IntersectWith(gone);
@@ -264,17 +266,38 @@ namespace Branch.Editor
 
         private static IEnumerable<int> Pick(int[] tri, int[] part, HashSet<int> set, bool within) => tri.Where((_, i) => set.Contains(part[tri[i - i % 3]]) == within);
 
-        private static int[] Run(int[] tri, Vector3[] at, float error)
+        /// <summary>The painted shade of every joined point: the mean of the corners that meet there.</summary>
+        private static Vector3[] Shades(Shape s, int[] bare, int points)
+        {
+            var sum = new Vector3[points];
+            var count = new int[points];
+            for (int i = 0; i < bare.Length && s.shade.Length > 0; i++)
+            {
+                Color c = s.shade[s.tri[i]];
+                sum[bare[i]] += new Vector3(c.r, c.g, c.b);
+                count[bare[i]]++;
+            }
+            for (int i = 0; i < points; i++)
+                sum[i] /= Mathf.Max(count[i], 1);
+            return sum;
+        }
+
+        private static int[] Run(int[] tri, Vector3[] at, Vector3[] shade, float error)
         {
             if (_simplify == null)
             {
                 IntPtr library = dlopen(Path.GetFullPath(Library), 2);
                 if (library == IntPtr.Zero)
                     throw new DllNotFoundException(Library + " runs on Linux only. The map is imported on GitHub.");
-                _simplify = Marshal.GetDelegateForFunctionPointer<Simplify>(dlsym(library, "meshopt_simplify"));
+                _simplify = Marshal.GetDelegateForFunctionPointer<Simplify>(dlsym(library, "meshopt_simplifyWithAttributes"));
             }
+            // The library shrinks the shape to a size of 1 and weighs shade against that, so shade that is off by Dim counts as much as the whole error.
+            var box = new Bounds(at[0], Vector3.zero);
+            foreach (Vector3 p in at)
+                box.Encapsulate(p);
+            float weight = error / (Dim * Mathf.Sqrt(3f) * Mathf.Max(box.size.x, box.size.y, box.size.z));
             var to = new int[tri.Length];
-            int n = (int)_simplify(to, tri, (UIntPtr)tri.Length, at, (UIntPtr)at.Length, (UIntPtr)12, UIntPtr.Zero, error, Absolute | Prune, IntPtr.Zero);
+            int n = (int)_simplify(to, tri, (UIntPtr)tri.Length, at, (UIntPtr)at.Length, (UIntPtr)12, shade, (UIntPtr)12, new[] { weight, weight, weight }, (UIntPtr)3, IntPtr.Zero, UIntPtr.Zero, error, Absolute | Prune, IntPtr.Zero);
             Array.Resize(ref to, n);
             return to;
         }
