@@ -31,6 +31,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 22. Crouch and dash share one button. The movement decides what it does. Moving jumps reach for the most distance and use the air time. No run, crouch, run.
 23. The body must not look awkward in the air of a moving jump. Study how Fortnite and other games use the air time.
 24. A moving jump does not reach for the most distance. This replaces that part of item 22. It looks like the speed of the jog or run carries the kid further. No leg kicks up before the landing. The roll must be as smooth as the quick step back.
+25. The moving jump must not look awkward or stiff. Study the moving jump of other games.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -349,15 +350,26 @@ What the sources give:
 - At the top the lead leg already drops while the other leg still rises [R, search summary of [Animation Mentor](https://www.animationmentor.com/blog/tutorial-animate-a-jump-and-land/), the page does not open here].
 - Long jumpers cycle legs and arms in the air against the forward tip of the body [R, search summary of [World Athletics](https://worldathletics.org/disciplines/jump/long-jump)].
 
+The user called the jump stiff twice, so the next version starts from measurements and not from keys made by eye.
+
+Recorded human leaps [S, CMU motion capture, takes 49_04 and 49_05, "run, leap"; data from mocap.cs.cmu.edu through the BVH conversion at github.com/una-dinosauria/cmu-mocap; the readme says CMU places no restrictions on the use]. The takes give the shape and the timing. The keys are our own, changed for a longer air time, more forward lean and a guard at the end. No recorded frame is in the project.
+
+| | Recorded leap | Before | Now |
+|---|---|---|---|
+| Leg that lands | The front leg | The push leg, after a swap in the air | The front leg |
+| Front foot before the hips at the top | 57 to 59 cm at the size of the kid | 40 cm, then behind the hips | About 50 cm |
+| Arms | Float up to the front, open wide, sink | Pumped at 90 degree elbows | Float up, open wide, sink into the run |
+| Chest | Rises to upright | Hunched, 20 to 38 degrees | Rises in the air, leans again for the landing |
+
 What the kid does now:
 
-- The legs trade places once in the air, like one long stride. The leg that pushed off is the leg that lands.
-- Arms swing against the legs on the same beat, elbows bent. No arm points straight ahead.
-- The chest is tall at the push and folds a little for the landing. Before, it was hunched all the way.
-- The rear leg stays low before the landing. It kicked up behind the hips in the version before, and that drew the eye.
-- A run jump opens wider. A jog jump is a smaller stride with high knees and the hands near the guard.
-- The share of the air time sets the pose, so it also fits a hill. Curves run through every key without a stop.
-- A double knee tuck for the jog was tried and dropped. It looked like sitting on a chair.
+- One long split. The front knee drives, the shin opens, the leg reaches and lands. The push leg trails and comes through as the next stride.
+- No leg swap in the air. The swap looked like pedalling. That was the awkward part.
+- Every hand and foot keeps moving for the whole jump. An early try froze at the top and moved .8 leg lengths per air time. Now it moves 1.1 to 1.2 there in the run jump, 0.9 to 1.0 in the jog jump. The recorded leaps move 1.15 to 1.5.
+- One part differs from the recording on purpose. The recorded back heel rises high before the landing. The user does not want that, so the back foot stays low.
+- A jog jump is the same split, smaller, with softer knees and the hands closer to the guard.
+- The share of the air time sets the pose, so it also fits a hill.
+- A jump out of the backward jog still uses the older air pose.
 
 ## Roll and quick step
 

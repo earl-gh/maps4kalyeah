@@ -6,12 +6,12 @@ const U=136/72,D2=Math.PI/180;
 const KEYS=(K,u)=>{let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],p=K[i-1]||a,q=K[i+2]||b,h=b[0]-a[0],t=Math.min(1,Math.max(0,(u-a[0])/h)),t2=t*t,t3=t2*t;return a.slice(1).map((y,j)=>{const k=j+1,m0=p===a?(b[k]-a[k])/h:(b[k]-p[k])/(b[0]-p[0]),m1=q===b?(b[k]-a[k])/h:(q[k]-a[k])/(q[0]-a[0]);return(2*t3-3*t2+1)*y+(t3-2*t2+t)*h*m0+(3*t2-2*t3)*b[k]+(t3-t2)*h*m1})};
 // moving jumps by share of the air time. Feet: ahead of the hip, below the hip, toe, side. A is the leg that drives up, B pushes off
 const LJ={
-  // run: one whole stride in the air. The legs trade places and B lands
-  run:{A:[[0,28,40,14,8],[.2,40,32,10,9],[.42,46,40,0,9],[.62,16,61,10,9],[.80,-14,62,28,9],[1,-34,57,44,9]],B:[[0,-48,54,68,8],[.2,-54,40,76,8],[.42,-36,32,76,9],[.62,2,36,44,9],[.80,26,48,10,9],[1,27,61,-5,8]],
-    up:[[0,60,90,.28],[.22,48,92,.36],[.5,6,84,.42],[.78,-34,62,.42],[1,-42,56,.34]],dn:[[0,-46,40,.34],[.22,-38,52,.42],[.5,0,80,.44],[.78,32,90,.38],[1,36,92,.30]],body:[[0,-10,.55,.9],[.25,-6,.52,.8],[.5,0,.55,.1],[.75,5,.62,-.6],[1,8,.75,-.9]]},
-  // jog: a smaller stride, arms close to the guard
-  jog:{A:[[0,22,44,16,8],[.2,30,36,12,9],[.42,34,42,4,9],[.62,10,61,12,9],[.80,-12,61,28,9],[1,-28,58,42,9]],B:[[0,-38,59,64,8],[.2,-42,46,70,8],[.42,-26,38,66,9],[.62,4,40,38,9],[.80,22,50,10,9],[1,23,62,-4,8]],
-    up:[[0,48,98,.32],[.22,40,100,.38],[.5,14,94,.44],[.78,-16,76,.44],[1,-24,66,.38]],dn:[[0,-30,60,.36],[.22,-24,68,.42],[.5,4,88,.44],[.78,26,98,.40],[1,30,98,.32]],body:[[0,-9,.55,.7],[.25,-5,.52,.6],[.5,1,.55,.1],[.75,5,.62,-.5],[1,8,.70,-.7]]}};
+  // one long split, shaped after recorded human leaps. A drives, opens, reaches and lands. B pushes, trails and comes through. No leg swap in the air
+  run:{A:[[0,24,38,26,8],[.16,33,28,24,9],[.36,45,27,14,9],[.60,64,40,-4,9],[.80,49,55,-8,9],[1,27,61,-5,8]],B:[[0,-32,68,56,8],[.16,-46,62,66,8],[.36,-57,49,76,9],[.56,-61,38,78,9],[.78,-50,36,62,9],[1,-26,42,48,9]],
+    up:[[0,30,88,.22],[.16,66,72,.36],[.36,82,40,.66],[.60,60,26,.92],[.80,26,44,.84],[1,12,70,.42]],dn:[[0,-26,70,.34],[.16,12,58,.50],[.36,28,30,.92],[.60,-22,22,1.05],[.80,-50,38,.74],[1,-38,66,.40]],body:[[0,-4,.52,.40],[.2,-11,.36,.78],[.45,-10,.24,.72],[.7,-1,.34,.44],[1,8,.62,.26]]},
+  // jog: the same split, smaller, knees softer, hands closer to the guard
+  jog:{A:[[0,18,42,24,8],[.16,25,31,22,9],[.36,35,30,13,9],[.60,51,42,-3,9],[.80,39,56,-6,9],[1,21,62,-4,8]],B:[[0,-27,68,52,8],[.16,-37,64,62,8],[.36,-46,55,70,9],[.56,-51,45,70,9],[.78,-40,43,56,9],[1,-19,48,40,9]],
+    up:[[0,28,96,.24],[.16,56,84,.34],[.36,74,56,.50],[.60,58,44,.68],[.80,24,60,.66],[1,10,82,.36]],dn:[[0,-20,82,.34],[.16,8,72,.44],[.36,18,46,.74],[.60,-18,36,.84],[.80,-38,54,.60],[1,-28,78,.38]],body:[[0,-3,.52,.32],[.2,-9,.40,.60],[.45,-8,.30,.55],[.7,0,.38,.35],[1,7,.62,.20]]}};
 const TUNE={crouch:.5,run:268*U,sprint:63*U,accel:10,minAccel:400*U,friction:4,stopSpeed:100*U,gravity:800*U,jump:300*U,
   rollTime:.80,rollV:[720,540],backTime:.40,backV:[1060,400],djOpen:.72,djClose:.81,djSpeed:640,djUp:300*U,ljGain:1.15,ljMax:690,ljBack:1.0,airDashSpeed:732*U,airDashTime:.43,airFast:50*U,airSlow:80*U,
   stamina:3,regen:4.5,coyote:.10,buffer:.15,radius:20,step:28};
@@ -101,7 +101,7 @@ class Player{
     this.wish=[wx,wy,wl]}
   accel(wx,wy,wl,want,k){if(wl<.05)return;const x=wx/wl,y=wy/wl,a=want-(this.v[0]*x+this.v[1]*y);if(a<=0)return;k=Math.min(k,a);this.v[0]+=x*k;this.v[1]+=y*k}
   leave(k){this.lj=null;this.ground=false;this.tAir=0;this.emit(k);const F=this.foot;this.lead=F.l.plant&&!F.r.plant?'r':!F.l.plant?'l':(this.lead=='l'?'r':'l');this.jk=k}
-  land(vz){this.emit('land',{v:vz});if(this.lj&&this.lj.k)this.lead=this.lead=='l'?'r':'l';const f_=this.foot[this.lead],sp_=Math.hypot(this.v[0],this.v[1]);this.hit=cl(vz*.036,6,21)*(this.lj&&this.lj.k?.8:1);this.regait(sp_>200?-.004:.05);if(sp_>200){f_.mode='plant';f_.early=false;f_.p[2]=this.gz(f_.p[0],f_.p[1],this.p[2]+20)}}
+  land(vz){this.emit('land',{v:vz});const f_=this.foot[this.lead],sp_=Math.hypot(this.v[0],this.v[1]);this.hit=cl(vz*.036,6,21)*(this.lj&&this.lj.k?.8:1);this.regait(sp_>200?-.004:.05);if(sp_>200){f_.mode='plant';f_.early=false;f_.p[2]=this.gz(f_.p[0],f_.p[1],this.p[2]+20)}}
   // the leading foot comes down in a moment, the other one follows
   regait(d){const l=this.lead=='l'?0:.5,old=this.ph;this.ph=((1-d*this.cad)+(l?.5:0))%1;this.pe+=wrap((old-this.ph)*360)/360;this.pe=wrap(this.pe*360)/360;for(const q of'lr'){const f=this.foot[q];f.mode='free'}this.gait=0;this.soon=d}
   clr(q,pf){let c=-1e9;for(let u=-26;u<=26;u+=2){const R=u<0?15:13;c=Math.max(c,this.gz(q[0]+pf[0]*u,q[1]+pf[1]*u,q[2]+60)-Math.max(0,Math.abs(u)-R)*2.2)}return c}
@@ -177,7 +177,7 @@ class Player{
           const BK=A?[[0,20,3,34,12],[.20,40,16,40,14],[.50,60,8,34,15],[.64,54,1,24,15],[1,-14,0,8,14]]:[[0,-34,1,50,13],[.22,-62,5,72,14],[.45,-56,16,50,15],[.72,-20,12,12,15],[1,-30,1,0,14]];
           const RL=A?[[0,16,1,0,9],[.08,0,1,30,9],[.2,-50,12,70,9],[.54,36,14,16,9],[.65,44,2,-4,9],[.88,-46,1,50,9],[1,-56,9,70,9]]:[[0,-24,1,34,9],[.10,-52,2,66,9],[.3,-50,20,70,9],[.52,30,14,20,10],[.63,36,2,2,10],[.77,-22,1,42,10],[.86,4,13,40,9],[.94,42,1,-2,8],[1,20,0,0,8]];const o_=D.roll?kv(RL):this.back?kv(BK):kv(FW).map((v_,j)=>mix(v_,kv(SD)[j],sd));a=o_[0];z=o_[1];pT=o_[2];w=o_[3];if(n>.5)this.lead=A?(q=='l'?'r':'l'):q}
         else{const vz=v[2]||this.v[2],hh=Math.max(p[2]-g,0),tl=(vz+Math.sqrt(Math.max(vz*vz+2*T.gravity*hh,0)))/T.gravity,ld_=this.hop?0:sm((.26-tl)/.19)*(vz<0?1:0),A=q==this.lead,hipz=this.pz.x[0],R=run*(this.back?0:1),tk=D||this.hop?.6:sm((this.tAir-.10)/.17),op=D||this.hop?0:sm((-vz-mix(20,-60,run))/400),
-          up=A?[mix(16,34,R),mix(60,42,R),mix(52,20,R),9]:[mix(-14,-48,R),mix(68,56,R),68,8],tu=A?[mix(27,44,R),mix(33,28,R),18,mix(13,19,R)]:[mix(4,-42,R),mix(37,28,R),mix(50,88,R),mix(14,17,R)],rc=A?[mix(16,24,R),mix(62,61,R),4,15]:[mix(-12,6,R),mix(56,40,R),mix(30,34,R),14],P0=up.map((x,j)=>mix(mix(x,tu[j],tk),rc[j],op)),lk=this.lj?this.lj.k:0,lf=!A,P3=lk&&this.LJ?P0.map((x,j)=>mix(x,KEYS(this.LJ[A?'A':'B'],this.uA)[j],lk)):P0;
+          up=A?[mix(16,34,R),mix(60,42,R),mix(52,20,R),9]:[mix(-14,-48,R),mix(68,56,R),68,8],tu=A?[mix(27,44,R),mix(33,28,R),18,mix(13,19,R)]:[mix(4,-42,R),mix(37,28,R),mix(50,88,R),mix(14,17,R)],rc=A?[mix(16,24,R),mix(62,61,R),4,15]:[mix(-12,6,R),mix(56,40,R),mix(30,34,R),14],P0=up.map((x,j)=>mix(mix(x,tu[j],tk),rc[j],op)),lk=this.lj?this.lj.k:0,lf=A,P3=lk&&this.LJ?P0.map((x,j)=>mix(x,KEYS(this.LJ[A?'A':'B'],this.uA)[j],lk)):P0;
           const bg=this.jk=='dashjump'?1.12:1;a=mix(P3[0]*(lk?1:bg)*(this.back?-1:1),A?17*run+3:-9,ld_*(lk?0:1));z=mix(hipz-P3[1],1,lk&&!lf?0:ld_);z=Math.max(z,g-p[2]+1);pT=mix(P3[2],A?-6:14,lk?0:ld_);w=mix(P3[3],9,lk?0:ld_*run)}
         const tT=[dir[0]*a+pl[0]*s*w+pf[0]*4,dir[1]*a+pl[1]*s*w+pf[1]*4,z],rel=sub(old,p0),rel_v=sub(f.v,rv);for(let j=0;j<3;j++){for(let m=0;m<3;m++){rel_v[j]+=(k*k*(tT[j]-rel[j])-1.7*k*rel_v[j])*dt/3;rel[j]+=rel_v[j]*dt/3}f.p[j]=p[j]+rel[j]}const gg=this.terr?this.clr(f.p,pf):gz(f);if(f.p[2]<gg)f.p[2]=gg}
       else{// standing: a foot steps only when it is out of place
