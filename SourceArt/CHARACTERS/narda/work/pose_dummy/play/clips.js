@@ -16,7 +16,7 @@ add('Combat jog into crouch','Same button as the dash',3.4,t=>({my:.75*B(t,.2,3)
 add('Run diagonal','Run forward right, forward left, then jog back',4.4,t=>({mx:t<.3?0:t<1.5?.707:t<2.7?-.707:t<3.7?.707:0,my:t<.3?0:t<2.7?.707:t<3.7?-.707:0}));
 add('Run, stick all the way round','Any direction. The back part is a jog',4.4,t=>{const a=(t-.3)/3.4*2*Math.PI;return t<.3||t>3.7?{}:{mx:Math.sin(a),my:Math.cos(a)}});
 const S2=.7071;
-for(const [n,x,y] of [['Run, roll forward',0,1],['Run, roll forward right',S2,S2],['Run, roll right',1,0],['Run, roll forward left',-S2,S2],['Run, roll left',-1,0]])add(n,'',2.7,t=>({mx:x*B(t,.2,2),my:y*B(t,.2,2),act:B(t,.75,.85)}),x?{}:{inset:'air'});
+for(const [n,x,y] of [['Run, knee slide',0,1],['Run, knee slide forward right',S2,S2],['Run, roll right',1,0],['Run, knee slide forward left',-S2,S2],['Run, roll left',-1,0]])add(n,'',2.7,t=>({mx:x*B(t,.2,2),my:y*B(t,.2,2),act:B(t,.75,.85)}),x?{}:{inset:'air'});
 for(const [n,x,y] of [['Quick step back',0,-1],['Quick step back right',S2,-S2],['Quick step back left',-S2,-S2]])add(n,'From the stance',1.7,t=>({mx:x*B(t,.4,.75),my:y*B(t,.4,.75),act:B(t,.4,.5)}));
 add('Combat jog backward, quick step','',2.6,t=>({my:-.75*B(t,.2,1.8),act:B(t,1,1.1)}));
 add('Jump','Standing',1.8,t=>({jump:once(t,.4)}));
@@ -25,6 +25,6 @@ add('Combat jog, jump right','',2.8,t=>({mx:.75*B(t,0,2.3),jump:once(t,.8)}));
 add('Run, jump','',3.0,t=>({my:B(t,0,2.4),jump:once(t,.8)}),{inset:'air'});
 add('Run, jump right','',2.6,t=>({mx:B(t,.3,1.65),jump:once(t,.7)}));
 add('Run, jump left','',2.6,t=>({mx:-B(t,.3,1.65),jump:once(t,.7)}));
-add('Roll into jump','',3.3,t=>({my:B(t,0,2.7),act:B(t,.6,.7),jump:once(t,1.1)}),{inset:'air'});
+add('Knee slide into jump','',3.3,t=>({my:B(t,0,2.7),act:B(t,.6,.7),jump:once(t,1.1)}),{inset:'air'});
 add('Jump, land in a crouch','',2.4,t=>({jump:once(t,.4),act:t>.9&&t<1.9}));
 C.forEach((c,i)=>{c.i=i;c.t0=i*2.7});module.exports=C;

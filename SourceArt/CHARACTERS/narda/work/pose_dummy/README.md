@@ -55,3 +55,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `rules.js` tests what the crouch and dash button does in each movement. `jd.js` prints jump distances. `ld.js` prints foot height at the landing.
 - `rl.js` prints distance and time of the roll and quick step. `sk.js` prints the gap from skin to floor in a roll. `rt.js` tests both on uneven ground.
 - `jc.js` prints speed, distance, height and air time of the six boost jump clips at the end of `clips_j.js`. `kb.js` tests that no knee folds through the back.
+- `clips_k.js` holds the jumps and the knee slide. `jk.js` prints their speed, distance, height and air time, `po.js` how much the pose changes in the air, `sl.js` tests the knee slide on every ground. The input `aim` draws the sling without a shot.

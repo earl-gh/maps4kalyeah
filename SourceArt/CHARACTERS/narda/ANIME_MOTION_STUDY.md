@@ -35,6 +35,8 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 26. Study the movement in the air after the push and the landing in games like Fortnite, not only the jump itself.
 27. The moving jumps must be as snappy as the roll.
 28. A moving jump must feel boosted by the speed of the jog or run: speed adds height and distance, like a run-up before a cliff in a film, and like Fortnite.
+29. Arms and legs must keep moving in the air and get ready for the landing, not hold one pose. The air time must be longer, like Fortnite.
+30. A knee slide replaces every forward roll, so the player can aim while sliding, like Fortnite.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -319,14 +321,15 @@ Each cell shows before and after. Rule from now on: the waist stays quiet, legs 
 |---|---|
 | Stands | Crouch, as long as it is held |
 | Combat jog forward or to the side | Crouch |
-| Run forward or to the side | Dash roll |
+| Run forward, up to 50 degrees to a side | Knee slide, as long as it is held |
+| Run to the side | Dash roll |
 | Combat jog backward | Quick step back |
 | Stands, then back and the button | Quick step back |
 
 - A crouch never turns into a dash. After a dash the button needs a new press.
 - A press in the air counts at the landing, by the same table. This is a guess, not a rule from the user.
 - With a held object the button only crouches.
-- `rules.js` tests every row and direction, 28 cases.
+- `rules.js` tests every row and direction, 29 cases.
 
 ## Moving jump
 
@@ -346,9 +349,47 @@ The jump carries the speed of the jog or run, with a push of 15 percent. An earl
 - A jump out of the backward jog gets no push, 2.8 m.
 - `jd.js` prints the numbers, `ld.js` the landing.
 
+### Longer air time and landing preparation
+
+This part wins over the poses, distances and times in the parts below.
+
+Study (S: a source says it, R: our reading or a search summary, G: a guess):
+
+- S: Epic picks the landing pose by the distance to the ground, so the character "extends their legs to meet the approaching ground" ([distance matching](https://dev.epicgames.com/documentation/en-us/unreal-engine/distance-matching-in-unreal-engine)). Epic writes this about Unreal, not about Fortnite by name.
+- S: A jump goes to a fall state and then back to the run or idle ([Lyra animation](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-in-lyra-sample-game-in-unreal-engine)).
+- S: Fortnite has settings for jump velocity, air control and how long a held button lifts the jump. The pages give no default numbers ([movement devices](https://dev.epicgames.com/documentation/fortnite/using-player-movement-devices)).
+- R: Long jumpers cycle long arms and legs in the air against the forward turn of the body.
+- R: Leg muscles switch on before the feet touch, and this goes with a straighter knee at contact ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5003310)).
+- The user reports from play that arms and legs move through the whole air time and that it is longer. No Fortnite footage opens here, so nobody measures the real poses or seconds.
+
+What the kid does now, by share of the air time:
+
+| Share | Run jump | Jog jump |
+|---|---|---|
+| 0 to .25 | One knee drives up, the push leg stays long behind. One arm punches up | The same, smaller |
+| .25 to .55 | The front leg sweeps down and back, the push leg comes through low | The legs close under the hips, the arms open wide |
+| .55 to .85 | The push leg reaches forward, the arms trade places, the chest folds | The front leg reaches, the arms trade places |
+| .85 to 1 | The reaching foot pulls back to meet the ground, the arms sink | The same |
+
+- The run jump lands on the leg that pushes off. This leg change is back on purpose. An earlier one was removed because it looked like pedalling at 0.73 s. Now there is one change, not a cycle.
+- The back foot does not rise before the landing.
+- A drop with over 0.93 s in the air adds slow balance moves of arms and legs.
+- The gravity has three parts: 2000 cm/s2 while rising fast, 900 near the top, 3000 while falling. So the push and the landing stay sharp and the extra time sits at the top.
+
+| Jump | Time in the air, before | Now | Height | Distance |
+|---|---|---|---|---|
+| Idle | 0.55 s | 0.78 s | 1.04 m | 0 m |
+| Backward jog | 0.58 s | 0.82 s | 1.13 m | 3.16 m |
+| Jog | 0.62 s | 0.85 s | 1.24 m | 3.61 m |
+| Run | 0.67 s | 0.92 s | 1.48 m | 6.60 m |
+| Run down a 20 degree slope | 0.85 s | 1.08 s | 1.56 m | 9.51 m |
+| Run off a 3 m cliff | 0.98 s | 1.22 s | 1.67 m | 9.82 m |
+
+`po.js` measures the pose change in each tenth of the air time. The slowest tenth of the run jump is 106 cm/s, at .2 to .3.
+
 ### Speed boost
 
-This part wins over the heights, distances and times in the parts below.
+The heights and times here are from the version before the longer air time.
 
 What the sources say (S), what is our reading (R) and what is a guess (G):
 
@@ -381,7 +422,7 @@ Cost: the higher jumps stay in the air longer, so the hands and feet move slower
 
 Fault found and fixed: over a slope or steps, the feet followed the ground below during a jump. The lead leg then folded through the back for some frames. `kb.js` tests this. In random play it finds 0 such frames in the air, and 16 of 36,000 on the ground at stairs and slopes, which are not fixed.
 
-### In the air
+### In the air, older version
 
 What the sources give:
 
@@ -455,6 +496,25 @@ What the recorded leaps give [S, CMU takes 49_04, 49_05, 16_07, 16_10]: the ches
 - A jump on the spot no longer tucks into a chair pose.
 - The player can move, roll or jump during the landing.
 - `lnd.js` prints the landing, `ledge.js` the drop from a ledge.
+
+## Knee slide
+
+- S: In Fortnite a sprint plus the crouch button starts a slide. It lasts "several seconds". On flat ground it is as fast as a normal run, and a steeper slope makes it faster. A sprint or a jump ends it ([player movements](https://dev.epicgames.com/documentation/en-us/fortnite/player-movements-in-fortnite-creative)).
+- R: Guides say the player drops to the knees, and can aim and shoot in the slide ([Sportskeeda](https://sportskeeda.com/fortnite/how-optimally-use-sliding-demolish-opponents-fortnite-chapter-3), search summaries). No source shows the exact pose.
+- G: All numbers and the pose of the kid are our own.
+
+What the kid does:
+
+- The right knee and shin lie on the ground, the left foot skates ahead on its heel, the body leans back and comes up as the speed drops.
+- The left hand keeps the sling up in front. The right hand stays low for balance. With aim, both arms draw the sling, and chest and head follow the camera while the legs keep the direction of the slide.
+- Speed goes to 760 cm/s in 0.10 s, then drops by 300 cm/s each second. Held on flat ground it takes 1.5 s and 8.2 m, a tap takes 0.57 s and 3.8 m.
+- A 20 degree slope speeds it up, to 937 cm/s in the test, with a limit of 1000. An uphill slope brakes it.
+- The stick bends the direction by up to 45 degrees each second.
+- A jump works from 0.12 s on and counts as a run jump.
+- The kid stands up over the front foot straight into the run.
+- A run to the side still gives the side roll, and backward still gives the quick step.
+
+`sl.js` measures it. On flat ground the skin goes at most 0.8 cm into the floor. Not solved: a toe or the shin goes in 6 cm for a moment on a slope and 12 cm on bumps and stairs.
 
 ## Roll and quick step
 
