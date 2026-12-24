@@ -51,6 +51,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 42. A bunny hop works only from a walking jump. Going in another direction stops the chain.
 43. Looking to another side also stops the bunny hop. A running jump works only from a run or a knee slide, not after another running jump. The idle jump, the walking jump and the bunny hop must not look stiff.
 44. This replaces the part of 43 about looking. Turning the camera does not end the bunny hop and does not change the way of the kid. When the player lets go of the camera, it returns to the way of the kid.
+45. The bunny hop is removed completely. This replaces the bunny hop parts of 41 to 44. The walking jump inherits the running jump with less power, because it starts from walking speed.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -513,14 +514,35 @@ What the recorded leaps give [S, CMU takes 49_04, 49_05, 16_07, 16_10]: the ches
 - The player can move, roll or jump during the landing.
 - `lnd.js` prints the landing, `ledge.js` the drop from a ledge.
 
+## The walking jump is a small running jump
+
+This part wins over older parts about the walking jump and the double jump. There is no bunny hop. A held jump does nothing, a jump adds no speed for the next one, and the camera has no separate free look.
+
+- Same motion. The walking jump uses the leg, arm and body tables of the running jump (`LJ.run`, `AIR`). There is no table of its own.
+- Less power (`wJump`). The steps are 70 percent as wide. The arms make the same circle, pulled halfway toward the calm swing, so the hands reach the face and not over the head. The short dip before the push stays.
+
+| | Walking jump | Running jump |
+|---|---|---|
+| Height | 105 cm | 132 cm |
+| Distance | 1.53 m | 5.24 m |
+| Air time | 0.78 s | 0.85 s |
+
+- Before, the walking jump was 88 cm high and 1.17 m long.
+- After a walking, running, backward or slide jump the kid needs 0.28 s on the ground before the next moving jump. An earlier press does nothing.
+- The double jump is left only for the idle jump.
+- Sideways jumps. The shoulders turn less against the hips. Worst waist twist in the running side jump: 107 to 74 degrees. Walking side jump: 78.
+
+Checks: `rules.js` passes. The worst hand jerk of the walking jump is 2.3, the running jump has 4.0 (`jk2.js`). A knee folds wrongly in 6 of 36,000 frames. A planted foot leaves its spot in 0.5 to 0.8 percent of frames in random play.
+
+Not solved: the front leg still moves fast at the takeoff of the walking jump (18 cm change of step in one frame). Playback was not watched.
+
 ## Loose normal jumps
 
-This part wins over older parts about the idle jump, the walking jump, the backward jump and the bunny hop.
+This part wins over older parts about the idle jump, the walking jump, and the backward jump.
 
 Why they looked stiff. The kid left the floor in the frame of the press, without a dip. The limbs took one pose early and kept it until the landing. The arms hardly moved. The body stopped dead after the landing. These are our own findings from the frames and numbers.
 
-- Dip. The kid sinks for 0.05 s before the push and the arms go back. A bunny hop dips at each touch. A running jump has no dip, so it stays as quick as before.
-- Walking jump and hop. The legs trade places once in the air. The end pose of one leg is the start pose of the other, so hops flow into each other. Each arm swings against its leg.
+- Dip. The kid sinks for 0.05 s before the push and the arms go back. A running jump has no dip, so it stays as quick as before.
 - Idle jump. Both legs push long, one knee comes up, the other heel folds behind. The arms swing up to the chest, one a little later, and sink.
 - Backward jump. The legs trade places too, the trunk stays back.
 - Soft follow. The springs of the trunk, the arms and the hands are looser in these jumps, so the hands arrive after the shoulders. After the landing the body rises a little too far and settles.
@@ -529,24 +551,19 @@ Checks: hands and feet move 1.4 to 1.5 times as much in the air as before (mean 
 
 Not solved: the takeoff of a walking jump takes 0.05 s longer. The largest step of one joint in one frame in these jumps is 17 cm, at the landing. Playback was not watched.
 
-## Turning in every move, back slide, bunny hop
+## Turning in every move, back slide
 
 This part wins over older parts about turning, about landing with the button held and about a jump right after a landing.
 
-What sources say. A guide for bunny hops in Warzone describes a sprint, a jump and a second jump timed to the landing ([SCUF](https://www.scufgaming.com/ww/cf/gaming/games/warzone/how-to-bunny-hop-in-warzone/)). No source was found that describes the back slide of Call of Duty: Mobile in detail. The numbers and poses here are our own.
+What sources say. No source was found that describes the back slide of Call of Duty: Mobile in detail. The numbers and poses here are our own.
 
 - Look and travel are two things. The camera turns freely in every move. On the ground without a dash the travel follows the stick. In a slide and in the air the kid keeps the way it had.
 - Hips. One smooth rule sets the hips for every angle between look and travel, so nothing flips at 90 or 180 degrees. The hips follow the chest within 55 degrees in a fast turn. The legs in the air and the knees in the slide stand on the body axis (`this.ax`) and turn with it.
 - Slide. The way is locked at the start. Turning the camera does not steer it and does not end it. The stick steers it, and pulling the stick against the slide ends it.
 - Back slide. First way: slide, then turn. Second way: jump, turn in the air, hold the button at the landing. A landing faster than 360 cm/s with the button held slides on along the speed, whatever way the kid looks. The trunk leans back toward the travel. The kid stands up with both feet on the ground and walks backward.
-- Bunny hop. Only a walking jump starts a chain, forward, to a side or backward. A jump pressed up to 0.15 s before the landing, or right after it, or held, starts the next hop. The feet touch the ground for 0.05 s and no speed is lost. Each hop adds 75 cm/s, from the walk at 150 up to 460, backward up to 330. That stays below the run. The legs and arms trade places from hop to hop.
-- Free look in the hops. From the first walking jump on, the camera turns alone. The kid keeps its body, its way and its hops, and the stick stays relative to the kid. The camera waits 0.25 s after the player lets go and glides back behind the kid in about 0.8 s. A thumb that rests on the camera counts as control (`look` in the input). After the chain the free look lasts until the camera is back. In all other moves the kid still turns with the camera, because the back slide needs it.
-- End of the chain. The stick turns more than 30 degrees away from the way of the first jump, the stick lets go, the stick goes to a run, the button goes down, or the kid stays on the ground. The kid lands and walks. A held jump does not start a new chain, it needs a new press. Turning the camera does not end it.
-- A running jump or a jump out of a slide never chains. After any landing the kid runs for 0.28 s before a running jump works, an earlier press does nothing. A slide jump needs no wait.
 - Slide jump. A jump out of a slide keeps the slide speed, up to 740 cm/s. Now both feet push from behind and the front knee comes through in the air. Before, that leg swung under the low hips in two frames.
-- The double jump stays for normal jumps. It needs a new press at least 0.24 s before the landing. It does not work after a running jump or during a chain, and it never turns into a running jump.
 
-Checks: `turn.js` prints the waist twist, the worst joint jolt and the speed at each event. Slide into jump: worst jolt 49 to 21.6 cm. Speed at the landings of a chain: 153, 228, 303, 378, 453, 460 cm/s. A second running jump: 534, before 645. `rules.js` passes.
+Checks: `turn.js` prints the waist twist, the worst joint jolt and the speed at each event. Slide into jump: worst jolt 49 to 21.6 cm. `rules.js` passes.
 
 Not solved: a run with the look turned to the back slows to a walk, because there is no backward run. In random play with fast spins a planted foot leaves its spot in 0.4 to 1.7 percent of frames, without them in 0.7 to 1.0. A knee folds wrongly in 11 of 36,000 frames, before 6. A slide costs stamina, so three in a row empty it.
 
