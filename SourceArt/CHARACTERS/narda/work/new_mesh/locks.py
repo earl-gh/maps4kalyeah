@@ -19,7 +19,7 @@ def guide(ph,al,ztip,lift,wave,seed,sdf,n=40,curl=1.):
     aq=lambda z:al*np.interp(z,[98,108,116,126],[.60,.66,.80,1.]);E=lambda z,k:np.array([np.sin(aq(z))*(13.2+k),1.4+np.cos(aq(z))*(12.4+k),z])
     P=list(S)+[E(122,lift*.8+.2),E(113,lift*.8+.9),E((113+ztip)/2,lift+1.0),E(ztip,lift+.4+r.uniform(-.3,.9))];G=spline(P,n);t=np.linspace(0,1,n);out=nz(np.stack([np.full(n,np.sin(al)),np.full(n,np.cos(al)),np.zeros(n)],1));sd=np.stack([out[:,1],-out[:,0],0*t],1)
     k=sm((t-.38)/.45);p0=al*1.6+r.uniform(-.7,.7);G+=sd*(wave*1.45*k*np.sin(t*13+p0))[:,None]+out*(wave*.95*k*np.cos(t*13+p0+.6))[:,None]
-    c=sm((t-.80)/.2)**1.5;G+=out*(2.4*curl*c)[:,None]+sd*(r.choice([-1,1])*1.1*curl*c)[:,None]+np.array([0,0,1.])*(1.3*curl*c)[:,None]
+    c=sm((t-.80)/.2)**1.5;G+=out*(1.15*curl*c)[:,None]+sd*(r.choice([-1,1])*.4*curl*c)[:,None]+np.array([0,0,1.])*(.5*curl*c)[:,None]      # the ends turn out a little and together, they do not fray
     # never into the shirt
     for _ in range(12):
         d,nn=sdf(G);w=np.clip(1.5-d,0,3)*sm((121-G[:,2])/6);G+=out*(w*.6)[:,None];G[1:-1]=.6*G[1:-1]+.2*(G[2:]+G[:-2]) if w.max()>.05 else G[1:-1]
@@ -73,10 +73,19 @@ def build(sdf,seed=4,band=None):
         x=-1+2*(i+.5)/n3+r.uniform(-.07,.07);W=r.uniform(.85,1.25);G,o=guide(A(82*x),A(90*x+r.uniform(-8,8)),r.uniform(100,109),1.2+r.uniform(0,.7),r.uniform(1.,1.7),int(r.integers(1e6)),sdf,24,1.1);t=np.linspace(0,1,24);G-=nz(G-CN)*(2.2*(1-sm(t/r.uniform(.35,.6))))[:,None]
         put(G,o,lambda t,W=W:W*(.35+.65*sm(t/.45))*(1-np.clip((t-.55)/.45,0,1)**1.7*.97),.5,5,90+i)
     V=np.concatenate(out['V']);lk_=np.zeros(len(V),int);F_=np.array(out['F']);L_=np.array(out['L'] if 'L' in out else out['lock']);lk_[F_.ravel()]=np.repeat(L_,F_.shape[1]) if len(L_)==len(F_) else L_[F_.ravel()];V=under_band(V,*band,lk_) if band else V;return V,out['F'],np.concatenate(out['par']),np.array(out['lock']),np.concatenate(out['gc'])
+CHZ=[134.,124.6,115.6,106.8,98.4]      # joints of the hair chains, crown to tips
+def chains():
+    from scipy.interpolate import PchipInterpolator as PI
+    o={}
+    for c,p in(('l',[[10.6,6.0,134],[12.6,8.0,117],[11.4,10.2,98.4]]),('b',[[.3,12.2,134],[.3,14.2,117],[.3,12.8,97.5]]),('r',[[-10.0,6.0,134],[-12.0,8.0,117],[-10.8,10.2,98.4]])):
+        p=np.array(p)[::-1];o[c]=[[float(PI(p[:,2],p[:,0])(max(z,p[0,2]))),float(PI(p[:,2],p[:,1])(max(z,p[0,2]))),z] for z in CHZ]
+    return o
+HB=['head']+[f'hair_{c}_0{k}' for c in'lbr' for k in(1,2,3,4)]
 def weights(g):
-    # the rule of hair.py, taken at the middle line of the lock: a lock bends as one
-    x,y,z=g.T;b=sm(1-np.abs(x-.3)/11.5);l=(1-b)*(x>.3);r=(1-b)*(x<=.3);top=sm((144-z)/22)*sm((y+4)/5);lo=sm((125-z)/17);W=np.zeros((len(g),7));W[:,0]=1-top
-    for k,w in enumerate((l,b,r)):W[:,1+2*k]=top*w*(1-lo);W[:,2+2*k]=top*w*lo
+    # taken at the middle line of the lock: a lock bends as one. Along the hair the four joints melt into each other, so the bend is a curve
+    x,y,z=g.T;b=sm(1-np.abs(x-.3)/11.5);l=(1-b)*(x>.3);r=(1-b)*(x<=.3);top=sm((144-z)/22)*sm((y+4)/5);W=np.zeros((len(g),13));W[:,0]=1-top;c=np.array([(a+b_)/2 for a,b_ in zip(CHZ,CHZ[1:])])
+    u=np.clip(np.interp(-z,-c,np.arange(4.)),0,3);hat=np.stack([np.clip(1-np.abs(u-k),0,1) for k in range(4)],1)
+    for q,w in enumerate((l,b,r)):W[:,1+4*q:5+4*q]=(top*w)[:,None]*hat
     return W
 
 def tie(V,F,lock,W):

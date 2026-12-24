@@ -1009,7 +1009,13 @@ Read on 80.lv: artists who made Sova, Volva and Sacrifice explain their steps [A
 - **Cloth folds into itself** when a strip may get shorter than about 0.88 of its length [M].
 - **Skirt and shirt share one cloth step** at run time: thread length, legs as spheres, gravity, delay (`narda.js`, test `cloth.js`) [M].
 - **A belt is only tight if the waist under it is real.** Our belt ring was 92.6 cm long and the skirt band under it 74 cm. First shape the torso (ribs, waist, curve of the lower back, shoulder blades), then narrow the shirt pattern to 1.07 of the belt, then tie the belt slowly in the simulation, then show small gathers [M] [U].
-- **Hair is light as one mass, not strand by strand** [U]. The three hair chains share 90 percent of their swing and one rhythm. Lift stops at 38 degrees at the root and 60 at the tips.
+- **Hair moves like in a feature animation, not like real strands** [U]. The rules that work [M]:
+  - Four joints from crown to tips, three chains, 92 percent shared swing. Two joints give a hinge, four give a curve.
+  - Do not simulate positions. Give every joint a clear pose to reach (hang, stream back, float, sweep) and a soft spring that gets softer to the tips. Our position solver folded short links and made jumps of 14 to 28 cm. The new rule stays under 2 cm.
+  - The root goes with the head, the middle follows, the tips come last. Each step sends a wave: the tip moves 19 degrees and comes about 11 frames after the root.
+  - In a turn the hair sweeps to the outside, up to 42 degrees at the tips, swings back once or twice and settles. In a fall it floats. After a stop it settles on the back in about half a second.
+  - The ends gather into one shape. Reduce the curl of each lock at the end, or the hair frays at speed.
+  - Check with `work/ready/hm.js` (jumps) and `work/ready/hwave.js` (wave, stop, turn).
 - **There is always hair at the nape** [U]. Nine short tufts grow on the back of the head and never lift. The scalp under them is painted as hair.
 - **Hair** is one dark closed layer with broad and narrow locks on it. The roots lie under the band. Old pieces near the ear are taken out, or they show as brown shards beside the neck (`locks.py`) [M].
 

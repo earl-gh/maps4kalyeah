@@ -2,7 +2,7 @@
 
 Note: this page describes v42. The scripts `narda.js`, `page.py`, `cut.js` and `../pose_dummy/play/core.js` already hold the start of v43: live creases, own finger angles for the slingshot, a natural right arm in idle, a smoother camera in turns. They need the mesh of `../new_mesh/`. The C# files are still v42.
 
-Narda does every current move of the motion code (`../pose_dummy/play/core.js`) on her own 114 bones, with 6 hair bones added after them: idle, combat jog, run, sudden stops, turns, crouch, crouch walk, knee slide, quick step back, idle jump, running jump. The original files stay untouched. Nothing here is in the game.
+Narda does every current move of the motion code (`../pose_dummy/play/core.js`) on her own 114 bones, with 12 hair bones added after them (6 by `hair.py`, 6 more by `../new_mesh/nk43.py`): idle, combat jog, run, sudden stops, turns, crouch, crouch walk, knee slide, quick step back, idle jump, running jump. The original files stay untouched. Nothing here is in the game.
 
 ## What v45 changes
 

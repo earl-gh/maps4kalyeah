@@ -1,7 +1,7 @@
 # all of it as data for the motion code and the film: body, waist rope, pouch, slingshot, joints, volume shapes
 import numpy as np,json,base64,sys,os
 from geo import *
-S=149.68;O=json.load(open('../nrd/narda.json'));B=np.load('base.npz');L=np.load('lod0.npz');PO=np.load('pouch.npz');M=np.load('../nrd/m.npz');nm=[str(x) for x in B['parts']];N=[str(x) for x in B['names']];ix={b:i for i,b in enumerate(N)};assert N==O['names']
+S=149.68;O=json.load(open('../nrd/narda.json'));B=np.load('base.npz');L=np.load('lod0.npz');PO=np.load('pouch.npz');M=np.load('../nrd/m.npz');nm=[str(x) for x in B['parts']];N=[str(x) for x in B['names']];ix={b:i for i,b in enumerate(N)};assert N==O['names'][:len(N)];N=O['names']
 b=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 def pack(V,F,UV,wi,ww,src,grp=None,weld=True):
     F=np.asarray(F);q=F[:,3]>=0;T=np.r_[F[:,:3],F[q][:,[0,2,3]]];U=np.r_[UV[:,:3],UV[q][:,[0,2,3]]]
@@ -24,8 +24,19 @@ for k_,v_ in HJ.items():
     if k_ in ix:O['H'][ix[k_]]=v_
     if k_ in O['K']['names']:O['K']['H'][O['K']['names'].index(k_)]=v_
 import hpose as HPS,hsdf as HS_
-O['K'].pop('grip',None);O['K']['flow']=1;O['hair']=json.load(open('../nrd/hair_nod.json'))
-for b_,p_ in zip(np.load('../nrd/hair.npz')['names'],np.load('../nrd/hair.npz')['head']):O['H'][ix[str(b_)]]=(p_*S).tolist()
+O['K'].pop('grip',None);O['K']['flow']=1;
+import locks as LK__
+sm_=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
+def mixw(y,z):
+    c=sm_((126-z)/30)*(.35+.65*sm_((y+3)/7))*.86;w=[max(1-abs(c-k)/.33,0) for k in(0,.33,.66,1.)];s=sum(w);return [round(float(a/s),4) for a in w]
+CH_=LK__.chains();O['hair']={c:[dict(p=q,w=mixw(q[1],q[2])) for q in v] for c,v in CH_.items()}
+for c in'lbr':      # two more joints a chain, after all the others: the order of the old bones stays
+    for k in(3,4):
+        nn_=f'hair_{c}_0{k}'
+        if nn_ not in N:N.append(nn_);O['names']=N;O['pa'].append(N.index(f'hair_{c}_0{k-1}'));O['H'].append([0,0,0]);O['B0'].append(np.eye(3).tolist())
+ix={b_:i for i,b_ in enumerate(N)}
+for c in'lbr':
+    for k in(1,2,3,4):O['H'][ix[f'hair_{c}_0{k}']]=CH_[c][k-1]['p'] if isinstance(CH_[c][k-1],dict) else list(CH_[c][k-1])
 O['K']['hand']=dict(M={q:HP_['M'+q].tolist() for q in'lr'},K={f:list(HS_.K[f]) for f in HS_.FN},MC={f:HS_.MC[f].tolist() for f in HS_.FN},J={f:HS_.J[f].tolist() for f in HS_.J},AX={f:HS_.AX[f].tolist() for f in HS_.AX},UP={f:[u.tolist() for u in HS_.UP[f]] for f in HS_.UP},BEND=HS_.BEND,SPR=HS_.SPR,CONV=HPS.CONV,balls=[[a,b_,np.array(c).tolist(),float(r),float(w)] for a,b_,c,r,w in HPS.balls()],pose={k:v for k,v in HPS.POSE.items() if k in('rest','ready','open','air','brace','stop','run','draw','fist','grip')})
 # flesh of the closing hand: which points swell, which way, driven by which joint
 FLS=[];rn=lambda b_,q:'hand_'+q if b_=='hand' else b_[:-2]+'_metacarpal_'+q if b_.endswith('_m') else b_[:-2]+'_0'+b_[-1]+'_'+q
@@ -57,7 +68,7 @@ LP_=np.array(lo_);q_=B['V'][LP_];CP=CubicSpline(np.arange(len(q_)+1),np.r_[q_,q_
 f0_=CF_[5];n0_=np.cross(CV_[f0_[2]]-CV_[f0_[0]],CV_[f0_[3]]-CV_[f0_[1]]);CF_=CF_[:,::-1] if n0_@(CV_[f0_].mean(0)-CP[5:7].mean(0))<0 else CF_
 sr_=np.where(B['VP']==nm.index('shirt'))[0];nr_=LP_[np.linalg.norm(CV_[:,None]-q_[None],axis=2).argmin(1)];fw_=np.where(L['FP']==nm.index('shirt'))[0];cn_=np.array([B['V'][vi[[a for a in L['F'][i] if a>=0]]].mean(0) for i in fw_]);uvw=L['UV'][fw_[np.linalg.norm(cn_-[0,-11,100],axis=1).argmin()]][:3].mean(0);P+=[pack(CV_,CF_,np.tile(uvw,(len(CF_),4,1)),B['wi'][nr_],B['ww'][nr_],np.full(len(CV_),-1))];g+=['collar']
 # the locks: own sheet of four strips, a strip across, the length down
-LK=np.load('locks.npz');W7=LK['W'];ids=np.array([N.index('head')]+[N.index(x) for x in('hair_l_01','hair_l_02','hair_b_01','hair_b_02','hair_r_01','hair_r_02')]);o_=np.argsort(-W7,1)[:,:4];lw=np.take_along_axis(W7,o_,1);lw/=lw.sum(1)[:,None];lf=LK['F'];pr=LK['par'];st_=np.where(LK['lock']==0,3,(LK['lock']*2+LK['lock']//3)%3)[:,None]
+LK=np.load('locks.npz');W7=LK['W'];ids=np.array([N.index(x) for x in LK__.HB]);o_=np.argsort(-W7,1)[:,:4];lw=np.take_along_axis(W7,o_,1);lw/=lw.sum(1)[:,None];lf=LK['F'];pr=LK['par'];st_=np.where(LK['lock']==0,3,(LK['lock']*2+LK['lock']//3)%3)[:,None]
 uu_=np.where(LK['lock'][:,None]==0,pr[lf][...,0]/6,pr[lf][...,0]);LU_=np.stack([(st_+.5+.46*uu_)/4,1-pr[lf][...,1]*.97-.01],-1);P+=[pack(LK['V'],lf,LU_,ids[o_],lw,np.full(len(LK['V']),-1),weld=False)];g+=['hair']
 of=np.cumsum([0]+[len(p['v']) for p in P]);cat=lambda k:np.concatenate([p[k] for p in P]);T=np.concatenate([p['T']+o for p,o in zip(P,of)]);grp=[];s=0
 for p,k in zip(P,g):grp.append([s,len(p['T'])*3,k]);s+=len(p['T'])*3

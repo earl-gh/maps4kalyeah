@@ -4,7 +4,7 @@ const {RX,RY,RZ,swing,slerp,fr,spring,spr,wrap,angv,I,add,sub,mul,mv,mm,tr,nz,le
 const dec=(s,A)=>{const b=typeof atob=='function'?Uint8Array.from(atob(s),c=>c.charCodeAt(0)):new Uint8Array(Buffer.from(s,'base64'));return new A(b.buffer,b.byteOffset,b.byteLength/A.BYTES_PER_ELEMENT)};
 const C8=['f','fl','l','bl','b','br','r','fr'];
 // ---- skirt: 8 panels of 4 bones. A panel hangs down, legs and floor lift it as far as they need and no further, then it falls back with weight
-const SKT={gap:1.2,lead:0,hard:.7,hardB:1,hardF:1,kick:.35,foot:-4,up:25,pad:5.5,arm:35,flex:48,fw:.6,pw:12,bend:112,fast:40,aw:28,slow:.5,torso:8,head:19,base:18,cloth:1,hem:.45,ck:.22,cdm:.5,cst:3,cac:6,cnr:-9,cit:10,cgap:.9,sk_:.05,sdm:.90,sac:.35,sgr:420,sit:5,shm:4,gmax:33,gm:1.5,slowF:5,flare:.2,mid:1,cone:.6,flat:.7,cap:110,tent:12,pel:.35,wind:.012,acc:.0035,w:24,z:.9,rate:900,sway:.010,look:.3,reach:1,full:.5,near:.4,vq:1,hw1:9.2,hw2:6.6,hz:.56,hin:.55,hwd:1.15,hwz:.8,hlift:.40,hoff:.55,hgap:.3,hwall:.35,hfar:.9,hstf:2.5,himp:70,hzone:4.5,hbrk:34,hone:.9,hcurve:.75,hup:.68,lvl:1,floor:5.5,vol:.8,volK:.65,knee:0,lap:.6,hipr:6,drp:1,pp:2,dtop:77,dlen:9,dgap:.9,dtuck:3,dslope:.7,dsoft:.5};
+const SKT={gap:1.2,lead:0,hard:.7,hardB:1,hardF:1,kick:.35,foot:-4,up:25,pad:5.5,arm:35,flex:48,fw:.6,pw:12,bend:112,fast:40,aw:28,slow:.5,torso:8,head:19,base:18,cloth:1,hem:.45,ck:.22,cdm:.5,cst:3,cac:6,cnr:-9,cit:10,cgap:.9,sk_:.05,sdm:.90,sac:.35,sgr:420,sit:5,shm:4,gmax:33,gm:1.5,slowF:5,flare:.2,mid:1,cone:.6,flat:.7,cap:110,tent:12,pel:.35,wind:.012,acc:.0035,w:24,z:.9,rate:900,sway:.010,look:.3,reach:1,full:.5,near:.4,vq:1,hw:[15,11.5,9.6,8.4],hz:.38,hcas:.6,hlag:.045,hwd:[.34,.62,.86,.95],hwz:[.35,.7,1,1.15],hlift:.1,hbeat:[.18,.42,.72,.95],hturn:[.05,.10,.15,.19],hfling:[.004,.010,.016,.02],hrib:.16,hmax:[36,56,68,72],hone:.92,lvl:1,floor:5.5,vol:.8,volK:.65,knee:0,lap:.6,hipr:6,drp:1,pp:2,dtop:77,dlen:9,dgap:.9,dtuck:3,dslope:.7,dsoft:.5};
 // the lower of two neighbours rises first, both rise only when that is not enough
 const lvl2=(a,b,v,pa,pb)=>{const s=2*v-a-b,hi=Math.abs(a-b);if(s<=hi)return a<b?[s,0]:[0,s];const r=s-hi,k=pa/(pa+pb);return a<b?[hi+r*k,r*(1-k)]:[r*k,hi+r*(1-k)]};
 const PR=[1,1,.3,1,1,1,.3,1];
@@ -47,31 +47,30 @@ const ptri=(p,a,b,c)=>{const ab=sub(b,a),ac=sub(c,a),ap=sub(p,a),d1=dot(ab,ap),d
 class Hair{
   constructor(N){this.N=N;this.B=['head','neck_02','neck_01','spine_05'];this.reset()}
   reset(){this.s=null}
-  // every lock is a hanging chain in the world: two links of fixed length. The body pulls only at the root, so the hair starts late, streams with the wind of the run, floats in a fall and swings to rest. The shape of the hair is a soft spring, the back is a wall
-  step(R,P,X,B,dt){const T=SKT,N=this.N,H=N.H,at=(b,p)=>add(P[X[b]],mv(R[X[b]],sub(p,H[X[b]]))),pp=P[X.pelvis],out={},ch=R[X.spine_05],back=[ch[1],ch[4],ch[7]],dn=[-ch[2],-ch[5],-ch[8]];
-    if(!this.s||len(sub(pp,this.pp))>30){this.s={};this.pp=pp.slice();this.pv=[0,0,0];this.tm=0;this.bk=back;this.sp0=at('spine_05',[0,0,0])}
-    this.tm+=dt;const vv=mul(sub(pp,this.pp),1/dt);this.pv=add(this.pv,mul(sub(vv,this.pv),1-Math.exp(-dt*14)));this.pp=pp.slice();const sp=Math.hypot(this.pv[0],this.pv[1]),fl=Math.min(sp/480,1.6);let ci=0;
-    for(const c in N.hair){const Q=N.hair[c],tg=Q.map(q=>{let o=[0,0,0];q.w.forEach((w,i)=>{if(w)o=add(o,mul(at(this.B[i],q.p),w))});return o}),rt=at('head',Q[0].p),ph=ci++*.35,L=[0,len(sub(Q[1].p,Q[0].p)),len(sub(Q[2].p,Q[1].p))],D=[0,nz(sub(tg[1],rt)),nz(sub(tg[2],tg[1]))];
-      const S=this.s[c]=this.s[c]||{r:rt.slice(),D,x:[rt,add(rt,mul(D[1],L[1])),0],v:[0,[0,0,0],[0,0,0]]};if(!S.x[2])S.x[2]=add(S.x[1],mul(D[2],L[2]));
-      const dr=sub(rt,S.r),n=Math.max(2,Math.ceil(dt/.0035)),h=dt/n,r0=S.r,D0=S.D,vr=mul(dr,1/dt),wq=.4+.6*Math.min(sp/650,1.2),wn=[-this.pv[0]*T.hwd*wq,-this.pv[1]*T.hwd*wq,sp*T.hlift-cl(this.pv[2],-650,450)*T.hwz],pf=k=>1+.13*fl*Math.sin(this.tm*8.3+ph+k*.9)+.07*fl*Math.sin(this.tm*13.1+ph*1.7+k);S.rv=S.rv||vr;{const dv=sub(vr,S.rv),l=len(dv),k=l>T.himp?T.hin*(1-T.himp/l):0;if(k)for(const j of[1,2])S.v[j]=add(S.v[j],mul(dv,k))}      // a hard stop reaches the hair softened
-     
-      for(let q=1;q<=n;q++){const u=q/n,rn=add(r0,mul(dr,u)),rv=add(mul(S.rv,1-u),mul(vr,u));let pr=rn,pb=null;for(const k of[1,2]){const w=k==1?T.hw1:T.hw2;let d=nz(add(mul(D0[k],1-u),mul(D[k],u)));d=nz(add(d,mul(back,T.hoff*.1*k)));
-          // part of the body's way is given to the hair at once, the rest it has to catch up
-          let x=add(S.x[k],mul(dr,(1-T.hin)/n)),v=S.v[k];const goal=add(pr,mul(d,L[k])),far=len(sub(goal,x))/L[k],stiff=1+Math.max(0,far-T.hfar)*T.hstf,a=add(add(mul(sub(goal,x),w*w*stiff),mul(sub(v,mul(rv,T.hin)),-2*T.hz*w)),mul(wn,pf(k)*(k==1?.55:1)));
-          v=add(v,mul(a,h));{const g=dot(sub(x,add(tg[k],mul(dr,u-1))),back)+T.hgap,vi=dot(sub(v,mul(rv,T.hin)),back);if(vi<0&&g<T.hzone)v=sub(v,mul(back,vi*Math.min(1,h*T.hbrk*(1-Math.max(g,0)/T.hzone))))}      // slows down before it lands on the back
-          let y=add(x,mul(v,h));
-          // length, then the wall of the back, then length again
-          y=add(pr,mul(nz(sub(y,pr)),L[k]));const wl=add(tg[k],mul(dr,u-1)),g=dot(sub(y,wl),back)+T.hgap;if(g<0){y=sub(y,mul(back,g*T.hwall));y=add(pr,mul(nz(sub(y,pr)),L[k]))}
-          v=mul(sub(y,x),1/h);S.x[k]=y;S.v[k]=v;pr=y}}
-      S.r=rt.slice();S.D=D;S.rv=vr;S.x[0]=rt;
-      const Hd=q=>mv(R[X.head],nz(sub(Q[q].p,Q[q-1].p)));S.e=[nz(sub(S.x[1],rt)),nz(sub(S.x[2],S.x[1]))].map((d,k)=>sub(d,Hd(k+1)));S.h=[Hd(1),Hd(2)];S.g=tg;S.L=L}
-    // the hair moves as one: the three locks share most of their swing, and the upper part goes along with the lower part, so the bend is one long curve from the crown and never a fold at the nape
-    const cs=Object.keys(N.hair),hb=R[X.head],hk=[hb[1],hb[4],hb[7]],M=[0,1].map(k=>mul(cs.reduce((a,c)=>add(a,this.s[c].e[k]),[0,0,0]),1/cs.length));
-    for(const c of cs){const S=this.s[c],Q=N.hair[c],e=[0,1].map(k=>add(mul(S.e[k],1-T.hone),mul(M[k],T.hone)));
-      let a=add(mul(e[0],1-T.hcurve),mul(e[1],T.hcurve*T.hup));const g=dot(a,hk);if(g<0)a=sub(a,mul(hk,g));      // the upper part never goes into the head or the nape
-      let D=[nz(add(S.h[0],a)),nz(add(S.h[1],e[1]))];{let pr=S.x[0];D=D.map((d,k)=>{let y=add(pr,mul(d,S.L[k+1]));for(let i=0;i<2;i++){const w=dot(sub(y,S.g[k+1]),back)+(k?(c=='b'?-.4:-2.4):.6);if(w<0)y=add(pr,mul(nz(sub(sub(y,mul(back,w)),pr)),S.L[k+1]))}const o=nz(sub(y,pr));pr=y;return o})}      // the shirt stays a wall for what is shown
-      D=D.map((d,k)=>{const m=k?60:38,g=Math.acos(cl(dot(d,dn),-1,1))/D2,over=g-m*.75;if(over<=0)return d;const t=m*.75+m*.25*(1-Math.exp(-over/(m*.25)));return nz(mv(rot(nz(cross(dn,d)),t),dn))});      // it floats up softly and always covers the neck
-      for(const k of[1,2]){const d=D[k-1],d0=nz(sub(Q[k].p,Q[k-1].p)),Rf=slerp(R[X.head],R[X.spine_05],k==1?.1:.45);out['hair_'+c+'_0'+k]=mm(swing(mv(Rf,d0),d),Rf)}}
+  // Hair in the way of a feature animation. Three chains of four links, but one mass. Every link has a clear pose to reach: hang, stream back, float, sweep.
+  // It gets there late and soft: the root goes with the head, the middle follows, the tips come last, swing over once and settle. No positions are simulated, so nothing can fold or snap
+  step(R,P,X,B,dt){const T=SKT,N=this.N,H=N.H,at=(b,p)=>add(P[X[b]],mv(R[X[b]],sub(p,H[X[b]]))),pp=P[X.pelvis],out={},ch=R[X.spine_05],back=[ch[1],ch[4],ch[7]],dn=[-ch[2],-ch[5],-ch[8]],hR=R[X.head],hd=P[X.head],KN=[0,1,2,3],cs=Object.keys(N.hair);
+    if(!this.s||len(sub(pp,this.pp))>30){this.s={};this.pp=pp.slice();this.hp=hd.slice();this.pv=[0,0,0];this.yw=Math.atan2(hR[3],hR[0]);this.yr=0;this.zb=[];this.zl=0;this.st=0}
+    const vv=mul(sub(pp,this.pp),1/dt);this.pv=add(this.pv,mul(sub(vv,this.pv),1-Math.exp(-dt*14)));const hz=(hd[2]-this.hp[2])/dt;this.pp=pp.slice();this.hp=hd.slice();
+    const pv=this.pv,sp=Math.hypot(pv[0],pv[1]),y0=Math.atan2(hR[3],hR[0]);let dy=y0-this.yw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));this.yw=y0;this.yr+=(cl(dy/dt,-8,8)-this.yr)*(1-Math.exp(-dt*12));this.st+=(sm(cl(sp/560,0,1))-this.st)*(1-Math.exp(-dt*5));
+    // the beat of the steps, kept for a moment: every link feels it a little later than the one above, so a wave runs down the hair
+    this.zl+=(hz-this.zl)*(1-Math.exp(-dt*3));this.zb.unshift(cl(hz-this.zl,-70,70)/70);this.zb.length=Math.min(this.zb.length,40);const beat=k=>{const q=k*T.hlag/dt,i=Math.floor(q),a=this.zb[Math.min(i,this.zb.length-1)]||0,b=this.zb[Math.min(i+1,this.zb.length-1)]||0;return a+(b-a)*(q-i)},bt=KN.map(beat);
+    const rt_=[hR[0],hR[3],hR[6]],yr=this.yr,fall=cl(-pv[2]/450,-.55,1);
+    for(const c of cs){const Q=N.hair[c],sd=c=='l'?1:c=='r'?-1:0,tg=Q.map(q=>{let o=[0,0,0];q.w.forEach((w,i)=>{if(w)o=add(o,mul(at(this.B[i],q.p),w))});return o}),rt=at('head',Q[0].p),L=KN.map(k=>len(sub(Q[k+1].p,Q[k].p)));
+      // the pose of every link: rest, wind of the run, loft of a fall, the beat, and in a turn the hair stays behind and flares out
+      const G=KN.map(k=>{let d=nz(sub(tg[k+1],k?tg[k]:rt));d=add(d,mul(back,.03*k));d=add(d,mul([pv[0],pv[1],0],-T.hwd[k]/650));d=add(d,[0,0,fall*T.hwz[k]+this.st*T.hlift*k/3-bt[k]*T.hbeat[k]*this.st]);
+          d=add(d,add(mul(rt_,-yr*T.hturn[k]),mul(back,Math.min(yr*yr,30)*T.hfling[k])));
+          {const g=dot(d,back)-.02;if(g<0)d=sub(d,mul(back,g*.85))}      // backward runs press it to the back, they do not blow it to the front
+          d=nz(d);const m=T.hmax[k],g=Math.acos(cl(dot(d,dn),-1,1))/D2,over=g-m*.65;return over<=0?d:nz(mv(rot(nz(cross(dn,d)),m*.65+m*.35*(1-Math.exp(-over/(m*.35)))),dn))});
+      let S=this.s[c];if(!S)S=this.s[c]={d:G.map(x=>x.slice()),v:KN.map(()=>[0,0,0]),G};
+      const n=Math.max(2,Math.ceil(dt/.005)),h=dt/n,G0=S.G;for(let q=1;q<=n;q++){const u=q/n;for(const k of KN){let g=add(mul(G0[k],1-u),mul(G[k],u));if(k)g=add(g,mul(sub(S.d[k-1],add(mul(G0[k-1],1-u),mul(G[k-1],u))),T.hcas));
+          const w=T.hw[k]*(1-.03*sd*sd);S.v[k]=add(S.v[k],mul(sub(mul(sub(g,S.d[k]),w*w),mul(S.v[k],2*T.hz*w)),h));S.d[k]=add(S.d[k],mul(S.v[k],h))}}
+      S.G=G;S.L=L;S.g=tg;S.rt=rt;S.h=KN.map(k=>mv(hR,nz(sub(Q[k+1].p,Q[k].p))));S.e=KN.map(k=>sub(nz(S.d[k]),S.h[k]))}
+    const hk=[hR[1],hR[4],hR[7]],M=KN.map(k=>mul(cs.reduce((a,c)=>add(a,this.s[c].e[k]),[0,0,0]),1/cs.length));
+    for(const c of cs){const S=this.s[c],Q=N.hair[c],sd=c=='l'?1:c=='r'?-1:0;let e=KN.map(k=>add(mul(S.e[k],1-T.hone),mul(M[k],T.hone)));{const g=dot(e[0],hk),q=.5*(g+Math.sqrt(g*g+.0025));e[0]=add(e[0],mul(hk,q-g))}      // the upper part never goes into the nape
+      let pr=S.rt,D=KN.map(k=>nz(add(add(S.h[k],e[k]),mul(rt_,-sd*T.hrib*this.st*k/3))));
+      D=D.map((d,k)=>{let y=add(pr,mul(d,S.L[k]));for(let i=0;i<2;i++){const w=dot(sub(y,S.g[k+1]),back)+(k<2?.6-.5*k:c=='b'?-.4:-1.6-.4*(k-2)),q=.5*(w+Math.sqrt(w*w+.6))-w;y=add(pr,mul(nz(sub(add(y,mul(back,q)),pr)),S.L[k]))}const o=nz(sub(y,pr));pr=y;return o});      // the shirt is a soft wall
+      for(const k of KN){const d=D[k],d0=nz(sub(Q[k+1].p,Q[k].p)),Rf=slerp(hR,ch,[.08,.22,.38,.5][k]);out['hair_'+c+'_0'+(k+1)]=mm(swing(mv(Rf,d0),d),Rf)}}
     this.bk=back;return out}
 }
 const mixv3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],mixp=(P,w)=>{let o=[0,0,0];for(const[i,j,k]of w)o=add(o,mul(P[i][j],k));return o};
