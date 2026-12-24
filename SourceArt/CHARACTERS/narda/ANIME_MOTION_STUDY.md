@@ -37,6 +37,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 28. A moving jump must feel boosted by the speed of the jog or run: speed adds height and distance, like a run-up before a cliff in a film, and like Fortnite.
 29. Arms and legs must keep moving in the air and get ready for the landing, not hold one pose. The air time must be longer, like Fortnite.
 30. A knee slide replaces every forward roll, so the player can aim while sliding, like Fortnite.
+31. A two knee slide comes in downhill and after a high landing. Backward jog, quick step and backward jump lean back. The slide is faster. Pose changes in the air are smooth. Slide and quick step work down stairs.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -496,6 +497,18 @@ What the recorded leaps give [S, CMU takes 49_04, 49_05, 16_07, 16_10]: the ches
 - A jump on the spot no longer tucks into a chair pose.
 - The player can move, roll or jump during the landing.
 - `lnd.js` prints the landing, `ledge.js` the drop from a ledge.
+
+## Two knee slide, backward lean, stairs
+
+This part wins over the numbers in "Knee slide" and in the older parts. The poses and numbers are our own. No source shows when Fortnite uses one knee or two.
+
+- One knee stays the normal slide. The kid drops to both knees when the way goes down by more than about 10 degrees, or when the button is held in a landing faster than 950 cm/s. The kid goes back to one knee before standing up.
+- Trunk lean, measured from hips to neck, minus is back: one knee slide -13 degrees at first, then -5 as it slows. Two knee slide about -21 to -26. A forward lean on one knee was tested and looks like a lunge, not like speed.
+- The slide starts at 1010 cm/s, before 760, and slows by 600 cm/s each second. Held on flat ground it takes 1.07 s and 7.5 m. Downhill it goes up to 1190 cm/s in the test, with a limit of 1280.
+- Backward moves lean back now: jog -6 to -9 degrees, before +21 to +25. Quick step up to -12 from the stance and -16 from the jog. Backward jump -7 to -16, before +26 to +37.
+- Smooth air: the pose curves are smoothed, gravity changes softly, the landing clock follows the place of the landing. The worst jerk in the running jump goes from 5.0 to 3.5 cm per frame, off a cliff from 11.9 to 2.2. The slowest moment of the running jump goes from 60 to 88 cm/s, so the pose does not freeze at the top.
+- Stairs down: the slide rides on the line over the step edges, not on each step. The quick step goes less far, up to 40 percent less speed, and the back foot reaches for a lower step.
+- Not solved: skin goes into the ground for a moment, 7 cm on stairs down, 8 cm on stairs up, 9 cm on bumps, 4 cm on a slope. The launch frame of a jump out of a slide is still the sharpest one.
 
 ## Knee slide
 
