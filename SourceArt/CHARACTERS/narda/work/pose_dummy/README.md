@@ -67,4 +67,5 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `clips_t.js` holds the full turns and the back slide. `turn.js` measures them, `soak_360.js` plays at random with fast spins and a held button.
 - `clips_y.js` holds the loose normal jumps and the rule for the next running jump.
 - `clips_aa.js` holds the walking jump next to the running jump, `clips_ab.js` holds sideways jumps for `turn.js`.
-- `clips_ac.js` holds the new backward jump and the camera rules. `look_test.js` checks that the look button changes only the camera and the head.
+- `clips_ac.js` holds the new backward jump and the camera rules. The look button is gone since the camera settles behind the kid.
+- `clips_ad.js` holds the camera that settles behind the kid, `clips_ae.js` holds hard stick changes for `turn.js`. `look_test.js` checks that a camera swing of the player changes nothing on the kid.

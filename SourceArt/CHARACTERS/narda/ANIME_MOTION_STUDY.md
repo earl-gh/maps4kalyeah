@@ -53,6 +53,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 44. This replaces the part of 43 about looking. Turning the camera does not end the bunny hop and does not change the way of the kid. When the player lets go of the camera, it returns to the way of the kid.
 45. The bunny hop is removed completely. This replaces the bunny hop parts of 41 to 44. The walking jump inherits the running jump with less power, because it starts from walking speed.
 46. The backward jump gets the physics of the walking jump. The camera and the body follow the logic of Call of Duty: Mobile battle royale, Fortnite and Deadlock.
+47. The kid does not look where the camera points. The camera always settles behind the kid, on the way it goes. Only the player turns the camera away, and the kid takes no notice. This replaces the camera part of 46.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -525,15 +526,19 @@ What the evidence says. Marks: S a source says it, V visible in the reference cl
 | Does the body follow the camera | Yes. The body turns toward the run when the run goes to the side, the camera stays (V, short and seen from behind) | Yes, the camera leads and the body is "still turning" after it (S, one [player post](https://steamcommunity.com/app/1422450/discussions/0/4758704179140256467/) from 2024) | Yes (M) |
 | Does the camera swing back by itself to the way of the run | No (M) | No (M) | No in normal play (M). A hold control "Look around" or "Change Free Perspective" exists in battle royale (S, search summaries of the [BlueStacks](https://support.bluestacks.com/hc/en-us/articles/4405950253453-Call-of-Duty-Mobile-keyboard-controls-on-BlueStacks-5) and [Outsider Gaming](https://outsidergaming.com/call-of-duty-mobile-complete-controls-guide/) lists, pages not opened). The camera returns when it is let go (M) |
 
-Our rules:
+Our rules, from item 47. They differ from the three games on purpose, the user chose them:
 
-- The player turns the camera. It never swings toward the way of the run by itself.
-- The kid looks where the camera points. Head and chest lead, the hips follow within 55 degrees, then the feet step.
-- The legs follow the stick. In a run to the side the hips turn toward the run while the head keeps the camera direction.
-- Look button, held (`look` in the input, key V on the test page). The camera turns alone. The way, the body and the jumps stay exactly the same as without it, `look_test.js` compares the end points. The head turns up to 50 degrees after the camera and back to the front when the camera is behind. Let go, and the camera glides back in about 0.7 s. The glide and the head turn are our own design.
-- A small old fault is gone: the head snapped 3 degrees in one frame at the start of a move to the side.
+- The kid faces the way it goes, head included. The stick turns the kid. The camera never does.
+- The camera settles behind the kid by itself, softly, in about 1.5 s after a turn of 90 degrees.
+- The player can swing the camera at any time. The kid takes no notice: same way, same pose, same end point. `look_test.js` compares both.
+- 0.25 s after the player lets go, the camera glides back behind the kid in about 1 s.
+- The stick is read against the place behind the kid, not against a camera that the player swings away. While the stick rests, the way stays straight in the world, so a stick held to the right gives one turn and then a straight run. When the stick moves, the way fits the screen again.
+- Stick back means walk backward. The kid keeps its front and the camera stays. It starts past 108 degrees and ends under 98, so it does not flicker.
+- In the air the kid turns to the stick at half the rate. In a slide it follows the slide.
 
-Not solved: no source from a studio was found for these rules. The game needs a touch button for the look. Playback was not watched.
+Faults found and fixed on the way: a run into a backward walk stopped in 4 frames and one foot jumped 57 cm, now the kid brakes in 0.13 s and the worst joint jolt is 14.5. A very fast stick circle planted a lifted foot at once and it jumped 66 cm, now the foot finishes its step and the worst jolt is 12.7.
+
+Not solved: the camera no longer turns the kid, so the back slide cannot start with the camera. A fast stick back to front changes the way by about 4 degrees, because the camera had not settled. Skills with an aim need their own rule later, because the kid does not face the crosshair while the player looks to the side. Playback was not watched.
 
 ## The walking jump is a small running jump
 
@@ -575,6 +580,8 @@ Checks: hands and feet move 1.4 to 1.5 times as much in the air as before (mean 
 Not solved: the takeoff of a walking jump takes 0.05 s longer. The largest step of one joint in one frame in these jumps is 17 cm, at the landing. Playback was not watched.
 
 ## Turning in every move, back slide
+
+Item 47 changes this part. The stick turns the kid now, the camera does not. The ways below to start a back slide with the camera do not work any more.
 
 This part wins over older parts about turning, about landing with the button held and about a jump right after a landing.
 
