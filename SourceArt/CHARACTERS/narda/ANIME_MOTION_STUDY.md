@@ -38,6 +38,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 29. Arms and legs must keep moving in the air and get ready for the landing, not hold one pose. The air time must be longer, like Fortnite.
 30. A knee slide replaces every forward roll, so the player can aim while sliding, like Fortnite.
 31. A two knee slide comes in downhill and after a high landing. Backward jog, quick step and backward jump lean back. The slide is faster. Pose changes in the air are smooth. Slide and quick step work down stairs.
+32. Settled: standing still crouches, combat jog slides on one knee, running slides on two knees. The two knee slide never changes to one knee at its end. Both slides last the same time, the two knee slide is faster and goes farther. The air time of the jumps is more engaging and agile.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -497,6 +498,38 @@ What the recorded leaps give [S, CMU takes 49_04, 49_05, 16_07, 16_10]: the ches
 - A jump on the spot no longer tucks into a chair pose.
 - The player can move, roll or jump during the landing.
 - `lnd.js` prints the landing, `ledge.js` the drop from a ledge.
+
+## Settled slides and four beat jumps
+
+This part wins over every older part about the slides, the button and the poses in the air.
+
+| Movement when the button goes down | Result |
+|---|---|
+| Standing still | Crouch |
+| Combat jog, forward or to a side | One knee slide |
+| Run, up to 50 degrees to a side | Two knee slide |
+| Run to the side | Side roll |
+| Backward | Quick step back |
+
+With a held object, in water or without stamina the jog still crouches. `rules.js` tests 31 cases.
+
+| Slide on flat ground, button held | Time | Distance | Speed |
+|---|---|---|---|
+| One knee | 1.08 s | 6.2 m | 7.2 m/s, down to 4.3 |
+| Two knees | 1.08 s | 9.6 m | 11.3 m/s, down to 6.5 |
+
+- Both slides use one clock. A slope down slows that clock and feeds the speed, by the same rule for both, so a slide lasts longer there.
+- The end of the two knee slide: hips rise, the toes of the right foot dig in and push, the left knee drives into the first step. An earlier version lifted both feet and looked like sitting in the air.
+- A jump out of a slide first digs the toes in for about five frames, then that foot pushes. Before, the kid left the ground from the knees in one frame.
+- In a slide to the side the hips face the way of the slide, chest and head stay with the camera.
+
+The jumps have four beats: stretch, snap compact, burst open, brace. Sources teach the contrast of a stretched and a compact body ([Game Developer](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games), [Cave Academy](https://caveacademy.com/?p=10622)). The poses and numbers are our own.
+
+- The body has its own tracks now: chest pitch, twist, hip tilt, bank and head. The back bows, curls, opens and curls again. Hips lead, the chest follows, the arms come last. The head looks down for the landing. The free hand opens.
+- Speed, height, distance and air time of the jumps stay the same.
+- The mean speed of the limbs in the running jump goes from 175 to 205 cm/s, in the idle jump from 108 to 150.
+- The arm pose in the air no longer blends with an opposite pose, which could flip an arm for one frame.
+- Not solved: skin goes into the ground for a moment, 3 cm at the end of a two knee slide on flat ground, 6 to 7 cm on stairs, 9 cm on bumps. The takeoff frame of the running jump is a little sharper, 4.7 cm against 3.5. In random play a knee folds wrongly in 24 of 36,000 frames, 18 of them on stairs.
 
 ## Two knee slide, backward lean, stairs
 
