@@ -64,3 +64,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `clips_p.js` holds the walk, the run and the jumps after the Fortnite clips. `tw.js` prints how far the shoulders and hips turn in the air and where the hands are. The one knee slide has a switch, `walkSlide` in `core.js`. Older clip files that say jog now show the walk.
 - `clips_r.js` holds idle, walk, walking jump and backward jump. `idm.js` prints how far each body part goes in idle, walk and run, and which hip is high.
 - `clips_s.js` holds the walk, the normal jumps and the button on each movement. `knee.js` prints one walk step, `side.js` measures the slide in each direction.
+- `clips_t.js` holds the full turns, the back slide and the bunny hop. `turn.js` measures them, `soak_360.js` plays at random with fast spins, held button and held jump.

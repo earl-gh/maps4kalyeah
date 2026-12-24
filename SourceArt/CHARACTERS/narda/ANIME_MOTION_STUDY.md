@@ -47,6 +47,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 38. Idle, walk, walking jump and backward jump get the same level of detail as the new run and running jump.
 39. The walk is stiff and robotic. Only the running jump comes from run speed, so the jump from idle, walk and backward is a normal, natural jump. The run swings less and feels smooth.
 40. Walk plus button is a crouch, run plus button is a knee slide, backward walk plus button is a quick step back. The one knee slide goes away. No combat jog remains, also not backward.
+41. Turning by 360 degrees works in every move. That allows a back slide as in Call of Duty: Mobile. Movement can start a bunny hop.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -508,6 +509,24 @@ What the recorded leaps give [S, CMU takes 49_04, 49_05, 16_07, 16_10]: the ches
 - A jump on the spot no longer tucks into a chair pose.
 - The player can move, roll or jump during the landing.
 - `lnd.js` prints the landing, `ledge.js` the drop from a ledge.
+
+## Turning in every move, back slide, bunny hop
+
+This part wins over older parts about turning, about landing with the button held and about a jump right after a landing.
+
+What sources say. A guide for bunny hops in Warzone describes a sprint, a jump and a second jump timed to the landing ([SCUF](https://www.scufgaming.com/ww/cf/gaming/games/warzone/how-to-bunny-hop-in-warzone/)). No source was found that describes the back slide of Call of Duty: Mobile in detail. The numbers and poses here are our own.
+
+- Look and travel are two things. The camera turns freely in every move. On the ground without a dash the travel follows the stick. In a slide and in the air the kid keeps the way it had.
+- Hips. One smooth rule sets the hips for every angle between look and travel, so nothing flips at 90 or 180 degrees. The hips follow the chest within 55 degrees in a fast turn. The legs in the air and the knees in the slide stand on the body axis (`this.ax`) and turn with it.
+- Slide. The way is locked at the start. Turning the camera does not steer it and does not end it. The stick steers it, and pulling the stick against the slide ends it.
+- Back slide. First way: slide, then turn. Second way: jump, turn in the air, hold the button at the landing. A landing faster than 360 cm/s with the button held slides on along the speed, whatever way the kid looks. The trunk leans back toward the travel. The kid stands up with both feet on the ground and walks backward.
+- Bunny hop. A jump pressed up to 0.15 s before the landing, or right after it, or held, starts the next jump. The feet touch the ground for 0.05 s and no speed is lost. Each hop adds 6 percent up to 800 cm/s. A hop is lower than the first jump, with small loose arms, so a chain stays calm. Turning up to 260 degrees per second bends the path in the air by up to 80 degrees per second.
+- Slide, hop, slide. A jump out of a slide keeps the slide speed, up to 740 cm/s. Now both feet push from behind and the front knee comes through in the air. Before, that leg swung under the low hips in two frames.
+- The double jump needs a new press at least 0.24 s before the landing. Later presses count for the hop.
+
+Checks: `turn.js` prints the waist twist, the worst joint jolt and the speed at each event. Slide into jump: worst jolt 49 to 21.6 cm. Three hops: 578, 612, 649 cm/s. `rules.js` passes.
+
+Not solved: a run with the look turned to the back slows to a walk, because there is no backward run. In random play with fast spins a planted foot leaves its spot in 1.7 to 1.9 percent of frames, without them in 0.7 to 1.0. A knee folds wrongly in 11 of 36,000 frames, before 6. A slide costs stamina, so three in a row empty it.
 
 ## A real walk, normal jumps, one slide
 
