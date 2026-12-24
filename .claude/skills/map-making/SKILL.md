@@ -83,4 +83,4 @@ Repeat phase 3 lane by lane, then phase 4 for the whole map. Test on the user's 
 ## Tools
 Blender 5.3.1 (`bpy==5.3.1` on Linux; pictures also need `libegl1`) and Python with numpy, scipy and Pillow. The repository is public: no secrets, no private details.
 
-**Not proven yet:** the outline kit was tried on BRANCH's outline and on a moved, mirrored copy. The art tools were only loaded for a second map. The Unity sweep has not passed yet, not even for BRANCH.
+**Not proven yet:** the outline kit was tried on BRANCH's outline and on a moved, mirrored copy. The art tools were only loaded for a second map. The Unity sweep has not passed yet: on BRANCH no face is missing in the worst pictures, but 48 of 480 views differ in shade.

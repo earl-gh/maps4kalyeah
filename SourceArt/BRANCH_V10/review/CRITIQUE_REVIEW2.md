@@ -71,3 +71,10 @@ Judged on the Blender views of this build. The Unity judgement follows.
 | Large squares of one stone had no scale | Narrow bands in a second stone |
 | The station deck was one grey sheet, and its stairs were bare | Large tiles, a yellow guide path, station colours that climb with the steps |
 | Walls met the ground in a clean line | Small grass at the foot, petals under what drops them |
+
+## In Unity, commit fff20b3
+
+- Heaviest view: 212,087 triangles of a budget of 250,000. The web build is 126 MB. Not measured on a phone.
+- Walk through the map, 480 views: no whole face was missing in the 12 worst pictures (looked at). 48 views still differ (135 before).
+  In those pictures it is faint shade: about 15 of 255 on the wall under the Mid deck, less on the ticket booth foot. The check still fails, and stays as strict.
+- Fix with the next batch: lighter levels take the mean shade where two faces meet, so a step in shade there gets lost.
