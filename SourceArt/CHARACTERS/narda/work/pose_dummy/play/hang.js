@@ -1,7 +1,7 @@
 // the cloth hanger test. For the upper arm in the air: out = angle to the side from hanging, share of frames with it over 45 degrees, both = share of frames
 // with both elbows within 5 cm of shoulder height, swing = how far the upper arm turns ahead and back in degrees, freeze = longest time it turns slower than 40 degrees a second,
 // diff = mean height difference of the elbows, tilt = most the line of the shoulders tilts and turns
-require(process.argv[2]||'./core.js');const K=require('./kid.json'),C=require(process.env.CL||'./clips_n.js'),M=KidMath,D=57.2958;
+require(process.argv[2]||'./core.js');const K=require('./kid.json'),C=require(process.env.CL||'./clips_p.js'),M=KidMath,D=57.2958;
 for(const c of C){const P=new KidPlayer(K,c.wall?[c.wall]:[]);P.terr=c.terr?KidTerr[c.terr]:null;P.p[2]=c.wall?c.wall[4]:P.gz(0,0,99);let n=0,wide=0,both=0,df=0,mx=0,tl=0,tw=0,fz=0,fm=0,l=null;const sw=[[],[]];
 for(let i=-40;i<c.T*60;i++){P.update(Object.assign({mx:0,my:0,yaw:0,pitch:-7},i<0?{}:c.fn(i/60+1e-7)),1/60);if(P.ground||i<=0)continue;const B=P.B.P,Y=P.byaw!==undefined?P.byaw:0,pl=M.sub(B.thigh_l,B.thigh_r),a=Math.atan2(pl[1],pl[0]),ro=v=>[v[0]*Math.cos(a)+v[1]*Math.sin(a),-v[0]*Math.sin(a)+v[1]*Math.cos(a),v[2]];n++;
 const E=['l','r'].map((q,j)=>{const e=ro(M.sub(B['lowerarm_'+q],B['upperarm_'+q])),L=Math.hypot(...e),o=Math.asin(Math.max(0,e[0]*(j?-1:1))/L)*D;mx=Math.max(mx,o);if(o>45)wide+=.5;sw[j].push(Math.atan2(-e[1],-e[2])*D);return e});if(E.every(e=>e[2]>-5))both++;df+=Math.abs(E[0][2]-E[1][2]);

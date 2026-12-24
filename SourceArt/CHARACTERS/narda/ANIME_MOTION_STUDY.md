@@ -43,6 +43,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 34. The arms never fling out to the sides in the air. Arms and hands match the legs in place, direction and timing.
 35. In the air the arms are never stiff or stuck to the sides. The arm across from the front leg rises, slow and alternating, with the elbows out, like slow swimming strokes in the air.
 36. The arms never look like a scarecrow or a cloth hanger. The shoulder moves the upper arm, not only the forearm.
+37. Two Fortnite clips from the user are the reference for the air time and for the run. The combat jog goes away, walking comes back.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -287,6 +288,8 @@ Verdict on the video before this pass: 5 of 10 [J]. The body answers fast enough
 
 ## Combat jog
 
+The user removed the combat jog. This part stays as history.
+
 Deadlock has no slow walk. The published control list has no walk key and no sprint key [R]. A hero moves at one normal speed, sprints without a key press, and drops to about 75 percent of normal speed while firing [R, search summaries of the wiki, the pages do not open here]. So the slow walk leaves the main moves and a combat jog takes its place.
 
 - Speed: 380 cm/s, 75 percent of the run. No sprint builds up in it.
@@ -502,6 +505,41 @@ What the recorded leaps give [S, CMU takes 49_04, 49_05, 16_07, 16_10]: the ches
 - A jump on the spot no longer tucks into a chair pose.
 - The player can move, roll or jump during the landing.
 - `lnd.js` prints the landing, `ledge.js` the drop from a ledge.
+
+## Walk, run and air time after the Fortnite clips
+
+This part wins over every older part about the jog, the run arms, the button and the arms in the air.
+
+The user gave two short clips of real play, seen from behind at 30 frames a second. The clips and their frames stay out of this repo. What follows is read by eye from single frames, so the depth and the exact angles are a guess. The poses, numbers and code are our own. No clip data is in them.
+
+What the frames show:
+
+- Air time of a jump is about 0.95 s. The arms make one large circle each, one after the other. The hand goes low behind, straight out to the side, up over the head with a bent elbow, ahead and down. The peaks are about 0.28 s apart.
+- The chest turns 40 to 50 degrees toward the arm that rises, then the same to the other side. This turn drives the arms.
+- The legs run one step in the air against the arms. The back heel comes up high, then that knee drives ahead and lands first. The trunk stays upright.
+- One full stride of the run takes 14 frames, 0.47 s. The trunk leans far ahead. The back elbow goes out and up to shoulder height with the hand outside the hip. The arm then swings long and low past the hip and bends across the chest.
+
+What the kid does now:
+
+- Arms come from two directions, upper arm and forearm, so one arm can make a full circle without a flip. `AIR` holds the circle, `RUNA` one stride of the run.
+- The shoulders turn 39 degrees one way and 47 the other in the running jump. Both elbows are level in at most 2 percent of the air time, so the cloth hanger does not come back. One arm alone goes straight out to the side, as in the clips.
+- The running jump, the walking jump and the jump out of a slide share one pattern. A slower start makes it smaller. The idle and backward jumps keep their legs and use smaller arm circles.
+- The run leans 7 degrees more, the shoulders turn up to 35 degrees and roll up to 17. Speed and stride time stay the same.
+- The walk goes at 190 cm/s with 1.6 strides a second, upright, with longer legs and loose arms. The stick below about 85 percent walks, the full stick runs. Backward is always a walk.
+- The walking jump goes 1.6 m far. The other jumps keep their speed, height, distance and air time.
+
+| Movement when the button goes down | Result |
+|---|---|
+| Standing still or walking | Crouch |
+| Run, up to 50 degrees to a side | Two knee slide |
+| Run to the side | Side roll |
+| Backward | Quick step back |
+
+The one knee slide belonged to the jog. It is still in `core.js` behind `walkSlide`, switched off, until the user decides.
+
+Checks: `rules.js` passes all cases. A planted foot leaves its spot in 0.15 to 0.32 percent of random play. One seed shows 2.3 percent, which comes from the test moving the kid back to the start in the middle of a step. In random play a knee folds wrongly in 13 of 36,000 frames, 8 with the version before, nearly all on stairs and downhill. `kb.js` now moves the feet with the kid at a restart, so older counts are too high.
+
+Not solved: a jump at the very start of a step has the arms in the opposite phase, so they cross over fast in the first 0.2 s. The sharpest hand frame in the running jump goes from 2.1 to 3.7 cm. Nobody has watched the playback, only single frames and measurements.
 
 ## Settled slides and four beat jumps
 

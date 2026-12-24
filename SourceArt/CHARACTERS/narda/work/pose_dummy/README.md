@@ -61,3 +61,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `clips_n.js` holds the moving jumps with the backward lean. `la.js` prints the lean of the trunk in the air.
 - `arm.js` prints how far out, how high and how fast the hands go in the air, and how well they match the legs. `armrun.js` prints the same for the run and the jog.
 - `hang.js` is the cloth hanger test: how far out the upper arm goes, how often both elbows are level with the shoulders and how far the upper arm swings.
+- `clips_p.js` holds the walk, the run and the jumps after the Fortnite clips. `tw.js` prints how far the shoulders and hips turn in the air and where the hands are. The one knee slide has a switch, `walkSlide` in `core.js`. Older clip files that say jog now show the walk.
