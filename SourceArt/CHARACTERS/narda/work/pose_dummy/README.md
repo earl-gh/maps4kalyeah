@@ -66,3 +66,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `clips_s.js` holds the walk, the normal jumps and the button on each movement. `knee.js` prints one walk step, `side.js` measures the slide in each direction.
 - `clips_t.js` holds the full turns, the back slide and the bunny hop. `turn.js` measures them, `soak_360.js` plays at random with fast spins, held button and held jump.
 - `clips_u.js` holds the bunny hop rules: walk only, a new direction ends it.
+- `clips_y.js` holds the loose normal jumps and the latest jump rules. Some titles in `clips_t.js` and `clips_u.js` name older rules.

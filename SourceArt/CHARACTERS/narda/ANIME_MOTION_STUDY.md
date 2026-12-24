@@ -49,6 +49,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 40. Walk plus button is a crouch, run plus button is a knee slide, backward walk plus button is a quick step back. The one knee slide goes away. No combat jog remains, also not backward.
 41. Turning by 360 degrees works in every move. That allows a back slide as in Call of Duty: Mobile. Movement can start a bunny hop.
 42. A bunny hop works only from a walking jump. Going in another direction stops the chain.
+43. Looking to another side also stops the bunny hop. A running jump works only from a run or a knee slide, not after another running jump. The idle jump, the walking jump and the bunny hop must not look stiff.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -511,6 +512,22 @@ What the recorded leaps give [S, CMU takes 49_04, 49_05, 16_07, 16_10]: the ches
 - The player can move, roll or jump during the landing.
 - `lnd.js` prints the landing, `ledge.js` the drop from a ledge.
 
+## Loose normal jumps
+
+This part wins over older parts about the idle jump, the walking jump, the backward jump and the bunny hop.
+
+Why they looked stiff. The kid left the floor in the frame of the press, without a dip. The limbs took one pose early and kept it until the landing. The arms hardly moved. The body stopped dead after the landing. These are our own findings from the frames and numbers.
+
+- Dip. The kid sinks for 0.05 s before the push and the arms go back. A bunny hop dips at each touch. A running jump has no dip, so it stays as quick as before.
+- Walking jump and hop. The legs trade places once in the air. The end pose of one leg is the start pose of the other, so hops flow into each other. Each arm swings against its leg.
+- Idle jump. Both legs push long, one knee comes up, the other heel folds behind. The arms swing up to the chest, one a little later, and sink.
+- Backward jump. The legs trade places too, the trunk stays back.
+- Soft follow. The springs of the trunk, the arms and the hands are looser in these jumps, so the hands arrive after the shoulders. After the landing the body rises a little too far and settles.
+
+Checks: hands and feet move 1.4 to 1.5 times as much in the air as before (mean 87 against 58 for the idle jump, `jk2.js`). A knee folds wrongly in 6 of 36,000 frames, before 10. A planted foot leaves its spot in 0.3 to 1.2 percent of frames in random play. `rules.js` passes.
+
+Not solved: the takeoff of a walking jump takes 0.05 s longer. The largest step of one joint in one frame in these jumps is 17 cm, at the landing. Playback was not watched.
+
 ## Turning in every move, back slide, bunny hop
 
 This part wins over older parts about turning, about landing with the button held and about a jump right after a landing.
@@ -522,10 +539,10 @@ What sources say. A guide for bunny hops in Warzone describes a sprint, a jump a
 - Slide. The way is locked at the start. Turning the camera does not steer it and does not end it. The stick steers it, and pulling the stick against the slide ends it.
 - Back slide. First way: slide, then turn. Second way: jump, turn in the air, hold the button at the landing. A landing faster than 360 cm/s with the button held slides on along the speed, whatever way the kid looks. The trunk leans back toward the travel. The kid stands up with both feet on the ground and walks backward.
 - Bunny hop. Only a walking jump starts a chain, forward, to a side or backward. A jump pressed up to 0.15 s before the landing, or right after it, or held, starts the next hop. The feet touch the ground for 0.05 s and no speed is lost. Each hop adds 75 cm/s, from the walk at 150 up to 460, backward up to 330. That stays below the run. The legs and arms trade places from hop to hop.
-- End of the chain. The stick turns more than 30 degrees away from the way of the first jump, the stick lets go, the stick goes to a run, the button goes down, or the kid stays on the ground. The kid lands and walks. A held jump does not start a new chain, it needs a new press. Looking around does not end the chain while the way stays the same.
-- A running jump or a jump out of a slide never chains. A second jump right after the landing works, but gets no extra speed.
+- End of the chain. The stick turns more than 30 degrees away from the way of the first jump, the stick lets go, the stick goes to a run, the button goes down, or the kid stays on the ground. The kid lands and walks. A held jump does not start a new chain, it needs a new press. Turning the look by more than 30 degrees ends it too.
+- A running jump or a jump out of a slide never chains. After any landing the kid runs for 0.28 s before a running jump works, an earlier press does nothing. A slide jump needs no wait.
 - Slide jump. A jump out of a slide keeps the slide speed, up to 740 cm/s. Now both feet push from behind and the front knee comes through in the air. Before, that leg swung under the low hips in two frames.
-- The double jump needs a new press at least 0.24 s before the landing. Later presses count for the hop.
+- The double jump stays for normal jumps. It needs a new press at least 0.24 s before the landing. It does not work after a running jump or during a chain, and it never turns into a running jump.
 
 Checks: `turn.js` prints the waist twist, the worst joint jolt and the speed at each event. Slide into jump: worst jolt 49 to 21.6 cm. Speed at the landings of a chain: 153, 228, 303, 378, 453, 460 cm/s. A second running jump: 534, before 645. `rules.js` passes.
 
