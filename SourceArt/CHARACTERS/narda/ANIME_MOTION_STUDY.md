@@ -27,6 +27,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 18. Every move must feel as natural as the run. Fix the stiff ones and the weak points of the jog.
 19. Movement is a joystick, so every angle is open. This replaces the four direction rule. A forward, diagonal forward or side dash is a roll. A backward dash is a quick step back. No magic leap.
 20. No backward run, only a combat jog. The quick step back is fast and agile. No goofy motion such as a swinging waist. Moves look athletic and gymnastic.
+21. No front flip. The combat jog must not look like a fast walk. Roll and quick step are the dash, so both aim for the most distance. More superhero in the motion itself, no smears and no effects.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -274,8 +275,8 @@ Verdict on the video before this pass: 5 of 10 [J]. The body answers fast enough
 Deadlock has no slow walk. The published control list has no walk key and no sprint key [R]. A hero moves at one normal speed, sprints without a key press, and drops to about 75 percent of normal speed while firing [R, search summaries of the wiki, the pages do not open here]. So the slow walk leaves the main moves and a combat jog takes its place.
 
 - Speed: 380 cm/s, 75 percent of the run. No sprint builds up in it.
-- Body: guard stays up and pumps a little, hips lower, less lean than in the run, quick short steps.
-- Head bob 7.2 cm, against 9.2 in a full sprint. The first jog had 3.9 and looked stiff. 4.9 steps in a second.
+- Body: guard stays up and pumps a little, hips lower, less lean than in the run, long springy steps.
+- Head bob 9 cm, against 10 in a full sprint. 3.3 steps in a second. Before, 4.9 short steps in a second with little air time, and that is why it looked like a fast walk.
 - The change between jog and run is smooth: the head snaps 0.8 cm at worst, a hand 1.7 cm.
 - On stairs the jog takes two steps at a time. On bumps a planted foot sinks 1.5 cm at worst. See the next section.
 
@@ -297,14 +298,14 @@ Each cell shows before and after. Rule from now on: the waist stays quiet, legs 
 - Feet no longer cross under the body.
 - In a crouch the guard stays in front of the chest. The hands hung between the knees before.
 - In a fall the arms stay low and bent. They reached straight ahead before.
-- The quick step back pushes off hard, flies low and plants. It covers 2.2 m in 0.32 s. Before, 1.7 m in 0.37 s.
+- The quick step back pushes off hard, flies low and plants. The next section has its newest distance.
 - Backward input gives the combat jog at most, also on a back diagonal.
-- A jump out of a roll is a tucked front flip. It opens before the landing and goes into the run. The time to the ground sets the turn. The flip is not tested on a slope yet.
+- A jump out of a roll was a front flip for one version. The user removed it. It is a normal running jump again.
 
 **Weak in this part**
 
-- A foot still lands two frames late after a running jump and the flip.
-- A quick step back on stairs puts a foot up to 13 cm into a step.
+- A foot still lands two frames late after a running jump.
+- A quick step back on stairs puts a foot up to 15 cm into a step.
 
 ## Roll and quick step
 
@@ -312,10 +313,12 @@ The old dash slid 7.4 m on foot. No human does that. The new moves stay inside w
 
 | Move | Direction | Distance | Time |
 |---|---|---|---|
-| Roll | Forward to 100 degrees each side | 3.4 m | 0.67 s |
-| Quick step | The rest, behind the kid | 2.2 m | 0.32 s |
+| Roll | Forward to 100 degrees each side | 4.9 m | 0.80 s |
+| Quick step | The rest, behind the kid | 3.1 m | 0.38 s |
 
-- Order of the roll: hands, one shoulder, back, hips, feet, up into the run. The body tilts so the shoulder lands and not the top of the head.
+- Both moves are the dash, so both aim for distance. The roll starts as a dive: the legs push off, the body flies long and low with the arms ahead and the legs behind, and it tucks only at the floor.
+- The quick step back is one long low leap. The legs push out long, the shoulders lead, and the landing catches the weight.
+- Order of the roll after the dive: hands, one shoulder, back, hips, feet, up into the run. The body tilts so the shoulder lands and not the top of the head.
 - The skin itself sets the height, so the back touches the floor. `sk.js` prints the gap for each frame.
 - A foot lands before the hips leave the ground. The legs unfold round the hip, so no knee folds through the body.
 - The quick step keeps the guard up and the eyes on the aim.
@@ -326,7 +329,7 @@ The old dash slid 7.4 m on foot. No human does that. The new moves stay inside w
 
 - On bumps a body part sinks 4.4 cm for single frames in a side roll.
 - When the stick goes from forward to back in a circle, a foot still snaps by 26 cm.
-- The distances are design guesses. They are not measured from Deadlock.
+- The distances are design guesses. They are not measured from Deadlock. 4.9 m is more than a real kid of 136 cm can dive and roll. That is the superhero part.
 
 ## Third stiffness review: why only the run feels alive
 
