@@ -56,6 +56,8 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 47. The kid does not look where the camera points. The camera always settles behind the kid, on the way it goes. Only the player turns the camera away, and the kid takes no notice. This replaces the camera part of 46.
 48. The walk must not turn stiff and straight after the alert idle stance. The walk is slightly faster, between the walk and the last combat jog.
 49. The walking jump is removed. A jump while walking is the idle jump. This replaces the walking jump parts of 45 and 46. The walk must look natural like the run, without a wait at every step.
+50. The last combat jog replaces the walk, forward, to the sides and backward. This replaces the walk parts of 37, 40, 48 and 49. The idle jump while moving, the crouch and the quick step back stay.
+51. A sudden stop out of the combat jog and out of the run has its own well thought and realistic motion.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -300,7 +302,7 @@ Verdict on the video before this pass: 5 of 10 [J]. The body answers fast enough
 
 ## Combat jog
 
-The user removed the combat jog. This part stays as history.
+The combat jog is back since item 50. The current values stand in the part "The combat jog is back, and the sudden stop". This part stays as history.
 
 Deadlock has no slow walk. The published control list has no walk key and no sprint key [R]. A hero moves at one normal speed, sprints without a key press, and drops to about 75 percent of normal speed while firing [R, search summaries of the wiki, the pages do not open here]. So the slow walk leaves the main moves and a combat jog takes its place.
 
@@ -518,6 +520,36 @@ What the recorded leaps give [S, CMU takes 49_04, 49_05, 16_07, 16_10]: the ches
 - The player can move, roll or jump during the landing.
 - `lnd.js` prints the landing, `ledge.js` the drop from a ledge.
 
+## The combat jog is back, and the sudden stop
+
+The walk gear is the last combat jog again: 380 cm/s forward, to the sides and backward, 1.65 step cycles in a second forward and 2.28 backward. Measured against the old build over a whole step cycle, all joints lie within 1 cm. Only the right hand differs, by 3.4 cm, because it blends toward the newer idle guard. The idle stance, the run, the camera, the idle jump while moving, the crouch and the quick step back stay as they were.
+
+**Fault in the old stop.** The feet did not know that the body was about to stop. The body froze upright in 0.25 s (jog) to 0.34 s (run), and up to five small steps came after it until 0.77 s.
+
+**What real braking looks like.** S a source says it, G a guess.
+
+- The foot lands ahead of the body, weight toward the heel. The forward lean of the run is gone ([NSCA](https://dxpprod.nsca.com/education/articles/kinetic-select/acceleration-and-deceleration-mechanics/), S, read as a search summary only).
+- Hip, knee and ankle bend more, so the body gets low and can push back longer ([review of horizontal deceleration](https://pmc.ncbi.nlm.nih.gov/articles/PMC9474351), S, read as a search summary only).
+- The sources do not agree on the trunk. One says upright or slightly back, one says forward. The stop uses both in turn: back at the heel plant, forward while the hips sink (G).
+- No source was found for the arms. Elbows go out for balance, then both hands come forward into the guard (G).
+
+**The stop now.** At the moment the stick lets go, the kid plans the whole stop: which foot lands next, where the body ends, and where both feet stand in the ready stance.
+
+| Beat | What happens |
+|---|---|
+| Plant | The next foot reaches ahead of the body, heel first. The hips stay behind it, the chest comes up |
+| Sink | The hips drop, the front knee folds, the chest comes forward over the hips, the speed runs out |
+| Close | The last foot lands right on its place in the ready stance |
+| Rise | The body comes up into the idle stance. No step follows |
+
+A jog stops in 0.24 to 0.41 s, a run in 0.27 to 0.50 s, depending on which foot is in the air. The run uses two or three foot plants. The way is 0.6 to 0.9 m for the jog and 1.0 to 1.8 m for the run, longer than the 0.4 m and 0.8 m before.
+
+The player keeps control: a jump, a dash, a crouch or a new direction breaks off the stop at once. A lifted foot goes on from where it is. A wall in the way ends the plan.
+
+Checks: `stop.js` way, time and steps after the release, `stopj.js` the worst joint jolt over 14 moments of the step (run 14, jog 12, backward 13), `stopx.js` a stop that something else breaks off (worst about 23, the build before had 24), `wallstop.js` a stop in front of a wall. Also fixed: a running jump that lands with the stick pulled back made one foot jump 35 cm, now 15.
+
+Not solved: stairs use the old stop. The median jolt of a broken off stop is higher than before (about 13 against 9). In rare cases a knee folds wrong in a quick step back on the exact frame of a landing, as often as in the build before. Playback was not watched.
+
 ## Who follows whom: camera and body
 
 What the evidence says. Marks: S a source says it, V visible in the reference clip, M from memory and not confirmed here.
@@ -544,7 +576,7 @@ Not solved: the camera no longer turns the kid, so the back slide cannot start w
 
 ## The walk flows like the run
 
-This part wins over the numbers in the next part. The speed of 235 cm/s stays.
+Item 50 replaced this walk with the combat jog. This part stays as history.
 
 Why the walk seemed to wait at every step, measured with `flow.js` over one step cycle:
 
@@ -569,6 +601,8 @@ A jump while walking, forward or backward, is the idle jump: 88 cm high, 0.72 s,
 Not solved: a knee folds wrongly in 13 of 36,000 random frames, in slides on slopes and stairs. Playback was not watched.
 
 ## The ready walk
+
+Item 50 replaced this walk with the combat jog. This part stays as history.
 
 Fault, seen in the pictures and in the numbers: the idle stands low, leans ahead and holds the arms in guard. The walk lifted the hips by 8 cm, took 6 degrees out of the chest lean and replaced the guard with hanging arms, in about 0.2 s.
 

@@ -72,3 +72,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `clips_af.js` holds walking and jumping only. `off.js` measures the takeoff, which `jk2.js` leaves out.
 - `clips_ag.js` holds the ready walk, from standing to walking to a stop.
 - `clips_ah.js` holds the walk with the step pattern of the run and the idle jump while walking. `flow.js` prints how evenly the parts move over one step cycle.
+- `clips_ai.js` holds the combat jog in place of the walk and the sudden stops. `stop.js`, `stopj.js`, `stopx.js` and `wallstop.js` check the stop.
