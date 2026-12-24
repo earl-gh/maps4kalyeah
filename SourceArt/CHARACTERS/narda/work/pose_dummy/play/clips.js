@@ -20,11 +20,11 @@ for(const [n,x,y] of [['Run, roll forward',0,1],['Run, roll forward right',S2,S2
 for(const [n,x,y] of [['Quick step back',0,-1],['Quick step back right',S2,-S2],['Quick step back left',-S2,-S2]])add(n,'From the stance',1.7,t=>({mx:x*B(t,.4,.75),my:y*B(t,.4,.75),act:B(t,.4,.5)}));
 add('Combat jog backward, quick step','',2.6,t=>({my:-.75*B(t,.2,1.8),act:B(t,1,1.1)}));
 add('Jump','Standing',1.8,t=>({jump:once(t,.4)}));
-add('Combat jog, long jump','',2.8,t=>({my:.75*B(t,0,2.3),jump:once(t,.8)}));
+add('Combat jog, long jump','',2.8,t=>({my:.75*B(t,0,2.3),jump:once(t,.8)}),{inset:'air'});
 add('Combat jog, long jump right','',2.8,t=>({mx:.75*B(t,0,2.3),jump:once(t,.8)}));
-add('Run, long jump','',3.0,t=>({my:B(t,0,2.4),jump:once(t,.8)}));
+add('Run, long jump','',3.0,t=>({my:B(t,0,2.4),jump:once(t,.8)}),{inset:'air'});
 add('Run, long jump right','',2.6,t=>({mx:B(t,.3,1.65),jump:once(t,.7)}));
 add('Run, long jump left','',2.6,t=>({mx:-B(t,.3,1.65),jump:once(t,.7)}));
-add('Roll into long jump','',3.3,t=>({my:B(t,0,2.7),act:B(t,.6,.7),jump:once(t,1.1)}));
+add('Roll into long jump','',3.3,t=>({my:B(t,0,2.7),act:B(t,.6,.7),jump:once(t,1.1)}),{inset:'air'});
 add('Jump, land in a crouch','',2.4,t=>({jump:once(t,.4),act:t>.9&&t<1.9}));
 C.forEach((c,i)=>{c.i=i;c.t0=i*2.7});module.exports=C;

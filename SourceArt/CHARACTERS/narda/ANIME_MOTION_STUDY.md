@@ -29,6 +29,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 20. No backward run, only a combat jog. The quick step back is fast and agile. No goofy motion such as a swinging waist. Moves look athletic and gymnastic.
 21. No front flip. The combat jog must not look like a fast walk. Roll and quick step are the dash, so both aim for the most distance. More superhero in the motion itself, no smears and no effects.
 22. Crouch and dash share one button. The movement decides what it does. Moving jumps reach for the most distance and use the air time. No run, crouch, run.
+23. The body must not look awkward in the air of a moving jump. Study how Fortnite and other games use the air time.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -333,11 +334,28 @@ A moving jump was the run speed carried through the air with bent legs. Now the 
 | Out of a roll | 5.0 m | 6.5 m |
 
 - Height and air time stay the same: 104 cm and 0.73 s. A standing jump does not change.
-- Order: knee drive, full split at the top, front leg reaches for the floor, the lead foot is down on the frame of the landing.
-- One arm reaches ahead and one trails, both open to the side, so the shape reads from behind.
+- The first version held one split pose for about 25 frames. That looked frozen. See the next part.
 - The extra speed goes away over the first strides.
 - A jump out of the backward jog gets less, 3.7 m.
 - 6.3 m is more than a real kid of this size can jump. `jd.js` prints the numbers, `ld.js` the landing.
+
+### In the air
+
+What the sources give:
+
+- Fortnite has its own Sprint Jump animation, apart from the normal jump [R, [Fortnite wiki](https://fortnite.fandom.com/wiki/Movement)]. No source found describes the pose itself.
+- Epic's Lyra sample goes from jump to fall to the ground cycle [S, [Lyra animation](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-in-lyra-sample-game-in-unreal-engine)]. Epic also picks the landing pose by the distance left to the ground [S, [distance matching](https://dev.epicgames.com/documentation/en-us/unreal-engine/distance-matching-in-unreal-engine)].
+- At the top the lead leg already drops while the other leg still rises [R, search summary of [Animation Mentor](https://www.animationmentor.com/blog/tutorial-animate-a-jump-and-land/), the page does not open here].
+- Long jumpers cycle legs and arms in the air against the forward tip of the body [R, search summary of [World Athletics](https://worldathletics.org/disciplines/jump/long-jump)].
+
+What the kid does now:
+
+- The legs trade places once in the air, like one long stride. The leg that pushed off is the leg that lands.
+- Arms swing against the legs on the same beat, elbows bent. No arm points straight ahead.
+- The chest is tall at the push and folds a little for the landing. Before, it was hunched all the way.
+- A run jump opens wide. A jog jump is a smaller stride with high knees and the hands near the guard.
+- The share of the air time sets the pose, so it also fits a hill. Curves run through every key without a stop.
+- A double knee tuck for the jog was tried and dropped. It looked like sitting on a chair.
 
 ## Roll and quick step
 
