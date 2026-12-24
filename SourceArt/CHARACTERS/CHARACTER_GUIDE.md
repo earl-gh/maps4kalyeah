@@ -714,6 +714,38 @@ Audit of all 11 clips with `work/ready/chain.js` [M]. The limits come from `BODY
 
 The clips of the gray kid stay the same. The new rules only work when a hero has `flow` in its data.
 
+### 9.0b Shooting with a slingshot, combined with every move
+
+The user set these rules [U]: 7 stones, then a reload of 3.5 seconds with the hand in the waist pouch. She must really aim with her eyes. Every shot has its own stretch, but the rhythm is as fast as an archer's.
+
+| Phase | Seconds | What the body does |
+|---|---|---|
+| Grab | 0.15 | The hand goes to the leather of the slingshot. The bow arm is bent |
+| Draw | 0.23 | Push and pull: the bow arm goes out while the other hand comes to the cheek |
+| Aim | 0.30 | The left eye shuts, the brows go in and down, the skin between them folds, the right eye stays on the line and does not blink |
+| Let go | 0.20 | The bands snap past the fork and settle. The hand opens and goes back 5 cm |
+| Reload | 3.5 | Look down, two fingers in the pouch, feel for stones twice, up to the slingshot, press one in, a short test pull, ready |
+
+- The head goes to the line, not the line to the head. The fork stands in front of the open eye, the leather lies at the cheek under it.
+- Pose the hands from the slingshot: first the fork on the aim, then the left hand from the fork, then the right hand on the leather. The gap from finger to leather is 0.00 cm in every shot.
+- The slingshot turns 84 degrees in the hand between carrying and aiming. The grip for walking and the grip for aiming are not the same.
+- Arms and head shoot, legs and hips keep their own move. So one shot fits every move, on the ground and in the air.
+- A helper that keeps hands out of the skirt must let go while she aims. Ours pushed the bow arm 10 to 15 cm off and the stone flew 23 degrees wide. Now it stays within 5 degrees of the aim [M].
+- At each change of phase start from where the hand is and let the gap melt away in 0.16 seconds. Otherwise the hand jumps.
+- Blend weights of an arm start and end softly. A straight ramp that turns round in the middle of a move makes the hand jerk: 15 cm before, 8.6 cm at most now, in the 0.15 second grab [M].
+- The closed eye goes with the whole face: brows 0.6 cm in and 0.8 cm down, two upright folds and two short folds at the root of the nose, the cheek under the closed eye up 0.3 cm. The folds sit in the free channel of the wrinkle picture `w2.png`. Made by `new_mesh/frown.py`.
+- Check with `work/ready/sc.js`.
+
+### 9.0c Knees and the skirt
+
+Close shots of the crouch showed the knee through the skirt. The older check looked only at the skirt before the cloth step, so it missed this. What works, in this order:
+
+1. The place the cloth is pulled to must be right first. Every guide point of the front of the skirt lies in front of the leg. Front means the front side of the thigh or shin bone. The normal of folded cloth points anywhere, so do not use it.
+2. Each leg carries a sloped tent, not a bare ball. Cloth between two legs then rises over the knee instead of diving under it.
+3. A drawing safeguard: knee and thigh skin is drawn as if it lies 14 cm deeper, so cloth close behind it wins. Leave it out near the floor, where she kneels.
+4. `work/ready/bare.js` looks at her from eight sides and counts leg skin that has skirt above and below it. Before: 88 square cm at worst in the knee slide. Now: 0 in the jumps, 2 at most in the crouch walk, one short moment of 34 when she goes from crouch to crouch walk [M].
+
+
 ### 9.1 The twist bones, now proven
 
 I read 36 clips of Narda, Jumong, Kikay, Karding, Tere and Domeng: idle, run, walk, hold, shoot, reload. **All 16 twist bones turn 0.0 degrees in all of them**, while the hand turns 80 to 93 degrees in the reload [M].

@@ -80,4 +80,15 @@ d=B['bl'].sum(0);i=np.where(np.abs(d).max(1)>.01)[0];O['blink']=dict(i=i.tolist(
 # which part every point belongs to, for the checks
 O['part']=[nm[a] if a>=0 else 'prop' for a in np.where(cat('src')>=0,B['VP'][np.maximum(cat('src'),0)],-1)]
 O['part'][-len(P[-1]['v']):]=['hair']*len(P[-1]['v']);sh_=np.where(B['VP']==nm.index('shirt'))[0];O['cloth']=dict(i=sh_.tolist(),bk=np.round(B['bk'][sh_],2).tolist())
+# the live slingshot: rest and stretched shape in its own space, how it sits in the hand, the eyes that turn, the mouth of the waist pouch
+import slp as SLP_
+z_=np.load('../tirout/slingshot.npz');V_=np.load('sling45.npz')['V']*S;M_=np.linalg.lstsq(np.c_[z_['co'],np.ones(len(V_))],V_,rcond=None)[0];Al=M_[:3].T;tl=M_[3];i0=int(of[g.index('sling')]);sr_=P[g.index('sling')]
+pk=lambda v:pack(v,z_['quad'],z_['uv'],*one(len(v),'hand_l'),np.arange(len(v)));p0_,p1_=pk(z_['co']),pk(SLP_.pulled());assert len(p0_['v'])==len(sr_['v']) and np.abs(p0_['v']@M_[:3]+tl-sr_['v']).max()<.01 and (p0_['src']==p1_['src']).all()
+w_1=z_['pouch'];t_=z_['co'][(z_['co'][:,2]>16.5)&(w_1<.01)];tip_=(t_[t_[:,0]>0].mean(0)+t_[t_[:,0]<0].mean(0))/2;g_=np.array(O['K']['A']['l']['g']);ang=float(np.arctan2(-(-g_)@Al[:,0],(-g_)@Al[:,1]));sq=lambda a:np.round(a,4).ravel().tolist()
+O['sl']=dict(o=i0,co=sq(p0_['v']),pu=sq(p1_['v']),w=sq(w_1[p0_['src']]),n0=sq(p0_['n']),n1=sq(p1_['n']))
+O['K']['sl']=dict(A=Al.ravel().tolist(),t=tl.tolist(),roll=ang,tip=tip_.tolist(),rest=z_['co'][w_1>.99].mean(0).tolist(),pul=[0,40.6,15.],pin=[8.9,2.3,-4.1],eye=[-4.2,-11.2,133.0],pou=[-12.1,-13.5,83.0]);print('fork turns in the hand by',round(np.degrees(ang)),'degrees')
+BA={};hv_=np.where(B['VP']==nm.index('head'))[0]
+for q_ in'lr':
+    m_=np.array([str(x).startswith("('ball"+q_) for x in B['htag']]);X_=B['V'][hv_[m_]];s_=np.linalg.lstsq(np.c_[2*X_,np.ones(len(X_))],(X_**2).sum(1),rcond=None)[0];BA[q_]=dict(i=hv_[m_].tolist(),c=s_[:3].tolist());print('eye ball',q_,len(X_),s_[:3].round(2))
+O['frown']=json.load(open('frown.json'));O['eyes']=BA;O['pg']=[int(of[g.index('pouch')]),int(of[g.index('pouch')+1])]
 json.dump(O,open('narda.json','w'),default=float);print('points',O['n'],'triangles',len(T),[(k,n//3) for _,n,k in grp],os.path.getsize('narda.json')//1024,'KB')
