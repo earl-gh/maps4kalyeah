@@ -70,3 +70,9 @@ LOD1 to LOD3 are plain triangles, and LOD2 and LOD3 have no blink, on purpose: t
 - `shaud.js`: height of the shoulder joint and the shoulder skin against the rest pose, for each move.
 - `strain.js`: longest thread, jerk and time of the skirt cloth.
 - `cu4.js`: the same close-ups for late frames of a long move. Simulates without drawing first, so it is faster.
+- `snap.js`: single frames exactly as the film shows them.
+- `dig.js`: where the finger tips are against the opening of the waist pouch during the reload.
+- `hv.js`: how high each part of the hair floats, for three different lots.
+- `../new_mesh/clean.py`: takes stray stitch marks off the body of the shirt.
+
+The float of the hair is drawn by lot. `hsd` in `narda.js` sets the start of the lot, so that tests and film parts repeat exactly. Set it to 0 in the game, then each start is different.

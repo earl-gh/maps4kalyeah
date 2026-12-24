@@ -736,6 +736,8 @@ The user set these rules [U]: 7 stones, then a reload of 3.5 seconds with the ha
 - The closed eye goes with the whole face: brows 0.6 cm in and 0.8 cm down, two upright folds and two short folds at the root of the nose, the cheek under the closed eye up 0.3 cm. The folds sit in the free channel of the wrinkle picture `w2.png`. Made by `new_mesh/frown.py`.
 - Check with `work/ready/sc.js`.
 
+**The reload hand** [U] [M]: aim at the opening of the pouch, not at the middle of the pouch. The hand comes from above, the knuckles stay over the rim, index and middle finger go straight down 1 to 2 cm, ring and little finger stay folded, the thumb stays at the rim. A hand that only comes near the pouch pushes its fingers through the front wall. Measure the finger tips in the space of the pouch (`work/ready/dig.js`) and look from the front and from the side.
+
 ### 9.0c A skirt no leg can pass
 
 The first repair moved the guide of the cloth again and again, one case at a time. That never ends. The rule now is about the cloth itself: it cannot be passed, it cannot tear, it stretches a little, and then it takes cloth from its loose sides. What does the work:
@@ -1069,6 +1071,12 @@ Read on 80.lv: artists who made Sova, Volva and Sacrifice explain their steps [A
   - In a turn the hair sweeps to the outside, up to 42 degrees at the tips, swings back once or twice and settles. In a fall it floats. After a stop it settles on the back in about half a second.
   - The ends gather into one shape. Reduce the curl of each lock at the end, or the hair frays at speed.
   - Check with `work/ready/hm.js` (jumps) and `work/ready/hwave.js` (wave, stop, turn).
+- **Hair hangs. Only speed or a jump lifts it** [U]. The rules that work [M]:
+  - Gravity points down in the world, not along the head. The wind grows with the square of the speed, so a jog moves the tips a little and a run lifts the hair.
+  - The greatest lift is fixed. It stays low enough that the nape is never bare.
+  - The hair follows the turn of the body. It does not follow the head that aims, or every aim swings the hair.
+  - Contact is per side and per point, like the skirt over a leg. 90 balls lie under the shirt. A raised right shoulder bends only the hair that lies on it, the left side keeps hanging. Push along the skin, ease the push, and spread the bend over all joints. A push in any other direction flips the locks, a bend in one joint makes a shelf.
+- **No two moments float the same** [U]. The left, the back and the right part share the lift by lot. One part gets all of it, the others 9 to 26 percent less. A new lot comes at each start, at each jump, and every one to two seconds in a long run. The part that floats highest comes down last. The tips differ by 2 to 4 cm. The lot only takes lift away, so the greatest lift stays the limit [M]. Test: `work/ready/hv.js`.
 - **There is always hair at the nape** [U]. Nine short tufts grow on the back of the head and never lift. The scalp under them is painted as hair.
 - **Hair** is one dark closed layer with broad and narrow locks on it. The roots lie under the band. Old pieces near the ear are taken out, or they show as brown shards beside the neck (`locks.py`) [M].
 
@@ -1481,6 +1489,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 3 | 2026-12-24 | How others get accurate heroes with an AI like me: one paper, two public work manuals, two reports. New number: share of the surface on closed rings, with the script `loops.py`. New: 8.11, 8.12, 10.3, 16.6, working rules 11 to 15, gate 2. Corrected: "79 percent quads" is not enough, the head, legs and skirt of Narda v43 still need real rows |
 | 4 | 2026-12-24 | Hand study in its own page `HAND_STUDY.md`. New: list of faults of v45, 16.2b why we are far from VALORANT level, gate 2b for hands, hair rule in gate 6. Corrected: right finger lengths do not make a good hand |
 | 5 | 2026-12-24 | The triangle limit is gone [U], see 8.2. New: 13.9 order of a texture at the level of VALORANT, 13.10 lessons on cloth, rope and hair, 9.0 audit from thumb to torso |
+| 6 | 2026-12-24 | 9.0b the reload hand goes into the opening of the pouch. 13.10 hair hangs, lifts with speed, drapes over one shoulder, and floats a little differently each time |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 
