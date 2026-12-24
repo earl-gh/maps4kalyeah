@@ -55,6 +55,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 46. The backward jump gets the physics of the walking jump. The camera and the body follow the logic of Call of Duty: Mobile battle royale, Fortnite and Deadlock.
 47. The kid does not look where the camera points. The camera always settles behind the kid, on the way it goes. Only the player turns the camera away, and the kid takes no notice. This replaces the camera part of 46.
 48. The walk must not turn stiff and straight after the alert idle stance. The walk is slightly faster, between the walk and the last combat jog.
+49. The walking jump is removed. A jump while walking is the idle jump. This replaces the walking jump parts of 45 and 46. The walk must look natural like the run, without a wait at every step.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -541,6 +542,32 @@ Faults found and fixed on the way: a run into a backward walk stopped in 4 frame
 
 Not solved: the camera no longer turns the kid, so the back slide cannot start with the camera. A fast stick back to front changes the way by about 4 degrees, because the camera had not settled. Skills with an aim need their own rule later, because the kid does not face the crosshair while the player looks to the side. Playback was not watched.
 
+## The walk flows like the run
+
+This part wins over the numbers in the next part. The speed of 235 cm/s stays.
+
+Why the walk seemed to wait at every step, measured with `flow.js` over one step cycle:
+
+- Feet, hands, head and hips all came almost to a stop at the same moment, each time a foot landed.
+- The front foot reached out and slowed down over the ground before it landed.
+- The knee of the standing leg stayed near 50 degrees all the time. It never pushed straight. In the run it reaches 19 degrees.
+- The body was lowest at the landing and highest in the middle, so no weight fell into the step.
+
+| Part | Before | Now |
+|---|---|---|
+| Knee of the standing leg | 45 to 57 degrees | Lands at 20, gives to 54, pushes to 24 |
+| Slowest moment of all parts | 82 cm/s | 90 to 103 cm/s, and the parts slow down less together |
+| Body height | Lowest at the landing | Falls into the landing, rises with the push, 3.4 cm in all |
+| Foot before the landing | Slows down to 55 percent of the ground | Moves back with 90 percent of the ground |
+| Steps | 1.75 cycles a second, foot on the ground 55 percent | 1.85 cycles, 52 percent. It stays a walk |
+| Arms, chest, hips | Own small swing | 35 percent of the run on top |
+
+A first try had the knees and heels as high as in a jog. It was thrown out, because the user does not want a jog or a march.
+
+A jump while walking, forward or backward, is the idle jump: 88 cm high, 0.72 s, same pose. It keeps the walking speed, so it goes 1.64 m. The old walking jump code (`lj.w`, `T.wJump`) is still in `core.js` but nothing reaches it.
+
+Not solved: a knee folds wrongly in 13 of 36,000 random frames, in slides on slopes and stairs. Playback was not watched.
+
 ## The ready walk
 
 Fault, seen in the pictures and in the numbers: the idle stands low, leans ahead and holds the arms in guard. The walk lifted the hips by 8 cm, took 6 degrees out of the chest lean and replaced the guard with hanging arms, in about 0.2 s.
@@ -559,6 +586,8 @@ The crouch keeps its old speed of 135 cm/s. The walking jump and the backward ju
 Not solved: a knee folds wrongly in 16 of 36,000 random frames, before 11, all in slides on slopes and stairs. Playback was not watched.
 
 ## The walking jump is a small running jump
+
+Item 49 removes this jump. This part stays as history.
 
 This part wins over older parts about the walking jump and the double jump. There is no bunny hop. A held jump does nothing, a jump adds no speed for the next one. The camera has a free look only on its own button, see above.
 
