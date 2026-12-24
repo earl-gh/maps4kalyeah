@@ -25,7 +25,7 @@ wi[hair]=rowI;ww[hair]=rowW/rowW.sum(1)[:,None]
 # leggings that the skirt always covers
 leg=np.where(lab==2)[0]
 for q,s in(('l',1),('r',-1)):
-    m=leg[co[leg,0]*s>0];A,B=[C['rest'][ix[b+q],:3,3]*S for b in('thigh_','calf_')];d=(B-A)/np.linalg.norm(B-A);u=(co[m]-A)@d;L=np.linalg.norm(B-A);k=.17*sm((L-2-u)/9)*sm((co[m,2]-38)/8);ax=A+np.outer(u,d);cen=np.zeros_like(ax)
+    m=leg[co[leg,0]*s>0];A,B=[C['rest'][ix[b+q],:3,3]*S for b in('thigh_','calf_')];d=(B-A)/np.linalg.norm(B-A);u=(co[m]-A)@d;L=np.linalg.norm(B-A);k=(.17+.4*sm((co[m,2]-46)/7)*sm((5-co[m,1])/5))*sm((L-2-u)/9)*sm((co[m,2]-38)/8);ax=A+np.outer(u,d);cen=np.zeros_like(ax)
     for i in range(len(m)):
         n=np.abs(u-u[i])<3;o=co[m[n]]-ax[n];cen[i]=ax[i]+(o.max(0)+o.min(0))/2*(1-np.abs(d))
     new[m]=co[m]+(cen-co[m])*k[:,None]

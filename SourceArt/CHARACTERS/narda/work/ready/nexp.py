@@ -24,7 +24,7 @@ for k,n in(('sling','SM_Prop_Slingshot_LOD0'),('pouch','SM_Prop_AmmoPouch_LOD0')
 bpy.data.images['T_Slingshot_BC'].filepath_raw='./sling.png';bpy.data.images['T_Slingshot_BC'].file_format='PNG';bpy.data.images['T_Slingshot_BC'].save()
 if RD:
     from mathutils.kdtree import KDTree
-    C=np.load('/opt/kalyeah-hero-study/narda/work/clips0.npz');X=np.load(HERE+'fix.npz');bn=[str(x) for x in C['names']];kd=KDTree(len(X['co']))
+    C=np.load('/opt/kalyeah-hero-study/narda/work/clips0.npz');X=np.load(HERE+'fix.npz');bn=[str(x) for x in C['names']]+[str(x) for x in np.load(HERE+'hair.npz')['names']];kd=KDTree(len(X['co']))
     for i,p in enumerate(X['co']):kd.insert(p,i)
     kd.balance();gn={g.index:bn.index(g.name) for g in b.vertex_groups};nv=len(b.data.vertices);wi=np.zeros((nv,4),int);ww=np.zeros((nv,4));sr=np.zeros(nv,int)
     for v in b.data.vertices:

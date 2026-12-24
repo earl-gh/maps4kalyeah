@@ -1,0 +1,4 @@
+// what the video code gives, frame by frame, for the check of the C# code
+require('../pose_dummy/play/core.js');require('./narda.js');const N=require('./narda.json'),C=require('./clips_nf.js'),fs=require('fs');const src=fs.readFileSync('unity/NardaRigData.cs','utf8'),names=src.match(/Names = \{([^}]*)\}/)[1].match(/\w+/g),ix=names.map(n=>N.names.indexOf(n));
+const out=[];let n=0;for(const c of C.filter(c=>process.argv.slice(2).includes(''+c.i))){const P=new KidPlayer(N.K,[]),H=new NardaHero(N);for(let f=0;f<c.T*60;f++){P.update(Object.assign({mx:0,my:0,yaw:0,pitch:-7},c.fn(f/60+1e-7)),1/60);H.bones(P.B,1/60,(x,y,z)=>P.gz(x,y,z));const a=[f==0?1:0];for(const i of ix)a.push(...H.P[i],...H.R[i]);H.arms(1/60);H.shapes();for(const q of'lr')a.push(...H.P[H.ix['hand_'+q]],...H.ao[q]);a.push(...H.sw);out.push(Float32Array.from(a));n++}}
+fs.writeFileSync('unity_test/ref.bin',Buffer.concat(out.map(a=>Buffer.from(a.buffer))));console.log(n,'frames',out[0].length)

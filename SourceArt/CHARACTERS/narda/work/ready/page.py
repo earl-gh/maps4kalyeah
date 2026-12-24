@@ -13,3 +13,8 @@ open('site/film.html','w').write(s)
 s=open('site/film.html').read()
 s=s.replace("window.shoot2=","window.camAt=(a,z,d,cx,cy)=>{cx=cx||0;cy=cy||0;a*=Math.PI/180;cam2.aspect=innerWidth/innerHeight;cam2.fov=30;cam2.updateProjectionMatrix();cam2.position.set(cx+Math.sin(a)*d,cy-Math.cos(a)*d,z+d*.08);cam2.up.set(0,0,1);cam2.lookAt(cx,cy,z);sun.position.set(cx+Math.sin(a-.6)*500,cy-Math.cos(a-.6)*500,700);sun.target.position.set(cx,cy,60);sun.target.updateMatrixWorld();R.render(S,cam2)};window.shoot2=")
 open('site/film.html','w').write(s)
+
+# warm start: the springs of arms and skirt settle before the first picture
+s=open('site/film.html').read()
+s=s.replace("window.camAt=","{const s0=window.setup;window.setup=c=>{s0(c);for(let i=0;i<150;i++)stepGame(1/60,{mx:0,my:0,yaw:0,pitch:-7})}}window.camAt=",1)
+open('site/film.html','w').write(s)

@@ -1,10 +1,24 @@
-# m0.blend (only read) to ready.blend: new weights, hair cut free, thinner hidden leggings, quads, new glasses, LOD0 to 3, and the current moves as clips on the same 114 bones
+# m0.blend (only read) to ready.blend: new weights, hair cut free, thinner hidden leggings, quads, new glasses, LOD0 to 3, six hair bones after the 114, volume shapes for knees and elbows, and the current moves as clips
 import sys,json,time;sys.path.insert(0,'/opt/kalyeah-hero-study/narda/work')
 from n import *
 import bmesh
 from mathutils import Matrix,Quaternion,Vector
 from collections import Counter
-D='./';a,b=opn('m0.blend');C=np.load(N+'/work/clips0.npz');bn=[str(x) for x in C['names']];X=np.load(D+'fix.npz');WI,WW,NC,OC=X['wi'],X['ww'],X['co'],C['co'];hair=set(X['hair'].tolist());S=149.68
+D='./';a,b=opn('m0.blend');C=np.load(N+'/work/clips0.npz');bn=[str(x) for x in C['names']];X=np.load(D+'fix.npz');HZ=np.load(D+'hair.npz');BZ=np.load(D+'bend.npz');WI,WW,NC,OC=HZ['wi'],HZ['ww'],X['co'],C['co'];hair=set(X['hair'].tolist());S=149.68
+# the hair bones go after the 114, so every old name keeps its place
+if a.animation_data:a.animation_data_clear()
+bpy.context.view_layer.objects.active=a;a.hide_viewport=False;a.hide_set(False);bpy.ops.object.mode_set(mode='EDIT')
+for n_,h_,t_,p_ in zip(HZ['names'],HZ['head'],HZ['tail'],HZ['par']):
+    e=a.data.edit_bones.new(str(n_));e.head=h_;e.tail=t_;e.parent=a.data.edit_bones[str(p_)];e.use_deform=True
+bpy.ops.object.mode_set(mode='OBJECT');bn+=[str(x) for x in HZ['names']];print('OUT bones',len(a.data.bones))
+SHN=(('knee_l','Fix_Knee_L'),('knee_r','Fix_Knee_R'),('elbow_l','Fix_Elbow_L'),('elbow_r','Fix_Elbow_R'))
+def shapes(o,d):
+    # d: for every shape one offset a point
+    me=o.data
+    if not me.shape_keys:o.shape_key_add(name='Basis',from_mix=False)
+    c=np.zeros(len(me.vertices)*3);me.shape_keys.key_blocks[0].data.foreach_get('co',c);c=c.reshape(-1,3)
+    for(k,n_)in SHN:
+        s_=o.shape_key_add(name=n_,from_mix=False);s_.data.foreach_set('co',(c+d[k]).ravel());s_.value=0
 def setw(o,I,W):
     for g in list(o.vertex_groups):o.vertex_groups.remove(g)
     vg=[o.vertex_groups.new(name=x) for x in bn];mx=0
@@ -28,17 +42,20 @@ for i,p in enumerate(NC):LK.insert(p,i)
 LK.balance()
 rep={};HV={0:hair}
 for L in(1,2):
-    o=bpy.data.objects[f'C01_Narda_LOD{L}'];P=np.array([v.co for v in o.data.vertices]);Y=np.c_[P,uvs(o)*.4];I=np.zeros((len(P),4),int);W=np.zeros((len(P),4));dv=np.zeros((len(P),3));hs=set()
+    o=bpy.data.objects[f'C01_Narda_LOD{L}'];P=np.array([v.co for v in o.data.vertices]);Y=np.c_[P,uvs(o)*.4];I=np.zeros((len(P),4),int);W=np.zeros((len(P),4));dv=np.zeros((len(P),3));hs=set();SD={k:np.zeros((len(P),3)) for k,_ in SHN}
     for v in range(len(P)):
         d=((U6-Y[v])**2).sum(1);n3=np.argpartition(d,3)[:3];n1=int(d.argmin());h=n1 in hair;n3=[j for j in n3 if (int(j) in hair)==h];c=Counter();ws=0
         if h:hs.add(v)
         for j in n3:
             g=1/(d[j]+1e-6);ws+=g;dv[v]+=(NC[j]-OC[j])*g
+            for k_ in SD:SD[k_][v]+=BZ[k_][j]/S*g
             for i,k in zip(WI[j],WW[j]):c[int(i)]+=k*g
         dv[v]/=ws
+        for k_ in SD:SD[k_][v]/=ws
         for q,(i,k) in enumerate(c.most_common(2 if L==2 else 4)):I[v,q]=i;W[v,q]=k
     HV[L]=hs;rep[L]=setw(o,I,W);move(o,dv)
-rep[0]=setw(b,WI,WW);move(b,NC-OC);print('OUT most bones on a point',rep)
+    if L==1:shapes(o,SD)
+rep[0]=setw(b,WI,WW);move(b,NC-OC);shapes(b,{k:BZ[k]/S for k,_ in SHN});print('OUT most bones on a point',rep)
 M=np.load(N+'/work/mesh.npz');drop=set(M['drop'].tolist());Tc=OC[C['tri']].mean(1);X6=np.c_[Tc,C['triuv'].mean(1)*.4]
 for L in(0,1,2):
     o=bpy.data.objects[f'C01_Narda_LOD{L}'];me=o.data;ul=me.uv_layers[0].data;F=[]
@@ -120,7 +137,7 @@ for L in(2,3):
 J=json.load(open(D+'bake.json'));B=a.data.bones;rest={x:B[x].matrix_local for x in bn};pa=[B[x].parent.name if B[x].parent else None for x in bn];AW=a.matrix_world;print('OUT armature at',AW.is_identity)
 rl={x:(rest[p].inverted()@rest[x] if p else rest[x]) for x,p in zip(bn,pa)};H=[rest[x].translation.copy() for x in bn];ck=0
 for nm,c in J.items():
-    n=len(c['R']);Q=np.zeros((n,114,4));Lo=np.zeros((n,114,3))
+    n=len(c['R']);Q=np.zeros((n,len(bn),4));Lo=np.zeros((n,len(bn),3))
     for f in range(n):
         PM={}
         for i,x in enumerate(bn):

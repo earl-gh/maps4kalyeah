@@ -9,7 +9,7 @@ a.select_set(True);bpy.context.view_layer.objects.active=a
 if part=='body':
     M=[bpy.data.objects[f'C01_Narda_LOD{i}'] for i in range(4)]+[o for o in s.objects if o.type=='MESH' and 'WaistRope' in o.name]
     for o in M:o.select_set(True)
-    bpy.ops.export_scene.fbx(filepath=O+'C01_Narda_Ready.fbx',object_types={'ARMATURE','MESH'},bake_anim=False,mesh_smooth_type='FACE',**K);print('OUT body',[(o.name,sum(len(p.vertices)-2 for p in o.data.polygons)) for o in M])
+    bpy.ops.export_scene.fbx(filepath=O+'C01_Narda_Ready.fbx',object_types={'ARMATURE','MESH'},bake_anim=False,mesh_smooth_type='FACE',**K);import shutil;os.makedirs(O+'textures',exist_ok=True);shutil.copy(D+'a_new.png',O+'textures/T_C01_Narda_Albedo.png');print('OUT body',[(o.name,sum(len(p.vertices)-2 for p in o.data.polygons)) for o in M])
 else:
     n=0
     for i,k in enumerate(sorted(x.name for x in bpy.data.actions if x.name.startswith('AN_C01_Narda_M_'))):

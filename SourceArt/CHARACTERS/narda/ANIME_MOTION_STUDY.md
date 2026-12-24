@@ -59,6 +59,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 50. The last combat jog replaces the walk, forward, to the sides and backward. This replaces the walk parts of 37, 40, 48 and 49. The idle jump while moving, the crouch and the quick step back stay.
 51. A sudden stop out of the combat jog and out of the run has its own well thought and realistic motion.
 52. "is narda ready for this character movement animations? if not, get her perfectly ready". She was not. She now does all current moves, see `work/ready/README.md`.
+53. "why you always keep something that still weak, fix those immediately". A known fault is not listed and left. It is fixed first. Narda now has a skirt that stays down in the run, hands clear of the skirt, joints that keep their volume, hair that swings, an own shirt print, full speed at her real size, and the Unity code.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 

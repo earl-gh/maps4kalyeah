@@ -11,7 +11,7 @@ V={n:h(n) for n in N};FC={}
 for q in'lr':
     d=h('ball_'+q)-h('foot_'+q);a=20.5 if q=='l' else -20.5;FC[q]=a;V['ball_'+q]=h('foot_'+q)+Rz(-a)@d
 AL={'Root':'root','spine_01':'spine_01','spine_1b':'spine_02','spine_02':'spine_03','spine_2b':'spine_04','spine_03':'spine_05','neck_01':'neck_01','neck_1b':'neck_02'}
-K=json.load(open('../play/kid.json'));names=[];pa={}
+K=json.load(open('../pose_dummy/play/kid.json'));names=[];pa={}
 kn=K['names'];kp={n:(kn[p] if p>=0 else None) for n,p in zip(kn,K['pa'])};kp.update({'spine_1b':'spine_01','spine_02':'spine_1b','spine_2b':'spine_02','spine_03':'spine_2b','neck_1b':'neck_01','head':'neck_1b'})
 names=kn+['spine_1b','spine_2b','neck_1b'];al={n:AL.get(n,n) for n in names};HH=np.array([[0,0,0.] if n=='Root' else V[al[n]] for n in names]);hh=lambda n:HH[names.index(n)]
 def rot(a,deg):
@@ -39,5 +39,9 @@ for k,bn in(('rope','pelvis'),('pouch','pouch_swing'),('sling','hand_l')):
 of=np.cumsum([0]+[len(p['v']) for p in P]);cat=lambda k:np.concatenate([p[k] for p in P]);T=np.concatenate([p['T']+o for p,o in zip(P,of)])
 rad=(C['rad']*S).tolist();R=dict(K=dict(names=names,pa=[names.index(kp[n]) if kp[n] else -1 for n in names],H=HH.tolist(),spine=['spine_01','spine_1b','spine_02','spine_2b','spine_03'],neck=['neck_01','neck_1b','head'],A={q:{a:(c.tolist() if hasattr(c,'tolist') else c) for a,c in A[q].items()} for q in'lr'}),
  S=S,names=N,pa=PA.tolist(),H=H.tolist(),B0=C['rest'][:,:3,:3].tolist(),al={v:k for k,v in al.items()},FC=FC,rad=rad,skrest=(C['skrest']*S).tolist(),n=len(cat('v')),nb=int(of[1]),v=b(cat('v').astype('f4')),nn=b(cat('n').astype('f4')),uv=b(cat('uv').astype('f4')),src=b(cat('src').astype('i4')),T=b(T.astype('u2')),wi=b(cat('wi').astype('u1')),ww=b(cat('ww').astype('f4')),grp=grp)
+if os.path.exists('bend.npz'):
+    Bz=np.load('bend.npz');R['shape']={}
+    for k in('knee_l','knee_r','elbow_l','elbow_r'):
+        d=Bz[k];i=np.where(np.abs(d).max(1)>.01)[0];R['shape'][k]=dict(i=i.tolist(),d=np.round(d[i],3).ravel().tolist())
 json.dump(R,open(out,'w'),default=float);print(out,R['n'],len(T),os.path.getsize(out)//1024,'KB scale',round(S,2),'feet turned out',FC,'height',cat('v')[:,2].max())
 print({n:hh(n).round(1).tolist() for n in('pelvis','thigh_l','calf_l','foot_l','ball_l','spine_03','upperarm_l','head')},'rad',np.round(rad,1).tolist())
