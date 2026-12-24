@@ -52,6 +52,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 43. Looking to another side also stops the bunny hop. A running jump works only from a run or a knee slide, not after another running jump. The idle jump, the walking jump and the bunny hop must not look stiff.
 44. This replaces the part of 43 about looking. Turning the camera does not end the bunny hop and does not change the way of the kid. When the player lets go of the camera, it returns to the way of the kid.
 45. The bunny hop is removed completely. This replaces the bunny hop parts of 41 to 44. The walking jump inherits the running jump with less power, because it starts from walking speed.
+46. The backward jump gets the physics of the walking jump. The camera and the body follow the logic of Call of Duty: Mobile battle royale, Fortnite and Deadlock.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -514,18 +515,40 @@ What the recorded leaps give [S, CMU takes 49_04, 49_05, 16_07, 16_10]: the ches
 - The player can move, roll or jump during the landing.
 - `lnd.js` prints the landing, `ledge.js` the drop from a ledge.
 
+## Who follows whom: camera and body
+
+What the evidence says. Marks: S a source says it, V visible in the reference clip, M from memory and not confirmed here.
+
+| Question | Fortnite | Deadlock | Call of Duty: Mobile, battle royale |
+|---|---|---|---|
+| Who turns the camera | The player (M) | The player (M) | The player (M) |
+| Does the body follow the camera | Yes. The body turns toward the run when the run goes to the side, the camera stays (V, short and seen from behind) | Yes, the camera leads and the body is "still turning" after it (S, one [player post](https://steamcommunity.com/app/1422450/discussions/0/4758704179140256467/) from 2024) | Yes (M) |
+| Does the camera swing back by itself to the way of the run | No (M) | No (M) | No in normal play (M). A hold control "Look around" or "Change Free Perspective" exists in battle royale (S, search summaries of the [BlueStacks](https://support.bluestacks.com/hc/en-us/articles/4405950253453-Call-of-Duty-Mobile-keyboard-controls-on-BlueStacks-5) and [Outsider Gaming](https://outsidergaming.com/call-of-duty-mobile-complete-controls-guide/) lists, pages not opened). The camera returns when it is let go (M) |
+
+Our rules:
+
+- The player turns the camera. It never swings toward the way of the run by itself.
+- The kid looks where the camera points. Head and chest lead, the hips follow within 55 degrees, then the feet step.
+- The legs follow the stick. In a run to the side the hips turn toward the run while the head keeps the camera direction.
+- Look button, held (`look` in the input, key V on the test page). The camera turns alone. The way, the body and the jumps stay exactly the same as without it, `look_test.js` compares the end points. The head turns up to 50 degrees after the camera and back to the front when the camera is behind. Let go, and the camera glides back in about 0.7 s. The glide and the head turn are our own design.
+- A small old fault is gone: the head snapped 3 degrees in one frame at the start of a move to the side.
+
+Not solved: no source from a studio was found for these rules. The game needs a touch button for the look. Playback was not watched.
+
 ## The walking jump is a small running jump
 
-This part wins over older parts about the walking jump and the double jump. There is no bunny hop. A held jump does nothing, a jump adds no speed for the next one, and the camera has no separate free look.
+This part wins over older parts about the walking jump and the double jump. There is no bunny hop. A held jump does nothing, a jump adds no speed for the next one. The camera has a free look only on its own button, see above.
 
 - Same motion. The walking jump uses the leg, arm and body tables of the running jump (`LJ.run`, `AIR`). There is no table of its own.
 - Less power (`wJump`). The steps are 70 percent as wide. The arms make the same circle, pulled halfway toward the calm swing, so the hands reach the face and not over the head. The short dip before the push stays.
 
-| | Walking jump | Running jump |
-|---|---|---|
-| Height | 105 cm | 132 cm |
-| Distance | 1.53 m | 5.24 m |
-| Air time | 0.78 s | 0.85 s |
+| | Walking jump | Backward jump | Running jump |
+|---|---|---|---|
+| Height | 105 cm | 105 cm | 132 cm |
+| Distance | 1.53 m | 1.53 m | 5.24 m |
+| Air time | 0.78 s | 0.78 s | 0.85 s |
+
+- The backward jump shares the push, the speed gain and the arm circle of the walking jump. It keeps its own backward steps and the trunk that leans back.
 
 - Before, the walking jump was 88 cm high and 1.17 m long.
 - After a walking, running, backward or slide jump the kid needs 0.28 s on the ground before the next moving jump. An earlier press does nothing.
