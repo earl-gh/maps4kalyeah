@@ -34,6 +34,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 25. The moving jump must not look awkward or stiff. Study the moving jump of other games.
 26. Study the movement in the air after the push and the landing in games like Fortnite, not only the jump itself.
 27. The moving jumps must be as snappy as the roll.
+28. A moving jump must feel boosted by the speed of the jog or run: speed adds height and distance, like a run-up before a cliff in a film, and like Fortnite.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -337,13 +338,48 @@ The jump carries the speed of the jog or run, with a push of 15 percent. An earl
 | Run | 6.3 m | 4.3 m | 3.9 m |
 | Out of a roll | 6.5 m | 4.7 m | 3.7 m |
 
-- Every jump is short and sharp: about the same height, 101 cm, but 0.53 s in the air in place of 0.73 s. The kid falls faster than the kid rises. A fall stops speeding up at 1150 cm/s.
+- Version before the speed boost: every jump is short and sharp, about the same height, 101 cm, but 0.53 s in the air in place of 0.73 s. The kid falls faster than the kid rises. A fall stops speeding up at 1150 cm/s.
 - A moving jump starts with a burst that peaks at 625 cm/s from a jog and 843 cm/s from a run. It eases down inside the jump. Steering stays free.
 - These numbers are design guesses, not facts of the game.
 - The first version held one split pose for about 25 frames. That looked frozen. See the next part.
 - The extra speed goes away over the first strides.
 - A jump out of the backward jog gets no push, 2.8 m.
 - `jd.js` prints the numbers, `ld.js` the landing.
+
+### Speed boost
+
+This part wins over the heights, distances and times in the parts below.
+
+What the sources say (S), what is our reading (R) and what is a guess (G):
+
+- S: In Fortnite a sprint jump goes higher and farther than a plain jump. The Sprinting Jump Multiplier is 1.2 by default ([player settings](https://dev.epicgames.com/documentation/en-us/fortnite-creative/player-settings-in-fortnite-creative), [player movements](https://dev.epicgames.com/documentation/en-us/fortnite/player-movements-in-fortnite-creative)).
+- S: The multiplier is a maximum that counts when the sprint reaches its highest speed ([movement devices](https://dev.epicgames.com/documentation/fortnite/using-player-movement-devices)).
+- S: A boosted jump off a ledge gives a faster, extra lift, with its own vertical and horizontal speed. A steeper incline makes a slide faster.
+- S: Epic gives no jump speed or distance in these pages. No Fortnite footage is measured here.
+- S: In a real long jump the run-up gives the distance, and the take-off turns a part of it into height ([review](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12843030/)).
+- R: The bonus must grow with the real speed at the push, not switch on at a run.
+- G: All numbers of the kid below are our own tuning.
+
+Rules in `core.js`:
+
+- The push up grows with speed, from 1.0 at 150 cm/s to 1.22 at a full run of 632 cm/s, and a little more above that.
+- The carry forward grows too, from 1.16 to 1.30 times the speed at the push, with a limit of 900 cm/s.
+- Off an edge, a run gets 1.07 times more push up and 1.13 times more carry. An edge is a drop of over 90 cm within 170 cm ahead.
+- A slope down makes the jog and run faster, and a steeper slope more. This does not count on stairs.
+- The backward jog jump has its own poses, and gets a smaller boost.
+
+| Jump | Speed at the push | Distance | Height | Time in the air |
+|---|---|---|---|---|
+| Idle | 0 | 0 m | 1.02 m | 0.55 s |
+| Backward jog | 3.8 m/s | 2.55 m | 1.12 m | 0.58 s |
+| Jog | 3.8 m/s | 3.07 m | 1.23 m | 0.62 s |
+| Full run | 6.2 m/s | 5.73 m | 1.49 m | 0.67 s |
+| Run down a 20 degree slope | 7.9 m/s | 8.02 m | 1.58 m | 0.85 s |
+| Run off a 3 m cliff | 6.3 m/s | 9.22 m | 1.70 m | 0.98 s |
+
+Cost: the higher jumps stay in the air longer, so the hands and feet move slower on average than in the version before (run jump 226 cm/s, was 262).
+
+Fault found and fixed: over a slope or steps, the feet followed the ground below during a jump. The lead leg then folded through the back for some frames. `kb.js` tests this. In random play it finds 0 such frames in the air, and 16 of 36,000 on the ground at stairs and slopes, which are not fixed.
 
 ### In the air
 

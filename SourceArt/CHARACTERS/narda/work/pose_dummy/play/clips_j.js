@@ -11,3 +11,11 @@ add2('Run, jump, stop on landing','',2.8,t=>({my:B(t,.2,1.72),jump:J(t,1.0)}),{i
 add2('Combat jog, jump, stop on landing','',2.8,t=>({my:.75*B(t,.2,1.72),jump:J(t,1.0)}),{inset:'air'});
 add2('Run, jump off a high ledge','2.4 m drop',3.2,t=>({my:B(t,.2,2.9),jump:J(t,1.0)}),{inset:'air',wall:[-260,260,-400,300,240]});
 add2('Jump off a high ledge, stop','2.4 m drop',3.2,t=>({my:.75*B(t,.2,1.7),jump:J(t,1.0)}),{inset:'air',wall:[-260,260,-300,300,240]});
+
+// speed makes the jump
+add2('Idle jump','',1.9,t=>({jump:J(t,.4)}),{inset:'air'});
+add2('Jog jump','',2.7,t=>({my:.75*B(t,.2,2.2),jump:J(t,1.0)}),{inset:'air'});
+add2('Running jump','',3.9,t=>({my:B(t,.2,3.4),jump:J(t,2.1)}),{inset:'air'});
+add2('Cliff edge running jump','3 m drop, run up from afar',4.6,t=>({my:B(t,.2,4.1),jump:J(t,2.43)}),{inset:'air',wall:[-300,300,-1240,300,300]});
+add2('Running jump down a slope','20 degree slope',4.4,t=>({my:B(t,.2,3.9),jump:J(t,2.35)}),{terr:'down',inset:'air'});
+add2('Backward jog jump','',2.7,t=>({my:-.75*B(t,.2,2.2),jump:J(t,1.0)}),{inset:'air'});

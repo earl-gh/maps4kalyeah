@@ -54,3 +54,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `sr.js` prints how smooth a roll or quick step is.
 - `rules.js` tests what the crouch and dash button does in each movement. `jd.js` prints jump distances. `ld.js` prints foot height at the landing.
 - `rl.js` prints distance and time of the roll and quick step. `sk.js` prints the gap from skin to floor in a roll. `rt.js` tests both on uneven ground.
+- `jc.js` prints speed, distance, height and air time of the six boost jump clips at the end of `clips_j.js`. `kb.js` tests that no knee folds through the back.
