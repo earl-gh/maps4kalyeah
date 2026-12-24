@@ -1,6 +1,6 @@
 # Kalyeah character guide
 
-Version 1, 2026-12-24. The working guide for making the 12 heroes game-ready for the BRANCH V10 map.
+Version 2, 2026-12-24. The working guide for making the 12 heroes game-ready for the BRANCH V10 map.
 It goes from the whole hero, to the parts, to the last small detail.
 
 **This guide is not a law.** It is the best answer we have today. When a test, the user's eye or the game shows something better, we change the page and write it in section 20. A rule that nobody can defend any more is deleted.
@@ -64,7 +64,7 @@ Study only, never copy. We take habits from VALORANT, not shapes, faces, clothes
 11. **Numbers find faults, eyes decide.** Both must agree before the word "done".
 12. **Fix a known weak thing now.** Do not put it on a list for later. [U]
 
-### The five biggest finds of this study
+### The five biggest finds of version 1
 
 | Find | Why it matters |
 |---|---|
@@ -73,6 +73,21 @@ Study only, never copy. We take habits from VALORANT, not shapes, faces, clothes
 | **The light runs the wrong way.** All 12 heroes have a head darker than the chest, and feet lighter than the head. In 29 of 30 official VALORANT agent pictures the head is lighter than the feet [M] | The eye goes to the slippers, not to the face |
 | **16 twist bones are dead on all 12 heroes.** No point follows them [M] | Wrists and shoulders twist like a candy wrapper, no matter how good the motion is |
 | **Each AI fault here has a known counter.** Free measuring of the 3D shape gives AI builders their best shapes, better than looking at pictures alone [A] | We measure the shape itself, then look from many sides |
+
+### The ten new finds of version 2
+
+| Find | Why it matters | Where |
+|---|---|---|
+| **The twist bones never turn.** 36 clips, 6 heroes, all 16 bones: 0.0 degrees. The hand turns up to 93 degrees in the reload [M] | New weights alone change nothing. The export or the game must turn these bones | 9.1 |
+| **Eight of twelve heroes blink badly.** White scraps stay, brows slide down over the eye, the lash line is missing [V] | A blink is the first sign of life in a menu | 14.1 |
+| **A real child of 1.30 m, measured.** 859 children, over 80 body sizes [A] [M] | We stop guessing hands, wrists, fingers and feet | 5.2 |
+| **The wrist is too thick on the old heroes and too thin on the new Narda** [M] | Together with a stiff bend this gives the hotdog arm, or a doll arm | 5.2 |
+| **The heroes move the same.** Same clips, same angles, no person in the motion [M] | Twelve skins of one hero | 9.3 |
+| **Manoy and Paeng have almost one outline**, 91 percent the same. Jumong, Kikay and Tere come close [M] | Players mix them up from behind | 5.5 |
+| **LOD1 has a worse outline than LOD2** on eight heroes. Parts up to 10.4 cm long go missing [M] | The hero changes shape at close distance | 8.8 |
+| **Up to 28 percent of the triangles are never seen** from outside at rest [M] | We pay for them in each frame | 8.9 |
+| **The face shade is spotty, and smoothed normals calm it** on all 12, without one extra point [M] | Clean anime shade for free | 8.10 |
+| **Confetti UV also costs color.** On small sizes a fifth to a third of the surface of five heroes shows a wrong color. The new Narda: 0.2 percent [M] | A clean sheet looks better far away and allows a smaller file | 11.7 |
 
 ---
 
@@ -223,7 +238,7 @@ The scrap count here differs from the 1,625 in `RETOPO_PLAN.md`, because this sc
 - The roughness map is one flat value, about 0.88 with a spread of 0.01 to 0.03. It holds no material information.
 - No vertex colors.
 - 72 to 90 percent of the triangles pair back into quads. The rows are partly still there.
-- Only six heroes have a normal map in the Unity folder: Narda, Jumong, Inggo, Jopay, Oriang, Domeng. The `export_ue5` folder has one for all twelve. I have not judged those files yet.
+- Only six heroes have a normal map in the Unity folder: Narda, Jumong, Inggo, Jopay, Oriang, Domeng. It is weak. **Correction in version 2:** the `export_ue5` folder has twelve files, but eleven of them are blank, one single flat color. Only Domeng's holds detail. So Paeng, Kikay, Karding, Manoy, Tere and Pamela have no normal map anywhere.
 - LOD1 and LOD2 exist, at half and a quarter. They are automatic cuts.
 - Dark share: Inggo has 12 percent of the texture under 45 of 255, Jopay, Pamela and Narda 9 percent.
 
@@ -271,6 +286,33 @@ Her sheet now shows a real shirt, arms, skirt and face. It is still not good eno
 
 The older notes per hero (ears, stains, seams, brands) stay in `Docs/CHARACTER_POLISH_PLAN.md`.
 
+### 4.1 Second measuring round, version 2
+
+| Hero | Never seen at rest | LOD1 outline kept, worst side | LOD2 outline kept, worst side | Wrong color at 64 px, share of surface | Light and dark spots on the face, now | With smoothed normals |
+|---|---|---|---|---|---|---|
+| Narda (old) | 13% | 99.1 | 99.0 | 20% | 12.3 | 8.7 |
+| Jumong | 20% | 96.5 | 98.4 | 22% | 12.6 | 9.4 |
+| Inggo | 28% | **94.2** | 98.3 | 25% | 6.6 | 4.1 |
+| Jopay | 27% | 98.3 | 97.6 | **32%** | 4.1 | 3.1 |
+| Oriang | 14% | 98.6 | 98.0 | 25% | **13.6** | 5.6 |
+| Paeng | 13% | 96.1 | 98.5 | 5% | 10.9 | 7.3 |
+| Kikay | 12% | 95.4 | 97.8 | 13% | 9.2 | 5.5 |
+| Karding | 19% | 98.5 | 97.1 | 11% | 8.2 | 6.0 |
+| Manoy | 9% | 97.2 | 98.6 | 10% | 6.7 | 4.5 |
+| Tere | 13% | 95.0 | 97.6 | 6% | 6.1 | 4.8 |
+| Pamela | 5% | 97.5 | 98.4 | 9% | 7.1 | 4.4 |
+| Domeng | 1% | 98.0 | 98.8 | 8% | 9.4 | 4.5 |
+
+How I measured [M]: *never seen* sends rays to 96 directions from each triangle, in the rest pose only. *Outline* compares black pictures from 8 sides, hero 190 pixels tall. *Wrong color* compares each small texture size with the same size built only from real texels. *Spots* counts separate light and dark patches on the face, average of 18 light directions, so 2 is the best possible number.
+
+**More facts from this round** [M]
+
+- **Points double only because of the UV scraps.** No hero has a hard edge. Clean UV is the whole cure.
+- **Eight heroes are mirror twins**, left and right equal within 0.1 cm. Oriang and Jopay are the least equal.
+- The mesh center sits 0.25 cm beside the pelvis bone on Narda, Jumong, Inggo, Kikay, Manoy and Tere, 0.55 on Paeng and 0.70 on Oriang. Mirror about the real mesh center, not about the bone.
+- **Tere's arms and legs are 12 to 14 L darker than the face.** That is one child in two skins. Her face is too light, not her arms too dark. Inggo's hand back is 20 L darker. Look first, it may be a glove or paint.
+- Jopay's four fingers are equally long, with the little finger the longest. Karding's index finger is longer than the middle one.
+
 ---
 
 ## 5. Macro: design, outline, body, light and dark, color
@@ -291,12 +333,13 @@ Kalyeah heroes are children of about ten. They are not small adults and not doll
 
 | Rule | Value | Source |
 |---|---|---|
+| Heads tall, real child of 1.30 m | 6.8. The head is 19.1 cm high | [A15] [M] |
 | Heads tall in drawing books | 6 years about 6, 12 years about 7. Stylized children 4 to 5 | [E4] |
 | Our range | **4.3 to 5.2 heads with hair**, chosen for each hero and then fixed | [G] |
-| Upper arm | Thicker than the forearm, 22.5 against 20.2 cm around in girls of 9 to 12 | [A2] |
+| Upper arm | At 1.30 m nearly equal to the forearm, 19.2 against 18.8 cm around. In older, heavier girls 22.5 against 20.2. Never thinner, also not in the bend | [A15] [A2] [U] |
 | Hands and feet | A little large, limbs soft and round, no hard muscle lines | [E4] [G] |
-| Hand length | About the face from chin to hairline. At 1.30 m about 14 to 15.5 cm | [G] |
-| Foot length | About 20 to 21 cm, slippers a little longer | [G] |
+| Hand length | Real 14.2 cm. For our style 14 to 15.5 cm | [A15] [G] |
+| Foot length | Real 20.4 cm, a second study gives 20.0. Slippers a little longer | [A15] [A16] |
 | Elbow | At the waist line. Wrist at the top of the thigh | [G] |
 | Belly and back | A soft belly and a small arch in the back. The rib cage and the pelvis are two forms with a soft part between | [G] |
 | Neck | Thin and short, leans forward. Never a pipe standing straight up | [G] |
@@ -304,6 +347,37 @@ Kalyeah heroes are children of about ten. They are not small adults and not doll
 Bony points that must show, even through soft flesh: collar bone ends, elbow point, wrist knob on the little finger side, kneecap, shin edge, both ankle knobs (the inner one higher), heel. These hard points are what stops an arm from looking like slime.
 
 **Every pose keeps bodies modest and childlike.** No adult curves, no tight cloth. Shorts go under every skirt.
+
+**The real child, 1.30 m tall** [A15] [M]. I calculated this from the raw list of 3,900 American children measured one by one (published 1977). I used the 859 children between 1.20 and 1.40 m. They are 8.8 years old in the middle. Filipino children reach this height a little later [E13]. All in cm, around the limb at bare skin.
+
+| Size | Real child | Normal spread | Our old heroes, bare or tight | New Narda v43 |
+|---|---|---|---|---|
+| Upper arm, around | 19.2 | 2.0 | 19.6 to 23.9 | 19.6 |
+| Forearm, thickest | 18.8 | 1.3 | 18.6 to 23.2 | 17.5 |
+| **Wrist, around** | **13.0** | 1.0 | **14.8 to 19.5** | **10.2** |
+| Calf, thickest | 26.1 | 2.0 | 27.1 to 31.4 | 27.3 |
+| Ankle, around | 17.6 | 1.4 | 18.0 to 22.3 | 17.1 |
+| Neck, around | 27.2 | 1.5 | 19 to 29, hair and collars disturb | not measured |
+| Hand length | 14.2 | 0.6 | 10.5 to 16.5 | 13.5 |
+| Hand width | 6.5 | 0.3 | | |
+| Index, middle finger, thick | 1.2, 1.25 | 0.07 | 1.4 to 2.5 at the cleanest finger | 1.23, 1.21 |
+| Thumb, thick | 1.56 | 0.08 | 1.9 to 4.3 | 1.53 |
+| Foot length, width | 20.4, 7.9 | 0.7, 0.5 | | 21.4 with slipper |
+| Shoulder points, apart | 28.5 | 1.1 | joints 19.3 to 31.7 | |
+| Hip width | 22.8 | 1.3 | | |
+| Head width, height | 14.2, 19.1 | 0.5, 0.9 | | |
+| Knee height, hip point height | 33.7, 65.4 | 1.4, 1.9 | 28.6 to 36.8, 51.5 to 65.8 | 34.8, 63.7 |
+| Chest, waist, hip, around | 64, 58, 66 | 4, 6, 5 | cloth | cloth |
+
+Domeng is a heavy child by design, so his limbs are not in these ranges. Oriang and Kikay wear long sleeves or wide trousers.
+
+**Read this table as a compass, not as a target.** Our heroes have big heads, so everything else is a little shorter. But three things are true for a real child and for a good drawing:
+
+1. **Taper gives the limb its life.** Forearm divided by wrist is 1.45. Calf divided by ankle is 1.49. Old Narda has 1.25 at the arm, Manoy 1.26, Pamela 1.31: a tube. New Narda has 1.72: her wrist is 22 percent thinner than a real one and needs about 12 cm around.
+2. **The upper arm bone is longer than the forearm bone**, about 1.25 to 1. Jopay has 0.89, Pamela 0.94, Karding 1.06. Such an arm looks wrong in each run, and no clip can cure it. Jopay's right forearm is also 2.4 cm longer than the left one, Jumong's 1.4 cm.
+3. **Waist and chest differ little in a child**, 58 against 64 cm. A narrow waist makes a small adult.
+
+**The fingers of the new Narda match a real child** within a fifth of a millimeter at the index and half a millimeter at the middle finger. Keep them and share them.
 
 ### 5.3 Light and dark
 
@@ -338,6 +412,51 @@ Our heroes do the opposite, all twelve [M]. Part of it is real: black Filipino h
 - Check in grey first. If the hero falls apart in grey, color cannot save it.
 - Check with a color-blind filter, mainly red against green.
 
+### 5.5 Twelve outlines next to each other
+
+I laid the black shapes over each other, from the front and the back, at the same height [M].
+
+| Most alike | Same area |
+|---|---|
+| Manoy and Paeng | **91%** |
+| Tere and Paeng, Tere and Manoy | 87% |
+| Paeng and Jumong | 83% |
+| Kikay and Jumong | 82% |
+| Karding against the others | 56 to 72%, the best outline of the set |
+
+Jumong, Paeng and Manoy are one plain boy in shirt and shorts three times. Tere's cap only shows from the side. These read well: Narda's long hair, Inggo's spikes, Jopay's bag, Oriang's wide trousers, Karding's cape, Pamela's pigtails, Domeng's wide body.
+
+**Rules**
+
+- **Goal: no pair over 80 percent** at rest from behind [G]. Change the hair, the bag, the pose and the shorts first, never the child's body for its own sake.
+- **Name three anchors for each hero** and keep them in every costume. The Marvel Rivals team keeps outline, logo, main weapon and colors as anchors [A17].
+- **Judge the hero in a group.** TF2 heroes stay easy to read next to each other because small choices repeat, such as one way to draw noses, and because each has one large splash of color [A18].
+- **Order of reading, by Valve: team, then person, then held weapon.** Color tells the team. Outline, body and shoes tell the person. The strongest contrast sits at chest height, where the weapon is [S12]. For us: face, collar and hands form one bright band, because our heroes hold a stone, a slipper or a slingshot there.
+- **Folds repeat the outline.** Valve chose inner lines that echo the outer shape [S12].
+- **Work out the design in three-quarter view**, with shadow shapes only, then paint over a screenshot and match the model to the painting [S12].
+- **The back is the front.** Epic: the back of the player character is the view that players see the most, so design it on purpose. Do not let a tool invent it [S13].
+- **Eyes set the age.** Larger eyes placed lower in the head look younger [A19].
+- **Rest areas:** calves and arms stay calm. Detail everywhere is as good as no detail [A19].
+- **Filipino faces are not one face.** One study gives a mean nose index of 86, a broad nose [E14]. Do not let a tool slide every hero to the narrow anime nose.
+
+### 5.6 How many pixels do we really have
+
+The map code says: normal camera 2.40 m behind at 56 degrees, shoulder aim 1.90 m at 48, sights 1.50 m at 40. From that [M]:
+
+| Screen of 1080 lines | Pixels for each cm | Whole hero | One eye, 3.5 cm |
+|---|---|---|---|
+| Normal play | 4.2 | 550 | 15 |
+| Shoulder aim | 6.4 | 830 | 22 |
+| Sights | 9.9 | larger than the screen | 35 |
+| Enemy 10 m away | 1.0 | 132 | 4 |
+| Enemy 20 m away | 0.5 | 66 | 2 |
+
+With 720 lines all numbers fall by a third.
+
+- A line thinner than 0.5 cm is under 2 pixels in normal play. It flickers. Make it wider or leave it out.
+- The body needs 4 to 6 texture pixels for each cm. The face needs about 10, for the sights and the menu.
+- At 20 m a hero is 66 pixels tall. Only outline, large color and motion are left. That is why 5.5 comes before any detail.
+
 ---
 
 ## 6. Blockout
@@ -369,6 +488,19 @@ The step I am most tempted to skip, and the one that decides most.
 - Mirror work: build one side, mirror it, then break symmetry with parting, pocket, strap and wear.
 - No doubled items. Narda had two pairs of glasses and two necklaces [U]. A script lists all parts by name and position, and a person looks at the front view.
 - No brand, no known team, no TV art. Write own lettering as vector shapes.
+
+### 7.1 Parts that Epic warns about [S13]
+
+- **Hair below the neck moves with the body, not with the head**, when a tool sets the weights. Narda, Tere and Pamela have such hair.
+- High collars, capes, tails, large bags and things in the hand give trouble. Make them as own parts, with own bones.
+- Glasses and tiny details come out bent. Build them by hand, on a mirror line.
+- Know the right name of each cloth and material before you describe it: baro, saya, tapis, salakot, tsinelas, bakya.
+
+### 7.2 Body under the cloth
+
+- Split the body into zones that the game or the export can hide: head, trunk, arms, hands, legs, feet. Covered skin is then gone, so it cannot poke through [A20].
+- Cloth overlaps, it never ends edge to edge: shorts go up under the shirt, the wrist goes into the sleeve, the foot into the shoe [A20].
+- Keep a skin strip of 2 to 3 cm inside each opening, so no hole shows when an arm lifts [G].
 
 ---
 
@@ -467,6 +599,25 @@ The V rows and the extra outer rows are from Arc System Works [A6]. The fact tha
 - Straight UV borders survive the removal of points. Bent ones open seams [A1].
 - The outline at the change must hold: 98 percent the same at the change distance [G].
 
+**Our own LODs fail this test** [M]. LOD1 keeps only 94.2 to 97.5 percent of the outline on Inggo, Tere, Kikay, Paeng, Jumong, Manoy and Pamela. LOD2, the smaller file, keeps more on these seven and on Domeng. LOD1 loses whole pieces, up to 10.4 cm on Kikay, Paeng and Tere, and Inggo gets 4.1 cm flatter. Check a LOD by its outline from 8 sides, never by its triangle count.
+
+### 8.9 Triangles that nobody sees
+
+Between 1 and 28 percent of the triangles are hidden at rest (table 4.1). Most sit inside the head: skull and inner hair under the outer hair. Karding has 2,236 there, Inggo 1,768, Jopay 1,766. Then feet inside shoes, and Inggo's thighs under the shorts, about 1,000.
+
+- Take them out by part, by hand, after the parts have names. Never by a blind ray test: the inside of the mouth, the eyes behind the lids and everything under moving cloth must stay.
+- The saved points go to fingers, shoulders and the face.
+
+### 8.10 Normals are a paint brush
+
+Our shader makes steps of light and dark. A step shows every small bend of a normal as a spot. On an AI face there are many.
+
+- Smoothing only the point normals, six soft passes, lowers the spot count on all 12 faces, for Oriang from 13.6 to 5.6 [M]. The shape, the point count and the file size do not change.
+- Artists do the same: they edit normals, copy them from a simple smooth form, or smooth them over uneven triangles [A21]. Blender Studio blurs normals too, because the true shape under toon light "can very easily look quite cheap" [A22]. Arc System Works states that the smallest fault in a normal shows at once in this style [E15].
+- **Warning from a real case:** one developer tried copied normals on an AI face and got dark patches between the brows and at the mouth. They went back to plain smooth normals [A20]. So look at 18 light directions, each time.
+- Keep the real form at nose, lips and chin. Smooth the cheeks, forehead and jaw most.
+- Give the vertex color a second job later: one channel for skin, one for "shade me earlier", as in cel shaded games [E15]. The map side must agree first.
+
 ---
 
 ## 9. Joints and bones
@@ -491,6 +642,36 @@ The V rows and the extra outer rows are from Arc System Works [A6]. The fact tha
 - Unity: more bones cost time, unused ones are nearly free, one root, at most 4 for each point [S7].
 
 **Limits for clips** (from `BODY_STUDY.md`, with sources there): elbow 0 to 150, knee 0 to 142, hip 135 forward and 20 back, wrist about 60 to 80 each way, forearm turn 81 and 90, foot up 17 free and 30 to 40 with weight, foot down 57. The knee and the elbow bend one way only. An anime pose may break a limit for two frames. A held pose may not.
+
+### 9.1 The twist bones, now proven
+
+I read 36 clips of Narda, Jumong, Kikay, Karding, Tere and Domeng: idle, run, walk, hold, shoot, reload. **All 16 twist bones turn 0.0 degrees in all of them**, while the hand turns 80 to 93 degrees in the reload [M].
+
+So three steps belong together, and one alone is worthless:
+
+1. Weights on the twist bones (section 10).
+2. Something that turns them: written into the clips at export, or a small rule in the game. For our own new clips the export can do it, and no game script has to change. **Export first** [G].
+3. A test: turn the hand 80 degrees and measure the wrist.
+
+### 9.2 Pivots, measured
+
+How far the middle of the flesh lies from the bone, seen from the side [M]. Minus means the bone sits too far in front.
+
+| Joint | Good, within 0.7 cm | To move or to soften |
+|---|---|---|
+| Elbow | Most heroes | Narda -1.1, Karding -1.2 and -0.9, Jopay left -2.2 but right 0, Domeng +0.8 |
+| Knee | Most heroes | Karding -2.9, Jopay -2.3 and -1.2, Jumong -1.2, Domeng -1.1 |
+
+The rest pose is fixed because all clips depend on it. One developer moved the joints of a hero to the right height and kept every name, parent and turning axis. All 76 clips still worked, because the clips store turns and not places [A20]. So moving a pivot is possible. Test it on Karding's knees, on a copy, before anyone decides.
+
+### 9.3 A person in the motion
+
+All tested heroes play the same clips with the same angles: 52.6 degrees at the upper arm in the run, for all [M]. Only Domeng differs a little.
+
+- The Marvel Rivals team begins a hero with idle, run and jump, because these set how this person moves. Skills come after [A17].
+- We do not need twelve full sets. Start with three small things for each hero: **the idle pose, the head and spine in the run, the hand shape** [G].
+- TF2 models each hero in its own pose already in the mesh, not in a neutral one [E16]. For us the idle pose does that job.
+- Seen from behind, a person is known by shoulders, tilt of the hip and speed of the arms. Not by the face.
 
 ---
 
@@ -522,7 +703,7 @@ The inside changes faster than the outside. That keeps flesh in front of the elb
 | Upper arm, shoulder to elbow | shoulder takes little, elbow all. Same steps, other way round |
 | Thigh, calf | Same idea, gentler |
 
-In our clips the twist bones may not turn at all. Check that first. A weight on a bone that never turns does nothing. If they do not turn, a small rule in the game or the export must drive them.
+In our clips the twist bones do not turn at all, see 9.1 [M]. A weight on a bone that never turns does nothing. The export must write their turns.
 
 5. **Cloth.** Tight cloth copies the weights of the skin below, then it is smoothed on its own rows. Loose cloth never copies blindly: papers on automatic weights name loose clothes, hems and fingers as the usual places of failure [E6].
 6. **Hard things** follow one bone at 100 percent: glasses, buckle, stone, badge, teeth, eyeballs.
@@ -533,6 +714,16 @@ In our clips the twist bones may not turn at all. Check that first. A weight on 
 **What good looks like:** thickness 80 percent or more at the elbow and knee at 100 degrees, measured from bone to skin on four sides, on the side of the limb that should not fold. The upper arm never gets thinner than the forearm.
 
 **Pose list for every weight test:** arms up, arms across the chest, elbow 60, 100 and 130, wrist turn 80 both ways, fist, slingshot grip, throw, knee 60, 110 and 130, hip 100, crouch, full stride, knee slide, head turn 45 and nod, spine side bend and twist. One joint alone first, then the real clips.
+
+### 10.1 Cloth that is too long for one method
+
+Blizzard's team had this with Ana's long coat. Free cloth fell through the floor because she stands bent. Bones that follow the pose cost too much. The answer was a mix: the pose sets the main shape, free cloth adds a little on top [A23]. The same mix fits Narda's skirt and Karding's cape: **first a pose rule that keeps the cloth out of the legs, then a small swing.**
+
+They also corrected the thighs in the crouch by a special rule, and the angle of the knee pad. A crouch needs its own correction even in the best teams [A23].
+
+### 10.2 What automatic weights do wrong
+
+Papers on automatic rigs say the same thing three times: they expect a T-pose, they miss hands, and their weights come in blocks and jump [A24]. So a tool may give a first draft for a trunk. Never for fingers, skirt, hair or straps.
 
 ---
 
@@ -594,6 +785,21 @@ Within one island the size stays even, within 10 percent. Across a visible seam 
 
 Checker picture with letters on the hero: squares even, letters not mirrored on the chest, no square bent at a joint. Count of islands, count of tiny ones (must be 0), share used, stretch, size table. Points after UV cuts, divided by real points: **1.20 or less**. Old heroes sit near 2.0 [M]. The web build of our game skins on the processor, so each extra point costs time there for all ten heroes.
 
+### 11.7 Clean islands keep the colors far away
+
+A phone shows a small version of the sheet when the hero is far. In the small version, neighbors mix. I measured how wrong the color on the hero gets [M]:
+
+| Sheet at 64 pixels | Mean color error | Surface with a visible error |
+|---|---|---|
+| Jopay | 4.4 | 32% |
+| Inggo, Oriang | 3.6 | 25% |
+| Jumong | 3.2 | 22% |
+| Narda, old | 2.9 | 20% |
+| The other seven | 1.1 to 2.2 | 5 to 13% |
+| **Narda v43, filled gaps** | **0.07** | **0.2%** |
+
+So the filled gap rule in 11.5 is worth more than a sharper texture.
+
 ---
 
 ## 12. Bake
@@ -620,8 +826,8 @@ Checker picture with letters on the hero: squares even, letters not mirrored on 
 2. **Large gradient**, top light to bottom dark, 5 to 10 L over the hero.
 3. **Hue drift.** Warm and cool clouds, very wide, 3 to 5 L at most. No flat fill, no noise.
 4. **Soft depth**: under collar, between fingers, behind ears. Colored, never grey. Wine on warm colors, blue on cool ones.
-5. **Worn or lit edges**: a wide soft light band, 0.3 to 0.8 cm, on hems, collar, soles, straps, buckles. It breaks up and has two strengths. VALORANT's sheet shows exactly this kind of wide edge [V]. A thin even white line is the mark of a button press.
-6. **Pattern and seams**: plaid, stripes, stitch groups. The size must survive on a phone: nothing smaller than 0.4 cm carries meaning.
+5. **Worn or lit edges**: a wide soft light band, 0.5 to 0.8 cm, on hems, collar, soles, straps, buckles. It breaks up and has two strengths. VALORANT's sheet shows exactly this kind of wide edge [V]. A thin even white line is the mark of a button press.
+6. **Pattern and seams**: plaid, stripes, stitch groups. The size must survive on a phone: nothing smaller than 0.5 cm carries meaning, see 5.6.
 7. **Painted material hint**: a wide shine band in hair, a soft light on a rubber slipper. No single white dot.
 8. **Story marks**: one to three on a hero, with a place and a cause.
 9. **Quiet pass.** Remove a third of what you added.
@@ -667,12 +873,36 @@ The V10 shader treats all of the hero as matte. So the difference comes from pai
 - Lips: the line between them is the darkest, upper lip a bit darker than the lower one.
 - Teeth are one light band without lines between them.
 
+**Large eyes need simple skin.** People find a face eerie when the size or the detail of the eyes does not match the skin. Eyes enlarged by half look fine on a doll-like skin and disturbing on realistic skin [A25]. Our heroes have large eyes, so no pores, no real skin photos, no fine wrinkles. This is a reason, not only a taste.
+
+**Hair and shine:** the band follows the direction of the lock, so lay all lock islands on the sheet in one direction [A26].
+
 ### 13.6 Values and saving
 
 - Keep the base color between 45 and 230 in sRGB, as in the map standard. Small dark spots in the eye are allowed.
 - Metal, normal and mask pictures are not sRGB. Base color is [S10].
 - Text and logos come from vector shapes. A generated picture never writes letters: Jumong's towel shows why.
 - Any generated or photo source must be cleaned of light, noise and false letters before use.
+
+### 13.7 The phone format, tested
+
+I packed the 1024 sheets of all 12 heroes and of v43 in the phone format and compared them with the original [M]:
+
+| Format | File without small sizes | Mean color error | Worst 1 percent |
+|---|---|---|---|
+| ASTC 5x5 | 656 KB | 0.5 to 1.2 | 2.7 to 10.8 |
+| ASTC 6x6 | 456 KB | 0.7 to 1.6 | 3.6 to 13.4 |
+| ASTC 8x8 | 256 KB | 0.9 to 2.2 | 5.4 to 18.2 |
+
+**The new Narda at 6x6 has the same error (0.71) as the old Narda at 5x5 (0.70).** A clean sheet saves 30 percent of the memory with no loss. Karding is the worst case: fine pattern and noise. So the quiet pass in 13.1 also makes the file better.
+
+### 13.8 Folds that come and go
+
+Version 1 asked for folds that move with the pose. The known way since 2007 [A27]: two extra pictures of folds, one for stretched and one for pressed, a mask for each zone, and one number for each zone that a joint drives. Zero shows nothing, plus one shows the pressed folds, minus one the stretched ones.
+
+- For us: zones elbow, armpit, waist, back, skirt. The joint angle gives the number. It needs a small part in the shader, so the map side decides [G].
+- Until then: broad folds in the mesh that the joint shapes push, as v43 does.
+- Blender Studio adds: made-by-rule folds only show what the mesh really does. If the mesh moves wrongly, the folds make the fault louder. Hand-made large folds plus made-by-rule small ones work best [A28].
 
 ---
 
@@ -712,6 +942,31 @@ The V10 shader treats all of the hero as matte. So the difference comes from pai
 - Nothing cuts through at rest: 0 points.
 - Two mirrored sides differ in at least three small things.
 
+### 14.1 The blink, tested on all 12
+
+I closed the eyes of each hero and looked from 17 cm width [V] [M].
+
+| Hero | What the closed eye does |
+|---|---|
+| Karding, Manoy, Pamela | Good. Closed, with a lash line |
+| Paeng | Nearly good, thin scraps at the corner |
+| Tere, Jopay | Closed, but white scraps stay along the line |
+| Jumong | Closed, but the line is broken into dots, so the eye vanishes |
+| Kikay | Does not close, a dark bar with white in it |
+| Domeng | Does not close, white and brown scraps |
+| Oriang | The lid smears, a dark spike stays, the two eyes differ |
+| Inggo | **The brows slide down over the eyes** |
+| Narda, old | One eye tears behind the glasses, the other closes halfway |
+
+**How to do it right**
+
+1. The upper lid travels over the ball, about 80 percent of the way. The lower lid comes up a little.
+2. The brow does not move. Not one point above the lid fold belongs to the blink.
+3. **The lash line belongs to the lid edge and stays as one thick dark curve when closed.** At 15 pixels for an eye this curve is all we see.
+4. The row next to the lid edge moves as far as the edge itself, so the lid does not stretch thin.
+5. White of the eye and iris sit behind the lid. They never move with it.
+6. Look at 0, 50 and 100 percent, both eyes, from the front and from the side.
+
 ---
 
 ## 15. Unity and the phone
@@ -731,7 +986,10 @@ The V10 shader treats all of the hero as matte. So the difference comes from pai
 | Vertex color | Linear, exported from a float color layer |
 | Filtering | Bilinear, 2x anisotropic at most [S10] |
 
-Unity's own page starts ASTC at 5x5 or 6x6 [E7]. Test 6x6 on the face. If you cannot see it on a phone, take it.
+Unity's own page starts ASTC at 5x5 or 6x6 [E7]. Clean new sheets can start at 6x6, old messy ones need 5x5 (13.7) [M]. The phone still has the last word.
+
+- **GPU skinning in batches** is a Unity setting that joins several heroes into fewer calls. Unity says it helps from about three meshes on strong devices, and that other devices may do better with the plain GPU setting. The point data must have one exact plain layout [S14]. Ten heroes are our case, so the game side should test both.
+- **Web build:** Unity's page says C# threads are not there yet on the web, and many draw calls cost more than in an app [S15]. One mesh and one material for each hero matters even more there.
 
 Not proven here: all of this in the real game. I have no Unity and no phone in this place. The word before that test is "ready to test".
 
@@ -762,6 +1020,18 @@ I am good at this work, and the map and the new Narda body show it. The point of
 - A second judge that looks into the file, not only at pictures, finds what pictures hide [A8].
 
 *Limits:* these papers test other tasks and mostly other models. They tell us where to look, not how good this hero will be.
+
+**New in version 2**
+
+| Fault | Evidence | Rule |
+|---|---|---|
+| The verdict depends on the order of the pictures | About 26 percent of AI verdicts on 3D models flip when the two pictures change places [A29] | Compare twice, old left and old right. If the answer changes, it is a draw |
+| Seeing is the weak part, not thinking | A second study names the picture side as the main limit of AI judges [A30] | Large crops, one question for each picture |
+| Cheap numbers do not replace looking | Simple mesh checks agree with a careful judge only in part. They work for clear defects [A29] | Numbers for holes and spikes, eyes for beauty |
+| A good texture hides a bad mesh | [E17] | Look at grey clay first, then at color |
+| Small pictures hide faults | A developer passed a page of tiny pictures. At full size four fatal faults were there: holes at the shoulder, cut wrists, gaps at the boots, legs through the hem [A20] | At least 720 pixels for each judging picture |
+| The builder is a mild judge | The same developer used a second, separate AI that saw only pictures and numbers. It refused five times. "A single agent grading its own work would have signed off way too early" [A20] | Judge as a stranger, in a fresh round, with a written list. The user is the last judge |
+| One automatic remesh for the whole body | It melted five fingers into a mitten. Rings built by rule, 12 sides and 3 rows at the elbow, fixed it [A20] | Same way as v43 |
 
 ### 16.2 What I got wrong in this project
 
@@ -824,13 +1094,13 @@ Each gate has a machine part and an eye part. Both must pass. Numbers with [G] a
 
 | Gate | Machine | Eye |
 |---|---|---|
-| 1 Blockout | Numbers of the model sheet, bones inside the volume | Black shape at 64 pixels, five poses |
+| 1 Blockout | Numbers of the model sheet, limb sizes against table 5.2, upper arm bone longer than forearm bone, left and right bones equal, no other hero over 80% the same outline [G] | Black shape at 64 pixels, five poses |
 | 2 Mesh | 90% quads before the cut [G], 0 tiny triangles, 0 edges with three faces, rows in every joint, parts named, budget | Wire picture from 8 sides: rows run around limbs |
-| 3 Bend | Elbow and knee keep 80% [G], all better than the old hero, twist bones used, 0 points without weight, sum 1, at most 4 | Pose list, grey, close and at game size |
+| 3 Bend | Elbow and knee keep 80% [G], all better than the old hero, twist bones have weight **and turn** in the clips, 0 points without weight, sum 1, at most 4 | Pose list, grey, close and at game size |
 | 4 UV | 60 islands or fewer, 0 tiny ones, 75% used, ratio 1.20 or less, size table, gaps | Checker picture. A stranger can name the parts |
-| 5 Texture | Value range, order of light and dark, skin mask, L difference 0.18 to the walls | Grey version, even light turn, five backgrounds, color-blind view |
+| 5 Texture | Wrong color at 64 px under 1% [G], skin of face and limbs within 4 L, value range, order of light and dark, skin mask, L difference 0.18 to the walls | Grey version, even light turn, five backgrounds, color-blind view |
 | 6 Motion | Legs cut the cloth in less than 2% of pictures and never deeper than 1 cm [G], hair under cloth 0, no jump between frames, feet do not slide | All clips from the game camera and from the front, modest views |
-| 7 LODs | Budgets, outline 98% at the change [G] | Change not visible at the real distance |
+| 7 LODs | Budgets, outline 98% at the change [G] | Change not visible at the real distance. No part missing |
 | 8 File | Read back: 0.00 cm, names, order, blinks, vertex color | Same picture before and after |
 | 9 Game | On a cheap phone with ten heroes | The user says yes |
 
@@ -853,6 +1123,15 @@ Each gate has a machine part and an eye part. Both must pass. Numbers with [G] a
 7. LODs, file, gates 7 and 8.
 8. Video at the game view, before and after, to the user.
 9. Lessons into this guide.
+
+**Added in version 2, inside these steps**
+
+- Step 1: limb table with `limb.py`, blink sheet with `blink.py`, outline against the other eleven.
+- Step 3: take out hidden triangles by part. Smooth the face normals and look at 18 lights.
+- Step 6: twist turns written into the clips. Blink at 0, 50 and 100 percent.
+- **Test early with rough art.** Blizzard sets up and animates a rough model, and uses an older hero as a stand-in, before the final art exists. Working on two costumes at once showed faults sooner, such as a finger through a mask [A23].
+
+**For Narda v43, new jobs from this round:** wrist to about 12 cm around, forearm to about 18.5, no old eye tear in the blink, twist turns in the export.
 
 ### For all heroes
 
@@ -893,13 +1172,18 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 
 | Question | Test |
 |---|---|
-| Do the twist bones turn in our clips? | Read the clips. If not, find out who must drive them |
+| ~~Do the twist bones turn in our clips?~~ | **Answered in version 2: no, never.** Next: does the export way work in Unity? |
 | Will the map side read the skin mask? | Ask, with the table in 3.2 as proof |
 | 1024 or 2048 in the menu? | Two pictures on the user's phone |
 | ASTC 5x5 or 6x6 on the face? | Same |
 | One head layout for 12 faces? | Pilot with Narda and one boy |
 | Half-angle bones at elbow and knee? | One arm, compare with the shape way that v43 uses |
-| Are the normal maps in `export_ue5` real detail or noise? | Look at six of them on the hero |
+| ~~Are the normal maps in `export_ue5` real detail or noise?~~ | **Answered in version 2: eleven are blank, one is real (Domeng)** |
+| Can Karding's knee pivot move back 2 cm without hurting clips? | On a copy, all clips, before and after |
+| Do smoothed face normals look better in the real shader? | Two pictures in the game, no labels, the user picks |
+| Are the clips in the game the same files as the ones I read? | Ask the game side |
+| Does GPU skinning in batches help with ten heroes on a cheap phone? | Only in the game |
+| Which three anchors and which idle for each hero? | One page for each hero, user picks |
 | Which heads tall for each hero? | Model sheets, user picks |
 | How much do ten new heroes cost on a cheap phone? | Only in the game |
 
@@ -910,6 +1194,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-24 | First version. Riot's shader article, Valve's guides, Unity and Android pages, Polycount, artist articles, five AI papers, 30 official agent pictures, measurement of all 12 heroes and of Narda v43 |
+| 2 | 2026-12-24 | Second study. 15 new tests on all heroes: twist bones, blink, limb sizes, outlines, LODs, hidden triangles, face shade, small texture sizes, phone format, skin tones, pivots. Real child sizes from raw data. Valve's TF2 talks, Overwatch, Marvel Rivals, Epic, Blender Studio, one long AI-to-game report, three papers on AI judges and rigs. Corrected: normal maps in `export_ue5`, hand and foot size, upper arm against forearm, phone format |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 
@@ -931,6 +1216,10 @@ Read in full or in the needed part, 2026-12-24, unless marked.
 - S9 Unity, Mesh LOD: https://docs.unity3d.com/6000.3/Documentation/Manual/lod/mesh-lod-introduction.html
 - S10 Android and Arm, textures: https://developer.android.com/games/optimize/textures
 - S11 Unity, Skinned Mesh Renderer: https://docs.unity3d.com/6000.3/Documentation/Manual/class-SkinnedMeshRenderer.html
+- S12 Valve, TF2 talks of 2007 and 2008: https://cdn.fastly.steamstatic.com/apps/valve/2008/GDC2008_StylizationWithAPurpose_TF2.pdf , https://cdn.fastly.steamstatic.com/apps/valve/2008/GameFest08_ArtInSource.pdf
+- S13 Epic, mesh quality for characters: https://dev.epicgames.com/documentation/fortnite/mesh-quality-guidelines-for-canvas-in-fortnite
+- S14 Unity, GPU batched skinning: https://docs.unity3d.com/6000.3/Documentation/ScriptReference/MeshDeformation.GPUBatched.html
+- S15 Unity, web performance: https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/webgl/develop/performance
 
 **Artists, wikis and papers**
 - A1 Polycount wiki, UV, edge padding, baking, normal maps: https://wiki.polycount.com/wiki/Texture_Coordinates , https://wiki.polycount.com/wiki/Edge_padding , https://wiki.polycount.com/wiki/Texture_Baking , https://wiki.polycount.com/wiki/Normal_Map_Technical_Details
@@ -945,6 +1234,22 @@ Read in full or in the needed part, 2026-12-24, unless marked.
 - A10 Frontier3DBench: https://arxiv.org/abs/2611.09017
 - A11 3DHarnessBench: https://arxiv.org/abs/2609.06535
 - A12 3DCodeBench: https://arxiv.org/abs/2606.01057 (parts read through a summary)
+- A15 AnthroKids, raw list of 3,900 children: https://math.nist.gov/~SRessler/anthrokids/ . Numbers calculated with `kid.py`
+- A16 Foot sizes of children: https://pmc.ncbi.nlm.nih.gov/articles/PMC6057271/
+- A17 Marvel Rivals art team: https://80.lv/articles/inside-marvel-rivals-character-art-vfx-destruction-pipeline
+- A18 TF2 against Overwatch: https://80.lv/articles/comparing-team-fortress-2-and-overwatch-art-direction
+- A19 A Riot character artist on shape and reading: https://80.lv/articles/character-design-shape-language-and-readability/
+- A20 From an AI model to 4,204 triangles, with all faults on the way: https://terryl.in/en/blog/ai-3d-base-body-retopo
+- A21 Normals for toon light: https://80.lv/articles/achieve-clean-stylized-rendering-with-custom-normals-add-on-for-blender , https://80.lv/articles/get-clean-normals-for-stylized-shading-with-this-free-blender-tool
+- A22 Blender Studio, toon shading: https://studio.blender.org/blog/cartoon-character-shading-with-geometry-nodes
+- A23 Report of a talk by a Blizzard technical artist, Ana: https://www.invenglobal.com/articles/1701/ndc-2017-how-technical-artists-streamline-overwatch-character-development-in-the-case-of-ana
+- A24 Automatic rigs: https://arxiv.org/abs/2602.12740 , https://arxiv.org/abs/2504.12451
+- A25 Eyes, skin and the eerie effect: https://pmc.ncbi.nlm.nih.gov/articles/PMC4264966/ (read in part)
+- A26 Hand-painted character with shine bands: https://80.lv/articles/how-to-enhance-hand-painting-with-blender-shaders-for-stylized-character-art
+- A27 Oat, Animated Wrinkle Maps, 2007: https://www.advances.realtimerendering.com/s2007/Oat%20-%20Wrinkles%20-%20Course%20notes%20(SIGGRAPH%202007).pdf
+- A28 Blender Studio, wrinkles by rule: https://studio.blender.org/blog/procedural-wrinkles/
+- A29 AI judges for 3D: https://arxiv.org/abs/2606.18451
+- A30 What limits AI judges: https://arxiv.org/abs/2606.10142
 
 **Search extracts only, not read on the page**
 - E1 Neon interview: https://www.oneesports.gg/valorant/valorant-agent-design-neon-riot-games/
@@ -954,11 +1259,16 @@ Read in full or in the needed part, 2026-12-24, unless marked.
 - E5 Helper joints: https://ariserigging.com/docs/attachments/helperjoints/
 - E6 Automatic weights: https://arxiv.org/abs/2506.14714 , https://app.cinevva.com/guides/automatic-rigging-explained
 - E7 Unity, texture compression: https://learn.unity.com/tutorial/editing-texture-settings-8595
+- E13 Heights of Filipino children, page without a named source, so weak
+- E14 Nose shape study: https://intjmorphol.com/wp-content/uploads/2026/05/Art_10_442_2026.pdf
+- E15 Arc System Works on normals and vertex color. The handout did not open here: https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf
+- E16 TF2 paper, poses in the mesh: search extract. The slides that I read do not say it
+- E17 Texture hides mesh faults: search extract
 
 **Pictures measured**
 - 30 official agent pictures through https://valorant-api.com/v1/agents . Used for numbers only. None is in this repo.
 
 **Our own pages**
 - `Docs/CHARACTER_POLISH_PLAN.md`, `narda/RETOPO_PLAN.md`, `narda/BODY_STUDY.md`, `narda/ANIME_MOTION_STUDY.md`, `HANDOFF.md`
-- `work/measure/`: `hero.py` (mesh, UV, bones, textures of one hero), `body.py` (body numbers), `new_mesh.py` (UV numbers of the new mesh), `pictures.py` (light and dark in a folder of pictures). `hero.py` and `body.py` run in Blender with the hero folder in the variable `HEROES`
+- `work/measure/`: `hero.py` (mesh, UV, bones, textures of one hero), `body.py` (body numbers), `new_mesh.py` (UV numbers of the new mesh), `pictures.py` (light and dark in a folder of pictures). `hero.py` and `body.py` run in Blender with the hero folder in the variable `HEROES`. New in version 2: `kid.py` (sizes of real children), `limb.py` (limbs and fingers of a hero), `blink.py` (closed eyes), `twist.py` (do the twist bones turn), `shape.py` (hidden triangles, outlines, LODs, pivots), `grid.py` with `shade.py` and `bleed.py` (face shade, small sizes and phone format)
 - Map branch: the hero shader, the BRANCH V10 plan, the skills for rigging, animation and phone web
