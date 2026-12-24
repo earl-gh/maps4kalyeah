@@ -17,6 +17,8 @@ def old(k,bn):
     for s,n in zip(ps,pt):
         for i in range(1,n-1):t=[s,s+i,s+i+1];F.append([M[k+'_lv'][x] for x in t]+[-1]);U.append([M[k+'_uv'][x] for x in t]+[[0,0]])
     V=M[k+'_v']*S;return pack(V,np.array(F),np.array(U),*one(len(V),bn),np.full(len(V),-1))
+def TIR():      # the new slingshot, 2,666 triangles, own sheet
+    z=np.load('../tirout/slingshot.npz');V=np.load('sling45.npz')['V']*S;return pack(V,z['quad'],z['uv'],*one(len(V),'hand_l'),np.full(len(V),-1))
 HP_=np.load('hand.npz');HJ=json.load(open('handj.json'));M=dict(M);M['sling_v']=np.load('sling45.npz')['V'];np.savez('sling.npz',V=M['sling_v'])
 for k_,v_ in HJ.items():
     if k_ in ix:O['H'][ix[k_]]=v_
@@ -33,7 +35,7 @@ for q in'lr':
     PL_=HP_['L'+q]
     for b_,ja,jb,m_,v_ in HPS.flesh(PL_,HP_['G'+q]):FLS.append([rn(b_,q),rn(ja,q),rn(jb,q),HP_['V'+q][m_].round(4).tolist(),(v_@HP_['M'+q].T).round(4).tolist()])
 O['K']['hand']['flesh']=dict(l=FLS,a=HPS.FL['from'],w=HPS.FL['over'])
-M['rope_v']=np.load('rope.npz')['V']/S;P+=[old('rope','pelvis'),pack(PO['V'],PO['F'],PO['UV'][PO['F']],*one(len(PO['V']),'pouch_swing'),np.full(len(PO['V']),-1)),old('sling','hand_l')];g+=['rope','pouch','sling'];LN=np.load('lens.npz');x0,z0_,w_,h_=LN['c'];LU=np.c_[(np.abs(LN['V'][:,0])-x0)/w_*.5+.5,(LN['V'][:,2]-z0_)/h_*.5+.5];P+=[pack(LN['V'],LN['F'],LU[LN['F']],*one(len(LN['V']),'head'),np.full(len(LN['V']),-1),weld=False)];g+=['lens']
+M['rope_v']=np.load('rope.npz')['V']/S;P+=[old('rope','pelvis'),pack(PO['V'],PO['F'],PO['UV'][PO['F']],*one(len(PO['V']),'pouch_swing'),np.full(len(PO['V']),-1)),TIR()];g+=['rope','pouch','sling'];LN=np.load('lens.npz');x0,z0_,w_,h_=LN['c'];LU=np.c_[(np.abs(LN['V'][:,0])-x0)/w_*.5+.5,(LN['V'][:,2]-z0_)/h_*.5+.5];P+=[pack(LN['V'],LN['F'],LU[LN['F']],*one(len(LN['V']),'head'),np.full(len(LN['V']),-1),weld=False)];g+=['lens']
 # dark ear tips and clear nose pads get their own look
 G_=P[1];tv=B['par'][G_['src'],0].astype(int);tf=tv[G_['T']].max(1);assert g[1]=='glass'
 def sub_(m):

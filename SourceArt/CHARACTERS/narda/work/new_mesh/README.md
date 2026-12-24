@@ -52,3 +52,7 @@ The user asks for four changes after v44.
 Triangles, v45: 16,720 for the body, over the own limit of 15,000. Hands, wrist, front strands and glasses cost it. Hand scripts: `hsdf.py` (shape), `hpose.py` (hinges, limits, swelling), `hand45.py` (mesh), `fist45.py`, `thumbsolve.py`, `gripsolve.py` (poses on the real skin), `haudit.py`, `gaps.py`, `void.py` (checks), `poses.json` (result). `hairsub.py` rounds the front strands.
 
 Triangles, v44: 14,986 for the body and 12 for the lenses. `hp.js` measures the hands against the pouch, `air.js` the gap between cloth and leg.
+
+## The new slingshot in her hand
+
+The model comes from the branch `claude/slingshot-polish`, folder `SourceArt/CHARACTERS/slingshot`. Put that folder in `../tir/SourceArt/CHARACTERS/`, make `../tirout`, then run `sling_build.py`, `gripsolve.py`, `nk43.py`. `gripsolve.py` closes the hand on the real wood: every pad within 1.5 mm, 1 skin point deeper than 1 mm (1.8 mm). It never cuts skirt, leg, body or head in the 11 clips. The bands do not move yet, because no skill is made yet: bone `sling_pouch` and shape `Pull` come with the shooting.
