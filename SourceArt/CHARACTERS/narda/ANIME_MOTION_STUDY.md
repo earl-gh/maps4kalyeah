@@ -42,6 +42,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 33. In a moving jump the upper body leans slightly back, like in the slides.
 34. The arms never fling out to the sides in the air. Arms and hands match the legs in place, direction and timing.
 35. In the air the arms are never stiff or stuck to the sides. The arm across from the front leg rises, slow and alternating, with the elbows out, like slow swimming strokes in the air.
+36. The arms never look like a scarecrow or a cloth hanger. The shoulder moves the upper arm, not only the forearm.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -530,7 +531,9 @@ The jumps have four beats: stretch, snap compact, burst open, brace. Sources tea
 
 - The body has its own tracks now: chest pitch, twist, hip tilt, bank and head. The back bows, curls, opens and curls again. Hips lead, the chest follows, the arms come last. The head looks down for the landing. The free hand opens.
 - In the forward and sideways moving jumps the trunk leans back 5 to 14 degrees through most of the air time, before 10 to 36 forward. The chest stays behind the hips and the legs reach ahead. The trunk comes upright just before the landing and tips forward into the run in the next 0.3 s. The idle jump and the backward jump keep their lean. `la.js` prints it.
-- This rule wins over every older note on the arms in the air. The arms swim a slow front crawl. A hand reaches ahead at face height with a firm wrist, pulls down past the hip and comes back beside the body with the elbow out, while the other hand reaches. The arm tables now hold the place of the hand from its shoulder and the lift of the elbow, and `HA` finds the arm from them. The elbows point up to 19 cm out and bend 60 to 127 degrees. The hand stays within 19 cm of its shoulder to the side, against 28 in the version that flings and 3 in the version that sticks. After the takeoff the faster hand moves at 1.0 to 1.7 m/s on average. In the jog jump the same leg stays in front, so the arms give one stroke in the air and the next one starts at the landing. No Fortnite footage could be measured, the strokes follow the description of the user. `arm.js` prints it, `armrun.js` prints the run for comparison.
+- This rule wins over every older note on the arms in the air. The arms make a slow stroke, and the shoulder drives it. The upper arm swings ahead and back and the elbow hangs below the shoulder. The arm reaches with an open elbow, pulls down long past the hip, folds behind and comes through folded and a little wider. The arm across from the front leg reaches. The shoulders turn and tip with the stroke.
+- Three versions fail before this one. The first flings the hands 28 cm out. The second keeps them 3 cm out with a nearly fixed elbow and looks stuck to the body. The third places the hands and holds the upper arm out to the side, 80 to 87 degrees at most, with both elbows level with the shoulders in 51 to 62 percent of the air time, which is the cloth hanger. Now the upper arm goes 32 to 36 degrees out, 46 in the jump to the side, and both elbows are never level. `hang.js` tests this. Run it after every change of the arms.
+- In the jog jump the same leg stays in front, so the arms give one stroke in the air and the next one starts at the landing. No Fortnite footage could be measured.
 - Speed, height, distance and air time of the jumps stay the same.
 - The mean speed of the limbs in the running jump goes from 175 to 205 cm/s, in the idle jump from 108 to 150.
 - The arm pose in the air no longer blends with an opposite pose, which could flip an arm for one frame.

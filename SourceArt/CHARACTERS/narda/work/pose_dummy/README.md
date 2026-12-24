@@ -60,3 +60,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `clips_m.js` holds the settled slides and the four beat jumps. `slt.js` prints time, distance and speed of both slides.
 - `clips_n.js` holds the moving jumps with the backward lean. `la.js` prints the lean of the trunk in the air.
 - `arm.js` prints how far out, how high and how fast the hands go in the air, and how well they match the legs. `armrun.js` prints the same for the run and the jog.
+- `hang.js` is the cloth hanger test: how far out the upper arm goes, how often both elbows are level with the shoulders and how far the upper arm swings.
