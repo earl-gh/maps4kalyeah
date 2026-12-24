@@ -35,7 +35,7 @@ button.on{background:#fff;color:#5b2a1e}button:focus-visible{outline:3px solid #
 const $=i=>document.getElementById(i),T3=THREE,M=KidMath,{U,D2,cl,mix,sm}=M,touch=matchMedia('(pointer:coarse)').matches;if(touch)document.body.classList.add('t');
 T3.ColorManagement.legacyMode=false;
 // yard: x0,x1,y0,y1,height in cm
-const WORLD=[];for(let y=1700;y>-14000;y-=800)for(const s of[-1,1])WORLD.push([s*1400-60,s*1400+60,y-60,y+60,s*y%1400>0?320:200]);for(let y=1300;y>-14000;y-=1600)WORLD.push([-2100,-1700,y-200,y+200,120],[1700,2100,y-200,y+200,120]);const NB=WORLD.length;
+const WORLD=[];for(let y=1700;y>-14000;y-=800)if(Math.abs(y-150)>400)for(const s of[-1,1])WORLD.push([s*1400-60,s*1400+60,y-60,y+60,s*y%1400>0?320:200]);for(let y=1300;y>-14000;y-=1600)WORLD.push([-2100,-1700,y-200,y+200,120],[1700,2100,y-200,y+200,120]);const NB=WORLD.length;
 const POSTS=[0,1].map(()=>({x:0,y:-99999,hit:0}));
 const R=new T3.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,touch?1.6:2));R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFSoftShadowMap;R.outputEncoding=T3.sRGBEncoding;R.toneMapping=T3.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const S=new T3.Scene();S.background=new T3.Color('#9b9b9b');S.fog=new T3.Fog('#9b9b9b',1800,6500);const cam=new T3.PerspectiveCamera(58,1,6,9000);cam.up.set(0,0,1);

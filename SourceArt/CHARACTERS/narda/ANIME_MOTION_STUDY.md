@@ -45,6 +45,8 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 36. The arms never look like a scarecrow or a cloth hanger. The shoulder moves the upper arm, not only the forearm.
 37. Two Fortnite clips from the user are the reference for the air time and for the run. The combat jog goes away, walking comes back.
 38. Idle, walk, walking jump and backward jump get the same level of detail as the new run and running jump.
+39. The walk is stiff and robotic. Only the running jump comes from run speed, so the jump from idle, walk and backward is a normal, natural jump. The run swings less and feels smooth.
+40. Walk plus button is a crouch, run plus button is a knee slide, backward walk plus button is a quick step back. The one knee slide goes away. No combat jog remains, also not backward.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -506,6 +508,29 @@ What the recorded leaps give [S, CMU takes 49_04, 49_05, 16_07, 16_10]: the ches
 - A jump on the spot no longer tucks into a chair pose.
 - The player can move, roll or jump during the landing.
 - `lnd.js` prints the landing, `ledge.js` the drop from a ledge.
+
+## A real walk, normal jumps, one slide
+
+This part wins over every older part about the walk, the jumps without a run, the run arms and the button.
+
+- Cause of the stiff walk. A safety rule for the run lifted a standing foot as soon as the leg was nearly straight. In the walk that happened halfway through each step: the foot was on the ground for 27 percent of the cycle, the thigh never went behind the hip, and the knee came up 60 degrees. The kid marched.
+- The walk now. The foot stays down for 60 percent of the cycle. The thigh goes from 35 degrees ahead to 28 behind. The standing knee is nearly straight, 18 degrees. The heel lands first, the toes push off last. Speed 150 cm/s, before 190. The shoulders turn 15 degrees, before 25. The sling arm stays calmer than the free arm. `knee.js` prints these numbers.
+- Two gears. The stick gives a walk or a run, with nothing between. Backward is always a walk. A crouched walk is slower than a walk. A heavy thing in the hands keeps the kid at a walk.
+- Normal jumps. Without run speed no long split, no arm circle and no extra height: 88 cm up, 0.72 s in the air. On the spot both legs push, one knee hangs a little higher, both legs reach for the floor. From a walk it is a step over something. Backward it is a soft hop, trunk 8 to 12 degrees back. The arms rise with the push, loose and bent, and sink before the landing. The running jump keeps its own pattern.
+- Run. The shoulders turn 25 degrees, before 34. They tip 12, before 19. The elbows go less far back and out.
+
+| Movement when the button goes down | Result |
+| --- | --- |
+| Stands or walks forward or to a side | Crouch |
+| Runs forward or to a side | Knee slide on both knees |
+| Walks backward, or stands and then back plus button | Quick step back |
+| Holds a thing | Crouch |
+
+The side roll has no button any more. Its code stays in `core.js`, unused.
+
+Checks: `rules.js` passes. The sharpest joint frame in the idle, walking and backward jump goes from 4.5 to 1.8 cm or less. The slide to each side measures the same as the slide ahead (`side.js`). A knee folds wrongly in 6 of 36,000 frames, before 13.
+
+Not solved: in random play a planted foot leaves its spot in 0.35 to 1.25 percent of frames, before 0.00 to 0.59, mostly at a sudden change of direction or a stop. The heel strike makes the foot the sharpest joint of the walk, 4.6 cm in one frame, 6.6 in the walk to the side. On stairs a stopped foot can stay on its toes.
 
 ## Idle, walk, walking jump and backward jump
 
