@@ -7,17 +7,16 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy import ndimage
 
 import layout_core as lc
 import legacy_v2
-from render_minimap import AMBER, ATT, BG, DEF, DIM, RED, SKY, TEAL, WHITE, draw_map, font
-from simulate_bots import PLAYS, stops
+from render_minimap import ATT, BG, DIM, RED, SPAWN_ROOMS, TEAL, WHITE, draw_map, font, playable
 
 HERE = Path(__file__).resolve().parent / "review"
 S = 2
 WIN = (-37.5, 41.5, -39.5, 39.5)
-LILAC = (196, 150, 255)
-PLAY = {"Fast hit A": TEAL, "Fast hit B": TEAL, "Mid split A": SKY, "Mid split B": SKY, "Underpass flank B": LILAC}
+CORAL = (255, 112, 92)
 
 
 def read(name):
@@ -47,128 +46,88 @@ class Page:
         print(name)
 
 
-def strategy():
-    spec, rules, bots = lc.load(), read("rules_v10.json"), read("bots.json")
-    w = lc.World(spec)
-    data = rules["data"]
-    W, P = 2400, 760
-    px = P * S / (WIN[1] - WIN[0])
-    pg = Page(W, 1500, "BRANCH V10  STRATEGY", "How each side plays the greybox. Bots compare plays with each other; they do not measure real balance.")
-    xs = (30, 820, 1610)
-
-    # 1 Attack
-    m = draw_map(spec, px, WIN, labels=False, detail=False)
-    for name, doors in (("A", ("A Long", "A Short")), ("B", ("B Long", "B Short", "Underpass exit"))):
-        for e in spec["entrances"]:
-            if e["id"] in doors:
-                m.disc(e["at"], spec["metrics"]["smoke"] / 2, fill=(235, 240, 246, 60), line=(235, 240, 246, 200), width=0.14)
-    done = set()
-    for name, (site, routes, _) in PLAYS.items():
-        if name not in PLAY:
+def warm(m, spec, spots, color, skip=()):
+    """Lay a heatmap over a map: one colour, from nothing to bright. Upstairs and downstairs add up. Rooms in skip are left out."""
+    raw = np.zeros((m.size[1] // 4, m.size[0] // 4))
+    for x, z, _, n in spots:
+        if any(a < x < b and c < z < d for a, b, c, d in skip):
             continue
-        goal = spec["sites"][site]["plants"]["default"]
-        for i, r in enumerate(routes):
-            if (site, tuple(r)) in done:
-                continue
-            done.add((site, tuple(r)))
-            pts = []
-            line = [tuple(spec["spawns"]["attackers"][i])] + stops(r) + [tuple(goal)]
-            for a, b in zip(line, line[1:]):
-                pts += w.path(a, b)
-            m.arrow([p for p in pts[::3]] + [pts[-1]], (*(PLAY[name] if name.startswith("Fast") or len(r) > 1 or r == ["Underpass"] else TEAL), 235), 0.42, 1.5)
-    for s in ("A", "B"):
-        c = np.mean(spec["sites"][s]["poly"], 0)
-        m.text(-31.5 if s == "A" else 31.6, 22.6, s, 2.6, bold="Bold")
-    pg.put(m, xs[0], 190)
-    pg.t(xs[0] + 18, 160, "ATTACK: hit one door, split Mid, or flank", 24, bold="Bold")
-    ly = 966
-    for x, c, s in ((48, TEAL, "Direct hit"), (178, SKY, "Mid split"), (300, LILAC, "Underpass flank")):
-        pg.box(x, ly - 3, x + 26, ly + 3, c)
-        pg.t(x + 34, ly, s, 17)
-    pg.d.ellipse([478 * S, (ly - 11) * S, 500 * S, (ly + 11) * S], outline=WHITE, width=2 * S, fill=(235, 240, 246, 60))
-    pg.t(508, ly, "One smoke per door (8.2 m)", 17)
-
-    # 2 Defence
-    m = draw_map(spec, px, WIN, labels=False, detail=False)
-    home = (0, 35.5)
-    for goal in ((-26.2, 20.2), (24.2, 18.6), (-1.0, 19.0)):
-        m.arrow(w.path(home, goal)[::3] + [goal], (*RED, 235), 0.42, 1.5)
-    order = [h["id"] for h in spec["holds"]]
-    for h in spec["holds"]:
-        c = {"A": AMBER, "B": SKY, "Mid": WHITE}[h["site"]]
-        at = {"A Hell": (-13.0, 14.6), "Azotea edge": (-15.0, 18.0), "B Hell": (16.6, 23.6), "Concourse edge": (17.6, 20.4)}.get(h["id"], h["at"][:2])
-        m.disc(at, 1.45, fill=(18, 22, 30, 240), line=c, width=0.22)
-        m.text(*at, str(order.index(h["id"]) + 1), 1.55, c, None, "Bold")
-    pg.put(m, xs[1], 190)
-    pg.t(xs[1] + 18, 160, "DEFENCE: twelve holds, each with a way out", 24, bold="Bold")
-    for x, c, s in ((838, RED, "First route from spawn"), (1070, AMBER, "A holds"), (1180, SKY, "B holds"), (1290, WHITE, "Mid holds")):
-        pg.box(x, ly - 3, x + 26, ly + 3, c)
-        pg.t(x + 34, ly, s, 17)
-
-    # 3 Fights
-    m = draw_map(spec, px, WIN, labels=False, detail=False)
-    m.img = Image.blend(m.img, Image.new("RGB", m.size, BG), 0.45)
+        u, v = m.at(x, z)
+        raw[min(int(v / 4), raw.shape[0] - 1), min(int(u / 4), raw.shape[1] - 1)] += n
+    raw = ndimage.gaussian_filter(raw, 0.85 * m.px / 4)
+    k = np.clip(raw / np.percentile(raw[raw > raw.max() * 0.02], 97), 0, 1) ** 0.6
+    k = np.asarray(Image.fromarray((k * 255).astype(np.uint8)).resize(m.size, Image.BICUBIC), float) / 255
+    walk = np.asarray(m.raster(playable(spec)[1], spec), float) / 255
+    base = np.asarray(m.img, float) * 0.42 + np.array(BG) * 0.58
+    k = (k * walk)[..., None]
+    glow = np.array(color) * (1 - np.clip(k - 0.7, 0, 1) * 2.2) + 255 * np.clip(k - 0.7, 0, 1) * 2.2   # the hottest places turn white
+    m.img = Image.fromarray(np.clip(base * (1 - k) + glow * k, 0, 255).astype(np.uint8))
     m.d = ImageDraw.Draw(m.img, "RGBA")
-    heat = bots["heat"]
-    top = max(h[2] for h in heat)
-    for x, z, n in sorted(heat, key=lambda h: h[2]):
-        k = (n / top) ** 0.5
-        if k > 0.08:
-            m.disc((x, z), 0.35 + 1.1 * k, fill=(255, int(210 - 150 * k), int(110 - 60 * k), int(70 + 150 * k)))
-    pg.put(m, xs[2], 190)
-    pg.t(xs[2] + 18, 160, f"FIGHTS: where players fell in {bots['rounds']:,} bot rounds", 24, bold="Bold")
-    pg.t(xs[2] + 18, ly, "Bigger and redder means more fights", 17, DIM)
 
-    # Tables
-    y0 = 1030
-    for x in (30, 620, 1210, 1800):
-        pg.box(x, y0, x + 570, 1470, (16, 21, 30, 255), (52, 62, 78, 255))
-    pg.t(52, y0 + 32, "ARRIVAL TIMES (seconds, running)", 20, bold="Bold")
-    y = y0 + 86
-    for name in ("A", "Mid", "B"):
-        a, d = data["timing"][name]
-        pg.t(52, y + 14, name, 22, bold="Bold")
-        for k, (v, c, s) in enumerate(((d, DEF, "Defenders"), (a, ATT, "Attackers"))):
-            pg.box(110, y - 8 + 28 * k, 110 + v * 34, y + 14 + 28 * k, c)
-            pg.t(118, y + 3 + 28 * k, s, 14)
-            pg.t(120 + v * 34, y + 3 + 28 * k, f"{v:.1f}", 17)
-        pg.t(478, y + 17, f"+{a - d:.1f} s", 24, AMBER, "Bold")
-        y += 92
-    pg.t(52, y + 4, f"Slowest retake {data['retake_s']:.1f} s, then a {spec['metrics']['defuse']} s defuse:", 17, DIM)
-    pg.t(52, y + 30, f"{data['retake_s'] + spec['metrics']['defuse']:.1f} s of the {spec['metrics']['detonate']} s fuse.", 17, DIM)
 
-    pg.t(642, y0 + 32, "ATTACK PLAYS (bot win rate)", 20, bold="Bold")
-    y = y0 + 82
-    for n, v in bots["plays"].items():
-        pg.t(642, y, n, 17)
-        pg.box(830, y - 10, 830 + 250, y + 10, (32, 39, 51, 255))
-        pg.box(830, y - 10, 830 + v["attack_win"] * 2.5, y + 10, ATT)
-        pg.box(954, y - 13, 956, y + 13, (240, 243, 246, 140))
-        pg.t(1092, y, f"{v['attack_win']:.0f} %", 18, bold="Bold")
-        y += 40
-    pg.t(642, y + 8, "All plays favour attack because bots defend simply.", 16, DIM)
-    pg.t(642, y + 32, "Matched A and B plays stay within 6 points.", 16, AMBER)
+def strategy():
+    """What the bots did, for a phone: four heatmaps on the minimap, then the attack's win rate by pace, guards, way in, plan and mix."""
+    spec, bots = lc.load(), read("bots.json")
+    W, P, avg = 1400, 660, bots["all"]["win"]
+    pg = Page(W, 3180, "BRANCH  SIMULATED ROUNDS", f"{bots['rounds']:,} different 5v5 rounds by bots. They hesitate, reposition, rotate, fake and retake.")
+    spawns = list(SPAWN_ROOMS.values())
+    names = {"A": (-33.2, 23.4), "B": (31.8, 23.4)}
+    maps = [("WHERE ATTACKERS GO", "time", "attack", TEAL, "Time spent. Spawn is left out."), ("WHERE DEFENDERS GO", "time", "defend", CORAL, "Time spent. Spawn is left out."),
+            ("WHERE ATTACKERS FALL", "fell", "attack", TEAL, "Deaths of attackers"), ("WHERE DEFENDERS FALL", "fell", "defend", CORAL, "Deaths of defenders")]
+    for n, (title, what, team, color, note) in enumerate(maps):
+        x, y = 30 + 680 * (n % 2), 150 + 770 * (n // 2)
+        m = draw_map(spec, P * S / (WIN[1] - WIN[0]), WIN, labels=False, detail=False)
+        warm(m, spec, bots["maps"][what][team], color, spawns if what == "time" else ())
+        for s, at in names.items():
+            m.text(*at, s, 3.0, bold="Bold")
+        pg.put(m, x, y + 62)
+        pg.t(x + 18, y + 14, title, 26, bold="Bold")
+        pg.t(x + 18, y + 46, note, 19, DIM)
+        for k in range(120):   # the scale
+            c = tuple(int(b * 0.42 + (v - b * 0.42) * k / 120) for v, b in zip(color, (120, 124, 130)))
+            pg.box(x + 440 + k, y + 38, x + 441 + k, y + 52, c)
+        pg.t(x + 432, y + 46, "less", 16, DIM, anchor="rm")
+        pg.t(x + 570, y + 46, "more", 16, DIM)
 
-    pg.t(1232, y0 + 32, "HOLDS (kills per death before the plant)", 20, bold="Bold")
-    for i, h in enumerate(spec["holds"]):
-        k, dd = bots["holds"].get(h["id"], [0, 0])
-        x, y = 1232 + 278 * (i // 6), y0 + 84 + 50 * (i % 6)
-        c = {"A": AMBER, "B": SKY, "Mid": WHITE}[h["site"]]
-        pg.t(x, y, str(i + 1), 20, c, "Bold")
-        pg.t(x + 30, y, h["id"], 17)
-        pg.t(x + 250, y, f"{k / max(dd, 1):.2f}", 18, bold="Bold", anchor="rm")
-    pg.t(1232, y0 + 398, "Near 1.00 means no spot is free value.", 16, DIM)
+    def panel(x, y, w, h, title, note=""):
+        pg.box(x, y, x + w, y + h, (16, 21, 30, 255), (52, 62, 78, 255))
+        pg.t(x + 24, y + 34, title, 25, bold="Bold")
+        pg.t(x + 24, y + 66, note, 18, DIM)
 
-    pg.t(1822, y0 + 32, "HOW TO PLAY IT", 20, bold="Bold")
-    tips = [("A Long", "tranvia on the bend blocks the long view"), ("A Short", "dark Imprenta passage, close range"),
-            ("Mid", "win the stair, then choose A or B"), ("B Short", "karinderya leads to the kiosk side"),
-            ("B Long", "jeepney and pier under the LRT"), ("Underpass", "slow flank into B, clear of Mid"),
-            ("Azotea", "strong over A, open from the stair"), ("A Hell, B Hell", "only two hiding rooms, one check")]
-    y = y0 + 80
-    for a, b in tips:
-        pg.t(1822, y, a, 17, AMBER, "Bold")
-        pg.t(1962, y, b, 17)
-        y += 44
+    def bar(x, y, name, v, wide=230, left=210):
+        pg.t(x, y, name, 20)
+        pg.box(x + left, y - 9, x + left + wide, y + 9, (32, 39, 51, 255))
+        pg.d.rounded_rectangle([(x + left) * S, (y - 9) * S, (x + left + wide * v["win"] / 100) * S, (y + 9) * S], 4 * S, fill=ATT, corners=(False, True, True, False))
+        pg.box(x + left + wide * avg / 100 - 1, y - 14, x + left + wide * avg / 100 + 1, y + 14, WHITE)
+        pg.t(x + left + wide + 14, y, f"{v['win']:.0f} %", 22, bold="Bold")
+
+    y = 1700
+    pg.t(30, y, "HOW OFTEN THE ATTACK WINS", 34, bold="Bold")
+    pg.t(30, y + 38, f"White line: the average of all rounds, {avg:.0f} %. Compare the bars with each other. Bots do not prove real balance.", 19, DIM)
+    y += 72
+    both = lambda q: [(s, k, v) for s in "AB" for k, v in q[s].items()]
+    panel(30, y, 660, 330, "PACE", "Rush: no waiting. Slow: 20 to 40 s of waiting first.")
+    for i, (s, k, v) in enumerate(both(bots["pace"])):
+        bar(54, y + 106 + 36 * i, f"{s}   {k}", v)
+    panel(710, y, 660, 330, "DEFENDERS ON THE ATTACKED SITE", "At the start, before others rotate in")
+    for i, (s, k, v) in enumerate(both(bots["guards"])):
+        bar(734, y + 106 + 36 * i, f"{s}   {k} defender{'s' if k != '1' else ''}", v)
+    y += 350
+    panel(30, y, 660, 400, "WAY IN", "Rounds in which at least one attacker took it")
+    for i, (s, k, v) in enumerate(both(bots["ways"])):
+        bar(54, y + 106 + 36 * i, f"{s}   {k}", v)
+    panel(710, y, 660, 400, "PLAN", "Lurk: one elsewhere. Fake: two. Teams switch when losing.")
+    rows = [(f"{s}   {k}", v) for s, k, v in both(bots["plan"])] + [("Stayed on site", bots["turned"]["false"]), ("Switched site", bots["turned"]["true"])]
+    for i, (k, v) in enumerate(rows):
+        bar(734, y + 106 + 36 * i, k, v)
+    y += 420
+    mixes = sorted(((k, v) for k, v in bots["combos"].items() if v["n"] >= bots["rounds"] / 80), key=lambda q: -q[1]["win"])
+    panel(30, y, 1340, 470, "MIXES OF WAYS IN", f"{len(bots['combos'])} mixes were played. These won most and least.")
+    for i, (k, v) in enumerate(mixes[:5] + mixes[-5:]):
+        bar(54, y + 106 + 34 * i + (16 if i > 4 else 0), f"{v['site']}   {k}", v, 480, 660)
+    y += 490
+    panel(30, y, 1340, 110, "THE ROUND", "")
+    pg.t(54, y + 78, f"Spike down after {bots['plant_s']:.0f} s  ·  round lasts {bots['length']:.0f} s  ·  {bots['rotated']:.1f} defenders rotate  ·  site A {bots['site']['A']['win']:.0f} %, site B {bots['site']['B']['win']:.0f} %", 21)
     pg.save("strategy_sheet.png")
 
 

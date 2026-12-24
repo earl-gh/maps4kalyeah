@@ -9,7 +9,7 @@ Run from this folder, in this order:
 | --- | --- |
 | Tests | `python -m unittest discover -s tests` |
 | Rules | `python validate_layout.py --json review/rules_v10.json` (add `--old` for the V9 map) |
-| Bots | `python simulate_bots.py --rounds 1500 --json review/bots.json` |
+| Bots | `python simulate_bots.py --rounds 24000 --json review/bots.json` |
 | Greybox | `blender -b --factory-startup -P build_greybox.py` |
 | Key views | `blender -b build/greybox.blend -P render_views.py` |
 | Other cameras | add `-- --cams shoulder,ads,skill,ultimate --size 640x360 --out build/cams`, then `-- --cams hip --left --size 640x360 --out build/cams` |

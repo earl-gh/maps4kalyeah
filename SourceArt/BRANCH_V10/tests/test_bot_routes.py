@@ -31,6 +31,21 @@ class Routes(unittest.TestCase):
         self.assertTrue(self.crosses(["A Long"], -36, -28, -5))
         self.assertTrue(self.crosses(["A Short"], -18, -10, -10))
 
+    def test_defenders_stand_where_they_see_a_way_in(self):
+        """Blind defenders once made every attack look strong."""
+        sim = bots.Sim(self.spec)
+        for h in self.spec["holds"]:
+            ways = [bots.VIA["Mid"][0], (1.25, 7)] if h["site"] == "Mid" else [e["at"] for e in self.spec["entrances"] if e["site"] == h["site"] and e["side"] == "attack"]
+            view = max(sim.table[sim.holds[h["id"]]][sim.far[sim.node(p)] < 3].mean() for p in ways)
+            self.assertGreater(view, 0.5, h["id"])
+
+    def test_every_route_walks_its_lane(self):
+        sim = bots.Sim(self.spec)
+        for route in (r for s in bots.ROUTES.values() for r in s.values()):
+            for p in bots.stops(route):
+                x, z = sim.xz[sim.node(p)]
+                self.assertLess(abs(x - p[0]) + abs(z - p[1]), 1.6, (route, p))
+
 
 if __name__ == "__main__":
     unittest.main()
