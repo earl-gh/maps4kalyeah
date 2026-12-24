@@ -1,6 +1,6 @@
 # Kalyeah character guide
 
-Version 2, 2026-12-24. The working guide for making the 12 heroes game-ready for the BRANCH V10 map.
+Version 3, 2026-12-24. The working guide for making the 12 heroes game-ready for the BRANCH V10 map.
 It goes from the whole hero, to the parts, to the last small detail.
 
 **This guide is not a law.** It is the best answer we have today. When a test, the user's eye or the game shows something better, we change the page and write it in section 20. A rule that nobody can defend any more is deleted.
@@ -73,6 +73,15 @@ Study only, never copy. We take habits from VALORANT, not shapes, faces, clothes
 | **The light runs the wrong way.** All 12 heroes have a head darker than the chest, and feet lighter than the head. In 29 of 30 official VALORANT agent pictures the head is lighter than the feet [M] | The eye goes to the slippers, not to the face |
 | **16 twist bones are dead on all 12 heroes.** No point follows them [M] | Wrists and shoulders twist like a candy wrapper, no matter how good the motion is |
 | **Each AI fault here has a known counter.** Free measuring of the 3D shape gives AI builders their best shapes, better than looking at pictures alone [A] | We measure the shape itself, then look from many sides |
+
+### The finds of version 3: how others get accurate heroes with an AI like me
+
+| Find | Why it matters | Where |
+|---|---|---|
+| **The best known AI retopology does not press a button.** It draws the rings first, builds one ring at a time, and a separate judge plus fixed numbers must both say yes [A31] | We copy the way of working, not a tool | 16.6 |
+| **"79 percent quads" hid a weak spot of Narda v43.** Her new arms sit 99.9 percent on closed rings. Her head: 0. Her legs: 11 [M] | No closed ring goes around her eyes or mouth. That is the next mesh job | 8.12 |
+| **A right new mesh looks the same as the old one in a shaded picture.** So shaded pictures cannot judge a mesh [A31] | Look at the wire on top of the old shape, with a grid | 16.6 |
+| **A skirt hangs from the belt. The legs push it, they do not carry it** [A32] | A clear weight rule for the skirt cuts | 10.3 |
 
 ### The ten new finds of version 2
 
@@ -513,6 +522,7 @@ The step I am most tempted to skip, and the one that decides most.
 - Avoid long thin triangles. They shade wrongly in motion [S8].
 - Detail has a gradient too: fewest at the feet, most at head and upper body [S8].
 - One-click quad tools do not know where a body bends. The best of three automatic tools finds 36 percent of an artist's loops [A5]. My own trial with QuadriFlow moved the arm by up to 3.5 cm.
+- **Quads alone are not the goal. Closed rings are.** A mesh can be 100 percent quads and still have rows that run across the eyelid. See 8.12.
 
 ### 8.2 Budget
 
@@ -617,6 +627,43 @@ Our shader makes steps of light and dark. A step shows every small bend of a nor
 - **Warning from a real case:** one developer tried copied normals on an AI face and got dark patches between the brows and at the mouth. They went back to plain smooth normals [A20]. So look at 18 light directions, each time.
 - Keep the real form at nose, lips and chin. Smooth the cheeks, forehead and jaw most.
 - Give the vertex color a second job later: one channel for skin, one for "shade me earlier", as in cel shaded games [E15]. The map side must agree first.
+
+### 8.11 The order that works for an AI builder
+
+From the method in 16.6 [A31], fitted to our heroes [G]:
+
+1. Rings first: eyes, mouth, nose, neck, shoulder, elbow, wrist, fingers, hip, knee, ankle.
+2. Then grow rows between the rings.
+3. Then bridge. Both sides need the same number of points, so choose the numbers before the first ring.
+4. Fill what is left. A fill needs an even number of points around it.
+5. After each region: wire over the old shape, distance in both directions, then go on. If it is worse, go back to the saved step.
+
+**Build the eye ring on the closed lid**, just inside the fold. Then the blink closes along one line [A31].
+Ears and nostrils are the known weak place of this method, because they are small in a full picture [A31]. They get their own close pictures.
+
+### 8.12 Closed rings, a new number for the mesh
+
+`work/measure/loops.py` follows each row of quads until it closes or stops. It gives the share of the surface that lies on closed rings. One triangle breaks a ring, so the test is strict.
+
+Narda v43 [M]:
+
+| Part | Quads | On closed rings |
+|---|---|---|
+| New arms and hands | 100% | 99.9% |
+| Soles | 95% | 99.4% |
+| Glasses, cord, stone, belt wrap | 100% | 100% |
+| Shirt | 82% | 41% |
+| Legs | 78% | 11% |
+| Skirt | 81% | 9% |
+| Hair | 48% | 1% |
+| **Head** | 75% | **0%** |
+| **All** | 79% | **24%** |
+
+What it says: the arms are truly new. The head, legs, skirt and hair are still old triangles that were joined into quads. They look like quads in a count, but they have no order.
+
+To compare [A31], on other shapes and with their own way of counting, so only a rough guide: three classic automatic tools reach 3 to 17 percent, the best AI method 43 percent.
+
+**Target for our heroes [G]:** arms, legs and fingers 95 percent. At least three closed rings around each eye and around the mouth. Skirt rows closed around the body. Hair rows run along the lock, so hair does not need closed rings. The total number is not a goal by itself.
 
 ---
 
@@ -724,6 +771,19 @@ They also corrected the thighs in the crouch by a special rule, and the angle of
 ### 10.2 What automatic weights do wrong
 
 Papers on automatic rigs say the same thing three times: they expect a T-pose, they miss hands, and their weights come in blocks and jump [A24]. So a tool may give a first draft for a trunk. Never for fingers, skirt, hair or straps.
+
+### 10.3 Skirt weights, a rule from another AI pipeline
+
+A public pipeline that builds heroes with Claude in Blender solved a skirt with these rules [A32]. We test them on Narda, we do not trust them blindly:
+
+- **Fold first.** The hem lies closest to the lower leg, so copied weights make it follow the foot. Move all weight of lower leg, foot and toe to the upper leg before anything else.
+- **Then give 45 percent of each point to the hip bone.** The skirt hangs from the belt. The legs push it. For a tight loincloth 45 was too much, and about 30 was the next try.
+- The belt line stays stiff. A soft change leads down to the loose cloth.
+- The loose cloth gets short chains of two bones, front and back.
+- **A tear is the step in weight times the way the bone travels.** So look for small steps on bones that move a lot.
+- **Prove that it is the weights** before you change weights. In one case the fault was a bent bone type that the game does not have.
+
+A hard cuff on the forearm and the deep elbow bend were still open problems when they wrote it. So this is a good source, not a finished answer.
 
 ---
 
@@ -1080,11 +1140,82 @@ I am good at this work, and the map and the new Narda body show it. The point of
 8. **Ask what a stranger to the code would say:** "Is that a shoulder?"
 9. **Honest both ways.** No "perfect" without proof. Also no "this is beyond me" without a real try.
 10. **Write the lesson into this guide** on the same day.
+11. **Draw the plan first.** Rings on a picture, with number of points, before building [A31].
+12. **One region, one round, one saved step.** Worse means back [A31].
+13. **Judge the mesh by the wire over the old shape**, never by a shaded picture [A31].
+14. **Neither judge nor number can overrule the other** [A31].
+15. **Each number in a report comes from a script** that ran on the finished file [A32].
 
 ### 16.5 What I am strong at, so use it
 
 Measuring every point of 12 heroes in seconds. The same rule on all heroes with no tired hand. Exact rings, weights and mirrored parts. Hundreds of test pictures. Finding the one bad frame in 87 clips. Building a tool for one odd problem. Trying ten versions while a person has coffee. Reading a paper about elbows and turning it into a test.
 The parts that need the most looking: the face, finger poses, hair tips, cloth folds, and the shoulder. They are not impossible. They get the most rounds and the user's eye.
+
+### 16.6 How others get accurate heroes with an AI like me
+
+New in version 3. I read one paper, two public work manuals with their faults, and two reports of one developer.
+
+**A. The best result I found: an AI that builds the mesh by hand [A31]**
+
+QuadLoom, December 2026. No special training. A language model works in Blender, in rounds: plan, build, check. One hundred people compared pairs of meshes and preferred it over the automatic tools.
+
+| What they do | Why it works | What we take |
+|---|---|---|
+| A picture model draws the rings on a render of the hero first | Language models are weak at placing and counting points | Draw the ring plan on a picture before building |
+| Each step says region, tool, place, view and number of points | The builder never has to guess | Same form in our row plan |
+| One ring for each action, one region for each round | A fault stays small and is found at once | Same |
+| Fixed tools with fixed inputs, no free code that adds points | "Typed actions beat raw code" | Our ring functions, no loose scripts |
+| Points snap to the old surface | The shape stays | Same |
+| Judge by the wire on top of the old shape, with a grid, from fixed views | Shaded pictures look the same when the mesh is right | New picture type for gate 2 |
+| Every fault gets a view and a place in the picture | It can be found and fixed | Same |
+| **A separate judge and fixed numbers must both pass. Neither can overrule the other** | A builder judges its own work too kindly. Numbers miss ugly rows | Our gates already have two parts. Now neither can be waved through |
+| Save each step, go back when it gets worse | No slow decay | Same |
+
+The proof that the way of working counts, not only the model: the same model without the plan and tools simply pressed the automatic button. Surface on closed rings: 1.4 percent. With tools but without the plan: 8.9. With all: 43.0.
+In the blink test on a monkey head, badly shaped faces were 14 percent against 24 with an automatic mesh, eyes closed.
+Weak spots: 11 percent of its results had a mesh fault, and nostrils and ears are not precise enough.
+
+**B. A full line from idea to Unity with Claude [A32]**
+
+Seven small heroes, from a one-page idea to a moving Unity figure. The first shape comes from a 3D generator, not from the AI's own hand. Their style is a toy miniature, 64 pixels high.
+
+- **Each stage has a number as an exit.** "The foot does not slide" becomes "0.1 cm for each picture or less".
+- **Fix the model before the rig.** Can the arm pass the head? Do the fingers close around the handle? They found such faults after five finished clips and had to go back.
+- **Three judges with different eyes:** motion, body, technique. They see pictures and numbers, never the code. "Look first, then measure."
+- **The text of the builder is also checked.** In each of the first rounds the judges found 7 or 8 wrong claims in the builder's own report. So each number in a report must come from a script, not from memory.
+- **Judge at game size.** What moves less than 2 pixels does not exist for the player.
+- **A blind test:** only black shapes, no names. Who is it, and what does it do?
+- **The judge's cure is only a guess.** Try it, measure, and take it back if the number gets worse.
+- **A later fix is not a passed fix.** After a change, the old score does not count.
+- Their own scores rose slowly: 7.62, 8.16, 8.38, 8.50, 8.67, 8.69 in six rounds. The user said yes before the target of 9.5. **The user's eye ends the work, not the score.**
+
+**C. One hero from drawings [A33]**
+
+- **Place the picture of the model over the drawing at the same scale and compare the width row by row.** This turned guesses into numbers: arm angles from 25 and 31 degrees to 19 and 24, crotch from 0.80 to 0.85 m.
+- A face made from a ball with painted parts was called comical by the user. A good free base head, moved to fit, solved it.
+- Several helpers may work at once only if each owns one part and all use the same ruler.
+- It stopped at a still figure of 700,000 triangles. So it shows likeness, not a game mesh.
+
+**D. One developer, two reports [A20] [A34]**
+
+- Ready-made automatic rigs work for people, not for birds and frogs. A small script with 7 to 10 bones did better.
+- A monster made from text alone never fit the game. A picture of the approved hero as style guide fixed it at once.
+
+**E. Seen in search only [E18]**
+
+One team rebuilt about 80 percent of an AI-made body by hand. The help they valued most was a script for weights by rule: the trunk takes nothing from the arm bones.
+
+**What all of them share**
+
+1. The plan comes before the first point.
+2. Small steps with fixed tools.
+3. Pictures from fixed views, made for the question.
+4. A judge who did not build it, and numbers that nobody can talk away.
+5. A person with taste says the last word.
+
+**What nobody has shown yet:** a finished anime child hero, with cloth, face and full game motion, made from start to end by an AI alone at the level of VALORANT. So there is no recipe to copy. We have parts of the answer, and the new arms show that our own way gives order: 99.9 percent on closed rings.
+
+*Limits:* A32 and A33 are the authors' own reports. Nobody has tested them from outside. Two articles on zenn.dev about the same subject could not be opened here.
 
 ---
 
@@ -1095,7 +1226,7 @@ Each gate has a machine part and an eye part. Both must pass. Numbers with [G] a
 | Gate | Machine | Eye |
 |---|---|---|
 | 1 Blockout | Numbers of the model sheet, limb sizes against table 5.2, upper arm bone longer than forearm bone, left and right bones equal, no other hero over 80% the same outline [G] | Black shape at 64 pixels, five poses |
-| 2 Mesh | 90% quads before the cut [G], 0 tiny triangles, 0 edges with three faces, rows in every joint, parts named, budget | Wire picture from 8 sides: rows run around limbs |
+| 2 Mesh | 90% quads before the cut [G], closed rings by table 8.12, 0 tiny triangles, 0 edges with three faces, rows in every joint, parts named, budget | Wire over the old shape with a grid, from 8 sides, plus close pictures of eyes, mouth, nose, ears, fingers. Rows run around limbs |
 | 3 Bend | Elbow and knee keep 80% [G], all better than the old hero, twist bones have weight **and turn** in the clips, 0 points without weight, sum 1, at most 4 | Pose list, grey, close and at game size |
 | 4 UV | 60 islands or fewer, 0 tiny ones, 75% used, ratio 1.20 or less, size table, gaps | Checker picture. A stranger can name the parts |
 | 5 Texture | Wrong color at 64 px under 1% [G], skin of face and limbs within 4 L, value range, order of light and dark, skin mask, L difference 0.18 to the walls | Grey version, even light turn, five backgrounds, color-blind view |
@@ -1132,6 +1263,8 @@ Each gate has a machine part and an eye part. Both must pass. Numbers with [G] a
 - **Test early with rough art.** Blizzard sets up and animates a rough model, and uses an older hero as a stand-in, before the final art exists. Working on two costumes at once showed faults sooner, such as a finger through a mask [A23].
 
 **For Narda v43, new jobs from this round:** wrist to about 12 cm around, forearm to about 18.5, no old eye tear in the blink, twist turns in the export.
+
+**Added in version 3, before those:** new rows for the head with closed rings around eyes and mouth, new rings for the legs, closed rows for the skirt, then the skirt weights of 10.3. The arms stay.
 
 ### For all heroes
 
@@ -1173,6 +1306,8 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | Question | Test |
 |---|---|
 | ~~Do the twist bones turn in our clips?~~ | **Answered in version 2: no, never.** Next: does the export way work in Unity? |
+| Does a head with closed eye and mouth rings blink better and keep her likeness? | Narda, old and new head, no labels, the user picks |
+| Does the skirt rule of 10.3 bring the leg cuts from 14 percent under 2? | Narda, all clips |
 | Will the map side read the skin mask? | Ask, with the table in 3.2 as proof |
 | 1024 or 2048 in the menu? | Two pictures on the user's phone |
 | ASTC 5x5 or 6x6 on the face? | Same |
@@ -1195,6 +1330,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 |---|---|---|
 | 1 | 2026-12-24 | First version. Riot's shader article, Valve's guides, Unity and Android pages, Polycount, artist articles, five AI papers, 30 official agent pictures, measurement of all 12 heroes and of Narda v43 |
 | 2 | 2026-12-24 | Second study. 15 new tests on all heroes: twist bones, blink, limb sizes, outlines, LODs, hidden triangles, face shade, small texture sizes, phone format, skin tones, pivots. Real child sizes from raw data. Valve's TF2 talks, Overwatch, Marvel Rivals, Epic, Blender Studio, one long AI-to-game report, three papers on AI judges and rigs. Corrected: normal maps in `export_ue5`, hand and foot size, upper arm against forearm, phone format |
+| 3 | 2026-12-24 | How others get accurate heroes with an AI like me: one paper, two public work manuals, two reports. New number: share of the surface on closed rings, with the script `loops.py`. New: 8.11, 8.12, 10.3, 16.6, working rules 11 to 15, gate 2. Corrected: "79 percent quads" is not enough, the head, legs and skirt of Narda v43 still need real rows |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 
@@ -1250,6 +1386,10 @@ Read in full or in the needed part, 2026-12-24, unless marked.
 - A28 Blender Studio, wrinkles by rule: https://studio.blender.org/blog/procedural-wrinkles/
 - A29 AI judges for 3D: https://arxiv.org/abs/2606.18451
 - A30 What limits AI judges: https://arxiv.org/abs/2606.10142
+- A31 QuadLoom, an AI agent for retopology: https://arxiv.org/abs/2612.09587
+- A32 Character Factory, work manuals for Claude, Blender and Unity: https://github.com/luccacerfz/character-factory-skills (read in part: rig, review, main page, parts of design)
+- A33 A hero from drawings, work manual: https://github.com/grapeot/gpt_3d_skill
+- A34 Monsters, automatic rig against own script: https://terryl.in/en/blog/tripo-auto-rig-vs-blender
 
 **Search extracts only, not read on the page**
 - E1 Neon interview: https://www.oneesports.gg/valorant/valorant-agent-design-neon-riot-games/
@@ -1264,11 +1404,12 @@ Read in full or in the needed part, 2026-12-24, unless marked.
 - E15 Arc System Works on normals and vertex color. The handout did not open here: https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf
 - E16 TF2 paper, poses in the mesh: search extract. The slides that I read do not say it
 - E17 Texture hides mesh faults: search extract
+- E18 Research note of a game team: https://github.com/RonildoBraga/lauder/issues/142
 
 **Pictures measured**
 - 30 official agent pictures through https://valorant-api.com/v1/agents . Used for numbers only. None is in this repo.
 
 **Our own pages**
 - `Docs/CHARACTER_POLISH_PLAN.md`, `narda/RETOPO_PLAN.md`, `narda/BODY_STUDY.md`, `narda/ANIME_MOTION_STUDY.md`, `HANDOFF.md`
-- `work/measure/`: `hero.py` (mesh, UV, bones, textures of one hero), `body.py` (body numbers), `new_mesh.py` (UV numbers of the new mesh), `pictures.py` (light and dark in a folder of pictures). `hero.py` and `body.py` run in Blender with the hero folder in the variable `HEROES`. New in version 2: `kid.py` (sizes of real children), `limb.py` (limbs and fingers of a hero), `blink.py` (closed eyes), `twist.py` (do the twist bones turn), `shape.py` (hidden triangles, outlines, LODs, pivots), `grid.py` with `shade.py` and `bleed.py` (face shade, small sizes and phone format)
+- `work/measure/`: `hero.py` (mesh, UV, bones, textures of one hero), `body.py` (body numbers), `new_mesh.py` (UV numbers of the new mesh), `pictures.py` (light and dark in a folder of pictures). `hero.py` and `body.py` run in Blender with the hero folder in the variable `HEROES`. New in version 3: `loops.py` (closed rings). New in version 2: `kid.py` (sizes of real children), `limb.py` (limbs and fingers of a hero), `blink.py` (closed eyes), `twist.py` (do the twist bones turn), `shape.py` (hidden triangles, outlines, LODs, pivots), `grid.py` with `shade.py` and `bleed.py` (face shade, small sizes and phone format)
 - Map branch: the hero shader, the BRANCH V10 plan, the skills for rigging, animation and phone web
