@@ -39,6 +39,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 30. A knee slide replaces every forward roll, so the player can aim while sliding, like Fortnite.
 31. A two knee slide comes in downhill and after a high landing. Backward jog, quick step and backward jump lean back. The slide is faster. Pose changes in the air are smooth. Slide and quick step work down stairs.
 32. Settled: standing still crouches, combat jog slides on one knee, running slides on two knees. The two knee slide never changes to one knee at its end. Both slides last the same time, the two knee slide is faster and goes farther. The air time of the jumps is more engaging and agile.
+33. In a moving jump the upper body leans slightly back, like in the slides.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -526,6 +527,7 @@ With a held object, in water or without stamina the jog still crouches. `rules.j
 The jumps have four beats: stretch, snap compact, burst open, brace. Sources teach the contrast of a stretched and a compact body ([Game Developer](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games), [Cave Academy](https://caveacademy.com/?p=10622)). The poses and numbers are our own.
 
 - The body has its own tracks now: chest pitch, twist, hip tilt, bank and head. The back bows, curls, opens and curls again. Hips lead, the chest follows, the arms come last. The head looks down for the landing. The free hand opens.
+- In the forward and sideways moving jumps the trunk leans back 5 to 14 degrees through most of the air time, before 10 to 36 forward. The chest stays behind the hips and the legs reach ahead. The trunk comes upright just before the landing and tips forward into the run in the next 0.3 s. The idle jump and the backward jump keep their lean. `la.js` prints it.
 - Speed, height, distance and air time of the jumps stay the same.
 - The mean speed of the limbs in the running jump goes from 175 to 205 cm/s, in the idle jump from 108 to 150.
 - The arm pose in the air no longer blends with an opposite pose, which could flip an arm for one frame.

@@ -58,3 +58,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `clips_k.js` holds the jumps and the knee slide. `jk.js` prints their speed, distance, height and air time, `po.js` how much the pose changes in the air, `sl.js` tests the knee slide on every ground. The input `aim` draws the sling without a shot.
 - `clips_l.js` holds the one and two knee slides, the backward moves, the jumps and the stairs. `lean.js` prints the lean of the trunk, `jk2.js` the jerk and the slowest moment in the air.
 - `clips_m.js` holds the settled slides and the four beat jumps. `slt.js` prints time, distance and speed of both slides.
+- `clips_n.js` holds the moving jumps with the backward lean. `la.js` prints the lean of the trunk in the air.
