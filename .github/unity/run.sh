@@ -22,7 +22,7 @@ for job in "$@"; do
   [ "$job" = "$method" ] || flags=()
   echo "== $method"
   SECONDS=0
-  timeout 50m unity-editor -batchmode -projectPath /project -logFile /tmp/run.log ${GRAPHICS:-} \
+  timeout 85m unity-editor -batchmode -projectPath /project -logFile /tmp/run.log ${GRAPHICS:-} \
     -executeMethod "Branch.Editor.$method" "${flags[@]}" ${TARGET:+-buildTarget "$TARGET"}
   code=$?
   grep -E "^\[V10|error CS|Exception:|Shader error|Error building|GfxDevice|Renderer:|Version:  |Failed to|Aborting|executeMethod" /tmp/run.log \
