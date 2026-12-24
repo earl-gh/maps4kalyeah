@@ -3,7 +3,8 @@
 A plain gray kid mannequin for animation reference. It has real child proportions (126.5 cm), a blank head and a sealed shell with no body detail. It is not a game asset.
 
 - Shape source: the MakeHuman base mesh and child shapes inside the Python package `anny` 0.6.2. Those files are CC0 1.0. The rest of the package is Apache 2.0. The user asked for this dummy on 2026-12-23.
-- Get it: `pip download --no-deps anny==0.6.2 -d dl`, then unpack the wheel into `an/`.
+- The finished body is in this folder: `kid.npz` (full mesh, bones, weights), `kid_scan.npz` (plain shape before styling) and `play/kid.json` (the same body for the browser). All of it comes from CC0 sources.
+- To build it again: `pip download --no-deps anny==0.6.2 -d dl`, then unpack the wheel into `an/`.
 - Order: `body.py` (makes the dummy), `poses.py` (key poses), `film.py` (motion and joint test), `go.sh file.npz folder width height [fast]` (Blender pictures), `lay.py` (sheet and film frames).
 - `kin.py` holds the joints. Each one is an anatomical angle with a hard limit: elbow 3 to 140, palm up 85, palm down 80, wrist 60 each way, knee 2 to 138, foot up 32. A lunge may pass the foot limit by a few degrees. `film.py` prints it.
 - `slinky.py` tests Narda's clips for flips. It needs the files of `../pilot_arm`.
@@ -38,7 +39,7 @@ Recordings: 143_01 run, 16_22 walk, 49_05 leap, 102_30 forward dash, 102_28 side
 Input drives the body, and no recorded motion plays. The user wants films, so `film.html` (gray world, following camera), `clips.js` (labels and timed input) and `film.js` (records one file for each clip, at normal speed) make the film. `camlog.js` prints the camera distance. `index.html` is the older page with buttons.
 
 - `core.js` holds the movement rules, the body and the skin. It needs no library.
-- `index.html` holds the yard, camera, buttons, sound and effects. It needs `three.min.js` (npm `three@0.147`, MIT) and `kid.json` beside it.
+- `index.html` holds the yard, camera, buttons, sound and effects. It needs `three.min.js` (npm `three@0.147`, MIT) beside it. `kid.json` is here.
 - `exp.py` writes `kid.json` from `kid.npz`. It expects `kin.py` in a folder named `kid` next to its own folder.
 - `test.js` measures response, distances, foot slip and joint jumps. `soak.js seed seconds` presses random buttons. `shot.js out.png view clip...` makes picture sheets, and expects the page in `site/`.
 - Serve the folder over http, because the page loads `kid.json`.

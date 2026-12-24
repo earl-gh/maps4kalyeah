@@ -1,0 +1,2 @@
+// front surface of the torso and thighs relative to spine_03 / hip, in the chest frame
+require('./core.js');const K=require('./kid.json'),M=KidMath,S=new KidSkin(K);const V=S.V;let o={};for(let z=55;z<=115;z+=5){let y=9,x=0;for(let i=0;i<S.n;i++)if(Math.abs(V[i*3+2]-z)<2.5&&Math.abs(V[i*3])<13){y=Math.min(y,V[i*3+1]);x=Math.max(x,Math.abs(V[i*3]))}console.log('z',z,'front',y.toFixed(1),'halfwidth',x.toFixed(1))}

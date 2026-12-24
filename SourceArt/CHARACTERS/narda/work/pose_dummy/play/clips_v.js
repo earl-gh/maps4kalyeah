@@ -1,0 +1,1 @@
+const B=(t,a,b)=>t>=a&&t<b?1:0,J=(t,a)=>t>=a&&t<a+.016;module.exports=[{n:'slide, jump',T:3.5,fn:t=>({my:B(t,.2,3.4),act:B(t,1,1.4),jump:J(t,1.4)})},{n:'slide, held',T:3.5,fn:t=>({my:B(t,.2,3.4),act:B(t,1,2.3)})},{n:'jump jump',T:3.5,fn:t=>({my:B(t,.2,3.4),jump:J(t,1.2)||J(t,2.08)})}];

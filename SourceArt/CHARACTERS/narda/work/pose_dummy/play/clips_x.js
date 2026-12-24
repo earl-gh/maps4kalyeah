@@ -1,0 +1,2 @@
+const J=(t,a)=>t>=a&&t<a+.016;
+module.exports=[{n:'run, air press',T:3,fn:t=>({my:1,jump:J(t,1.2)||J(t,1.5)})},{n:'walk, air press',T:3,fn:t=>({my:.75,jump:J(t,1.2)||J(t,1.5)})},{n:'idle, air press',T:3,fn:t=>({jump:J(t,1.2)||J(t,1.5)})},{n:'chain then run stick then jump',T:6,fn:t=>({my:t<4?.75:1,jump:J(t,.8)||t>4.0&&(t*10%1)<.17,hop:t>.8&&t<4})},{n:'run jump spam',T:6,fn:t=>({my:1,jump:t>1&&(t*8%1)<.14})},{n:'slide jump spam',T:6,fn:t=>({my:1,act:J(t,1),jump:t>1.3&&(t*8%1)<.14})},{n:'first press after start',T:3,fn:t=>({my:1,jump:J(t,.35)})}];

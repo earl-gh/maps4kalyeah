@@ -4,7 +4,7 @@ const {RX,RY,RZ,swing,slerp,fr,spring,spr,wrap,angv,I,add,sub,mul,mv,mm,tr,nz,le
 const dec=(s,A)=>{const b=typeof atob=='function'?Uint8Array.from(atob(s),c=>c.charCodeAt(0)):new Uint8Array(Buffer.from(s,'base64'));return new A(b.buffer,b.byteOffset,b.byteLength/A.BYTES_PER_ELEMENT)};
 const C8=['f','fl','l','bl','b','br','r','fr'];
 // ---- skirt: 8 panels of 4 bones. A panel hangs down, legs and floor lift it as far as they need and no further, then it falls back with weight
-const SKT={gap:3,lead:2,hard:.7,hardB:1,hardF:1,kick:.35,foot:-4,up:20,pad:5.5,arm:35,flex:48,fw:.6,pw:12,bend:112,fast:40,aw:28,slow:.5,torso:8,head:19,base:18,slowF:5,flare:.6,mid:1,cone:.6,flat:.7,cap:98,tent:12,pel:.35,wind:.012,acc:.0035,w:24,z:.9,rate:900,sway:.010,look:.3,reach:1,full:.5,near:.8,vq:1,hw:12,hz:.5,hwind:.003,hacc:.004,hlag:.5,hmax:7,hback:.7,lvl:1,floor:5.5,vol:.8,volK:.65};
+const SKT={gap:3,lead:2,hard:.7,hardB:1,hardF:1,kick:.35,foot:-4,up:20,pad:5.5,arm:35,flex:48,fw:.6,pw:12,bend:112,fast:40,aw:28,slow:.5,torso:8,head:19,base:18,slowF:5,flare:.6,mid:1,cone:.6,flat:.7,cap:98,tent:12,pel:.35,wind:.012,acc:.0035,w:24,z:.9,rate:900,sway:.010,look:.3,reach:1,full:.5,near:.8,vq:1,hw:12,hz:.5,hwind:.003,hacc:.004,hlag:.5,hmax:7,hback:.7,lvl:1,floor:5.5,vol:.8,volK:.65,knee:0};
 // the lower of two neighbours rises first, both rise only when that is not enough
 const lvl2=(a,b,v,pa,pb)=>{const s=2*v-a-b,hi=Math.abs(a-b);if(s<=hi)return a<b?[s,0]:[0,s];const r=s-hi,k=pa/(pa+pb);return a<b?[hi+r*k,r*(1-k)]:[r*k,hi+r*(1-k)]};
 const PR=[1,1,.3,1,1,1,.3,1];
@@ -12,7 +12,7 @@ class Skirt{
   constructor(N){this.N=N;const r=this.r=N.skrest,id=b=>N.H[N.names.indexOf(b)];this.L=r.map(c=>[0,1,2,3].map(j=>len(sub(c[j+1],c[j]))));this.pel=id('pelvis');this.co=N.col.map(c=>{const o=sub([c[1],c[2],c[3]],id(c[0])),q=c[0].slice(-1);return/^(foot|ball)/.test(c[0])?mv(RZ(q=='l'?-N.FC.l:-N.FC.r),o):o});this.o=r.map(c=>nz([c[4][0]-c[0][0],c[4][1]-c[0][1],0]));this.f0=r.map((c,i)=>[0,1,2,3].map(j=>{const d=sub(c[j+1],c[j]);return Math.atan2(dot(d,this.o[i]),-d[2])/D2}));const R0=this.frames(r,I);this.off=R0.map(c=>c.map(m=>tr(m)));this.reset()}
   frames(P,Rp){const o=[],m=P.map(c=>[0,1,2,3].map(j=>mixv3(c[j],c[j+1],.5))),r0=this.m0=this.m0||this.r.map(c=>[0,1,2,3].map(j=>mixv3(c[j],c[j+1],.5)));for(let i=0;i<8;i++){const c=[];for(let j=0;j<4;j++){const d=nz(sub(P[i][j+1],P[i][j])),t0=sub(m[(i+1)%8][j],m[(i+7)%8][j]),t1=mv(Rp,sub(r0[(i+1)%8][j],r0[(i+7)%8][j]));let t=add(t0,mul(t1,.6));t=nz(sub(t,mul(d,dot(t,d))));const n=cross(t,d);c.push([t[0],d[0],n[0],t[1],d[1],n[1],t[2],d[2],n[2]])}o.push(c)}return o}
   reset(){this.a=null}
-  step(B,dt,gz){const T=SKT,Rp=B.R.pelvis,pp=B.P.pelvis,yaw=Math.atan2(Rp[3],Rp[0]),gr=gz?gz(pp[0],pp[1],pp[2]):0,Z=[Math.cos(yaw),-Math.sin(yaw),0,Math.sin(yaw),Math.cos(yaw),0,0,0,1],Q=this.N.col.map((c,i)=>{const p=add(B.P[c[0]],mv(B.R[c[0]],this.co[i]));return[p[0],p[1],p[2],c[4]+T.gap-(c[0][0]=='f'||c[0][0]=='b'?T.foot*sm((p[2]-10-gr)/14):0)]});
+  step(B,dt,gz){const T=SKT,Rp=B.R.pelvis,pp=B.P.pelvis,yaw=Math.atan2(Rp[3],Rp[0]),gr=gz?gz(pp[0],pp[1],pp[2]):0,Z=[Math.cos(yaw),-Math.sin(yaw),0,Math.sin(yaw),Math.cos(yaw),0,0,0,1],Q=this.N.col.map((c,i)=>{const p=add(B.P[c[0]],mv(B.R[c[0]],this.co[i]));return[p[0],p[1],p[2],c[4]+T.gap+(c[3]>34&&c[3]<53?T.knee:0)-(c[0][0]=='f'||c[0][0]=='b'?T.foot*sm((p[2]-10-gr)/14):0)]});
     if(!this.a){this.a=this.r.map((c,i)=>this.f0[i].slice());this.v=this.r.map(()=>[0,0,0,0]);this.s=this.r.map(()=>[0,0]);this.pv=[0,0,0];this.pp=pp.slice();this.yw=yaw;this.sv=[0,0,0];this.ya=0}
     const vv=mul(sub(pp,this.pp),1/dt);this.pp=pp.slice();const k1=1-Math.exp(-dt*18);this.pv=add(this.pv,mul(sub(vv,this.pv),k1));const ac=mul(sub(this.pv,this.sv),6);this.sv=add(this.sv,mul(sub(this.pv,this.sv),1-Math.exp(-dt*6)));let dy=yaw-this.yw;dy-=2*Math.PI*Math.round(dy/2/Math.PI);this.yw=yaw;this.ya+=(dy/dt/D2-this.ya)*k1;
     const P=[],O=[],W=[],req=[];for(let i=0;i<8;i++){const o=mv(Z,this.o[i]);O.push(o);W.push([-o[1],o[0],0]);P.push([add(pp,mv(Rp,sub(this.r[i][0],this.pel)))])}
@@ -74,7 +74,7 @@ class Hero{
       else if(b.includes('metacarpal'))r=B.R['hand_'+q];
       else if(b=='skirt_root')r=B.R.pelvis;
       else if(b.startsWith('skirt_')){sk=sk||this.skirt.step(B,dt,gz);const m=b.match(/skirt_(\w+)_0(\d)/);r=sk[C8.indexOf(m[1])][+m[2]-1]}
-      else if(b=='pouch_swing'){const K=this.skirt,o=nz(add(K.O[7],mul(K.O[0],.6))),g=Math.max(K.a[7][0],K.a[0][0]*.9)-K.f0[7][0];this.pg=(this.pg||0)+(cl(g*.62,-6,52)-(this.pg||0))*(1-Math.exp(-(dt||.016)*22));r=mm(rot(cross([0,0,-1],o),this.pg),B.R.pelvis)}
+      else if(b=='pouch_swing'){const K=this.skirt,o=nz(add(K.O[5],mul(K.O[6],.8))),g=Math.max(K.a[5][0],K.a[6][0]*.9)-K.f0[5][0];this.pg=(this.pg||0)+(cl(g*.62,-6,52)-(this.pg||0))*(1-Math.exp(-(dt||.016)*22));r=mm(rot(cross([0,0,-1],o),this.pg),B.R.pelvis)}
       else if(b.startsWith('hair_')){ha=ha||this.hair.step(R,P,X,B,dt||1/60);r=ha[b]}
       else r=B.R[al[b]||b];
       set(b,r)})}
@@ -103,7 +103,12 @@ class Hero{
       const turn=(k0,c,Q)=>{for(let i=k0;i<P.length;i++){if(!this.sub(i,k0))continue;R[i]=mm(Q,R[i]);P[i]=add(c,mv(Q,sub(P[i],c)))}};
       if(f>.05)turn(X['lowerarm_'+q],e,rot(av,f));if(o*fr_>.05)turn(X['upperarm_'+q],A,rot(ax,o*fr_))}}
   sub(i,k){while(i>k)i=this.D.pa[i];return i==k}
-  run(B,dt,gz){this.bones(B,dt||1/60,gz);this.arms(dt||1/60);this.skin()}
+  // how much of every crease set shows, 0 to 1: belly, back, twist to both sides, pull of the left and the right arm, skirt gathers, pull of the knees
+  folds(dt){const R=this.R,X=this.ix,m=mm(tr(R[X.pelvis]),R[X.spine_05]),bend=Math.atan2(-(-m[5]),m[8])/D2*-1,tw=Math.atan2(m[3],m[0])/D2,sd=Math.atan2(m[2],m[8])/D2,ang=(b,c)=>{const r=nz(sub(this.h(c),this.h(b))),q=mv(mm(tr(R[X.spine_05]),R[X[b]]),r);return Math.acos(cl(-q[2],-1,1))/D2},lift=q=>{const r=nz(sub(this.h('calf_'+q),this.h('thigh_'+q))),v=mv(mm(tr(R[X.pelvis]),R[X['thigh_'+q]]),r);return Math.atan2(-v[1],-v[2])/D2},lt=Math.max(lift('l'),lift('r')),K=this.skirt;
+    let sw=0;for(let i=0;i<8;i++)sw+=Math.abs(K.a[i][1]-K.f0[i][1])+Math.abs(K.a[i][2]-K.a[(i+1)%8][2])*.6;sw/=8;
+    const g=[bend/30+Math.max(lt-50,0)/110,-bend/16,tw/24+sd/40,-tw/24-sd/40,(ang('upperarm_l','lowerarm_l')-18)/55,(ang('upperarm_r','lowerarm_r')-18)/55,.25+sw/26,(lt-12)/60].map(x=>sm(cl(x,0,1)));
+    this.fw=this.fw||g.slice();const k=1-Math.exp(-(dt||1/60)*16);for(let i=0;i<8;i++)this.fw[i]+=(g[i]-this.fw[i])*k;return this.fw}
+  run(B,dt,gz){this.bones(B,dt||1/60,gz);this.arms(dt||1/60);this.folds(dt);this.skin()}
 }
 Object.assign(G,{NardaHero:Hero,NardaSkirt:SKT});
 })(typeof window!='undefined'?window:globalThis);

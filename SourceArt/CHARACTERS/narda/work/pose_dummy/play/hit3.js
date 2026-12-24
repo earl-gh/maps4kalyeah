@@ -1,0 +1,2 @@
+require('./core.js');const K=require('./kid.json'),W=[];for(let y=1700;y>-14000;y-=800)if(Math.abs(y-150)>400)for(const s of[-1,1])W.push([s*1400-60,s*1400+60,y-60,y+60,320]);for(let y=1300;y>-14000;y-=1600)W.push([-2100,-1700,y-200,y+200,120],[1700,2100,y-200,y+200,120]);
+for(const c of require('./clips_ai.js')){const e=[W,[]].map(w=>{const P=new KidPlayer(K,w);for(let f=0;f<c.T*60;f++)P.update(Object.assign({mx:0,my:0,yaw:0,pitch:-7},c.fn(f/60+1e-7)),1/60);return P.p.map(x=>x.toFixed(0)).join()});console.log(e[0]==e[1]?'clear':'HIT  ',c.n,e.join(' | '))}

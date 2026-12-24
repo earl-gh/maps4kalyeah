@@ -1,0 +1,26 @@
+// movement only: label, small line, seconds, input by time. All at normal speed
+const once=(t,a)=>t>=a&&t<a+1/60-1e-6,B=(t,a,b)=>t>=a&&t<b?1:0;
+const C=[];const add=(n,sub,T,fn,o)=>C.push(Object.assign({n,sub,T,fn},o||{}));
+add('Battle stance','Low, guard up, ready to go',2.6,t=>({}));
+add('Combat jog forward','Guard up, eyes on the aim',3.2,t=>({my:.75*B(t,.4,2.4)}));
+add('Combat jog left and right','',3.4,t=>({mx:t<.3?0:t<1.5?.75:t<2.7?-.75:0}));
+add('Combat jog backward','',2.6,t=>({my:-.75*B(t,.3,1.9)}));
+add('Run forward','Start, full speed, hard stop',4.6,t=>({my:B(t,.5,3.3)}));
+add('Run, turning','Aim turns, whole body follows',4.0,t=>({my:t>.2?1:0,yaw:t<.8?0:t<2?45*Math.sin((t-.8)/1.2*Math.PI/2):t<3.4?45*Math.cos((t-2)/1.4*Math.PI/1.6):-32}));
+add('Run left and right','Eyes stay on the aim',3.8,t=>({mx:t<.3?0:t<1.5?1:t<2.7?-1:t<3.1?1:0}));
+add('Run backward','',2.6,t=>({my:-B(t,.3,1.9)}));
+add('Crouch','Down and up',2.4,t=>({crouch:t>.5&&t<1.6}));
+add('Crouch forward','',2.8,t=>({crouch:t>.2,my:B(t,.5,2.2)}));
+add('Crouch left and right','',3.2,t=>({crouch:true,mx:t<.3?0:t<1.4?1:t<2.5?-1:0}));
+add('Crouch backward','',2.4,t=>({crouch:true,my:-B(t,.3,1.8)}));
+add('Run, crouch, run','',3.6,t=>({my:B(t,.2,3),crouch:t>1.1&&t<2}));
+add('Run diagonal','Forward right, forward left, back',4.4,t=>({mx:t<.3?0:t<1.5?.707:t<2.7?-.707:t<3.7?.707:0,my:t<.3?0:t<2.7?.707:t<3.7?-.707:0}));
+add('Run, stick all the way round','Any direction, like a joystick',4.4,t=>{const a=(t-.3)/3.4*2*Math.PI;return t<.3||t>3.7?{}:{mx:Math.sin(a),my:Math.cos(a)}});
+for(const [n,sb,x,y] of [['Roll forward','',0,1],['Roll forward right','',.707,.707],['Roll right','',1,0],['Roll forward left','',-.707,.707],['Roll left','',-1,0],['Quick step back','',0,-1],['Quick step back right','',.707,-.707],['Quick step back left','',-.707,-.707]])add(n,sb,1.7,t=>({mx:x*B(t,.4,.75),my:y*B(t,.4,.75),dash:once(t,.4)}));
+add('Run into roll','',2.9,t=>({my:B(t,.2,2.1),dash:once(t,1)}));
+add('Jump','Standing',1.8,t=>({jump:once(t,.4)}));
+add('Running jump','',2.8,t=>({my:B(t,0,2.2),jump:once(t,.8)}));
+add('Side jump','',2.6,t=>({mx:B(t,.1,1.9),jump:once(t,.7)}));
+add('Roll into jump','',3.0,t=>({my:B(t,0,2.4),dash:once(t,.5),jump:once(t,.98)}));
+add('Jump, land in a crouch','',2.8,t=>({my:B(t,0,2.1),jump:once(t,.7),crouch:t>1.2&&t<2.3}));
+C.forEach((c,i)=>{c.i=i;c.t0=i*2.7});module.exports=C;

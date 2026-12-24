@@ -1,0 +1,1 @@
+const {open}=require('./shot.js');(async()=>{const {b,pg,s}=await open(300,169);console.log(await pg.evaluate(()=>{const o=[];for(let f=0;f<120;f++){stepGame(1/60,{mx:0,my:0,yaw:0,pitch:0,toss:f==10});if(f%10==0)o.push(Math.round(P.p[1]))}return o.join()}));await b.close();s.close()})()

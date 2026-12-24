@@ -1,0 +1,2 @@
+(bash par.sh > all.n)& (node groundj.js > gj.n; for s in 7 11;do node soak.js $s 40|tail -1;done>so.n)& (node jit.js > ji.n; node ledge.js > le.n; node jd.js > jd.n)& (node rules.js|tail -1 > ru.n; CL=./clips_j.js node ld.js > ld.n; node rt.js > rt.n; node soak.js 23 40|tail -1 > so2.n)& wait
+grep -c "^ok" all.n; grep BAD all.n; grep slide all.n | grep -v " 0.0%"; cat ru.n so.n so2.n le.n; diff jd16 jd.n && echo dist same; diff <(head -12 rt16) <(head -12 rt.n) && echo roll same; diff gj16 gj.n; grep -iE "jump" ji.n | cut -c1-90

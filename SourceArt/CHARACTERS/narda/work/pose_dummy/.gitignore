@@ -3,10 +3,11 @@ dl/
 v/
 p*/
 !play/
-*.npz
 *.png
 *.mp4
 __pycache__/
-kid.json
 three.min.js
 node_modules/
+*.npz
+!kid.npz
+!kid_scan.npz

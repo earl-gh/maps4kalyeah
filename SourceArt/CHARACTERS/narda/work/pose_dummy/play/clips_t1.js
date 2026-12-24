@@ -1,0 +1,1 @@
+const C=[];for(const [n,my,p] of[['run a',1,0],['run b',1,.13],['jog a',.75,0],['jog b',.75,.065],['back',-.75,0]])C.push({n,T:3.4,t0:0,i:C.length,fn:t=>({my:t<2+p?my:0}),inset:'fix'});module.exports=C;

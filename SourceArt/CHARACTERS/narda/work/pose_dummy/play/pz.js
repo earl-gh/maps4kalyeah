@@ -1,0 +1,1 @@
+require(process.argv[2]||'./core.js');const K=require('./kid.json');for(const my of[0,1]){const P=new KidPlayer(K,[]);let o=[],L=0,w=1;for(let f=-40;f<140;f++){P.update({mx:0,my:f<0?0:my,yaw:0,pitch:-7,jump:f==60},1/60);if(P.ground&&!w)L=f;w=P.ground;o.push(P.B.P.pelvis[2])}console.log(o.slice(L+40-6,L+40+14).map(x=>x.toFixed(0)).join(' '))}
