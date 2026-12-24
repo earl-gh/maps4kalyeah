@@ -8,4 +8,6 @@ add('Running jump down a slope','',4.4,t=>({my:B(t,.2,4.0),jump:J(t,2.35)}),{ter
 add('Running jump to the side','',2.1,t=>({mx:B(t,.2,2.1),jump:J(t,.85)}),A);
 add('One-knee slide into jump','',3.0,t=>({my:.75*B(t,.2,2.7),act:B(t,.9,1.4),jump:J(t,1.4)}),A);
 add('Two-knee slide into jump','',3.4,t=>({my:B(t,.2,3.1),act:B(t,1.1,1.65),jump:J(t,1.65)}),A);
+add('Backward jog jump','',2.8,t=>({my:-.75*B(t,.2,2.4),jump:J(t,1.0)}),A);
+add('Idle jump','',2.0,t=>({jump:J(t,.4)}),A);
 module.exports=C;
