@@ -48,6 +48,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 39. The walk is stiff and robotic. Only the running jump comes from run speed, so the jump from idle, walk and backward is a normal, natural jump. The run swings less and feels smooth.
 40. Walk plus button is a crouch, run plus button is a knee slide, backward walk plus button is a quick step back. The one knee slide goes away. No combat jog remains, also not backward.
 41. Turning by 360 degrees works in every move. That allows a back slide as in Call of Duty: Mobile. Movement can start a bunny hop.
+42. A bunny hop works only from a walking jump. Going in another direction stops the chain.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -520,13 +521,15 @@ What sources say. A guide for bunny hops in Warzone describes a sprint, a jump a
 - Hips. One smooth rule sets the hips for every angle between look and travel, so nothing flips at 90 or 180 degrees. The hips follow the chest within 55 degrees in a fast turn. The legs in the air and the knees in the slide stand on the body axis (`this.ax`) and turn with it.
 - Slide. The way is locked at the start. Turning the camera does not steer it and does not end it. The stick steers it, and pulling the stick against the slide ends it.
 - Back slide. First way: slide, then turn. Second way: jump, turn in the air, hold the button at the landing. A landing faster than 360 cm/s with the button held slides on along the speed, whatever way the kid looks. The trunk leans back toward the travel. The kid stands up with both feet on the ground and walks backward.
-- Bunny hop. A jump pressed up to 0.15 s before the landing, or right after it, or held, starts the next jump. The feet touch the ground for 0.05 s and no speed is lost. Each hop adds 6 percent up to 800 cm/s. A hop is lower than the first jump, with small loose arms, so a chain stays calm. Turning up to 260 degrees per second bends the path in the air by up to 80 degrees per second.
-- Slide, hop, slide. A jump out of a slide keeps the slide speed, up to 740 cm/s. Now both feet push from behind and the front knee comes through in the air. Before, that leg swung under the low hips in two frames.
+- Bunny hop. Only a walking jump starts a chain, forward, to a side or backward. A jump pressed up to 0.15 s before the landing, or right after it, or held, starts the next hop. The feet touch the ground for 0.05 s and no speed is lost. Each hop adds 75 cm/s, from the walk at 150 up to 460, backward up to 330. That stays below the run. The legs and arms trade places from hop to hop.
+- End of the chain. The stick turns more than 30 degrees away from the way of the first jump, the stick lets go, the stick goes to a run, the button goes down, or the kid stays on the ground. The kid lands and walks. A held jump does not start a new chain, it needs a new press. Looking around does not end the chain while the way stays the same.
+- A running jump or a jump out of a slide never chains. A second jump right after the landing works, but gets no extra speed.
+- Slide jump. A jump out of a slide keeps the slide speed, up to 740 cm/s. Now both feet push from behind and the front knee comes through in the air. Before, that leg swung under the low hips in two frames.
 - The double jump needs a new press at least 0.24 s before the landing. Later presses count for the hop.
 
-Checks: `turn.js` prints the waist twist, the worst joint jolt and the speed at each event. Slide into jump: worst jolt 49 to 21.6 cm. Three hops: 578, 612, 649 cm/s. `rules.js` passes.
+Checks: `turn.js` prints the waist twist, the worst joint jolt and the speed at each event. Slide into jump: worst jolt 49 to 21.6 cm. Speed at the landings of a chain: 153, 228, 303, 378, 453, 460 cm/s. A second running jump: 534, before 645. `rules.js` passes.
 
-Not solved: a run with the look turned to the back slows to a walk, because there is no backward run. In random play with fast spins a planted foot leaves its spot in 1.7 to 1.9 percent of frames, without them in 0.7 to 1.0. A knee folds wrongly in 11 of 36,000 frames, before 6. A slide costs stamina, so three in a row empty it.
+Not solved: a run with the look turned to the back slows to a walk, because there is no backward run. In random play with fast spins a planted foot leaves its spot in 0.4 to 1.7 percent of frames, without them in 0.7 to 1.0. A knee folds wrongly in 11 of 36,000 frames, before 6. A slide costs stamina, so three in a row empty it.
 
 ## A real walk, normal jumps, one slide
 
