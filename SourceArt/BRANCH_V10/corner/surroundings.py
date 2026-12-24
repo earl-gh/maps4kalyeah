@@ -688,6 +688,110 @@ def guard(c):
     f.bar("steel", (0, top - 0.04, -d / 2), (f.len, top - 0.04, -d / 2), 0.045, 8)
 
 
+def aljibe(c):
+    """The rain cistern of the terrace: tuff courses, a stone cornice, a lime vault on top and a plank hatch on both long sides."""
+    piece("azotea")
+    K.zone = "aljibe"
+    p = G.ccw(G.rect(c["center"], c["size"]))
+    rng = random.Random(1896)
+    y, top, every = c["base"], c["top"], [True] * 4
+    K.prism("adobe", G.offset(p, [-0.05] * 4), y, top - 0.1)
+    K.band("stone", p, every, [(-0.05, y), (0.05, y), (0.05, y + 0.14), (0.0, y + 0.2), (-0.05, y + 0.2)])
+    K.band("stone", p, every, [(-0.05, top - 0.34), (0.02, top - 0.32), (0.03, top - 0.24), (0.09, top - 0.18), (0.11, top - 0.10), (0.11, top - 0.04), (0.04, top), (-0.14, top)])
+    step = (top - y - 0.54) / 6
+    for i in range(4):
+        w = Wall(p[i], p[(i + 1) % 4])
+        door = w.len > 1.6
+        a, b = w.len / 2 - 0.42, w.len / 2 + 0.42
+        for r in range(6):
+            y0, u = y + 0.2 + step * r, -(0.28 if (r + i) % 2 else 0)
+            while u < w.len - 0.01:
+                e = u + rng.uniform(0.5, 0.78)
+                for s, t in ([(max(u, 0), min(e, w.len))] if not door or r == 5 else [(max(u, 0), min(e, a - 0.12)), (max(u, b + 0.12), min(e, w.len))]):
+                    if t - s > 0.07:
+                        w.block("adobe", s + 0.005, t - 0.005, y0 + 0.005, y0 + step - 0.005, -0.06, rng.uniform(-0.004, 0.018), 0.022)
+                u = e
+        if not door:
+            continue
+        head = y + 0.2 + step * 5
+        for k in range(5):   # dressed jambs and one lintel
+            for s, t in ((a - 0.12, a), (b, b + 0.12)):
+                w.block("stone", s + 0.003, t - 0.003, y + 0.2 + step * k + 0.004, y + 0.2 + step * (k + 1) - 0.004 - (0.2 if k == 4 else 0), -0.06, 0.04, 0.016)
+        w.block("stone", a - 0.12, b + 0.12, head - 0.2, head - 0.005, -0.06, 0.055, 0.02)
+        piece("house_upper")
+        for k in range(5):
+            u0, u1 = a + (b - a) * k / 5, a + (b - a) * (k + 1) / 5
+            w.block("joinery", u0 + 0.004, u1 - 0.004, y + 0.2, head - 0.2, -0.05, -0.012, 0.01)
+        for v in (y + 0.45, head - 0.5):
+            w.block("iron", a + 0.02, b - 0.14, v, v + 0.05, -0.012, 0.0, 0.004)
+        K.turned_out(w, "iron", b - 0.12, (y + head) / 2, -0.012, 0.045, 0.02, 12)
+        piece("azotea")
+    ring = lambda o, h: [(x, z, top + h) for x, z in C.round_poly(G.offset(p, [o] * 4), 0.10, 4)]
+    C.skin("plaster", [ring(-0.10, -0.05), ring(-0.10, 0.03), ring(-0.16, 0.12), ring(-0.30, 0.21), ring(-0.48, 0.265), ring(-0.62, 0.28)])
+    K.zone = ""
+
+
+def machines(c):
+    """Four ticket machines of the station, back to back in one pressed steel shell: dead screens, coin slots, a line map on each end."""
+    piece("booth")
+    K.zone = "machines"
+    p = G.ccw(G.rect(c["center"], c["size"]))
+    q = C.round_poly(p, 0.12, 4)
+    y, top, every = c["base"], c["top"], [True] * len(q)
+    K.band("concrete", q, every, [(-0.14, y), (0.04, y), (0.04, y + 0.09), (0.0, y + 0.13), (-0.14, y + 0.14)])
+    K.prism("steel", G.offset(p, [-0.13] * 4), y, top - 0.05)
+    K.band("white", q, every, [(-0.14, y + 0.13), (0.0, y + 0.13), (0.0, top - 0.44), (-0.14, top - 0.44)])
+    K.band("lrtblue", q, every, [(-0.2, top - 0.46), (0.03, top - 0.46), (0.06, top - 0.42), (0.06, top - 0.06), (0.02, top), (-0.2, top)])
+    K.band("lrtyellow", q, every, [(0.05, top - 0.39), (0.075, top - 0.38), (0.075, top - 0.32), (0.05, top - 0.31)])
+    K.prism("steel", G.offset(p, [-0.18] * 4), top - 0.03, top + 0.03, 0.02)
+    for i in range(4):
+        w = Wall(p[i], p[(i + 1) % 4])
+        if w.len < 1.6:
+            a, b = 0.2, w.len - 0.2
+            line = N.outline(a, b, y + 0.34, top - 0.56, "round")
+            N.rim(w, line, "steel", -0.01, 0.03, 0.05)
+            street.linemap(w, a + 0.07, b - 0.07, y + 0.42, top - 0.64, 0.006)
+            continue
+        for k in range(2):
+            a, b = 0.14 + (w.len - 0.28) * k / 2 + 0.03, 0.14 + (w.len - 0.28) * (k + 1) / 2 - 0.03
+            m = (a + b) / 2
+            N.rim(w, N.outline(a, b, y + 0.24, top - 0.52, "round"), "lrtblue", -0.01, 0.03, 0.05)
+            w.slab("steel", N.outline(a + 0.1, b - 0.1, y + 1.12, y + 1.66, "round"), -0.01, 0.022, 0.01)
+            w.slab("rubber", N.outline(a + 0.14, b - 0.14, y + 1.16, y + 1.62, "round"), 0.022, 0.026, 0.0)   # a dead screen: only cracks glow
+            w.block("lrtyellow", a + 0.1, b - 0.1, y + 1.74, y + 1.86, -0.01, 0.012, 0.006)
+            w.block("steel", a + 0.1, m - 0.05, y + 0.84, y + 1.04, -0.01, 0.02, 0.01)
+            for r in range(3):
+                for s in range(3):
+                    w.block("iron", a + 0.13 + 0.075 * s, a + 0.185 + 0.075 * s, y + 0.862 + 0.055 * r, y + 0.902 + 0.055 * r, 0.02, 0.028, 0.0)
+            w.block("silver", m + 0.06, b - 0.1, y + 0.84, y + 1.04, -0.01, 0.02, 0.01)
+            w.block("iron", m + 0.12, b - 0.16, y + 0.93, y + 0.95, 0.02, 0.024, 0.0)
+            w.block("steel", a + 0.1, b - 0.1, y + 0.40, y + 0.68, -0.01, 0.02, 0.012)   # the tray where tickets fall
+            w.block("iron", a + 0.15, b - 0.15, y + 0.45, y + 0.62, 0.02, 0.024, 0.0)
+            w.block("steel", a + 0.13, b - 0.13, y + 0.42, y + 0.46, 0.02, 0.09, 0.012, back=True)
+    K.zone = ""
+
+
+def stair_screen(c):
+    """A wind screen on the rail of the station stair, in the sheet and posts of the deck guards. Its foot climbs with the coping."""
+    piece("booth")
+    K.zone = "St_ConcourseScreen"
+    (x0, z0), (x1, _), (_, z1), _ = c["poly"]
+    q = next(s for s in G.SPEC["stairs"] if s["id"] == "St_ConcourseSite")
+    foot = lambda z: (z - q["from"][1] - 0.25) / (q["to"][1] - q["from"][1] - 0.25) * q["y1"] + 0.92   # the cheek of stairs()
+    x, top = (x0 + x1) / 2, c["top"]
+    for z in (z0 + 0.05, (z0 + z1) / 2, z1 - 0.05):
+        K.prism("steel", G.rect((x, z), (0.10, 0.10)), foot(z) - 0.1, top - 0.04, 0.012)
+    for a, b in ((z0 + 0.12, (z0 + z1) / 2 - 0.07), ((z0 + z1) / 2 + 0.07, z1 - 0.12)):
+        for side in (-1, 1):
+            w = Wall((x, a), (x, b), outward=(side, 0))
+            at = lambda u: a + u if w.u[1] > 0 else b - u
+            line = [(0, foot(at(0)) + 0.32), (w.len, foot(at(w.len)) + 0.32), (w.len, top - 0.13), (0, top - 0.13)]
+            w.slab("lrtblue", line, 0, 0.02, 0.012)
+            w.block("lrtyellow", 0, w.len, top - 0.5, top - 0.3, 0.02, 0.03, 0)
+    K.tube("steel", (x, z0, top - 0.04), (x, z1, top - 0.04), 0.045, 8)
+    K.zone = ""
+
+
 def undercroft():
     """Faces below the raised floors. They were blank; now each one is a closed shop or a tuff wall of its own year."""
     bridges_ = [G.ccw(q["poly"]) for q in G.SPEC["decks"]]  # thin floors on beams: players walk below, so the wall there shows

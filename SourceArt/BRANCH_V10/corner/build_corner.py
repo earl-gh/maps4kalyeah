@@ -27,7 +27,7 @@ from kit import G, Wall, piece  # noqa: E402
 
 TAKEN = {"ForkA_Imprenta", "ForkA_Kiosko", "MidA_Core", "MidW_Sastreria", "W_Casa3", "W_Convento", "NA_Arcade",
          "Imprenta_Passage", "Zaguan", "Fountain_Basin", "Fountain_Core", "A_Cargo", "A_FlowerStall", "Azotea_StairWall", "Azotea_RailS", "Azotea_RailW",
-         "Tranvia", "Jeepney", "Escolta_Planter", "Mid_Kiosko"} | {c["id"] for c in G.SPEC["covers"] if c["kind"] in S.COVERS} | S.GUARDS
+         "Tranvia", "Jeepney", "Escolta_Planter", "Mid_Kiosko", "A_Bales", "Azotea_Aljibe", "Concourse_Machines", "Concourse_StairScreen"} | {c["id"] for c in G.SPEC["covers"] if c["kind"] in S.COVERS} | S.GUARDS
 KEEP = ("Lintel", "Gantry", "E_TunnelRoof", "N_EsteroRail")  # small pieces that the greybox still draws
 OUTER = {b["id"]: b for b in G.SPEC["buildings"] if b["id"] not in TAKEN and not b["id"].startswith(KEEP)}
 TAKEN |= set(OUTER)
@@ -778,6 +778,32 @@ def cargo():
             crate(x + u + cw / 2, z, cw - 0.085, D, y, h - 0.02 - (0.026 if y < 0.03 else 0))
             y = h
         u += cw
+    c = SPEC["covers"]["A_Bales"]
+    rng = random.Random(18)
+    for k in range(5):   # five courses, each laid across the one below
+        (W, D), (x, z), h = c["size"], c["center"], c["top"] / 5
+        for s in (-1, 1):
+            j = rng.uniform(-0.03, 0.03)
+            if k % 2:
+                bale((x + s * W / 4, z + j), W / 2 - 0.03, D - 0.12, h * k, h, 90, rng)
+            else:
+                bale((x + j * 0.5, z + s * D / 4), D / 2 - 0.05, W - 0.06, h * k, h, 0, rng)
+
+
+def bale(at, w, d, y, h, turn, rng):
+    """Pressed abaca for the river boats: a hard block of sacking that swells between its ropes."""
+    f = Wall(*[(at[0] - math.cos(math.radians(turn)) * d / 2, at[1] - math.sin(math.radians(turn)) * d / 2), (at[0] + math.cos(math.radians(turn)) * d / 2, at[1] + math.sin(math.radians(turn)) * d / 2)])
+    n = max(2, round(d / 0.45))   # ropes
+    ring = lambda u, k, o=0.0: [f.p(u, y + h / 2 + b, a) for a, b in C.oval(w / 2 * k + o, h / 2 * k + o, 7, 12)]
+    rows = [ring(0, 0.88), ring(0.03, 0.965)]
+    for i in range(n):
+        m, s = d * (i + 0.5) / n, d / n / 2
+        rows += [ring(m - 0.022, 0.955), ring(m + 0.022, 0.955)] + ([ring(m + s, rng.uniform(0.985, 1.0))] if i < n - 1 else [])
+    K.stone()
+    C.skin("jute", rows + [ring(d - 0.03, 0.965), ring(d, 0.88)])
+    for i in range(n):
+        q = ring(d * (i + 0.5) / n, 0.955, 0.006)
+        C.pipe("hardwood", q + q[:1], 0.014, 4)
 
 
 def crate(x, z, w, d, y, h):
@@ -916,6 +942,9 @@ def main():
     arcade()
     paving()
     cargo()
+    S.aljibe(SPEC["covers"]["Azotea_Aljibe"])
+    S.machines(SPEC["covers"]["Concourse_Machines"])
+    S.stair_screen(SPEC["covers"]["Concourse_StairScreen"])
     T.flower_stall(SPEC["covers"]["A_FlowerStall"])
     for bid, b in OUTER.items():
         if b["era"] == "2026":

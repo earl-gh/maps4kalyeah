@@ -128,10 +128,10 @@ class Atelier(unittest.TestCase):
                     self.assertTrue(all(map(on, light)), site)
 
     def test_far_window_panes_stay_whole(self):
-        """The importer thins a flat pane by dropping half of it, which breaks the capiz windows seen from the deck."""
-        code = (ASSETS / "Scripts/Editor/BranchDetailLevels.cs").read_text(encoding="utf-8")
-        for pane in ("__capiz", "__glass", "__paper"):
-            self.assertIn(f'model.Contains("{pane}")', code)
+        """The importer thins a flat pane by dropping half of it, which breaks the capiz windows seen from the deck. The map makes its own levels."""
+        code = (ASSETS / "Scripts/Editor/ModelImportRules.cs").read_text(encoding="utf-8")
+        self.assertIn("generateMeshLods = !skipAutoLod && !OwnLevels(", code)
+        self.assertIn("LighterLevels.AddTo(mesh", code)
 
     def test_the_rift_stays_blue_beside_its_panels(self):
         looks = {k["name"]: k for k in json.loads((ROOT / "corner/looks.json").read_text(encoding="utf-8"))["looks"]}

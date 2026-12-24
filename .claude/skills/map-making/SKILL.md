@@ -16,7 +16,8 @@ Learned from all 13 VALORANT maps (minimaps measured, developer articles read):
 - Each site: 2 direct ways in for Breakers on two different walls, plus one longer flank. More made the map look tangled. Keepers have their own door and arrive 3 to 6 s sooner.
 - 5 to 7 big loops at the sketch, about 10 named places. Side rooms and cover add the rest later (VALORANT ends at 7 to 13). No long dead ends.
 - Draw the sketch as a minimap of rooms and streets. A web of lines looks complicated even when it is not.
-- Compare maps in seconds, not metres: our heroes are 1.3 m tall. VALORANT needs about 15 s from attackers to site and 15 s from site to site; BRANCH needs 10 and 8.
+- Compare maps in seconds, not metres: our heroes are 1.3 m tall. VALORANT needs about 15 s from attackers to site and 15 s from site to site; BRANCH needs 9 and 10.
+- No bare decks: from any place a player who is seen must reach safety within about 4 m. Bot win rates follow the bot rules more than the map; judge cover by this distance.
 - Both teams can change site without crossing their own spawn. Turning back late must cost time, not the round.
 - The neutral ground must be worth taking for both: it opens a flank, a second way in, or a berry bush.
 - Ways in are wide enough for two, corners shallow, one angle to clear at a time. Riot widened doors and cut deep corners on Split because attackers could not get in.

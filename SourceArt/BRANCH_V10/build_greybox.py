@@ -552,6 +552,8 @@ def cover(c):
                     prism("panel", rect((ctr[0] + u + cw / 2 + s * (cw / 2 - 0.16), ctr[1]), (0.14, d + 0.05)), y, y + h - 0.03)
                 y += h
             u += cw
+    elif k == "block":
+        prism("cover", rect(ctr, c["size"], c.get("yaw", 0)), base, top)
     elif k == "stall":
         w, d = c["size"]
         yaw = c.get("yaw", 0)

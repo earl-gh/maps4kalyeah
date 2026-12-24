@@ -4,6 +4,9 @@ import sys
 import unittest
 from pathlib import Path
 
+import numpy as np
+from scipy.spatial import cKDTree
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import layout_core as lc
 
@@ -69,6 +72,20 @@ class CoreTests(unittest.TestCase):
         bad = room(covers=[{"id": "S", "center": [0, 0], "size": [1, 1], "top": 2.5}])
         with self.assertRaises(ValueError):
             lc.World(bad)
+
+    def test_upper_decks_give_cover(self):
+        """Seen on the Azotea or the Concourse, a player is close to a place that the enemy cannot see. Without cover it was 4.7 m on the Azotea."""
+        w = lc.World(lc.load())
+        xz, y = w.sample_nodes(1.0)
+        table, at = w.visibility(xz, y), np.column_stack([xz, y * 2])
+        for name, x0, x1 in (("Azotea", -17, -5.5), ("Concourse", 3, 16)):
+            deck = (y > 2) & (xz[:, 0] > x0) & (xz[:, 0] < x1) & (xz[:, 1] > 12) & (xz[:, 1] < 20.5)
+            away = []
+            for eye in range(len(xz)):
+                far = np.hypot(*(xz - xz[eye]).T)
+                seen = deck & table[eye] & (far > 3) & (far < 30)
+                away.extend(cKDTree(at[~table[eye]]).query(at[seen])[0])
+            self.assertLess(np.mean(away), 3.0, name)
 
 
 if __name__ == "__main__":

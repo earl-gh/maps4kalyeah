@@ -153,13 +153,13 @@
   {
    "rule": "Cover is 0.85 m or at least 2.45 m",
    "ok": true,
-   "value": "51 pieces",
+   "value": "55 pieces",
    "want": "none between"
   },
   {
    "rule": "Longest sightline",
    "ok": true,
-   "value": "35.4 m, [14.0, 23.0] to [34.0, -6.0], 5 pairs over",
+   "value": "35.4 m, [-16.0, 14.0] to [19.0, 20.0], 4 pairs over",
    "want": "<= 35 m"
   },
   {
@@ -237,7 +237,7 @@
   {
    "rule": "Hold: Concourse edge (B)",
    "ok": true,
-   "value": "attacked from angles 180 deg apart, safety 3.6 m away",
+   "value": "attacked from angles 180 deg apart, safety 2.4 m away",
    "want": ">= 45 deg, <= 7 m"
   },
   {
@@ -303,13 +303,13 @@
   {
    "rule": "Left or right view at A Site",
    "ok": true,
-   "value": "left share: attack 43 %, defend 49 %",
+   "value": "left share: attack 43 %, defend 50 %",
    "want": "42 to 58 %"
   },
   {
    "rule": "Left or right view at B Site",
    "ok": true,
-   "value": "left share: attack 54 %, defend 54 %",
+   "value": "left share: attack 53 %, defend 54 %",
    "want": "42 to 58 %"
   },
   {
@@ -326,7 +326,7 @@
   }
  ],
  "data": {
-  "points": 3094,
+  "points": 3088,
   "lanes": {
    "A Long": [
     4.45,
@@ -396,12 +396,12 @@
   "Longest sightline": {
    "m": 35.4,
    "from": [
-    13.8,
-    23.0
+    -16.2,
+    13.8
    ],
    "to": [
-    33.9,
-    -6.1
+    18.7,
+    20.2
    ]
   },
   "Longest sightline in Mid": {
@@ -432,11 +432,11 @@
   "retake_s": 13.9,
   "shoulder": {
    "A Site": [
-    42.6,
-    49.5
+    43.0,
+    49.7
    ],
    "B Site": [
-    54.4,
+    53.1,
     53.9
    ],
    "Mid": [
@@ -445,6 +445,6 @@
    ]
   },
   "dead_space": 13.6,
-  "median_sight": 9.6
+  "median_sight": 9.4
  }
 }
