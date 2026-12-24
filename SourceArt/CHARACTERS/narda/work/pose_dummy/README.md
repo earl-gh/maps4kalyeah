@@ -51,4 +51,5 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `still.js` measures how long a pose stays nearly the same inside a dash or a jump.
 - `jogt.js` measures the combat jog and its change into a run.
 - `alive.js` measures how much each body part takes part in a move. `clips_j.js` holds the jog on stairs and bumps.
+- `rules.js` tests what the crouch and dash button does in each movement. `jd.js` prints jump distances. `ld.js` prints foot height at the landing.
 - `rl.js` prints distance and time of the roll and quick step. `sk.js` prints the gap from skin to floor in a roll. `rt.js` tests both on uneven ground.

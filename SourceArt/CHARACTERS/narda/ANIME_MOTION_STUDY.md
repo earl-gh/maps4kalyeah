@@ -28,6 +28,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 19. Movement is a joystick, so every angle is open. This replaces the four direction rule. A forward, diagonal forward or side dash is a roll. A backward dash is a quick step back. No magic leap.
 20. No backward run, only a combat jog. The quick step back is fast and agile. No goofy motion such as a swinging waist. Moves look athletic and gymnastic.
 21. No front flip. The combat jog must not look like a fast walk. Roll and quick step are the dash, so both aim for the most distance. More superhero in the motion itself, no smears and no effects.
+22. Crouch and dash share one button. The movement decides what it does. Moving jumps reach for the most distance and use the air time. No run, crouch, run.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -304,8 +305,39 @@ Each cell shows before and after. Rule from now on: the waist stays quiet, legs 
 
 **Weak in this part**
 
-- A foot still lands two frames late after a running jump.
-- A quick step back on stairs puts a foot up to 15 cm into a step.
+- A quick step back on stairs still puts the ball of a foot 3.8 cm into a step for one frame. Before, 15 cm. Dash feet now look ahead for edges like the stride does.
+
+## One button for crouch and dash
+
+| The kid | Button gives |
+|---|---|
+| Stands | Crouch, as long as it is held |
+| Combat jog forward or to the side | Crouch |
+| Run forward or to the side | Dash roll |
+| Combat jog backward | Quick step back |
+| Stands, then back and the button | Quick step back |
+
+- A crouch never turns into a dash. After a dash the button needs a new press.
+- A press in the air counts at the landing, by the same table. This is a guess, not a rule from the user.
+- With a held object the button only crouches.
+- `rules.js` tests every row and direction, 28 cases.
+
+## Long jump
+
+A moving jump was the run speed carried through the air with bent legs. Now the push off turns speed into distance.
+
+| Jump | Before | Now |
+|---|---|---|
+| Combat jog | 2.8 m | 4.6 m |
+| Run | 3.8 m | 6.3 m |
+| Out of a roll | 5.0 m | 6.5 m |
+
+- Height and air time stay the same: 104 cm and 0.73 s. A standing jump does not change.
+- Order: knee drive, full split at the top, front leg reaches for the floor, the lead foot is down on the frame of the landing.
+- One arm reaches ahead and one trails, both open to the side, so the shape reads from behind.
+- The extra speed goes away over the first strides.
+- A jump out of the backward jog gets less, 3.7 m.
+- 6.3 m is more than a real kid of this size can jump. `jd.js` prints the numbers, `ld.js` the landing.
 
 ## Roll and quick step
 
@@ -327,8 +359,8 @@ The old dash slid 7.4 m on foot. No human does that. The new moves stay inside w
 
 **Weak in this part**
 
-- On bumps a body part sinks 4.4 cm for single frames in a side roll.
-- When the stick goes from forward to back in a circle, a foot still snaps by 26 cm.
+- On bumps a body part sinks 0.7 cm at worst in a side roll. Before, 4.4 cm.
+- A foot now leaves the floor before the leg is fully stretched. Planted feet slide in 0 percent of the frames of the test clips. Before, up to 5 cm.
 - The distances are design guesses. They are not measured from Deadlock. 4.9 m is more than a real kid of 136 cm can dive and roll. That is the superhero part.
 
 ## Third stiffness review: why only the run feels alive

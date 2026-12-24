@@ -1,0 +1,2 @@
+// landing: height of the lead foot over the floor in the frames round touch down
+require('./core.js');const K=require('./kid.json'),C=require('./clips.js');for(const c of C.filter(c=>/ump/.test(c.n))){const P=new KidPlayer(K,[]);let was=1,o='',n=-1;for(let f=-40;f<c.T*60;f++){P.update(Object.assign({mx:0,my:0,yaw:0,pitch:-7},f<0?{}:c.fn(f/60+1e-7)),1/60);if(P.ground&&!was)n=0;was=P.ground;if(n>=0&&n<5){n++;o+=['l','r'].map(q=>P.B.P['ball_'+q][2].toFixed(0)).join('/')+'  '}}console.log(c.n.padEnd(30),o)}
