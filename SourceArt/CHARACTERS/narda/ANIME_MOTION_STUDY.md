@@ -32,6 +32,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 23. The body must not look awkward in the air of a moving jump. Study how Fortnite and other games use the air time.
 24. A moving jump does not reach for the most distance. This replaces that part of item 22. It looks like the speed of the jog or run carries the kid further. No leg kicks up before the landing. The roll must be as smooth as the quick step back.
 25. The moving jump must not look awkward or stiff. Study the moving jump of other games.
+26. Study the movement in the air after the push and the landing in games like Fortnite, not only the jump itself.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -369,7 +370,32 @@ What the kid does now:
 - One part differs from the recording on purpose. The recorded back heel rises high before the landing. The user does not want that, so the back foot stays low.
 - A jog jump is the same split, smaller, with softer knees and the hands closer to the guard.
 - The share of the air time sets the pose, so it also fits a hill.
-- A jump out of the backward jog still uses the older air pose.
+- A jump out of the backward jog uses the table for a jump on the spot.
+
+### Fall and landing
+
+What the sources give:
+
+- Epic's Lyra sample splits a jump into JumpStart, JumpStartLoop, JumpApex, FallLoop and FallLand [R, search summary of [a Lyra breakdown](https://www.jaydengames.com/posts/ue5-black-magic-game-core-animation/)]. The time to the top comes from the vertical speed. The distance to the ground starts the landing [R, search summary of [Lyra ALS](https://banming.github.io/GameEngine/Unreal/animation/LyraALS.html)].
+- Epic's Game Animation Sample has a light and a heavy landing, picked by the landing speed [S, [sample docs](https://dev.epicgames.com/documentation/en-us/unreal-engine/game-animation-sample-project-in-unreal-engine)].
+- Guides ask for a brace before the ground and a short landing, or the character feels heavy [R, search summary of [MoCap Online](https://mocaponline.com/blogs/mocap-news/platformer-animation-guide)].
+- Fortnite: no source found describes its fall or landing pose. Fortnite had a Roll Landing for a short time and took it out [R, [ComicBook](https://comicbook.com/gaming/news/fortnite-wall-kick-roll-removed/)]. No video was watched.
+
+What the recorded leaps give [S, CMU takes 49_04, 49_05, 16_07, 16_10]: the chest is upright when the foot lands and folds about .15 s later. The hips are lowest .15 to .20 s after the foot lands. The hands are high and wide at the touch and drop after it.
+
+| Part | What the kid does |
+|---|---|
+| Rise | Body long, push leg trails, arms float up |
+| Top | The split opens, arms open wide |
+| Fall | Chest tall, arms wide and high. In a long fall the arms and legs keep a small slow motion |
+| Brace | The front foot reaches for the floor. On the spot both feet reach |
+| Land | Hips sink over .12 to .19 s, then the chest folds, then the arms drop |
+| Recover | Out in under .5 s. In a run the next stride starts at once. With no stick, a quick second step brakes |
+
+- The landing speed sets the depth. A drop from 2.4 m sinks deeper, up to 1.55 times.
+- A jump on the spot no longer tucks into a chair pose.
+- The jump keys, distance, height, air time and speed do not change. The player can move, roll or jump during the landing.
+- `lnd.js` prints the landing, `ledge.js` the drop from a ledge.
 
 ## Roll and quick step
 
