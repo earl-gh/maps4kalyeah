@@ -1,5 +1,7 @@
 # Character polish: start here
 
+**Guide for all 12 heroes: `CHARACTER_GUIDE.md`.** Read it before any mesh, UV, texture or weight work. It is a living page: change it when a test or the user shows something better.
+
 The work stops on 2026-12-23, at the user's request, to continue in the cloud. Nothing here is in the game yet.
 Read in this order: this page, `HANDOFF.md` (exact state, checks, rules), `Docs/CHARACTER_POLISH_PLAN.md` (study, scores, plan).
 
