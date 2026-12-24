@@ -4,7 +4,7 @@ const {RX,RY,RZ,swing,slerp,fr,spring,spr,wrap,angv,I,add,sub,mul,mv,mm,tr,nz,le
 const dec=(s,A)=>{const b=typeof atob=='function'?Uint8Array.from(atob(s),c=>c.charCodeAt(0)):new Uint8Array(Buffer.from(s,'base64'));return new A(b.buffer,b.byteOffset,b.byteLength/A.BYTES_PER_ELEMENT)};
 const C8=['f','fl','l','bl','b','br','r','fr'];
 // ---- skirt: 8 panels of 4 bones. A panel hangs down, legs and floor lift it as far as they need and no further, then it falls back with weight
-const SKT={gap:3,lead:2,hard:.7,hardB:1,hardF:1,kick:.35,foot:-4,up:20,pad:5.5,arm:35,flex:48,fw:.6,pw:12,bend:112,fast:40,aw:28,slow:.5,torso:8,head:19,base:18,slowF:5,flare:.6,mid:1,cone:.6,flat:.7,cap:98,tent:12,pel:.35,wind:.012,acc:.0035,w:24,z:.9,rate:900,sway:.010,look:.3,reach:1,full:.5,near:.8,vq:1,hw:12,hz:.5,hwind:.003,hacc:.004,hlag:.5,hmax:7,hback:.7,lvl:1,floor:5.5,vol:.8,volK:.65,knee:0};
+const SKT={gap:3,lead:2,hard:.7,hardB:1,hardF:1,kick:.35,foot:-4,up:25,pad:5.5,arm:35,flex:48,fw:.6,pw:12,bend:112,fast:40,aw:28,slow:.5,torso:8,head:19,base:18,slowF:5,flare:.6,mid:1,cone:.6,flat:.7,cap:110,tent:12,pel:.35,wind:.012,acc:.0035,w:24,z:.9,rate:900,sway:.010,look:.3,reach:1,full:.5,near:.8,vq:1,hw:12,hz:.5,hwind:.003,hacc:.004,hlag:.5,hmax:7,hback:.7,lvl:1,floor:5.5,vol:.8,volK:.65,knee:1,lap:.6};
 // the lower of two neighbours rises first, both rise only when that is not enough
 const lvl2=(a,b,v,pa,pb)=>{const s=2*v-a-b,hi=Math.abs(a-b);if(s<=hi)return a<b?[s,0]:[0,s];const r=s-hi,k=pa/(pa+pb);return a<b?[hi+r*k,r*(1-k)]:[r*k,hi+r*(1-k)]};
 const PR=[1,1,.3,1,1,1,.3,1];
@@ -60,7 +60,7 @@ class Hero{
       this.tp[q]=[...far(h,12).map(p=>['hand_'+q,sub(p,N.H[hi])]),...far(f,8).map(p=>['lowerarm_'+q,sub(p,N.H[lo])])];if(q=='l'){const g=N.grp.find(g=>g[2]=='sling'),v=[...new Set(this.T.slice(g[0],g[0]+g[1]))].map(at);this.tp.l.push(...far(v,14).map(p=>['hand_l',sub(p,N.H[hi])]))}}}this.ps=spr([0,0])}
   h(b){return this.D.H[this.ix[b]]}
   // bones from the body. Every bone only turns, no bone moves or stretches against its parent
-  bones(B,dt,gz){const{names,pa,H,al,FC}=this.D,R=this.R,P=this.P,X=this.ix,set=(b,r)=>{const i=X[b],p=pa[i];R[i]=r;P[i]=p<0?[0,0,0]:add(P[p],mv(R[p],sub(H[i],H[p])))};
+  bones(B,dt,gz){this.tb=(this.tb||0)+(dt||1/60);const{names,pa,H,al,FC}=this.D,R=this.R,P=this.P,X=this.ix,set=(b,r)=>{const i=X[b],p=pa[i];R[i]=r;P[i]=p<0?[0,0,0]:add(P[p],mv(R[p],sub(H[i],H[p])))};
     const rf={l:RZ(FC.l?-FC.l:0),r:RZ(-FC.r)};let sk=null,ha=null;
     names.forEach((b,i)=>{const q=b[b.length-1];let r;
       if(b=='root'){R[i]=I;P[i]=[0,0,0];return}
@@ -79,10 +79,13 @@ class Hero{
       else r=B.R[al[b]||b];
       set(b,r)})}
   // knees and elbows keep their volume: four small shapes that grow with the bend
-  shapes(){const D=this.D,X=this.ix;if(!this.SH){this.V0=this.V;this.V=this.V.slice();this.SH=D.shape?['knee_l','knee_r','elbow_l','elbow_r'].map(k=>{const d=D.shape[k],by={};d.i.forEach((s,j)=>by[s]=j);const v=[];for(let i=0;i<this.n;i++){const j=by[this.src[i]];if(j!==undefined&&this.src[i]>=0)v.push([i,d.d[j*3],d.d[j*3+1],d.d[j*3+2]])}const q=k.slice(-1),[a,b,c,T]=k[0]=='k'?['thigh_','calf_','foot_',120]:['upperarm_','lowerarm_','hand_',110];const id=[a,b,c].map(x=>X[x+q]);return{k,v,id,T,r:angv(sub(D.H[id[1]],D.H[id[0]]),sub(D.H[id[2]],D.H[id[1]])),last:0}}):[]}
-    this.sw=this.SH.map(s=>{const[a,b,c]=s.id.map(i=>this.P[i]);const t=Math.max(angv(sub(b,a),sub(c,b))-s.r,0);return Math.min((1-Math.cos(t*D2))/(1-Math.cos(s.T*D2)),1.3)*SKT[s.k[0]=='k'?'volK':'vol']});
+  shapes(){const D=this.D,X=this.ix;if(!this.SH){this.V0=this.V;this.V=this.V.slice();this.SH=D.shape?['knee_l','knee_r','elbow_l','elbow_r','hip_l','hip_r'].filter(k=>D.shape[k]).map(k=>{const d=D.shape[k],by={};d.i.forEach((s,j)=>by[s]=j);const v=[];for(let i=0;i<this.n;i++){const j=by[this.src[i]];if(j!==undefined&&this.src[i]>=0)v.push([i,d.d[j*3],d.d[j*3+1],d.d[j*3+2]])}const q=k.slice(-1),[a,b,c,T]=k[0]=='h'?['pelvis','thigh_','calf_',100]:k[0]=='k'?['thigh_','calf_','foot_',120]:['upperarm_','lowerarm_','hand_',110];const id=[a,b,c].map(x=>X[x=='pelvis'?x:x+q]);return{k,v,id,T,r:angv(sub(D.H[id[1]],D.H[id[0]]),sub(D.H[id[2]],D.H[id[1]])),last:0}}):[]}
+    this.sw=this.SH.map(s=>{const[a,b,c]=s.id.map(i=>this.P[i]);const G=this.R[s.id[0]],t=s.k[0]=='h'?angv([-G[2],-G[5],-G[8]],sub(c,b)):Math.max(angv(sub(b,a),sub(c,b))-s.r,0);return Math.min((1-Math.cos(t*D2))/(1-Math.cos(s.T*D2)),s.k[0]=='h'?1:1.3)*(s.k[0]=='h'?SKT.lap:SKT[s.k[0]=='k'?'volK':'vol'])});
     this.SH.forEach(s=>{for(const[i]of s.v)for(let c=0;c<3;c++)this.V[i*3+c]=this.V0[i*3+c]});this.SH.forEach((s,q)=>{const w=this.sw[q];if(w>.001)for(const[i,x,y,z]of s.v){this.V[i*3]+=x*w;this.V[i*3+1]+=y*w;this.V[i*3+2]+=z*w}})}
-  skin(){this.shapes();const{V,N0,pos,nor,wi,ww,n,M}=this,H=this.D.H;for(let i=0;i<this.R.length;i++){const m=this.R[i],p=this.P[i],h=H[i],o=i*12;for(let r=0;r<3;r++){M[o+r*4]=m[r*3];M[o+r*4+1]=m[r*3+1];M[o+r*4+2]=m[r*3+2];M[o+r*4+3]=p[r]-(m[r*3]*h[0]+m[r*3+1]*h[1]+m[r*3+2]*h[2])}}
+  // blink: closed in four pictures, open again in seven. Every 2.6 to 4.4 seconds
+  blink(){const D=this.D;if(!D.blink)return;if(!this.BK){const by={},v=[];D.blink.i.forEach((s,j)=>by[s]=j);for(let i=0;i<this.n;i++){const j=by[this.src[i]];if(j!==undefined&&this.src[i]>=0)v.push([i,D.blink.d[j*3],D.blink.d[j*3+1],D.blink.d[j*3+2]])}this.BK=v}
+    const t=(this.tb||0)%7,k=t<2.6?t:t-2.6,u=(t<2.6?2.6:4.4)-k,w=this.lid!==undefined?this.lid:u>.19?0:u>.12?(.19-u)/.07:u/.12;for(const[i,x,y,z]of this.BK)for(let c=0;c<3;c++)this.V[i*3+c]=this.V0[i*3+c]+w*[x,y,z][c]}
+  skin(){this.shapes();this.blink();const{V,N0,pos,nor,wi,ww,n,M}=this,H=this.D.H;for(let i=0;i<this.R.length;i++){const m=this.R[i],p=this.P[i],h=H[i],o=i*12;for(let r=0;r<3;r++){M[o+r*4]=m[r*3];M[o+r*4+1]=m[r*3+1];M[o+r*4+2]=m[r*3+2];M[o+r*4+3]=p[r]-(m[r*3]*h[0]+m[r*3+1]*h[1]+m[r*3+2]*h[2])}}
     for(let i=0,j=0,k=0;i<n;i++,j+=3,k+=4){const vx=V[j],vy=V[j+1],vz=V[j+2],a=N0[j],b=N0[j+1],c=N0[j+2];let x=0,y=0,z=0,s=0,t=0,u=0;for(let e=0;e<4;e++){const g=ww[k+e];if(!g)continue;const o=wi[k+e]*12;x+=g*(M[o]*vx+M[o+1]*vy+M[o+2]*vz+M[o+3]);y+=g*(M[o+4]*vx+M[o+5]*vy+M[o+6]*vz+M[o+7]);z+=g*(M[o+8]*vx+M[o+9]*vy+M[o+10]*vz+M[o+11]);s+=g*(M[o]*a+M[o+1]*b+M[o+2]*c);t+=g*(M[o+4]*a+M[o+5]*b+M[o+6]*c);u+=g*(M[o+8]*a+M[o+9]*b+M[o+10]*c)}pos[j]=x;pos[j+1]=y;pos[j+2]=z;const l=Math.hypot(s,t,u)||1;nor[j]=s/l;nor[j+1]=t/l;nor[j+2]=u/l}}
   // the hands and the slingshot stay out of the skirt: the smallest turn of shoulder and elbow that clears the real cloth and the body
   arms(dt){const S=this.skirt.P,X=this.ix,P=this.P,R=this.R,T=SKT,F=R[X.pelvis],yw=Math.atan2(F[3],F[0]),pc=P[X.pelvis],tri=[];

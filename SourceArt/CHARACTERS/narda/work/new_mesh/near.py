@@ -1,7 +1,7 @@
 import numpy as np,sys
 from scipy.spatial import cKDTree
 from geo import ptri
-k=int(sys.argv[1]);Z=np.load('ras.npz');nm=[str(x) for x in np.load('base.npz')['parts']];C=np.load('../clips0.npz');T=C['tri'].astype(int);co=C['co']*149.68;X=np.load('../ready/fix.npz');lab=X['lab'];h=np.zeros(len(co),bool);h[X['hair']]=1;fl=lab[T[:,0]].copy();fl[h[T].sum(1)>=2]=18
+k=int(sys.argv[1]);Z=np.load('ras.npz');nm=[str(x) for x in np.load('base.npz')['parts']];C=np.load('/opt/kalyeah-hero-study/narda/work/clips0.npz');T=C['tri'].astype(int);co=C['co']*149.68;X=np.load('../nrd/fix.npz');lab=X['lab'];h=np.zeros(len(co),bool);h[X['hair']]=1;fl=lab[T[:,0]].copy();fl[h[T].sum(1)>=2]=18
 LS=dict(skirt=[4],leg=[2],head=[8,9,10,16,17],band=[11],hair=[18],shirt=[5],strap=[3,14]);P=Z['part'];op=Z['op'].astype(float);uv=np.full((len(P),2),np.nan,np.float32);tt=np.full(len(P),-1,np.int32);idx=np.arange(len(P))%4==k
 for n,ls in LS.items():
     m=np.where((P==nm.index(n))&idx)[0];tr=np.where(np.isin(fl,ls))[0];kd=cKDTree(co[T[tr]].mean(1))

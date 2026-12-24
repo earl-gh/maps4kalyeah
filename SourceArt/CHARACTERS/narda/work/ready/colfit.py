@@ -20,4 +20,4 @@ for q,s in(('l',1),('r',-1)):
         r=min(max(h/2,1.5),4.2);xs=[p[:,0].mean()] if w<2.6*r else [p[:,0].min()+r,p[:,0].max()-r]
         for x in xs:out.append([('ball_' if (y0+y1)/2<bl else 'foot_')+q,x,(y0+y1)/2,h-r if h<2*r else h/2,r])
 N['col']=[[o[0]]+[round(float(x),2) for x in o[1:]] for o in out];json.dump(N,open('narda.json','w'))
-print(len(out));[print(o) for o in N['col'] if o[0].endswith('l')]
+print(len(out),"balls")

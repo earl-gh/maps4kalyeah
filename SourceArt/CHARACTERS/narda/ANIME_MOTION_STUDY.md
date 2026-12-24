@@ -60,6 +60,9 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 51. A sudden stop out of the combat jog and out of the run has its own well thought and realistic motion.
 52. "is narda ready for this character movement animations? if not, get her perfectly ready". She was not. She now does all current moves, see `work/ready/README.md`.
 53. "why you always keep something that still weak, fix those immediately". A known fault is not listed and left. It is fixed first. Narda now has a skirt that stays down in the run, hands clear of the skirt, joints that keep their volume, hair that swings, an own shirt print, full speed at her real size, and the Unity code.
+54. No print on the shirt. Hair apart from the back of the shirt. No idle pose that looks like a hurt shoulder and elbow. The camera follows turns sooner and smoother. One pair of narrow silver glasses and one rope necklace with a stone. A closed pouch on the waist, with no sign of what is inside. Clothes show creases and stretch when she moves. Arms and legs have true volume and never look like slime or a snake.
+55. Correct anatomy from the whole body down to the fingers.
+56. The inner shorts are black and slightly shorter.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 

@@ -1,7 +1,7 @@
 # all of it as data for the motion code and the film: body, waist rope, pouch, slingshot, joints, volume shapes
 import numpy as np,json,base64,sys,os
 from geo import *
-S=149.68;O=json.load(open('../ready/narda.json'));B=np.load('base.npz');L=np.load('lod0.npz');PO=np.load('pouch.npz');M=np.load('../ready/m.npz');nm=[str(x) for x in B['parts']];N=[str(x) for x in B['names']];ix={b:i for i,b in enumerate(N)};assert N==O['names']
+S=149.68;O=json.load(open('../nrd/narda.json'));B=np.load('base.npz');L=np.load('lod0.npz');PO=np.load('pouch.npz');M=np.load('../nrd/m.npz');nm=[str(x) for x in B['parts']];N=[str(x) for x in B['names']];ix={b:i for i,b in enumerate(N)};assert N==O['names']
 b=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 def pack(V,F,UV,wi,ww,src,grp=None,weld=True):
     F=np.asarray(F);q=F[:,3]>=0;T=np.r_[F[:,:3],F[q][:,[0,2,3]]];U=np.r_[UV[:,:3],UV[q][:,[0,2,3]]]
@@ -17,7 +17,7 @@ def old(k,bn):
     for s,n in zip(ps,pt):
         for i in range(1,n-1):t=[s,s+i,s+i+1];F.append([M[k+'_lv'][x] for x in t]+[-1]);U.append([M[k+'_uv'][x] for x in t]+[[0,0]])
     V=M[k+'_v']*S;return pack(V,np.array(F),np.array(U),*one(len(V),bn),np.full(len(V),-1))
-GF=json.load(open('../ready/gripfit.json'));A=O['K']['A']['l'];g_,k_,n_=[np.array(A[x]) for x in('g','k','pn')];h0=np.array(O['H'][ix['hand_l']])
+GF=json.load(open('../nrd/gripfit.json'));A=O['K']['A']['l'];g_,k_,n_=[np.array(A[x]) for x in('g','k','pn')];h0=np.array(O['H'][ix['hand_l']])
 def sling(V):
     # handle thinner for a small hand, turned and moved into the palm
     p=V-h0;q=np.c_[p@g_,p@k_,p@n_];a0,a1=map(np.array,(GF['a0'],GF['a1']));d=nz(a1-a0);t=(q-a0)@d;c=a0+np.outer(t,d);r=np.linalg.norm(q-c,axis=1);w=(1-sm((q[:,1]-2.2)/3.2))*(r<3.0)*(q[:,2]>-6.3);q=c+(q-c)*(1-(1-GF['th'])*w)[:,None]
@@ -30,6 +30,7 @@ O['H'][ix['pouch_swing']]=PO['piv'].tolist()
 O.update(n=int(of[-1]),nb=int(of[1]),v=b(cat('v').astype('f4')),nn=b(cat('n').astype('f4')),uv=b(cat('uv').astype('f4')),src=b(cat('src').astype('i4')),T=b(T.astype('u2')),wi=b(cat('wi').astype('u1')),ww=b(cat('ww').astype('f4')),grp=grp);Z=np.load('bend.npz');O['shape']={}
 for k in('knee_l','knee_r','elbow_l','elbow_r'):
     d=Z[k];i=np.where(np.abs(d).max(1)>.01)[0];O['shape'][k]=dict(i=i.tolist(),d=np.round(d[i],3).ravel().tolist())
+d=B['bl'].sum(0);i=np.where(np.abs(d).max(1)>.01)[0];O['blink']=dict(i=i.tolist(),d=np.round(d[i],3).ravel().tolist())
 # which part every point belongs to, for the checks
 O['part']=[nm[a] if a>=0 else 'prop' for a in np.where(cat('src')>=0,B['VP'][np.maximum(cat('src'),0)],-1)]
 json.dump(O,open('narda.json','w'),default=float);print('points',O['n'],'triangles',len(T),[(k,n//3) for _,n,k in grp],os.path.getsize('narda.json')//1024,'KB')

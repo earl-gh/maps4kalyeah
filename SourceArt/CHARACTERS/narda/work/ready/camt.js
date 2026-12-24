@@ -1,0 +1,6 @@
+// how the camera follows a turn: angle left behind her at times after a stick change, and how evenly it moves. SK for core settings
+require('./core.js');require('./narda.js');const N=require('./narda.json');const C=require('./clips_nf.js');const wr=a=>a-360*Math.round(a/360);
+const P0=globalThis.KidTune||globalThis.TUNE;for(const a of(process.env.TU||'').split(',').filter(Boolean)){const[k,v]=a.split('=');P0[k]=+v}
+for(const [n,ang,run] of[['jog 45',45,0],['jog 90',90,0],['run 45',45,1],['run 90',90,1],['jog 180',180,0]]){const P=new KidPlayer(N.K,[]);let l=[],h=[],y=0,w=run?1:.6;const st=(mx,my)=>{P.update({mx,my,yaw:0,pitch:-7},1/60)};for(let f=0;f<90;f++)st(0,w);const c0=P.cb===undefined?0:P.cb,p0=[...P.p];let prev=null,v=[],tr=[];
+ const a=ang*Math.PI/180;for(let f=0;f<120;f++){if(f<8||1){/* the stick is held to the side until she has turned, then straight */const k=Math.min(1,Math.abs(wr(P.cb-c0))/ang);st(k<.97?w*Math.sin(a):0,k<.97?w*Math.cos(a):w)}const c=P.cb;if(prev!==null)v.push(wr(c-prev)*60);prev=c;tr.push(wr(c-c0))}
+ const ac=v.map((x,i)=>i?Math.abs(x-v[i-1])*60:0);console.log(n.padEnd(8),'camera turned after .1 .2 .3 .5 .8 1.2 s:',[6,12,18,30,48,72].map(i=>tr[i].toFixed(0)).join(' '),'| fastest',Math.max(...v.map(Math.abs)).toFixed(0),'deg/s, hardest push',Math.max(...ac).toFixed(0),'deg/s2')}

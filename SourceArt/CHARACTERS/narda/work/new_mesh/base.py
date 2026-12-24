@@ -1,7 +1,7 @@
 # all parts of the new hero mesh in one file: old parts that stay, new arms, legs, glasses, necklace, soles, and clean weights
 import json,collections
 from geo import *
-W_='../';S=149.68;C=np.load(W_+'clips0.npz');X=np.load('../ready/fix.npz');HZ=np.load('../ready/hair.npz');M=np.load('../ready/m.npz');T=C['tri'].astype(int);lab=X['lab'];OC=C['co']*S;co=np.load('leg.npz')['co'];hair=np.zeros(len(co),bool);hair[X['hair']]=1
+W_='/opt/kalyeah-hero-study/narda/work/';S=149.68;C=np.load(W_+'clips0.npz');X=np.load('../nrd/fix.npz');HZ=np.load('../nrd/hair.npz');M=np.load('../nrd/m.npz');T=C['tri'].astype(int);lab=X['lab'];OC=C['co']*S;co=np.load('leg.npz')['co'];hair=np.zeros(len(co),bool);hair[X['hair']]=1
 N=[str(x) for x in C['names']]+[str(x) for x in HZ['names']];ix={b:i for i,b in enumerate(N)};H=np.r_[C['rest'][:,:3,3]*S,HZ['head']*S];nb=len(N);h=lambda b:H[ix[b]]
 WD=np.zeros((len(co),nb));
 for k in range(4):np.add.at(WD,(np.arange(len(co)),HZ['wi'][:,k]),HZ['ww'][:,k])
@@ -24,25 +24,50 @@ old=[v for v in g.values() if len(v)<200];print('old glasses faces taken out',su
 PT=[]     # name, points, faces, weights, first place of the points, along and around values
 def part(name,V,F,W,OP=None,par=None,bl=None,cl=None):
     V=np.asarray(V,float);PT.append(dict(name=name,cl=np.zeros(len(F),int) if cl is None else np.asarray(cl),V=V,F=[list(map(int,x)) for x in F],W=W,OP=V.copy() if OP is None else OP,par=np.zeros((len(V),2)) if par is None else np.asarray(par,float),bl=np.zeros((2,len(V),3)) if bl is None else bl))
-def take(name,ls):
-    k=np.isin(fl,ls);t=T[k];u=np.unique(t);m=np.full(len(co),-1);m[u]=np.arange(len(u));part(name,co[u],m[t],WD[u].copy(),OC[u],None,np.array([b[u] for b in blink]));return u
-take('skirt',[4]);U=take('leg',[2]);take('head',[8,9,10,16,17]);take('band',[11]);take('hair',[18]);take('shirt',[5]);take('strap',[3,14])
+from qk import edges
+TR=lambda F:np.array([t[:3] for t in F]+[[t[0],t[2],t[3]] for t in F if len(t)>3 and t[3]>=0])
+B43=np.load('base_v43.npz');P43=[str(x) for x in B43['parts']]
+LS=dict(skirt=[4],leg=[2],head=[8,9,10,16,17],band=[11],hair=[18],shirt=[5],strap=[3,14])
+def quads(name):
+    # her own points, faces are the quads that the export had cut in two
+    t=T[np.isin(fl,LS[name])];u=np.unique(t);o=np.where(B43['VP']==P43.index(name))[0][0];Q=np.load(f'q_{name}.npy');F=[[x-o for x in f if x>=0] for f in Q.tolist()];assert max(map(max,F))==len(u)-1;part(name,co[u],F,WD[u].copy(),OC[u])
+def place(P,name):
+    # nearest place on her old skin: where it lies on the untouched body, and the weights there
+    t=T[np.isin(fl,LS[name])];a,b_,c=co[t[:,0]],co[t[:,1]],co[t[:,2]];_,I=cKDTree((a+b_+c)/3).query(P,k=24);O_=np.zeros((len(P),3));W_=np.zeros((len(P),nb))
+    for i,p_ in enumerate(P):
+        j=I[i];q=ptri(np.repeat(p_[None],len(j),0),a[j],b_[j],c[j]);k=np.linalg.norm(q-p_,axis=1).argmin();q=q[k];f=t[j[k]];M_=np.c_[co[f],np.ones(3)*1.];w=np.linalg.lstsq(np.r_[co[f].T,[[50.]*3]],np.r_[q,50.],rcond=None)[0];w=np.clip(w,0,1);w/=w.sum();O_[i]=w@OC[f];W_[i]=w@WD[f]
+    return O_,W_
+cp=lambda F:[[int(x) for x in f if x>=0] for f in F]
+# skirt: a clean grid. Weights by rule: two neighbouring chains by angle, two bones of a chain by height
+z=np.load('skirt.npz');V=z['V'];O_,_=place(V,'skirt');W=np.zeros((len(V),nb));CH=['f','fl','l','bl','b','br','r','fr'];J=np.array([[h(f'skirt_{c}_0{i}') for i in(1,2,3,4)] for c in CH]);cc=np.array([-.2,-2.3])
+for i,p_ in enumerate(V):
+    zz=p_[2];w=np.array([np.interp(-zz,[-78.6,-69.3,-56.5,-43.8,-31.5],e) for e in np.eye(5)])
+    for j in range(5):
+        if w[j]<=0:continue
+        if j==0:W[i,ix['pelvis']]+=w[0];continue
+        c=J[:,j-1,:2]-cc;an=np.unwrap(np.arctan2(c[:,1],c[:,0]));a=np.arctan2(p_[1]-cc[1],p_[0]-cc[0]);d=(a-an[0])%(2*np.pi);ab=np.r_[(an-an[0])%(2*np.pi),2*np.pi];ab[0]=0;k=int(np.clip(np.searchsorted(ab,d,'right')-1,0,7));t=(d-ab[k])/(ab[k+1]-ab[k]);t=.35*t+.65*sm(t);W[i,ix[f'skirt_{CH[k]}_0{j}']]+=w[j]*(1-t);W[i,ix[f'skirt_{CH[(k+1)%8]}_0{j}']]+=w[j]*t
+# the folded hem moves with the row it is sewn to
+nc=int(z['cols']);W[:nc]=W[nc:2*nc];part('skirt',V,cp(z['F']),W,O_)
+z=np.load('legs.npz');O_,W=place(z['V'],'leg');W[:,[i for i,b in enumerate(N) if b.startswith('skirt')]]=0;W/=W.sum(1)[:,None]
+nbr=collections.defaultdict(set)
+for a,b in edges(z['F']):nbr[a].add(b);nbr[b].add(a)
+hi_=np.where(z['V'][:,2]>50)[0]
+for _ in range(14):W[hi_]=.5*W[hi_]+.5*np.array([W[list(nbr[i])].mean(0) for i in hi_])
+part('leg',z['V'],cp(z['F']),W,O_)
+z=np.load('head0.npz');V,F=z['V'],z['F'];u=np.unique(F[F>=0]);m=np.full(len(V),-1);m[u]=np.arange(len(u));V=V[u];tg=z['tag'][u];O_,W=place(V,'head')
+for i,x in enumerate(tg):
+    if x.startswith("('ball"):W[i]=0;W[i,ix['head']]=1
+part('head',V,[[int(m[x]) for x in f if x>=0] for f in F],W,O_,None,z['bl'][:,u]);HTAG=tg
+for n_ in('band','hair','shirt','strap'):quads(n_)
 G={p['name']:p for p in PT}
-hd=G['head'];q=hd['V'];ad=[set() for _ in q]
-for t in hd['F']:
-    for a in range(3):ad[t[a]].update((t[(a+1)%3],t[(a+2)%3]))
-dx,dz=np.abs(q[:,0])-4.25,q[:,2]-133.0;w=sm((3.9-np.hypot(dx*.8,dz))/1.1)*(((dx/2.2)**2+(dz/1.2)**2)>1)*(q[:,1]<-6)*(q[:,2]<132.6)*.55;y=q.copy()
-for _ in range(5):y=y+(np.array([y[list(a)].mean(0) if a else y[i] for i,a in enumerate(ad)])-y)*w[:,None]
-print('lower lids evened, most cm',np.abs(y-q).max().round(2));hd['V']=y
-# hair stands off the shirt: at least 1.1 cm outside of the cloth on the back
-sh=G['shirt'];hr=G['hair'];sT=np.array(sh['F']);vn=np.zeros_like(sh['V']);fn=np.cross(sh['V'][sT[:,1]]-sh['V'][sT[:,0]],sh['V'][sT[:,2]]-sh['V'][sT[:,0]])
+sh=G['shirt'];hr=G['hair'];sT=TR(sh['F']);vn=np.zeros_like(sh['V']);fn=np.cross(sh['V'][sT[:,1]]-sh['V'][sT[:,0]],sh['V'][sT[:,2]]-sh['V'][sT[:,0]])
 for i in range(3):np.add.at(vn,sT[:,i],fn)
 V=hr['V'];cl=closest(sh['V'],sT,V,40);fc=sh['V'][sT].mean(1);
 def sd(P):
     c=closest(sh['V'],sT,P,30);_,i=cKDTree(fc).query(c,k=6);n=nz(fn[i].sum(1));d=((P-c)*n).sum(1);return d,n,np.linalg.norm(P-c,axis=1)
 adj=[set() for _ in V]
 for t in hr['F']:
-    for a in range(3):adj[t[a]].update((t[(a+1)%3],t[(a+2)%3]))
+    for a in range(len(t)):adj[t[a]].update((t[(a+1)%len(t)],t[a-1]))
 z=V[:,2];area=(z<119)&(V[:,1]>-6);GAP=1.1;D=np.zeros_like(V)
 for it in range(40):
     d,n,di=sd(V+D);out=np.where((d<0)|(di<GAP),GAP-np.where(np.abs(d)<di*.3,np.sign(d+1e-9)*di,d),0)*area;out=np.clip(out,0,3.2)*sm((119.5-z)/3)
@@ -66,7 +91,14 @@ for q,s in(('_l',1),('_r',-1)):
     M_=M_*(1-lo)+foot2*lo;hi=sm((.42-ut)/.3)[:,None];W[r]=M_*(1-hi)+W0[r]*hi
 lg['W']=W
 # arms -------------------------------------------------------------------------------
-HD=np.load('hand.npz')
+HD=dict(np.load('hand.npz'))
+# forearm and wrist as thick as those of real children of 1.30 m (18.8 and 13.0 cm round; hers stay a little slimmer)
+from scipy.spatial import ConvexHull
+def gir(P,o,d,w=.45):
+    k=np.abs((P-o)@d)<w;q=P[k]-o;a=nz(np.cross(d,[0,1,.2]));b=np.cross(d,a);return ConvexHull(np.c_[q@a,q@b]).area if k.sum()>7 else np.nan
+for q in'lr':
+    V=HD['V'+q];A,E,R=h('upperarm_'+q),h('lowerarm_'+q),h('hand_'+q);d=nz(R-E);L_=np.linalg.norm(R-E);uf=(V-E)@d/L_;bef=[gir(V,E+d*L_*t,d,.8) for t in(.15,.35,.6,.8,.95,1.)]
+    k=np.interp(uf,[-.02,.1,.2,.35,.6,.8,.95,1.03,1.16,1.35],[1,.955,.935,.945,1.01,1.07,1.12,1.12,1.04,1]);far=np.linalg.norm(V-E-np.outer((V-E)@d,d),axis=1);k=np.where((uf>1.1)&(far>4.6),1,k);V=E+np.outer((V-E)@d,d)+(V-E-np.outer((V-E)@d,d))*k[:,None];HD['V'+q]=V;print('forearm to wrist round, before',np.round(bef,1),'after',np.round([gir(V,E+d*L_*t,d,.8) for t in(.15,.35,.6,.8,.95,1.)],1))
 for q in'lr':
     V,F=HD['V'+q],HD['F'+q];Q='_'+q;A,E,R=h('upperarm'+Q),h('lowerarm'+Q),h('hand'+Q);W=np.zeros((len(V),nb));al=np.arange(len(V));uu=along(V,A,E);uf=along(V,E,R);bis=nz(nz(E-A)+nz(R-E));k=(V-E)@bis;w=sm((k+2.7)/5.4)
     a=np.zeros_like(W);ramp(uu,[.12,.45,.80],['upperarm_twist_01'+Q,'upperarm_twist_02'+Q,'upperarm'+Q],a,al);b=np.zeros_like(W);ramp(uf,[.18,.50,.86],['lowerarm'+Q,'lowerarm_twist_02'+Q,'lowerarm_twist_01'+Q],b,al);W=a*(1-w)[:,None]+b*w[:,None]
@@ -120,7 +152,7 @@ for q,ls in(('l',[13]),('r',[1])):
     if sg<0:F=[a[::-1] for a in F]
     _,i=cKDTree(P).query(V);part('sole_'+q,V,F,w[i]);print('sole',q,'z',z0.round(2),z1.round(2),'faces',len(F))
 # glasses: narrow silver rectangles ------------------------------------------------------------
-hd=G['head'];hT=np.array(hd['F']);hV=hd['V']
+hd=G['head'];hT=TR(hd['F']);hV=hd['V']
 def face_y(x,z):
     t=ray(hV,hT,np.array([[x,-40.,z]]),np.array([[0,1.,0]]),'near')[0];return -40+t if np.isfinite(t) else 0.
 V=[];F=[];cx,cz,hw,hh_,rc=4.35,132.35,3.45,1.62,.62
@@ -156,7 +188,7 @@ V=np.array(V);F=np.array(F);nn=np.cross(V[F[:,2]]-V[F[:,0]],V[F[:,3]]-V[F[:,1]])
 sv=np.r_[sh['V'],hV];sF=np.r_[sT,hT+len(sh['V'])];sW=np.r_[sh['W'],hd['W']];keep=(sv[sF][:,:,2].max(1)<122.5);sF=sF[keep]
 ctl=np.array([[0,6.2,119.3],[2.9,5.6,119.4],[5.3,3.0,119.0],[6.0,-.4,117.4],[5.2,-4.6,114.9],[3.1,-8.2,111.9],[.55,-10.8,109.3]]);cu=np.r_[ctl,(ctl*[-1,1,1])[::-1][:-1]]
 from scipy.interpolate import splprep,splev
-tck,_=splprep(np.r_[ctl[0:],].T,s=0,k=3);hs_=np.array(splev(np.linspace(0,1,16),tck)).T
+tck,_=splprep(np.r_[ctl[0:],].T,s=0,k=3);hs_=np.array(splev(np.linspace(0,1,15),tck)).T
 sfn=np.cross(sv[sF[:,1]]-sv[sF[:,0]],sv[sF[:,2]]-sv[sF[:,0]]);skd=cKDTree(sv[sF].mean(1))
 def onto(P,r):
     c=closest(sv,sF,P,40);_,i=skd.query(c,k=5);n=nz(sfn[i].sum(1));return c+n*r
@@ -165,7 +197,7 @@ tz=pth[:,2].copy();mir=(-np.arange(len(pth)))%len(pth)
 for _ in range(30):
     pth=onto(pth,CR+.14);pth=.5*pth+.25*np.roll(pth,1,0)+.25*np.roll(pth,-1,0);pth[:,2]+=(tz-pth[:,2])*.55;pth=(pth+pth[mir]*[-1,1,1])/2
 lo_=pth[:,2].argmin();pth=np.where(True,onto(pth,CR+.10),pth)
-n=len(pth);V=[];par=[];F=[];sl=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.r_[pth,pth[:1]],axis=0),axis=1))];R_=6
+n=len(pth);V=[];par=[];F=[];sl=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.r_[pth,pth[:1]],axis=0),axis=1))];R_=5
 for i in range(n):
     d=nz(pth[(i+1)%n]-pth[i-1]);c=closest(sv,sF,pth[i:i+1],20)[0];u=nz(pth[i]-c);u=nz(u-d*(u@d));v=np.cross(d,u)
     for k in range(R_):a=2*np.pi*k/R_;V.append(pth[i]+(u*np.cos(a)+v*np.sin(a))*CR);par.append([sl[i],a])
@@ -204,9 +236,81 @@ def dia(t,zz,n=9):
 for t in(.62,-.62):cordy(dia(t,.18),True,.17,4)
 # the knot that joins cord and stone
 top=sc+[0,-.05,rz+.05];cordy([top+[0,0,-.1],(top+low)/2+[0,-.25,0],low+[0,-.12,.25]],False,.34,6);part('wrap',V,F,np.repeat(w0[None],len(V),0),None,par)
+# what nobody can ever see goes: skull under hair and band, inner sides of the hair
+if __name__=='__main__':
+    from multiprocessing import Pool
+    from vis import free,ball
+    ps=[G[k] for k in('head','band','hair')]+[p for p in PT if p['name']=='shirt'];of_=0;VV=[];TT=[];TS=[]
+    # hair pieces: all faces of a piece turn the same way, and that way is outward
+    p=G['hair'];F=[list(f) for f in p['F']];E=collections.defaultdict(list)
+    for i,f in enumerate(F):
+        for a in range(len(f)):E[tuple(sorted((f[a],f[a-1])))].append(i)
+    has=lambda f,a,b:any(f[k-1]==a and f[k]==b for k in range(len(f)));grp=np.full(len(F),-1);ng=0
+    for s0 in range(len(F)):
+        if grp[s0]>=0:continue
+        st=[s0];grp[s0]=ng
+        while st:
+            i=st.pop();f=F[i]
+            for k in range(len(f)):
+                a,b=f[k-1],f[k];l=E[tuple(sorted((a,b)))]
+                if len(l)>2:continue
+                for j in l:
+                    if j!=i and grp[j]<0:
+                        if has(F[j],a,b):F[j]=F[j][::-1]
+                        grp[j]=ng;st.append(j)
+        ng+=1
+    V_=p['V'];cen=lambda F:np.array([V_[f[:3]].mean(0) for f in F]);nor=lambda F:np.array([nz(np.cross(V_[f[1]]-V_[f[0]],V_[f[2]]-V_[f[0]])) for f in F]);A_=TR(F);A_=[A_];o_=[A_[0]];base_=[V_];n_=len(V_)
+    for q_ in(G['head'],G['shirt']):base_.append(q_['V']);o_.append(TR(q_['F'])+n_);n_+=len(q_['V'])
+    BV=np.concatenate(base_);BT=np.concatenate(o_);D1=ball(120);C1,N1=cen(F),nor(F)
+    with Pool(4) as po:
+        r1=po.starmap(free,[(BV,BT,C1[i::4],N1[i::4],D1) for i in range(4)]+[(BV,BT,C1[i::4],-N1[i::4],D1) for i in range(4)])
+    fo,ba=np.empty(len(F)),np.empty(len(F))
+    for i in range(4):fo[i::4]=r1[i];ba[i::4]=r1[4+i]
+    # every face: the side that sees more of the open air is the front, faces without a view follow their neighbours
+    d_=fo-ba;nf_=[[j for k in range(len(f)) for j in E[tuple(sorted((f[k-1],f[k])))] if j!=i] for i,f in enumerate(F)]
+    same=lambda i,j:-1. if any(has(F[j],F[i][k-1],F[i][k]) for k in range(len(F[i]))) else 1.
+    lk=[[(j,same(i,j)) for j in l] for i,l in enumerate(nf_)];sg=np.sign(np.where(np.abs(d_)>.03,d_,0))
+    for _ in range(60):sg=np.array([np.clip(6*d_[i]+.5*sum(s*sg[j] for j,s in l)/max(len(l),1)+.2*sg[i],-1,1) for i,l in enumerate(lk)])
+    tn=0
+    for i in range(len(F)):
+        if sg[i]<0:F[i]=F[i][::-1];tn+=1;fo[i],ba[i]=ba[i],fo[i]
+    bad=sum(1 for l in E.values() if len(l)==2 for x in[0] if any(has(F[l[0]],F[l[1]][k-1],F[l[1]][k]) for k in range(len(F[l[1]]))));print('edges where the sides change',bad,'of',len(E))
+    print('hair pieces',ng,'turned',tn,'of',len(F),'faces seen from the back',(ba>.05).sum(),'never from any side',((fo+ba)<=0).sum());p['F']=F;HB=fo+ba
+    for p in ps:VV.append(p['V']);t_=TR(p['F']);TT.append(t_+of_);TS.append(t_[p['W'][t_][:,:,ix['head']].min(1)>.9]+of_ if p['name']=='hair' else t_+of_);of_+=len(p['V'])
+    VV=np.concatenate(VV);TT=np.concatenate(TT);TS=np.concatenate(TS[:3]);DD=ball(150)
+    lg=G['leg'];sf=[p for p in PT if p['name'] in('leg','strap','sole_l','sole_r')];o0=0;v1=[];t1=[]
+    for p in sf:v1.append(p['V']);t1.append(TR(p['F'])+o0);o0+=len(p['V'])
+    v1=np.concatenate(v1);t1=np.concatenate(t1);t1=t1[v1[t1][:,:,2].max(1)<13];c=np.array([lg['V'][f[:3]].mean(0) for f in lg['F']]);nn=np.array([nz(np.cross(lg['V'][f[1]]-lg['V'][f[0]],lg['V'][f[2]]-lg['V'][f[0]])) for f in lg['F']]);I_=np.where((c[:,2]<9)&~((c[:,2]>3.2)&(nn[:,2]>-.3)))[0]
+    with Pool(4) as po:r1=po.starmap(free,[(v1,t1,c[I_[i::4]],nn[I_[i::4]],DD) for i in range(4)])
+    v_=np.ones(len(c))
+    for i in range(4):v_[I_[i::4]]=r1[i]
+    pts={x for i in np.where(v_>.02)[0] for x in lg['F'][i]};keep=np.array([v_[i]>.02 or sum(x in pts for x in f)>=len(f)-1 for i,f in enumerate(lg['F'])]);print('foot faces on the slipper',(v_<=.02).sum(),'taken out',(~keep).sum())
+    F=[f for f,k in zip(lg['F'],keep) if k];u=np.unique(np.concatenate([np.array(f) for f in F]));m=np.full(len(lg['V']),-1);m[u]=np.arange(len(u));lg['F']=[[int(m[x]) for x in f] for f in F];lg['cl']=np.zeros(len(F),int)
+    for k in('V','W','OP','par'):lg[k]=lg[k][u]
+    lg['bl']=lg['bl'][:,u]
+    for p in ps[:3]:
+        c=np.array([p['V'][f[:3]].mean(0) for f in p['F']]);nn=np.array([nz(np.cross(p['V'][f[1]]-p['V'][f[0]],p['V'][f[2]]-p['V'][f[0]])) for f in p['F']])
+        with Pool(4) as po:fr_=np.concatenate(po.starmap(free,[(VV,TS if p['name']=='head' else TT,c[i::4],nn[i::4],DD) for i in range(4)]));k_=np.concatenate([np.arange(len(c))[i::4] for i in range(4)]);v_=np.empty(len(c));v_[k_]=fr_
+        see=v_>(.0101 if p['name']!='hair' else .0);pts={x for i in np.where(see)[0] for x in p['F'][i]};keep=np.array([see[i] or sum(x in pts for x in f)>=(1 if p['name']=='head' else 2) for i,f in enumerate(p['F'])]);
+        if p['name']=='hair':
+            see=(HB>.0);pts={x for i in np.where(see)[0] for x in p['F'][i]};keep=np.array([see[i] or sum(x in pts for x in f)>=2 for i,f in enumerate(p['F'])])
+            hb_=p['W'][:,ix['head']];keep=see|np.array([min(hb_[f])<.9 for f in p['F']])&keep
+        if p['name']=='head':pts={x for i in np.where(v_>.0)[0] for x in p['F'][i]};tg_=np.array([HTAG[f[0]]!='' for f in p['F']]);keep=(v_>.007)|(c[:,2]<131)&(c[:,1]<2)|(c[:,2]<122)|tg_|(c[:,1]<3)&np.array([any(x in pts for x in f) for f in p['F']])
+        print(p['name'],'faces',len(keep),'never seen',(~see).sum(),'taken out',(~keep).sum())
+        F=[f for f,k in zip(p['F'],keep) if k];u=np.unique(np.concatenate([np.array(f) for f in F]));m=np.full(len(p['V']),-1);m[u]=np.arange(len(u));p['F']=[[int(m[x]) for x in f] for f in F];p['cl']=np.zeros(len(F),int)
+        for k in('V','W','OP','par'):p[k]=p[k][u]
+        p['bl']=p['bl'][:,u]
+        if p['name']=='head':HTAG=HTAG[u]
 # together --------------------------------------------------------------------------------------
 of=0;V=[];F=[];FP=[];VP=[];WA=[];OP=[];PA=[];BL=[]
 for i,p in enumerate(PT):
     V.append(p['V']);F+=[[a+of for a in f_]+([-1] if len(f_)==3 else []) for f_ in p['F']];FP+=[i]*len(p['F']);VP+=[i]*len(p['V']);WA.append(p['W']);OP.append(p['OP']);PA.append(p['par']);BL.append(p['bl']);of+=len(p['V']);print(p['name'].ljust(9),'points',len(p['V']),'triangles',sum(len(f_)-2 for f_ in p['F']))
 W=np.concatenate(WA);o=np.argsort(-W,1)[:,:4];ww=np.take_along_axis(W,o,1);ww[ww<.012]=0;ww/=ww.sum(1)[:,None];F=np.array(F);print('all points',of,'triangles',(F[:,3]>=0).sum()+len(F),'bones cut off, most weight lost',(1-np.sort(W,1)[:,-4:].sum(1)/W.sum(1)).max().round(3))
-np.savez('base.npz',V=np.concatenate(V),F=F,CL=np.concatenate([p['cl'] for p in PT]),FP=np.array(FP),VP=np.array(VP),wi=o,ww=ww,OP=np.concatenate(OP),par=np.concatenate(PA),bl=np.concatenate(BL,1),parts=np.array([p['name'] for p in PT]),names=np.array(N),H=H)
+EF=np.zeros((of,5));o0=sum(len(p['V']) for p in PT[:[p['name'] for p in PT].index('head')])
+for i,x in enumerate(HTAG):
+    if x=='':continue
+    t=eval(x,{'np':np}) if 'np.' in x else eval(x);up=np.sin(t[2])>1e-6
+    if t[0][:3]=='eye':EF[o0+i]=[(t[1]>=3)*(1 if up else 0),(t[1]>=3)*(0 if up else 1),t[1]==1 and up,t[1]>=1,0]
+    if t[0]=='mouth' and t[1]==4:EF[o0+i,4]=1
+np.savez('base.npz',ef=EF,htag=HTAG,V=np.concatenate(V),F=F,CL=np.concatenate([p['cl'] for p in PT]),FP=np.array(FP),VP=np.array(VP),wi=o,ww=ww,OP=np.concatenate(OP),par=np.concatenate(PA),bl=np.concatenate(BL,1),parts=np.array([p['name'] for p in PT]),names=np.array(N),H=H)
+_l=1-np.sort(W,1)[:,-4:].sum(1)/W.sum(1);print('points that lose more than .03 of their bones:',(_l>.03).sum(),[(PT[VP[i]]['name'],np.round(V[i],1).tolist()) for i in np.argsort(-_l)[:4]] if isinstance(V,np.ndarray) else '')

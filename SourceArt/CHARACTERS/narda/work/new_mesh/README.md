@@ -1,24 +1,36 @@
-# Narda, new mesh. Work in progress
+# Narda v44, new mesh
 
-Not finished, not approved, not in the game. The last finished version is v42 in `../ready/`.
+The look waits for the approval of the user. Not in the game. The Unity code, the FBX files and the lower detail levels still hold v42.
 
-## What the scripts do
+## Order
 
 1. `arm.py`, `cut.py`, `handlow.py`, `hand.py`: a free (CC0) MakeHuman child arm, fitted to her joints, then an all quad arm and hand with loops at every joint.
-2. `leg.py`: calves, knees and ankles with the form of a real child leg.
-3. `base.py`: puts all parts together with clean bone weights, narrow silver glasses, a rope necklace with one stone, new soles, and hair that stands off the shirt.
-4. `uv.py` (Blender), `ras.py`, `near.py 0` to `3`, `dens.py`, `paint.py`, `wr.py`: 15,000 triangles, 79 percent quads, clean UV sheet, plain shirt, shorter black shorts, crease maps. `all.sh` runs these up to `paint.py`.
-5. `pouch.py`: a closed cloth pouch on the waist rope.
-6. `bend.py`, `nk43.py`: joint shapes, and the data file for the motion code.
+2. `pair.py`: finds the quads of the artist again in the old triangles. `qk.py`, `wire.py`, `sl.py`: ring tools, wire pictures, true girths.
+3. `legs.py`: hips, thighs, knees, calves and ankles from closed rings, sized by real children. The black shorts are thin cloth with a hem.
+4. `skirt.py`: 76 columns, every row closed, with a hem that has thickness.
+5. `head.py`: her own face, with new rings around the eyes and the mouth, true eyeballs, and lids that close for a blink.
+6. `go2.sh`: `base.py` puts the parts together with bone weights (`vis.py` takes out what nobody can see), `cuts.py` sets the seams, `uv.py` (Blender) lays the pieces flat, `pack.py` fits them close together, `uvq.py` measures the sheet.
+7. `go3.sh`: `ras.py`, `near.py`, `dens.py`, `paint.py`, `wr.py` paint the sheet and the creases. `pouch.py`, `bend.py`, `nk43.py` make the pouch, the joint shapes and the data file.
+8. `lab.py`, then `../ready/colfit.py` and `../ready/hip.py`: point lists, leg spheres, and the lap shape.
 
-`../ready/gripfit.js` finds the finger angles that close round the slingshot handle.
+## Numbers
 
-## Still open
+| What | v43 | v44 | Target |
+|---|---|---|---|
+| Triangles | 15,000 | 14,986 | 15,000 |
+| Quads | 79% | 97% | 90% |
+| Surface on closed rings: arms, legs, skirt | 99.9%, 11%, 9% | 99.9%, 80%, 100% | 95% for arms and legs |
+| Closed rings around each eye and the mouth | 0 | 5 and 5 | 3 |
+| Pieces on the sheet | 644 | 55 and 3 boxes | 60 |
+| Sheet used | | 69% | 75% |
+| Mean stretch | | 1.20 | 1.20 |
+| Pictures with a leg deeper than 1 cm in the cloth | not measured | 0% with the full lap shape, about 10% with the 60% that is used. These lie hidden in the folds | 0% |
+| Views where the upper leg shows, 8 sides, 11 moves | not measured | about 1%, the knee under a raised hem in crouch and slide | |
 
-- The leg still cuts the skirt in 14 percent of the checked pictures, most in the crouch. A knee shows for a moment in the idle jump.
-- The right hand touches the skirt in 7 percent of the crouch pictures.
-- Some hair points go under the collar in the run (about 9 of 683 on average).
-- The creases on the back look too regular in idle.
-- `unity/`, `ready.py`, the FBX files and the C# test still hold v42.
+The legs reach 80 percent because her own feet stay as they are. The hair has the most stretch (1.37).
+
+## The lap
+
+When a knee comes up, a real thigh flattens and tucks under the waist. `Fix_Hip` does the same: `depth.js` measures how far each point stands out of the cloth, `hip.py` turns that into one shape for each hip. The film uses 60 percent of it (`lap` in `narda.js`), the smallest amount that keeps the leg out of sight.
 
 The mesh, texture and data files of Narda stay out of this public repo.

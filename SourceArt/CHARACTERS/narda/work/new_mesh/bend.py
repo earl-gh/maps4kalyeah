@@ -1,6 +1,6 @@
 # four small shapes that keep the volume of knees and elbows: what a true turn around the joint gives, minus what plain skinning gives
 import numpy as np
-S=149.68;F=np.load('base.npz');N=[str(x) for x in F['names']];C=np.load('../clips0.npz');pa=list(C['parent'])+[-1]*6;H=F['H'];ix={b:i for i,b in enumerate(N)};co=F['V'];wi,ww=F['wi'],F['ww'].astype(float);NOT=np.isin(F['VP'],[i for i,x in enumerate(F['parts']) if str(x) in('skirt','shirt','hair')])
+S=149.68;F=np.load('base.npz');N=[str(x) for x in F['names']];C=np.load('/opt/kalyeah-hero-study/narda/work/clips0.npz');pa=list(C['parent'])+[-1]*6;H=F['H'];ix={b:i for i,b in enumerate(N)};co=F['V'];wi,ww=F['wi'],F['ww'].astype(float);NOT=np.isin(F['VP'],[i for i,x in enumerate(F['parts']) if str(x) in('skirt','shirt','hair')])
 nz=lambda v:v/np.linalg.norm(v)
 def rot(a,t):
     X=np.array([[0,-a[2],a[1]],[a[2],0,-a[0]],[-a[1],a[0],0]]);t=np.atleast_1d(t);return np.eye(3)+np.sin(t)[:,None,None]*X+(1-np.cos(t))[:,None,None]*(X@X)

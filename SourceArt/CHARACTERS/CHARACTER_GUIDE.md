@@ -659,7 +659,13 @@ Narda v43 [M]:
 | **Head** | 75% | **0%** |
 | **All** | 79% | **24%** |
 
-What it says: the arms are truly new. The head, legs, skirt and hair are still old triangles that were joined into quads. They look like quads in a count, but they have no order.
+What it says: the arms are truly new. The head, legs, skirt and hair are still old triangles that were joined into quads. They look like quads in a count, but their rows are broken.
+
+**Correction [M]:** the rows were not missing in the art. The quads of the artist can be found again exactly in the old triangles. Our own thinning step broke them. So find the old quads first, and never thin a mesh with rows by an automatic tool.
+
+**Narda v44 [M]:** arms 99.9 percent, skirt 100, legs 80 (her own feet stay), shirt 48, head 21, all 69. Around each eye 5 closed rings of faces, around the mouth 5. Quads 97 percent.
+
+**Count what the player sees [M].** After the legs got the girth of a real child, a counter found leg cuts in 57 percent of the pictures. The thigh stood up to 6.7 cm out of the lap. A shape for each hip, made from the measured depth, took that under 1 cm, but at full strength it flattens the thigh. So a second test sets the strength (60 percent for Narda). It colors the upper leg and looks from 8 sides: 0 percent in 8 of 11 moves. Cuts inside the folds do not matter, visible ones do.
 
 To compare [A31], on other shapes and with their own way of counting, so only a rough guide: three classic automatic tools reach 3 to 17 percent, the best AI method 43 percent.
 

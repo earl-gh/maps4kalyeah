@@ -2,7 +2,7 @@
 from geo import *
 from PIL import Image
 from scipy import ndimage as nd
-S=149.68;M=np.load('../ready/m.npz');B=np.load('base.npz');nm=[str(x) for x in B['parts']];rp=M['rope_v']*S;ANG=np.radians(-128)   # from the front, minus is her right side, so this is the right hip toward the back
+S=149.68;M=np.load('../nrd/m.npz');B=np.load('base.npz');nm=[str(x) for x in B['parts']];rp=M['rope_v']*S;ANG=np.radians(-128)   # from the front, minus is her right side, so this is the right hip toward the back
 o=np.array([np.sin(ANG),-np.cos(ANG),0]);t=np.array([-o[1],o[0],0]);c0=np.array([.3,-1.5,0]);q=rp-c0;m=(np.abs(q@t)<1.5)&(q@o>0);RP=rp[m].mean(0);ro=(q[m]@o).max();print('rope there',RP.round(1),'out',ro.round(1))
 sk=B['V'][np.isin(B['VP'],[nm.index('skirt'),nm.index('shirt')])]-c0
 def wall(z):

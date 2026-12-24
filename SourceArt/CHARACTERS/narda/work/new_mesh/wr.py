@@ -3,7 +3,7 @@ from geo import *
 from PIL import Image
 from scipy import ndimage as nd
 import os
-R=2048;TX='../../tex/';Z=np.load('ras.npz');B=np.load('base.npz');PTz=np.load('pt.npz');nm=[str(x) for x in B['parts']];H=dict(zip([str(x) for x in B['names']],B['H']));I=Z['I'].astype(int);P=Z['part'];V=Z['pos'].astype(float);nr=Z['nr'].astype(float);n=len(P)
+R=2048;TX='/opt/kalyeah-hero-study/narda/tex/';Z=np.load('ras.npz');B=np.load('base.npz');PTz=np.load('pt.npz');nm=[str(x) for x in B['parts']];H=dict(zip([str(x) for x in B['names']],B['H']));I=Z['I'].astype(int);P=Z['part'];V=Z['pos'].astype(float);nr=Z['nr'].astype(float);n=len(P)
 is_=lambda *a:np.isin(P,[nm.index(x) for x in a]);rng=np.random.default_rng(3)
 def fold(p,a,b,w,amp,bow=0.,per=None):
     # one ridge with a valley beside it, thin at both ends, strongest at a third
@@ -19,12 +19,12 @@ for r,z in enumerate(np.cumsum(np.r_[z0+5.5,rng.uniform(1.9,3.3,6)])):        # 
         c=44+(-1)**(r+j)*rng.uniform(1.5,6.5);acc[:,2]+=fold(p,(c-l,z+.9),(c+l,z+rng.uniform(.2,1.6)),rng.uniform(.55,.8),rng.uniform(.34,.5),-.9,PER)
 for r,s0 in enumerate(np.arange(-44,44,8.8)+rng.uniform(-2.2,2.2,10)):              # twist: slanted lines all round
     for j in range(2):
-        z=z0+7+j*10.5+rng.uniform(-3,3);l=rng.uniform(5,11);k=rng.uniform(.45,1.05);w,a=rng.uniform(.75,1.5),rng.uniform(.30,.60);c=s0+rng.uniform(-2.5,2.5)+j*3.5
+        z=z0+7+j*10.5+rng.uniform(-3,3);l=rng.uniform(5,11);k=rng.uniform(.45,1.05);w,a=rng.uniform(.75,1.5),rng.uniform(.30,.60);c=s0+rng.uniform(-4.2,4.2)+j*3.5;a*=rng.choice([.25,.7,1.,1.15]);l*=rng.uniform(.75,1.25)
         acc[:,3]+=fold(p,(c-l*.8,z-l*k),(c+l*.8,z+l*k),w,a,.5,PER);acc[:,4]+=fold(p,(-(c-l*.8),z-l*k),(-(c+l*.8),z+l*k),w,a,-.5,PER)
 for S,ch in((1,5),(-1,6)):                                  # pull from the arm pit over chest and back
     for s0,dirs in((17.5,(150,168,188,206,224)),(26.5,(30,12,-8,-26,-44))):
         for a in dirs:
-            a=np.radians(a+rng.uniform(-4,4));l=rng.uniform(8,13);acc[:,ch]+=fold(p,(S*(s0+np.cos(a)*1.),101.5+np.sin(a)*1.),(S*(s0+np.cos(a)*l),101.5+np.sin(a)*l),rng.uniform(.5,.75),rng.uniform(.34,.5),.4*S,PER)
+            a=np.radians(a+rng.uniform(-9,9));l=rng.uniform(5,14);h0=101.5+rng.uniform(-2.2,1.2);acc[:,ch]+=fold(p,(S*(s0+np.cos(a)*1.),h0+np.sin(a)*1.),(S*(s0+np.cos(a)*l),h0+np.sin(a)*l),rng.uniform(.5,.95),rng.uniform(.16,.5),rng.uniform(-.7,.9)*S,PER)
 for i in range(13):                                         # hem ripples, always there
     s0=-44+i*88/13+rng.uniform(-1.6,1.6);l=rng.uniform(7,12);acc[:,0]+=fold(p,(s0+rng.uniform(-2.,2.),z0+l),(s0,z0-3.5),rng.uniform(.8,1.2),rng.uniform(.16,.28),.5,PER)
 acc[:,0]+=.42*(acc[:,5]+acc[:,6])+.22*acc[:,1]+.2*acc[:,2];acc*=body[:,None]
@@ -61,7 +61,7 @@ def tb(P3,U):
     e1,e2=P3[:,1]-P3[:,0],P3[:,2]-P3[:,0];a,b=U[:,1]-U[:,0],U[:,2]-U[:,0];D=a[:,0]*b[:,1]-a[:,1]*b[:,0];D=np.where(np.abs(D)<1e-14,1e-14,D)[:,None];return (e1*b[:,1:2]-e2*a[:,1:2])/D,(e2*a[:,0:1]-e1*b[:,0:1])/D
 t_,b_=tb(Vv[T],TU);cu=np.linalg.norm(t_,axis=1)/R;cv=np.linalg.norm(b_,axis=1)/R;Th=nz(t_)[tr];Bh=nz(b_)[tr]
 nx=np.zeros((R,R));ny=np.zeros((R,R));sc=np.ones((R,R,2))*.11;sc[I[:,0],I[:,1],0]=np.clip(cu[tr],.02,1);sc[I[:,0],I[:,1],1]=np.clip(cv[tr],.02,1);nx=-gx/sc[...,0];ny=-gy/sc[...,1]
-C=np.load('../clips0.npz');uv=np.zeros((n,2));tt=np.zeros(n,int)
+C=np.load('/opt/kalyeah-hero-study/narda/work/clips0.npz');uv=np.zeros((n,2));tt=np.zeros(n,int)
 for q in range(4):z=np.load(f'near{q}.npz');uv[q::4]=z['uv'];tt[q::4]=z['tt']
 keep=np.isfinite(uv[:,0])&~is_('shirt','band')&~(is_('leg')&(V[:,2]>25))&~(is_('head')&((V[:,2]<118.8)|((np.hypot((np.abs(V[:,0])-4.25)*.8,V[:,2]-133)<4.2)&(V[:,1]<-6))|((V[:,1]>1)&(V[:,2]<127))))
 S=lambda f:(lambda a,x,y:np.stack([nd.map_coordinates(a[...,c],[y*a.shape[0]/R,x*a.shape[0]/R],order=1,mode='nearest') for c in range(a.shape[2])],1))(np.asarray(Image.open(TX+f)).astype(np.float32).reshape(*Image.open(TX+f).size[::-1],-1),uv[keep,0]*R-.5,(1-uv[keep,1])*R-.5)
@@ -75,5 +75,7 @@ ao=np.ones(n);q=S('T_C01_Narda_AO.png')[:,0]/255;ao[keep]=q;ao=np.where(is_('hai
 A=np.asarray(Image.open('alb0.png')).astype(float)*(1-.16*put(cav[:,None],0.));Image.fromarray(A.clip(0,255).astype(np.uint8)).save('alb.png')
 Image.fromarray((aoi.clip(0,1)*255).astype(np.uint8)).resize((1024,1024),Image.BOX).save('ao.png')
 ms=np.zeros((n,2));ms[:,1]=.22;ms[is_('head','arm_l','arm_r'),1]=.38;ms[is_('leg'),1]=np.where(V[is_('leg'),2]>42.6,.12,.36);ms[is_('shirt','band'),1]=.10;ms[is_('skirt'),1]=.14;ms[is_('hair'),1]=.42;M=put(ms,0.)
-def box(x0,y0,x1,y1,a,b):M[int((1-y1)*R):int(np.ceil((1-y0)*R)),int(x0*R):int(np.ceil(x1*R))]=[a,b]
-box(0,.94,.13,1,0,.15);box(.13,.93,.20,1,0,.45);box(.20,.93,.31,1,.9,.78);r=half(M);Image.fromarray(np.dstack([r[...,0]]*3+[r[...,1]]).__mul__(255).clip(0,255).astype(np.uint8)).save('ms.png');print('maps written')
+LB=np.load('lod0.npz')
+def box(k,a,b):
+    x0,y0,x1,y1=LB['box_'+k];M[int((1-y1)*R):int(np.ceil((1-y0)*R)),int(x0*R):int(np.ceil(x1*R))]=[a,b]
+box('cord',0,.15);box('stone',0,.45);box('glasses',.9,.78);r=half(M);Image.fromarray(np.dstack([r[...,0]]*3+[r[...,1]]).__mul__(255).clip(0,255).astype(np.uint8)).save('ms.png');print('maps written')
