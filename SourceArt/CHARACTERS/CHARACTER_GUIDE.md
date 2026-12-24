@@ -736,6 +736,8 @@ The user set these rules [U]: 7 stones, then a reload of 3.5 seconds with the ha
 - The closed eye goes with the whole face: brows 0.6 cm in and 0.8 cm down, two upright folds and two short folds at the root of the nose, the cheek under the closed eye up 0.3 cm. The folds sit in the free channel of the wrinkle picture `w2.png`. Made by `new_mesh/frown.py`.
 - Check with `work/ready/sc.js`.
 
+**The bow arm** [U] [M]: a bent bow arm looks weak. At full draw the elbow opens to about 160 degrees (it was 132), never fully locked, and the left collar bone pushes the shoulder 2 to 3 cm forward. The push comes late in the draw, so the pull hand keeps its path (within 0.5 cm). Do not turn the chest for it: that moves the right shoulder too. Tests: `work/ready/el.js` for the elbow, `work/ready/rk.js old_core.js new_core.js` for the side that must stay.
+
 **The reload hand** [U] [M]: aim at the opening of the pouch, not at the middle of the pouch. The hand comes from above, the knuckles stay over the rim, index and middle finger go straight down 1 to 2 cm, ring and little finger stay folded, the thumb stays at the rim. A hand that only comes near the pouch pushes its fingers through the front wall. Measure the finger tips in the space of the pouch (`work/ready/dig.js`) and look from the front and from the side.
 
 ### 9.0c A skirt no leg can pass
