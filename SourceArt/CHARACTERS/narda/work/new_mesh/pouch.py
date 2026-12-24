@@ -2,14 +2,18 @@
 from geo import *
 from PIL import Image
 from scipy import ndimage as nd
-S=149.68;M=np.load('../nrd/m.npz');B=np.load('base.npz');nm=[str(x) for x in B['parts']];rp=M['rope_v']*S;ANG=np.radians(-128)   # from the front, minus is her right side, so this is the right hip toward the back
+S=149.68;M=np.load('../nrd/m.npz');B=np.load('base.npz');nm=[str(x) for x in B['parts']];rp=M['rope_v']*S;SH=B['F'][B['FP']==nm.index('shirt')];ST=np.r_[SH[:,:3],SH[SH[:,3]>=0][:,[0,2,3]]];cR=np.array([0,-1.6,0]);aR=np.arctan2(rp[:,0],-(rp[:,1]+1.6));gA=np.linspace(-np.pi,np.pi,73);rr_=np.hypot(rp[:,0],rp[:,1]+1.6);gW=[];gI=[]
+for g in gA:
+    k=np.abs((aR-g+np.pi)%(2*np.pi)-np.pi)<.10;r0=np.percentile(rr_[k],12);zz=np.median(rp[k&(rr_<r0+1.6),2]);dr=np.array([np.sin(g),-np.cos(g),0]);w_=[80-ray(B['V'],ST,(cR+[0,0,zz+e]+dr*80)[None],-dr[None],'near')[0] for e in(-.7,0,.7)];w_=[x for x in w_ if np.isfinite(x)];gW.append(max(w_) if w_ else 0);gI.append(r0)
+gS=np.array(gW)-.22-np.array(gI);gS=np.max([np.roll(gS[:-1],k) for k in(-2,-1,0,1,2)],0);gS=np.convolve(np.r_[gS[-3:],gS,gS[:3]],np.ones(7)/7,'valid');gS=np.r_[gS,gS[0]];print('rope let out by',gS.min().round(2),'to',gS.max().round(2),'cm');mv_=np.interp(aR,gA,gS);rp=rp+np.c_[np.sin(aR),-np.cos(aR),0*aR]*mv_[:,None];np.savez('rope.npz',V=rp);ANG=np.radians(-46)   # from the front, minus is her right side, so this is the front right of the waist
 o=np.array([np.sin(ANG),-np.cos(ANG),0]);t=np.array([-o[1],o[0],0]);c0=np.array([.3,-1.5,0]);q=rp-c0;m=(np.abs(q@t)<1.5)&(q@o>0);RP=rp[m].mean(0);ro=(q[m]@o).max();print('rope there',RP.round(1),'out',ro.round(1))
 sk=B['V'][np.isin(B['VP'],[nm.index('skirt'),nm.index('shirt')])]-c0
 def wall(z):
     k=(np.abs(sk@t)<4.5)&(np.abs(sk[:,2]-z)<2.2)&(sk@o>0);return (sk[k]@o).max() if k.any() else 0
 zt=RP[2]-1.0;V=[];F=[];UV=[];n=16
+PS=.86
 # profile: height under the neck, half width, half depth, pleats
-PF=[(-10.4,1.6,.9,0),(-9.9,3.0,1.8,0),(-8.4,4.1,2.6,0),(-5.9,4.35,2.85,.02),(-3.3,3.6,2.35,.05),(-1.3,2.1,1.5,.10),(-.2,1.15,1.0,.12),(.35,1.1,.95,.12),(1.3,1.75,1.35,.22),(2.1,2.15,1.6,.26),(1.75,1.3,.95,.2),(1.0,.45,.35,.0)]
+PF=[(-10.4,1.6,.9,0),(-9.9,3.0,1.8,0),(-8.4,4.1,2.6,0),(-5.9,4.35,2.85,.02),(-3.3,3.6,2.35,.05),(-1.3,2.1,1.5,.10),(-.2,1.15,1.0,.12),(.35,1.1,.95,.12),(1.3,1.75,1.35,.22),(2.1,2.15,1.6,.26),(1.75,1.3,.95,.2),(1.0,.45,.35,.0)];PF=[(h*PS,w*PS,d*PS,q) for h,w,d,q in PF]
 out=max(ro+.2,max(wall(zt+h)-(-0)+d*.92-0 for h,w,d,_ in PF[1:6])) ;print('walls',[round(wall(zt+h),1) for h,*_ in PF],'middle of the bag at',round(out,2))
 def P(a,h,w,d,pl):
     k=1+pl*np.cos(a*8);return c0+[0,0,zt+h]+t*w*k*np.sin(a)+o*(out+0+d*k*np.cos(a)*(1 if np.cos(a)>0 else .8))
@@ -33,7 +37,7 @@ def cord(pts,r=.22,R_=5,closed=False):
         for j in range(R_+1):a=2*np.pi*j/R_;V.append(pts[i]+(u*np.cos(a)+v*np.sin(a))*r);UV.append([.70+.10*j/R_,.02+(s*.06)%.9 if not closed else .02+.9*i/k])
     for i in range(k if closed else k-1):
         for j in range(R_):F.append([b+i*(R_+1)+j,b+i*(R_+1)+j+1,b+((i+1)%k)*(R_+1)+j+1,b+((i+1)%k)*(R_+1)+j])
-nk=lambda a,g=0:P(a,.08,1.32,1.18,.04)+[0,0,g]
+nk=lambda a,g=0:P(a,.08,1.32*PS,1.18*PS,.04)+[0,0,g]
 cord([nk(a) for a in np.linspace(0,2*np.pi,12,False)],closed=True);cord([nk(a,.3) for a in np.linspace(0,2*np.pi,12,False)],r=.18,closed=True)
 # knot in front and two short ends
 f=nk(0.);cord([f+t*-.5,f+o*.35+[0,0,.15],f+t*.5],r=.30)

@@ -47,7 +47,7 @@ for q in range(4):
             i=S[rr*n+c];vt=Fv[i];o0=z['VP'].tolist().index(nm.index('skirt'))
             for l,a in zip(LL[i],vt):
                 a-=o0;R_,c_=divmod(a,n);kk=k if c_==c else k+1;u[l]=[x[R_,kk],vv[R_]]
-SC=dict(skirt=.80,leg=1.,head=1.75,band=.62,hair=.86,shirt=1.05,strap=.8,arm_l=1.2,arm_r=1.2,sole_l=.42,sole_r=.42)
+SC=dict(skirt=.80,leg=1.,head=1.75,band=.62,hair=.86,shirt=1.05,strap=.8,arm_l=1.55,arm_r=1.55,sole_l=.42,sole_r=.42)
 ar2=lambda q:(np.dot(q[:,0],np.roll(q[:,1],-1))-np.dot(q[:,1],np.roll(q[:,0],-1)))/2
 ar3=lambda i:me.polygons[i].area
 info=[]

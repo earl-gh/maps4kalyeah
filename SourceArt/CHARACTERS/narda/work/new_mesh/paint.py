@@ -51,13 +51,30 @@ for q,s in((1,1),(2,-1)):
     for hx_,hz_,hr_,am in((-.36,.40,.23,1.),(.34,-.42,.12,.6)):k=sm((hr_-np.hypot(x-hx_,zz-hz_))/.06)[:,None]*am;ec=ec*(1-k)+np.array([255,252,246.])*k
     C[e]=ec
 mo=np.where(m&(EFp[:,4]>.05))[0];k=sm((EFp[mo,4]-.05)/.5)[:,None];C[mo]=C[mo]*(1-k)+np.array([86,38,34.])*k
+# nose and the skin beside the mouth by rule: clean cheek skin, soft shade under the nose, two soft nostrils, a faint line round the wings
+ax=np.abs(V[:,0]);fz=m&(V[:,1]<-9.5);zn=np.where(fz&(ax<4.6)&(V[:,2]>126.7)&(V[:,2]<130.2)|fz&(ax>2.75)&(ax<4.6)&(V[:,2]>124.6)&(V[:,2]<=126.7)&(EFp[:,4]<.02))[0];gd_=np.where(fz&(ax>3.2)&(ax<6.5)&(V[:,2]>126.8)&(V[:,2]<130.5)&(C.mean(1)>164))[0];gd_=gd_[rng.permutation(len(gd_))[:20000]];d,j=cKDTree(V[gd_]).query(V[zn],k=400);w=1/(d+1.)**2;base_c=(C[gd_][j]*w[...,None]).sum(1)/w.sum(1)[:,None]
+v=V[zn];xa=ax[zn];y_=v[:,1];z_=v[:,2];un=sm((-nr[zn,2]-.12)/.6)*sm((-12.35-y_)/.5);base_c*=1-(.17*un)[:,None]*np.array([.75,1,1.05])
+no=np.sqrt(((xa-.98)/.62)**2+((y_+13.25)/.72)**2+((z_-128.5)/.75)**2);k=(1-sm((no-.45)/.75))*sm((-nr[zn,2]+.05)/.25);base_c=base_c*(1-.80*k[:,None])+np.array([84,42,34.])*.80*k[:,None]
+wg=np.exp(-((xa-2.0)/.22)**2)*np.exp(-((z_-128.9)/.75)**2);base_c*=1-(.13*wg)[:,None]*np.array([.7,1,1.05]);base_c*=1+(.02*np.exp(-(xa/.8)**2)*sm((z_-129)/.8))[:,None]
+k=(sm((z_-126.72)/.45)*sm((130.2-z_)/.8)*sm((4.6-xa)/1.1));kc=sm((xa-2.8)/.35)*sm((4.6-xa)/.7)*sm((z_-124.6)/.6)*sm((127.6-z_)/.4);k=np.maximum(k,kc)[:,None];C[zn]=C[zn]*(1-k)+base_c*k
 # hair and band: any pale or skin spot takes the colour of the hair beside it
 def heal(m,bad,k=12):
     g=np.where(m&~bad)[0];b=np.where(m&bad)[0]
     if not len(b):return 0
     g=g[rng.permutation(len(g))[:60000]];d,j=cKDTree(V[g]).query(V[b],k=k);w=1/(d+.3)**2;C[b]=(C[g][j]*w[...,None]).sum(1)/w.sum(1)[:,None]*(1+.10*noi(.35,V[b]*[1,1,.12]))[:,None];return len(b)
-m=is_('hair');bad=(lum>96)|(A[:,0]-A[:,2]>62);print('hair spots healed',heal(m,bad)/m.sum())
-m=is_('band');bad=(mx-mn>26)|(lum<170);print('band spots healed',heal(m,bad)/m.sum())
+# hair: painted new. Strands run from the crown down, long soft ones and fine ones, darker at the roots of every lock, no old paint
+m=is_('hair');q=V[m];an=np.arctan2(q[:,0],-(q[:,1]-2.5));dn_=np.clip((150-q[:,2])/50,0,1);wv=.10*np.sin(q[:,2]*.21+an*3)+.05*np.sin(q[:,2]*.47-an*5);a_=an+wv*dn_;top_=np.clip((q[:,2]-140)/8,0,1);a2=a_
+r1=np.random.default_rng(21);st=lambda fr,k_:sum(np.sin(a2*f_+q[:,2]*.05*s_+o_) for f_,s_,o_ in zip(r1.uniform(*fr,k_),r1.normal(size=k_),r1.uniform(0,6.3,k_)))/k_**.5
+big,mid_,fine=st((7,16),6),st((22,44),7),st((60,105),8)
+sh=.5+.17*big+.13*mid_+.07*fine;sh=np.clip(sh,0,1)[:,None];base=np.array([47,34,27.])*(1-sh)+np.array([98,72,52.])*sh
+base*=(1.06-.20*sm((dn_-.55)/.45))[:,None];C[m]=base;print('hair painted new',m.sum())
+m=is_('band');C[m]=np.array([226,226,224.])*(1+.010*noi(3,V[m])+.006*noi(.35,V[m]))[:,None]
+# skin of the head away from eyes, brows, nose, mouth and the inside of the ears: only the soft change of tone stays, every old line goes
+m=is_('head')&(EFp[:,4]<=.02)&(TGp==0)&(EFp[:,3]<=.02);ax=np.abs(V[:,0]);fr=V[:,1]<-4
+kp=np.zeros(n);kp=np.maximum(kp,fr*sm((3.3-np.hypot((ax-4.1)*.98,(V[:,2]-137.0)*1.45))/.9));kp=np.maximum(kp,fr*sm((3.7-np.hypot((ax-4.2)*.8,V[:,2]-133))/.7));kp=np.maximum(kp,fr*sm((5.6-ax)/.8)*sm((131.-V[:,2])/.8)*sm((V[:,2]-122.6)/.8));kp=np.maximum(kp,(ax>9.6)*sm((V[:,2]-126)/1.)*1.)
+i_=np.where(m)[0];sb=i_[r1.permutation(len(i_))[:16000]];ks=cKDTree(V[sb]);_,j=ks.query(V[sb],k=70);md_=np.median(C[sb][j],1);md_=np.array([md_[x].mean(0) for x in j[:,:24]]);ok=np.where(m&(kp<.999))[0];d,j=ks.query(V[ok],k=12);w=1/(d+.25)**2;sf=(md_[j]*w[...,None]).sum(1)/w.sum(1)[:,None];k=(1-kp[ok])[:,None];C[ok]=C[ok]*(1-k)+sf*k;print('skin lines smoothed',len(ok))
+# skin close to the hairline: old strokes of hair are gone, one soft tone taken from the forehead and the cheek beside it
+q_=np.where(is_('head')&(V[:,2]>133)&(V[:,1]<3)&((V[:,2]>140.2)|(np.abs(V[:,0])>7.3)))[0];w1=np.maximum(sm((V[q_,2]-140.2)/1.2),sm((np.abs(V[q_,0])-7.7)/.6)*sm((V[q_,2]-133.)/1.5))*(np.abs(V[q_,0])<9.7);gd=np.where(is_('head')&(V[:,1]<-3)&(np.abs(V[:,0])<9)&(((V[:,2]>138.6)&(V[:,2]<141)&(np.abs(V[:,0])<6))|((V[:,2]>129)&(V[:,2]<131.5)&(np.abs(V[:,0])>5.8))))[0];gd=gd[r1.permutation(len(gd))[:12000]];d,j=cKDTree(V[gd]).query(V[q_],k=500);w=1/(d+2.)**2;c_=(C[gd][j]*w[...,None]).sum(1)/w.sum(1)[:,None];C[q_]=C[q_]*(1-w1[:,None])+c_*w1[:,None];print('hairline skin cleaned',(w1>.5).sum())
 # shirt: plain cloth
 m=is_('shirt');C[m]=np.array([222,221,217.])*(1+.006*noi(6,V[m]))[:,None]
 m=is_('sole_l','sole_r');C[m]=np.array([58,68,40.])*(1+.05*noi(1.2,V[m]))[:,None]*(1-.18*(nr[m,2]>.6))[:,None]
@@ -65,9 +82,9 @@ m=is_('sole_l','sole_r');C[m]=np.array([58,68,40.])*(1+.05*noi(1.2,V[m]))[:,None
 hh=np.zeros(n)
 m=is_('shirt');a=V[m];
 for s in(1,-1):
-    A0,E0=H['upperarm_'+'lr'[s<0]],H['lowerarm_'+'lr'[s<0]];d=nz(E0-A0);u=(a-A0)@d;L=np.linalg.norm(E0-A0);su=(a[:,0]*s>13.5)
+    A0,E0=H['upperarm_'+'lr'[s<0]],H['lowerarm_'+'lr'[s<0]];d=nz(E0-A0);u=(a-A0)@d;L=np.linalg.norm(E0-A0);su=(a[:,0]*s>13.5)&(a[:,2]>94)&(u>4)
     print('sleeve end at',u[su].max().round(1),'of',L.round(1));e=u[su].max();hx=np.where(su,-.05*np.exp(-((u-(e-1.7))/.13)**2),0);t=hh[m];t+=hx;hh[m]=t
-lo=a[:,2].min();t=hh[m];t+=-.05*np.exp(-((a[:,2]-lo-2.0)/.13)**2)*(np.abs(a[:,0])<15);
+lo=a[:,2].min();t=hh[m];
 # collar rib
 rn=np.hypot(a[:,0]/1.0,(a[:,1]+.8)/1.12);hh[m]=t
 # arms -------------------------------------------------------------
@@ -93,14 +110,16 @@ for q in'lr':
         for o in('thumb','index','middle','ring','pinky'):
             if o!=f:
                 Jo=[H[f'{o}_0{i}{Q}'] for i in(1,2,3)];dd=np.where(dist(Jo)<dd-1e-9,9,dd)
-        fg=dd<1.25;u0=up if f!='thumb' else nz(up*.55-kd*.85);dor=nz(u0-d3*(u0@d3));sd_=np.cross(d3,dor);x=(v-J[2])@d3;y=(v-J[2])@sd_;e_=x[fg&(x>0)].max() if (fg&(x>0)).any() else 2
+        fg=dd<1.25;dor=nz(HD['M'+q]@__import__('hsdf').UP[f][2]);sd_=np.cross(d3,dor);x=(v-J[2])@d3;y=(v-J[2])@sd_;e_=x[fg&(x>0)].max() if (fg&(x>0)).any() else 2
         for j,(p_,dj) in enumerate(((J[1],nz(D[0]+D[1])),(J[2],d3))):
             a_=(v-p_)@dj;top=sm((nn@dor-.1)/.5)*fg;bot=sm((-(nn@dor)-.1)/.5)*fg;red+=.55*np.exp(-(a_/.5)**2)*top;hgt+=-.022*np.cos(a_*2*np.pi/.26)*np.exp(-(a_/.33)**2)*top;hgt-=.045*np.exp(-(a_/.07)**2)*bot
         a_=(v-J[0])@D[0];red+=.4*np.exp(-(a_/.8)**2)*sm((nn@up-.2)/.5)*(dd<1.6)*(f!='thumb')
         red+=.5*sm((x/e_-.45)/.5)*fg*(1-0.)
         # the nail: a rounded plate with a pale half moon and a pale free edge
-        hw_=.40 if f=='thumb' else .31 if f!='pinky' else .26;x0,x1=e_*.42,e_*.93;xc,hl=(x0+x1)/2,(x1-x0)/2;rr=(np.abs(y/hw_)**2.6+np.abs((x-xc)/hl)**2.6);na=sm((1.12-rr)/.22)*(nn@dor>.12)*fg;ri=np.exp(-((rr-1.1)/.22)**2)*(nn@dor>.12)*fg
-        nail=np.array([228,170,146.])*(1+.0*x)[:,None];moon=sm((x0+.13-x)/.1)[:,None];fre=sm((x-(x1-.09))/.05)[:,None];nail=nail*(1-moon*.5)+np.array([236,196,176.])*moon*.5;nail=nail*(1-fre)+np.array([238,208,190.])*fre;c=c*(1-na[:,None])+nail*na[:,None];red*=1-na;hgt+=.035*na-.05*ri*(1-na*.5);c*=(1-.16*ri*(1-na))[:,None]
+        hw_=.46 if f=='thumb' else .37 if f!='pinky' else .31;x0,x1=e_*.42,e_*.93;xc,hl=(x0+x1)/2,(x1-x0)/2;kk=(np.abs(y/hw_)**2.6+np.abs((x-xc)/hl)**2.6)**(1/2.6);ds=(1-kk)*hw_/np.maximum(1,1);on_=sm((nn@dor-.02)/.22)*fg
+        # the edge of the nail is as wide as two dots of the sheet, so it never shows steps
+        na=sm(ds/.11+.5)*on_;ri=np.exp(-((ds+.05)/.06)**2)*on_
+        nail=np.array([228,170,146.])*(1+.0*x)[:,None];moon=sm((x0+.17-x)/.12)[:,None];fre=sm((x-(x1-.10))/.11)[:,None];nail=nail*(1-moon*.5)+np.array([236,196,176.])*moon*.5;nail=nail*(1-fre)+np.array([238,208,190.])*fre;c=c*(1-na[:,None])+nail*na[:,None];red*=1-na;hgt+=.035*na-.05*ri*(1-na*.5);c*=(1-.16*ri*(1-na))[:,None]
     c*=1-np.clip(red,0,1)[:,None]*np.array([.03,.12,.12]);C[m]=c;hh[m]=hgt
 np.savez('pt.npz',C=C.astype(np.float32),hh=hh.astype(np.float32))
 def put(v,ch,fill):

@@ -4,6 +4,13 @@ Note: this page describes v42. The scripts `narda.js`, `page.py`, `cut.js` and `
 
 Narda does every current move of the motion code (`../pose_dummy/play/core.js`) on her own 114 bones, with 6 hair bones added after them: idle, combat jog, run, sudden stops, turns, crouch, crouch walk, knee slide, quick step back, idle jump, running jump. The original files stay untouched. Nothing here is in the game.
 
+## What v45 changes
+
+- **Hand.** New closed fist, grip and open hand, by the rules of `HAND_STUDY.md`. In jog, run, slide, quick step and crouch walk the free hand is the true closed fist (`core.js`, pose `fist`). `fj.js` finds the largest step of a finger joint.
+- **Hair.** `Hair.step` in `narda.js` is a hanging chain in the world: fixed lengths, wind, a wall at the back. The first joint sits at the crown (`hair.py`), the three locks share two thirds of their swing (`hone`), and the upper part follows the lower part (`hcurve`, `hup`). So the hair leaves the head in one curve and never folds at the nape. `hm.js` measures the steps of the tips, `hs.js` the hair under the shirt.
+- **Page.** Clear glass throws no shadow. The shadow map is finer.
+- `unity/` still holds the version before v45. The port follows when the user approves the look.
+
 ## Was she ready before? No
 
 | Fault | Before | Now |

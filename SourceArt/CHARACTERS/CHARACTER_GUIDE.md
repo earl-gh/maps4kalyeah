@@ -1,6 +1,6 @@
 # Kalyeah character guide
 
-Version 3, 2026-12-24. The working guide for making the 12 heroes game-ready for the BRANCH V10 map.
+Version 4, 2026-12-24. The working guide for making the 12 heroes game-ready for the BRANCH V10 map.
 It goes from the whole hero, to the parts, to the last small detail.
 
 **This guide is not a law.** It is the best answer we have today. When a test, the user's eye or the game shows something better, we change the page and write it in section 20. A rule that nobody can defend any more is deleted.
@@ -386,7 +386,7 @@ Domeng is a heavy child by design, so his limbs are not in these ranges. Oriang 
 2. **The upper arm bone is longer than the forearm bone**, about 1.25 to 1. Jopay has 0.89, Pamela 0.94, Karding 1.06. Such an arm looks wrong in each run, and no clip can cure it. Jopay's right forearm is also 2.4 cm longer than the left one, Jumong's 1.4 cm.
 3. **Waist and chest differ little in a child**, 58 against 64 cm. A narrow waist makes a small adult.
 
-**The fingers of the new Narda match a real child** within a fifth of a millimeter at the index and half a millimeter at the middle finger. Keep them and share them.
+**Corrected in version 4:** the finger lengths of Narda v44 match a real child, but the hand does not look like a hand. The user rates it -1 [U]. Right lengths prove nothing about roots, palm, web, thumb and fist. The full rules are in `HAND_STUDY.md`. All heroes of the same size share the new hand.
 
 ### 5.3 Light and dark
 
@@ -1115,6 +1115,45 @@ I am good at this work, and the map and the new Narda body show it. The point of
 | Wrote a pass mark with no source | It sounded exact | Every number here has a mark, and [G] means "test it" |
 | Texture scraps came along into v43 | I made the large parts new and packed the rest as it was | Tiny scraps must be 0 before painting starts |
 
+**Added in version 4, from Narda v45**
+
+| What happened | Why | Counter now |
+|---|---|---|
+| Hand like a set of tubes, rated -1 | I measure lengths and never close the fist | A hand passes only with a closed fist, a grip and an open hand, seen from four sides |
+| Fist looks as if it holds something | Skin of a bent finger does not swell, so a tunnel stays | Slice the fist and measure the empty area. It is 0. Palm, finger pads and web swell with the bend |
+| Fist is closed in the test and half open in the run | A second, softer pose plays in the run | Check the pose in the clip, not only the pose in the list |
+| Thumb cuts into fingers | Thumb set by hand | A solver sets the thumb on the real skin |
+| Hair folds into the nape in a run | The hair bends at one height, at the neck | The first joint sits at the crown. The bend runs over 22 cm, and the upper part goes along with the lower part |
+| Locks fly apart | Three locks swing alone | Two thirds of the swing is shared, so the hair moves as one |
+| Drawn lines on the back of the shirt | I add detail that nobody asks for | No drawn design on plain cloth [U] |
+| Dark patch under the eyes | Clear glass throws a solid shadow | Glass throws no shadow |
+| Skin dots in the hair | The skull lies too close under the locks | Hidden skull skin moves inwards by half a centimeter |
+| Jagged edges | Painted edge thinner than one dot of the sheet, old paint kept, few points on curved strands | An edge is at least 1.5 dots wide. No old paint on new parts. Curved strands get more points |
+| Pouch at the wrong side | I read "waist" and choose the side myself | Ask or keep the last side the user names |
+
+### 16.2b Why our hero is still far from VALORANT level
+
+My own criticism of v45, without kindness [M] [V], worst first:
+
+1. **Hair is the weakest part.** It is an old mesh with 3 to 15 points in a ring between ear and shoulder. It bends in corners, its tips are thin hooks, and three locks cannot make the small late waves of a good chain.
+2. **The skirt follows rules, not cloth.** In a deep crouch it spreads like a tent and its corners lie flat on the floor. A studio simulates or animates this by hand and checks each picture.
+3. **The face is a polite doll.** One expression. No brow, lid or mouth moves with a jump, a landing or a stop.
+4. **Shape comes from rules.** Rules give clean surfaces but few decisions. A studio artist exaggerates one thing and calms the rest. Her outline has no strong idea except the slingshot.
+5. **Color blocks are weak.** White shirt, gray road, light skin. The eye has no clear first point.
+6. **No test in the engine or on a phone** for this version.
+7. **One person's eye is missing.** I judge from pictures, and I forgive my own work. The user finds in a minute what my numbers miss.
+
+What others say. I saw these sources as search extracts only, not as full pages, so they are weak evidence:
+
+- VALORANT's art director Moby Francke: light, characters, weapons and skills must stay clear on any hardware, and that leads to the simple style. There are limits to how far an outline may change [E19]. So more detail is not what we lack. Clear decisions are [G].
+- Riot starts an agent with many possible designs [E20]. We make one design and polish it.
+- I found no public page of Riot about hands or hair of an agent. What we do there comes from other games and from anatomy.
+- Hair in games is a chain with a fixed root that lags, keeps moving after a stop and then settles. Stiffness limits how far each bone turns [E21]. No source says how to keep long hair from folding at the neck. Our cure is our own [M].
+- A normal picture looks faceted when the low mesh has hard shading or too few points [E22]. More texture size does not cure it.
+- Sculptors block the palm first and look at the hand in action, not flat [E23].
+
+**Order of cure:** new hair mesh with real rows, skirt rows for the crouch, five face shapes for effort, then a color pass against the map walls.
+
 ### 16.3 The tells of an AI hero, and the cure
 
 | Tell | Cure |
@@ -1233,10 +1272,11 @@ Each gate has a machine part and an eye part. Both must pass. Numbers with [G] a
 |---|---|---|
 | 1 Blockout | Numbers of the model sheet, limb sizes against table 5.2, upper arm bone longer than forearm bone, left and right bones equal, no other hero over 80% the same outline [G] | Black shape at 64 pixels, five poses |
 | 2 Mesh | 90% quads before the cut [G], closed rings by table 8.12, 0 tiny triangles, 0 edges with three faces, rows in every joint, parts named, budget | Wire over the old shape with a grid, from 8 sides, plus close pictures of eyes, mouth, nose, ears, fingers. Rows run around limbs |
+| 2b Hand | Tunnel inside the fist 0, no finger outside the limits of `HAND_STUDY.md`, no cut deeper than 1 mm except the thumb press | Fist, grip, open hand and the hands inside the run, each from 4 sides |
 | 3 Bend | Elbow and knee keep 80% [G], all better than the old hero, twist bones have weight **and turn** in the clips, 0 points without weight, sum 1, at most 4 | Pose list, grey, close and at game size |
 | 4 UV | 60 islands or fewer, 0 tiny ones, 75% used, ratio 1.20 or less, size table, gaps | Checker picture. A stranger can name the parts |
 | 5 Texture | Wrong color at 64 px under 1% [G], skin of face and limbs within 4 L, value range, order of light and dark, skin mask, L difference 0.18 to the walls | Grey version, even light turn, five backgrounds, color-blind view |
-| 6 Motion | Legs cut the cloth in less than 2% of pictures and never deeper than 1 cm [G], hair under cloth 0, no jump between frames, feet do not slide | All clips from the game camera and from the front, modest views |
+| 6 Motion | Legs cut the cloth in less than 2% of pictures and never deeper than 1 cm [G], hair under cloth 0, tip step under 3 cm per frame, no fold at the nape from the side, no jump between frames, feet do not slide | All clips from the game camera and from the front, modest views |
 | 7 LODs | Budgets, outline 98% at the change [G] | Change not visible at the real distance. No part missing |
 | 8 File | Read back: 0.00 cm, names, order, blinks, vertex color | Same picture before and after |
 | 9 Game | On a cheap phone with ten heroes | The user says yes |
@@ -1337,6 +1377,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 1 | 2026-12-24 | First version. Riot's shader article, Valve's guides, Unity and Android pages, Polycount, artist articles, five AI papers, 30 official agent pictures, measurement of all 12 heroes and of Narda v43 |
 | 2 | 2026-12-24 | Second study. 15 new tests on all heroes: twist bones, blink, limb sizes, outlines, LODs, hidden triangles, face shade, small texture sizes, phone format, skin tones, pivots. Real child sizes from raw data. Valve's TF2 talks, Overwatch, Marvel Rivals, Epic, Blender Studio, one long AI-to-game report, three papers on AI judges and rigs. Corrected: normal maps in `export_ue5`, hand and foot size, upper arm against forearm, phone format |
 | 3 | 2026-12-24 | How others get accurate heroes with an AI like me: one paper, two public work manuals, two reports. New number: share of the surface on closed rings, with the script `loops.py`. New: 8.11, 8.12, 10.3, 16.6, working rules 11 to 15, gate 2. Corrected: "79 percent quads" is not enough, the head, legs and skirt of Narda v43 still need real rows |
+| 4 | 2026-12-24 | Hand study in its own page `HAND_STUDY.md`. New: list of faults of v45, 16.2b why we are far from VALORANT level, gate 2b for hands, hair rule in gate 6. Corrected: right finger lengths do not make a good hand |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 
@@ -1411,6 +1452,11 @@ Read in full or in the needed part, 2026-12-24, unless marked.
 - E16 TF2 paper, poses in the mesh: search extract. The slides that I read do not say it
 - E17 Texture hides mesh faults: search extract
 - E18 Research note of a game team: https://github.com/RonildoBraga/lauder/issues/142
+- E19 Moby Francke interview: https://www.inverse.com/gaming/valorant-art-style-interview-moby-francke
+- E20 VALORANT agent design: https://www.ryanalexanderlee.com/valorant , https://playvalorant.com/en-us/news/dev/astra-from-sketch-to-key-art/
+- E21 Hair chains: https://medium.com/outfit7/the-my-talking-angela-2-hair-system-46cf06181893 , https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-blueprint-animdynamics-in-unreal-engine , https://wiki.resonite.com/Dynamic_bone_chain_parameters , https://devforum.roblox.com/t/procedural-hair-simulation/4758093
+- E22 Adobe, faceted normal texture: https://helpx.adobe.com/substance-3d-bake/common-issues/normal-texture-looks-faceted.html
+- E23 Sculpting hands: https://www.creativebloq.com/3d-world/how-sculpt-detailed-3d-hand-21410804 , https://80.lv/articles/80-level-digest-great-resources-on-sculpting-hands-in-zbrush
 
 **Pictures measured**
 - 30 official agent pictures through https://valorant-api.com/v1/agents . Used for numbers only. None is in this repo.

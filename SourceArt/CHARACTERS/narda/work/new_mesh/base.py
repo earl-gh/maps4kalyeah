@@ -1,8 +1,13 @@
 # all parts of the new hero mesh in one file: old parts that stay, new arms, legs, glasses, necklace, soles, and clean weights
 import json,collections
+import hpose as HPS
 from geo import *
 W_='/opt/kalyeah-hero-study/narda/work/';S=149.68;C=np.load(W_+'clips0.npz');X=np.load('../nrd/fix.npz');HZ=np.load('../nrd/hair.npz');M=np.load('../nrd/m.npz');T=C['tri'].astype(int);lab=X['lab'];OC=C['co']*S;co=np.load('leg.npz')['co'];hair=np.zeros(len(co),bool);hair[X['hair']]=1
 N=[str(x) for x in C['names']]+[str(x) for x in HZ['names']];ix={b:i for i,b in enumerate(N)};H=np.r_[C['rest'][:,:3,3]*S,HZ['head']*S];nb=len(N);h=lambda b:H[ix[b]]
+# finger joints and roots of the palm bones from the new hand
+HJ=json.load(open('handj.json'))
+for k_ in HJ:
+    if k_ in ix:H[ix[k_]]=HJ[k_]
 WD=np.zeros((len(co),nb));
 for k in range(4):np.add.at(WD,(np.arange(len(co)),HZ['wi'][:,k]),HZ['ww'][:,k])
 blink=[(M['sk_eyeBlink'+s]-M['b_v'])*S for s in('Left','Right')]
@@ -60,6 +65,21 @@ for i,x in enumerate(tg):
 part('head',V,[[int(m[x]) for x in f if x>=0] for f in F],W,O_,None,z['bl'][:,u]);HTAG=tg
 for n_ in('band','hair','shirt','strap'):quads(n_)
 G={p['name']:p for p in PT}
+# a loose cotton tee: room between cloth and body. It puffs out over the rope, hangs free at chest and back, wide hem, wide sleeves
+sh=G['shirt'];V0_=sh['V'].copy();VS=V0_.copy();sT=TR(sh['F']);RPv=np.load('../nrd/m.npz')['rope_v']*S;ac=np.arctan2(RPv[:,0],-(RPv[:,1]+2));
+adS=[set() for _ in VS]
+for f_ in sh['F']:
+    for a_ in range(len(f_)):adS[f_[a_]].update((f_[(a_+1)%len(f_)],f_[a_-1]))
+av=np.arctan2(VS[:,0],-(VS[:,1]+2));rz_=np.array([np.median(RPv[np.abs((ac-a_+np.pi)%(2*np.pi)-np.pi)<.22][:,2]) for a_ in av]);dz_=VS[:,2]-rz_
+slv=sm((np.abs(VS[:,0])-14.2)/3.5)*(VS[:,2]>88);side=np.abs(np.sin(av));frt=np.clip(np.cos(av),0,1)
+amt=np.interp(dz_,[-6,-2.2,0,1.6,4.5,9,16,22,28],[1.5,.8,.15,1.5,2.7,2.5,1.7,1.0,.55])*(1+.22*np.sin(av*5+.7)+.16*np.sin(av*8+2.1)+.10*np.sin(av*3))*(1-.25*(1-frt)*(1-side));amt*=sm((117-VS[:,2])/8)
+c_=np.array([0,-1.6,0]);hz=nz((VS-c_)*[.92,1,0]);OFF=hz*(amt*(1-slv))[:,None]
+# cloth over the rope hangs a little lower than where it is held
+OFF[:,2]-=np.interp(dz_,[0,2,5,9,16],[0,1.0,1.1,.5,0])*(1-slv)
+for q,s_ in(('l',1),('r',-1)):
+    A_,E_=h('upperarm_'+q),h('lowerarm_'+q);d_=nz(E_-A_);u_=(VS-A_)@d_;rr=VS-A_-np.outer(u_,d_);dn=nz(np.array([-s_*.55,0,-1.])-d_*(np.array([-s_*.55,0,-1.])@d_));un=nz(rr)@dn;on=(VS[:,0]*s_>0)*slv;g_=np.interp(u_,[1,5,9,13],[.5,1.0,1.55,1.9])*(1+.55*un+.12*np.sin(np.arctan2(rr@np.cross(d_,dn),rr@dn)*4+1));OFF+=(nz(rr)*g_[:,None]+np.outer(np.interp(u_,[3,9,12],[0,1.2,2.0]),d_))*on[:,None]
+for _ in range(2):OFF=.7*OFF+.3*np.array([OFF[list(a_)].mean(0) for a_ in adS])
+sh['V']=VS+OFF;print('shirt let out: most',np.linalg.norm(OFF,axis=1).max().round(2),'mean',np.linalg.norm(OFF,axis=1).mean().round(2),'cm, points',len(VS))
 sh=G['shirt'];hr=G['hair'];sT=TR(sh['F']);vn=np.zeros_like(sh['V']);fn=np.cross(sh['V'][sT[:,1]]-sh['V'][sT[:,0]],sh['V'][sT[:,2]]-sh['V'][sT[:,0]])
 for i in range(3):np.add.at(vn,sT[:,i],fn)
 V=hr['V'];cl=closest(sh['V'],sT,V,40);fc=sh['V'][sT].mean(1);
@@ -98,34 +118,16 @@ def gir(P,o,d,w=.45):
     k=np.abs((P-o)@d)<w;q=P[k]-o;a=nz(np.cross(d,[0,1,.2]));b=np.cross(d,a);return ConvexHull(np.c_[q@a,q@b]).area if k.sum()>7 else np.nan
 for q in'lr':
     V=HD['V'+q];A,E,R=h('upperarm_'+q),h('lowerarm_'+q),h('hand_'+q);d=nz(R-E);L_=np.linalg.norm(R-E);uf=(V-E)@d/L_;bef=[gir(V,E+d*L_*t,d,.8) for t in(.15,.35,.6,.8,.95,1.)]
-    k=np.interp(uf,[-.02,.1,.2,.35,.6,.8,.95,1.03,1.16,1.35],[1,.955,.935,.945,1.01,1.07,1.12,1.12,1.04,1]);far=np.linalg.norm(V-E-np.outer((V-E)@d,d),axis=1);k=np.where((uf>1.1)&(far>4.6),1,k);V=E+np.outer((V-E)@d,d)+(V-E-np.outer((V-E)@d,d))*k[:,None];HD['V'+q]=V;print('forearm to wrist round, before',np.round(bef,1),'after',np.round([gir(V,E+d*L_*t,d,.8) for t in(.15,.35,.6,.8,.95,1.)],1))
+    k=np.interp(uf,[-.02,.1,.2,.35,.6,.8,.95,1.03,1.16,1.35],[1,.955,.935,.945,1.01,1.07,1.12,1.12,1.04,1]);far=np.linalg.norm(V-E-np.outer((V-E)@d,d),axis=1);k=1+(k-1)*sm((1.02-uf)/.16);V=E+np.outer((V-E)@d,d)+(V-E-np.outer((V-E)@d,d))*k[:,None];HD['V'+q]=V;print('forearm to wrist round, before',np.round(bef,1),'after',np.round([gir(V,E+d*L_*t,d,.8) for t in(.15,.35,.6,.8,.95,1.)],1))
 for q in'lr':
     V,F=HD['V'+q],HD['F'+q];Q='_'+q;A,E,R=h('upperarm'+Q),h('lowerarm'+Q),h('hand'+Q);W=np.zeros((len(V),nb));al=np.arange(len(V));uu=along(V,A,E);uf=along(V,E,R);bis=nz(nz(E-A)+nz(R-E));k=(V-E)@bis;w=sm((k+2.7)/5.4)
     a=np.zeros_like(W);ramp(uu,[.12,.45,.80],['upperarm_twist_01'+Q,'upperarm_twist_02'+Q,'upperarm'+Q],a,al);b=np.zeros_like(W);ramp(uf,[.18,.50,.86],['lowerarm'+Q,'lowerarm_twist_02'+Q,'lowerarm_twist_01'+Q],b,al);W=a*(1-w)[:,None]+b*w[:,None]
-    m0=h('middle_01'+Q);gd=nz(m0-R);d2=(V-R)@nz(nz(R-E)+gd);w=sm((d2+1.3)/2.6)[:,None];hw=np.zeros_like(W);hw[:,ix['hand'+Q]]=1
-    # palm: each finger's palm bone carries the outer half of the palm
-    ku=h('pinky_01'+Q)-h('index_01'+Q);kx=(V-h('index_01'+Q))@ku/(ku@ku);um=(V-R)@gd/np.linalg.norm(m0-R);pm=np.zeros_like(W);ramp(kx,[0,.36,.68,1.],[f+'_metacarpal'+Q for f in('index','middle','ring','pinky')],pm,al);c=(sm((um-.25)/.5)*.7)[:,None];hw=hw*(1-c)+pm*c
-    # fingers: the chain a point lies closest to, faces of the hand tell which finger it belongs to
-    ch={f_:[h(f'{f_}_0{i}{Q}') for i in(1,2,3)] for f_ in('thumb','index','middle','ring','pinky')};D_=[];nm=list(ch)
-    for f_ in nm:
-        J=ch[f_];J=J+[J[2]+nz(J[2]-J[1])*2.6];st=[J[0]*.0+J[0]]+J[1:];best=np.full(len(V),1e9)
-        for i in range(3):
-            t=np.clip(along(V,J[i],J[i+1]),0,1);best=np.minimum(best,np.linalg.norm(V-(J[i]+np.outer(t,J[i+1]-J[i])),axis=1))
-        D_.append(best)
-    D_=np.array(D_).T;fi=D_.argmin(1);fw=np.zeros_like(W);amt=np.zeros(len(V))
-    for j,f_ in enumerate(nm):
-        J=ch[f_];L=[np.linalg.norm(J[1]-J[0]),np.linalg.norm(J[2]-J[1])];d=[nz(J[1]-J[0]),nz(nz(J[1]-J[0])+nz(J[2]-J[1])),nz(J[2]-J[1])];r=np.where(fi==j)[0];s0=(V[r]-J[0])@d[0];b2=sm(((V[r]-J[1])@d[1]+.42)/.84);b3=sm(((V[r]-J[2])@d[2]+.36)/.72);b2=np.maximum(b2,b3)
-        fw[r,ix[f'{f_}_01{Q}']]=1-b2;fw[r,ix[f'{f_}_02{Q}']]=b2-b3;fw[r,ix[f'{f_}_03{Q}']]=b3
-        amt[r]=sm((s0+.55)/1.5) if f_!='thumb' else sm((s0-.2)/2.2)*sm((3.4-D_[r,j])/1.4)
-        if f_=='thumb':
-            # the thumb pad belongs half to the palm
-            amt[r]=np.maximum(amt[r]*.75,sm((s0-2.0)/1.2))
-    amt=amt[:,None];hw=hw*(1-amt)+fw*amt;W=W*(1-w)+hw*w
-    # even over neighbours in palm and webs
-    ad=[set() for _ in V]
-    for t in F:
-        for i in range(4):ad[t[i]].add(t[(i+1)%4]);ad[t[(i+1)%4]].add(t[i])
-    for _ in range(2):W=.65*W+.35*np.array([W[list(a_)].mean(0) for a_ in ad])
+    m0=h('middle_01'+Q);gd=nz(m0-R);d2=(V-R)@nz(nz(R-E)+gd);w=sm((d2+1.3)/2.6)[:,None]
+    # hand: weights from the hand study (hpose.py). Palm bones turn at their own roots, the web opens like a fan
+    PL=HD['L'+q];hW=HPS.weights(PL,HD['G'+q],HD['F'+q]);hw=np.zeros_like(W);tn=lambda b_:'hand'+Q if b_=='hand' else b_[:-2]+'_metacarpal'+Q if b_.endswith('_m') else b_[:-2]+'_0'+b_[-1]+Q
+    for n_,b_ in enumerate(HPS.BN):hw[:,ix[tn(b_)]]+=hW[:,n_]
+    w=sm((PL[:,0]+2.0)/3.9)[:,None]      # the wrist turns over four rows
+    W=W*(1-w)+hw*w
     s=nz(np.cross(gd,HD['up'+q]));par=np.c_[(V-R)@gd,(V-R)@HD['up'+q]];F=F if q=='r' else F
     c=V[F].mean(1);nn=np.cross(V[F[:,2]]-V[F[:,0]],V[F[:,3]]-V[F[:,1]]);ax=A+np.outer(np.clip(along(c,A,E),0,1),E-A);u_=along(c,A,E)<.7
     if (((c-ax)*nn).sum(1)[u_]>0).mean()<.5:F=F[:,::-1]
@@ -155,34 +157,56 @@ for q,ls in(('l',[13]),('r',[1])):
 hd=G['head'];hT=TR(hd['F']);hV=hd['V']
 def face_y(x,z):
     t=ray(hV,hT,np.array([[x,-40.,z]]),np.array([[0,1.,0]]),'near')[0];return -40+t if np.isfinite(t) else 0.
-V=[];F=[];cx,cz,hw,hh_,rc=4.35,132.35,3.45,1.62,.62
-def loop(s):
-    o=[]
-    for(sx,sz,a0)in((1,1,0),(-1,1,90),(-1,-1,180),(1,-1,270)):
-        for a in(0,45,90):
-            t=np.radians(a0+a);o.append((s*(cx+sx*(hw-rc)+rc*np.cos(t)),cz+sz*(hh_-rc)+rc*np.sin(t)))
-    return o
+V=[];F=[];TP=[];cx,cz,hw,hh_=4.35,132.55,3.25,1.30
+# lens outline from the photo: gently curved top, flatter bottom, round lower corners, outer side a little fuller. x to the ear, z up
+OUTL=[(-3.08,.52),(-2.72,.92),(-1.75,1.16),(-.45,1.27),(.95,1.24),(2.15,1.08),(2.95,.78),(3.24,.28),(3.22,-.35),(2.92,-.88),(2.15,-1.18),(.85,-1.29),(-.65,-1.28),(-1.95,-1.12),(-2.78,-.72),(-3.16,-.10)]
+O_=np.array(OUTL);OUTL=[]
+for i in range(16):
+    p0,p1,p2,p3=[O_[(i+k)%16] for k in(-1,0,1,2)];OUTL.append(p1)
+    if (i<4 or 6<=i<12 or i>13):OUTL.append((-p0+9*p1+9*p2-p3)/16)
+if len(OUTL)%2:OUTL=OUTL[:-1]
+NR=len(OUTL)
+def loop(s):return [(s*(cx+u),cz+v) for u,v in OUTL]
 need=max(-face_y(x,z_)-.0*abs(x)+.028*x*x for s in(1,-1) for x,z_ in loop(s)+[(0,cz+.5),(1.,cz+.3)]);Y0=-(need+.45);fy=lambda x:Y0+.028*x*x;print('glasses front at y',round(Y0,2),'face at the eye',round(face_y(cx,cz),2))
-def tube(path,closed,wd,ht,nrm):
-    b=len(V);n=len(path);path=np.array(path)
+def tube(path,closed,wd,ht,nrm,k=4,tip=0):
+    # wd, ht: one number or one for every point. k sides
+    b=len(V);n=len(path);path=np.array(path,float);wd=np.broadcast_to(wd,n);ht=np.broadcast_to(ht,n);an=np.pi/4+np.arange(k)*2*np.pi/k if k==4 else np.arange(k)*2*np.pi/k
     for i in range(n):
-        d=nz(path[(i+1)%n]-path[i-1]) if closed or 0<i<n-1 else nz(path[min(i+1,n-1)]-path[max(i-1,0)]);nn=nz(np.array(nrm)-d*(np.array(nrm)@d));sd_=np.cross(d,nn)
-        for a,e in((1,1),(1,-1),(-1,-1),(-1,1)):V.append(path[i]+sd_*wd/2*a+nn*ht/2*e)
+        d=nz(path[(i+1)%n]-path[i-1]) if closed or 0<i<n-1 else nz(path[min(i+1,n-1)]-path[max(i-1,0)]);nn=nz(np.array(nrm)-d*(np.array(nrm)@d));sd_=np.cross(d,nn);f_=2**.5 if k==4 else 1
+        for t in an:V.append(path[i]+sd_*wd[i]/2*np.cos(t)*f_+nn*ht[i]/2*np.sin(t)*f_);TP.append(tip)
     for i in range(n if closed else n-1):
-        for k in range(4):F.append([b+i*4+k,b+i*4+(k+1)%4,b+((i+1)%n)*4+(k+1)%4,b+((i+1)%n)*4+k])
-    if not closed:F.append([b,b+1,b+2,b+3][::-1]);F.append([b+(n-1)*4+k for k in range(4)])
-for s in(1,-1):tube([[x,fy(x),z_] for x,z_ in loop(s)],True,.30,.34,(0,-1,0))
-xb=cx-hw;tube([[x,fy(x)-.12*(1-(x/xb)**2),cz+.55+.22*(1-(x/xb)**2)] for x in(-xb,-xb*.4,xb*.4,xb)],False,.28,.32,(0,-1,0))
+        for q_ in range(k):F.append([b+i*k+q_,b+i*k+(q_+1)%k,b+((i+1)%n)*k+(q_+1)%k,b+((i+1)%n)*k+q_])
+    if not closed:
+        for a_,r_ in((0,1),(n-1,0)):
+            c_=[b+a_*k+q_ for q_ in range(k)];c_=c_[::-1] if r_ else c_
+            for q_ in range(1,k-1,2):F.append([c_[0],c_[q_],c_[q_+1],c_[(q_+2)%k]] if k==4 else [c_[0],c_[q_],c_[q_+1],c_[min(q_+2,k-1)]])
+for s in(1,-1):tube([[x,fy(x),z_] for x,z_ in loop(s)],True,.115,.15,(0,-1,0))
+# bridge: a slim bow a little under the top edge
+xb=cx-3.02;tube([[x,fy(x)-.20*(1-(x/xb)**2),cz+.60+.17*(1-(x/xb)**2)] for x in(-xb,-xb*.55,0,xb*.55,xb)],False,.12,.14,(0,-1,0))
 for s in(1,-1):
-    xo=cx+hw;ear=max(abs(hV[(np.abs(hV[:,1]+1)<2)&(np.abs(hV[:,2]-134)<2)][:,0]).max()*.86,9.2);z0=cz+.75
-    # past the temple without touching the skin
+    # nose pad on a bent wire
+    px,pz=s*(cx-3.42),cz-.28;fc_=max(face_y(px,pz),-60);py=min(fy(px)+.42,fc_-.10) if fc_<-1 else fy(px)+.35
+    tube([[s*(cx-3.12),fy(cx-3.1)+.03,cz+.12],[s*(cx-3.22),(fy(px)+py)/2+.06,cz+.10],[px,py,pz+.06]],False,.055,.055,(0,-1,0),k=4)
+    b_=len(V);nx=nz(np.array([-s*.62,.72,0.]));tx_=np.array([0,0,1.]);bx_=np.cross(nx,tx_);co_=np.array([px,py,pz])
+    for o_ in(-.035,.035):
+        for t in np.arange(6)*np.pi/3:V.append(co_+nx*o_+tx_*.36*np.sin(t)+bx_*.20*np.cos(t));TP.append(2)
+    F+=[[b_,b_+1,b_+2,b_+3][::-1],[b_,b_+3,b_+4,b_+5][::-1],[b_+6,b_+7,b_+8,b_+9],[b_+6,b_+9,b_+10,b_+11]]+[[b_+q_,b_+(q_+1)%6,b_+6+(q_+1)%6,b_+6+q_] for q_ in range(6)]
+for s in(1,-1):
+    xo=cx+3.2;z0=cz+.62
     def side(y,z_):
         t=ray(hV,hT,np.array([[s*40.,y,z_]]),np.array([[-s*1.,0,0]]),'near')[0];return 40-t if np.isfinite(t) else 0
-    pa=[[s*(xo-.05),fy(xo),z0],[s*(xo+.42),fy(xo)+.25,z0]]
-    for y,z_ in((-7.,z0+.1),(-4.2,z0+.35),(-1.9,z0+.55)):pa.append([s*max(side(y,z_)+.32,xo+.5),y,z_])
-    e=pa[-1];pa+=[[e[0]-s*.25,e[1]+1.5,e[2]-.2],[e[0]-s*.6,e[1]+2.6,e[2]-1.7]]
-    tube(pa,False,.26,.36,(s,0,0) if False else (0,0,1))
-W=np.zeros((len(V),nb));W[:,ix['head']]=1;part('glasses',V,F,W)
+    # end piece: leaves the rim at the outer upper corner, turns back round the corner, hinge, then the straight side bar that gets slimmer
+    pa=[[s*(xo-.20),fy(xo)-.02,z0],[s*(xo+.16),fy(xo)-.02,z0+.02],[s*(xo+.44),fy(xo)+.22,z0+.03],[s*(xo+.52),fy(xo)+.75,z0+.05]];wd=[.13,.17,.18,.17];ht=[.18,.25,.27,.27]
+    for y,z_,h_ in((-7.,z0+.12,.24),(-4.4,z0+.28,.20),(-2.2,z0+.42,.17)):pa.append([s*max(side(y,z_)+.30,xo+.5),y,z_]);wd.append(.11);ht.append(h_)
+    sk=abs(pa[-2][0]);pa[-1][0]=s*(sk+.02)
+    tube(pa,False,wd,ht,(0,0,1));e=pa[-1]
+    # dark plastic tip: over the ear and down behind it
+    tube([[e[0],e[1]-.25,e[2]-.02],[e[0]-s*.05,e[1]+.55,e[2]+.05],[e[0]-s*.22,e[1]+1.45,e[2]-.12],[e[0]-s*.45,e[1]+2.15,e[2]-.75],[e[0]-s*.62,e[1]+2.55,e[2]-1.65]],False,[.17,.19,.20,.20,.15],[.24,.26,.28,.28,.20],(0,0,1),tip=1)
+LV=[];LF=[]
+for s in(1,-1):
+    b=len(LV);LV+=[[x,fy(x),z_] for x,z_ in loop(s)];LF+=[[b+x for x in(i,i+1,NR-2-i,NR-1-i)] for i in range(NR//2-1)]
+LV=np.array(LV);LF=np.array(LF);nl=np.cross(LV[LF[:,2]]-LV[LF[:,0]],LV[LF[:,3]]-LV[LF[:,1]]);LF[nl[:,1]>0]=LF[nl[:,1]>0][:,::-1];np.savez('lens.npz',V=LV,F=LF,c=[cx,cz,hw,hh_])
+W=np.zeros((len(V),nb));W[:,ix['head']]=1;TP=np.array(TP,float);part('glasses',V,F,W,None,np.c_[TP,TP])
 V=np.array(V);F=np.array(F);nn=np.cross(V[F[:,2]]-V[F[:,0]],V[F[:,3]]-V[F[:,1]])
 # necklace: one cord round the neck and one stone ------------------------------------------------
 sv=np.r_[sh['V'],hV];sF=np.r_[sT,hT+len(sh['V'])];sW=np.r_[sh['W'],hd['W']];keep=(sv[sF][:,:,2].max(1)<122.5);sF=sF[keep]
@@ -242,6 +266,7 @@ if __name__=='__main__':
     from vis import free,ball
     ps=[G[k] for k in('head','band','hair')]+[p for p in PT if p['name']=='shirt'];of_=0;VV=[];TT=[];TS=[]
     # hair pieces: all faces of a piece turn the same way, and that way is outward
+    import hairsub;G['hair'].update(hairsub.refine(G['hair'],lambda c:(c[:,1]<-3)&(c[:,2]>120)&(c[:,2]<143)))
     p=G['hair'];F=[list(f) for f in p['F']];E=collections.defaultdict(list)
     for i,f in enumerate(F):
         for a in range(len(f)):E[tuple(sorted((f[a],f[a-1])))].append(i)
@@ -301,6 +326,13 @@ if __name__=='__main__':
         for k in('V','W','OP','par'):p[k]=p[k][u]
         p['bl']=p['bl'][:,u]
         if p['name']=='head':HTAG=HTAG[u]
+    # skull skin that lies close under hair or band moves inwards, so no skin shows through the locks
+    HD_=G['head'];cn=np.array([0,1.,136.]);on=np.where(HD_['V'][:,2]>136)[0];dr=nz(HD_['V'][on]-cn);hp=[G['hair'],G['band']];o1=0;v1=[];t1=[]
+    for p in hp:v1.append(p['V']);t1.append(TR(p['F'])+o1);o1+=len(p['V'])
+    v1=np.concatenate(v1);t1=np.concatenate(t1);d1=ray(v1,t1,HD_['V'][on]-dr*.6,dr,'near')-.6;cov=np.zeros(len(HD_['V']),bool);cov[on]=np.isfinite(d1)&(d1<2.5);nb_=[set() for _ in cov]
+    for f in HD_['F']:
+        for x in f:nb_[x]|=set(f)
+    mv_=np.array([cov[i] and all(cov[x] for x in nb_[i]) for i in range(len(cov))]);HD_['V'][mv_]-=nz(HD_['V'][mv_]-cn)*.55;print('skull points under the hair moved in',mv_.sum(),'of',cov.sum())
 # together --------------------------------------------------------------------------------------
 of=0;V=[];F=[];FP=[];VP=[];WA=[];OP=[];PA=[];BL=[]
 for i,p in enumerate(PT):

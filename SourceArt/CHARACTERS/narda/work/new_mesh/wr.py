@@ -10,31 +10,41 @@ def fold(p,a,b,w,amp,bow=0.,per=None):
     a,b=np.array(a,float),np.array(b,float);q=p-a
     if per:q[:,0]=(q[:,0]+per/2)%per-per/2
     d=b-a;L=np.linalg.norm(d);d/=L;t=q@d/L;s=q@np.array([-d[1],d[0]])-bow*4*t*(1-t);k=np.exp(-(s/w)**2)-.55*np.exp(-((s-1.55*w)/(.8*w))**2)-.25*np.exp(-((s+1.6*w)/(.9*w))**2);return amp*k*sm(t/.22)*sm((1-t)/.45)
+fold0=fold;SOFT=1.75
+def fold(p,a,b,w,amp,bow=0.,per=None):return fold0(p,a,b,w*SOFT,amp*(.92 if SOFT>1 else 1),bow,per)
 W=np.zeros((n,9))     # 0 always, 1 to 8 the moving sets
-m=np.where(is_('shirt'))[0];v=V[m];sl=np.maximum(np.abs(v[:,0])-13.0,0);body=1-sm(sl/3.2);arm=1-body;ph=np.arctan2(v[:,0],-(v[:,1]-.8));PER=2*np.pi*14;p=np.c_[ph*14,v[:,2]];acc=np.zeros((len(m),9))
+m=np.where(is_('shirt'))[0];v=V[m];sl=np.maximum(np.abs(v[:,0])-13.0-3.2*sm((101-v[:,2])/6),0)*sm((v[:,2]-90)/3);body=1-sm(sl/3.2);arm=1-body;ph=np.arctan2(v[:,0],-(v[:,1]-.8));PER=2*np.pi*14;p=np.c_[ph*14,v[:,2]];acc=np.zeros((len(m),9))
 z0=v[:,2].min();print('shirt from',z0.round(1),'to',v[:,2].max().round(1))
-for r,z in enumerate(np.cumsum(np.r_[z0+5.5,rng.uniform(1.9,3.3,6)])):        # belly
+for r,z in enumerate(np.cumsum(np.r_[z0+5.5,rng.uniform(3.4,5.2,3)])):        # belly
     for j in range(2):
-        c=(-1)**(r+j)*rng.uniform(1.5,6.5);l=rng.uniform(5,9);acc[:,1]+=fold(p,(c-l,z+rng.uniform(-.8,.8)+.9),(c+l,z+rng.uniform(-.8,.8)+.9),rng.uniform(.6,1.15),rng.uniform(.28,.55),-.9,PER)
+        c=(-1)**(r+j)*rng.uniform(3.,11.);l=rng.uniform(3.5,7.5);t_=rng.uniform(.4,2.6)*np.sign(c);acc[:,1]+=fold(p,(c-l,z-t_),(c+l,z+t_),rng.uniform(.7,1.2),rng.uniform(.16,.36),-.7,PER)
         c=44+(-1)**(r+j)*rng.uniform(1.5,6.5);acc[:,2]+=fold(p,(c-l,z+.9),(c+l,z+rng.uniform(.2,1.6)),rng.uniform(.55,.8),rng.uniform(.34,.5),-.9,PER)
-for r,s0 in enumerate(np.arange(-44,44,8.8)+rng.uniform(-2.2,2.2,10)):              # twist: slanted lines all round
+for r,s0 in enumerate(np.arange(-44,44,14.7)+rng.uniform(-3,3,6)):              # twist: slanted lines all round
     for j in range(2):
         z=z0+7+j*10.5+rng.uniform(-3,3);l=rng.uniform(5,11);k=rng.uniform(.45,1.05);w,a=rng.uniform(.75,1.5),rng.uniform(.30,.60);c=s0+rng.uniform(-4.2,4.2)+j*3.5;a*=rng.choice([.25,.7,1.,1.15]);l*=rng.uniform(.75,1.25)
         acc[:,3]+=fold(p,(c-l*.8,z-l*k),(c+l*.8,z+l*k),w,a,.5,PER);acc[:,4]+=fold(p,(-(c-l*.8),z-l*k),(-(c+l*.8),z+l*k),w,a,-.5,PER)
 for S,ch in((1,5),(-1,6)):                                  # pull from the arm pit over chest and back
-    for s0,dirs in((17.5,(150,168,188,206,224)),(26.5,(30,12,-8,-26,-44))):
+    for s0,dirs in((17.5,(232,247)),(26.5,(26,-6,-38))):
         for a in dirs:
-            a=np.radians(a+rng.uniform(-9,9));l=rng.uniform(5,14);h0=101.5+rng.uniform(-2.2,1.2);acc[:,ch]+=fold(p,(S*(s0+np.cos(a)*1.),h0+np.sin(a)*1.),(S*(s0+np.cos(a)*l),h0+np.sin(a)*l),rng.uniform(.5,.95),rng.uniform(.16,.5),rng.uniform(-.7,.9)*S,PER)
+            a=np.radians(a+rng.uniform(-5,5));l=rng.uniform(11,16);h0=101.5+rng.uniform(-2.2,1.2);acc[:,ch]+=fold(p,(S*(s0+np.cos(a)*1.),h0+np.sin(a)*1.),(S*(s0+np.cos(a)*l),h0+np.sin(a)*l),rng.uniform(.75,1.05),rng.uniform(.14,.26),rng.uniform(-.7,.9)*S,PER)
 for i in range(13):                                         # hem ripples, always there
     s0=-44+i*88/13+rng.uniform(-1.6,1.6);l=rng.uniform(7,12);acc[:,0]+=fold(p,(s0+rng.uniform(-2.,2.),z0+l),(s0,z0-3.5),rng.uniform(.8,1.2),rng.uniform(.16,.28),.5,PER)
 acc[:,0]+=.42*(acc[:,5]+acc[:,6])+.22*acc[:,1]+.2*acc[:,2];acc*=body[:,None]
+bk=sm((np.abs(ph)-1.25)/.55);acc[:,0]*=1-bk;acc[:,1:]*=(1-.94*bk)[:,None]      # the back is plain cloth: no line is drawn there
 sa=np.zeros((len(m),9))
 for S,ch,q in((1,5,'l'),(-1,6,'r')):                        # sleeves: rings that crowd under the shoulder, slanted
     A,E=H['upperarm_'+q],H['lowerarm_'+q];d=nz(E-A);u=(v-A)@d;f=nz(np.array([0,-1.,0])-d*(-d[1]));g=np.cross(d,f);ps=np.arctan2((v-A)@g,(v-A)@f);p2=np.c_[ps*5.4,u];per=2*np.pi*5.4;on=v[:,0]*S>8
-    for i,u0 in enumerate((1.5,3.4,5.2,7.1,8.9)):
+    for i,u0 in enumerate((2.2,5.4,8.6)):
         c=rng.uniform(-17,17);l=rng.uniform(5,8);x=fold(p2,(c-l,u0-1.3),(c+l,u0+1.3),.5,rng.uniform(.26,.36),.4,per);x+=fold(p2,(c+15-l,u0+1.9),(c+15+l,u0-.4),.5,rng.uniform(.22,.32),-.4,per);sa[:,ch]+=x*on
     sa[:,0]+=.55*sa[:,ch]
 acc+=sa*arm[:,None];ed=sm((v[:,2]-z0-.2)/1.8);acc*=(ed*.8+.2)[:,None];col=1-sm((v[:,2]-113.5)/3.);acc*=col[:,None];W[m]=acc
+# thick hems: a rolled edge and one stitched line on body and sleeves
+for S,q in((1,'l'),(-1,'r')):
+    A,E=H['upperarm_'+q],H['lowerarm_'+q];u=(v-A)@nz(E-A);on=(v[:,0]*S>8)&(arm>.6)&(u>4)
+    if on.any():ue=np.percentile(u[on],99.5);W[m[on],0]+=(-.13*np.exp(-((u-ue+2.0)/.16)**2)+.07*sm((u-ue+2.0)/.35))[on]
+on=body>.6;gr=np.linspace(-np.pi,np.pi,49);gz=np.array([np.percentile(v[on&(np.abs((ph-g+np.pi)%(2*np.pi)-np.pi)<.16),2],.5) for g in gr]);gz=np.convolve(np.r_[gz[-4:-1],gz,gz[1:4]],np.ones(7)/7,'valid');lz=np.interp(ph,gr,gz)
+W[m[on],0]+=(-.13*np.exp(-((v[:,2]-lz-2.0)/.16)**2)+.07*sm((lz+2.0-v[:,2])/.35))[on]
+SOFT=1.
 # skirt
 m=np.where(is_('skirt'))[0];v=V[m];ph=np.arctan2(v[:,0]-.3,-(v[:,1]+1.5));zt=v[:,2].max();zb=v[:,2].min();acc=np.zeros((len(m),9));print('skirt from',zb.round(1),'to',zt.round(1));K=25;t=(zt-2.6-v[:,2])/(zt-zb)
 rd=np.hypot(v[:,0]-.3,v[:,1]+1.5)
@@ -43,7 +53,7 @@ for i in range(K):
 p=np.c_[ph*16,v[:,2]];per=2*np.pi*16
 for S in(1,-1):
     for a,l in((118,20),(96,24),(74,23),(52,20),(150,15),(205,17),(232,19),(-40,17)):
-        a=np.radians(a+rng.uniform(-4,4));acc[:,8]+=fold(p,(S*(8.5+np.cos(a)*2.5),49+np.sin(a)*2.5),(S*(8.5+np.cos(a)*l),49+np.sin(a)*l),rng.uniform(.65,.95),rng.uniform(.36,.5),.8*S,per)
+        a=np.radians(a+rng.uniform(-4,4));acc[:,8]+=fold(p,(S*(8.5+np.cos(a)*2.5),49+np.sin(a)*2.5),(S*(8.5+np.cos(a)*l),49+np.sin(a)*l),rng.uniform(.9,1.3),rng.uniform(.24,.34),.8*S,per)
 acc[:,0]=.45*acc[:,7];W[m]=acc
 W=np.clip(W,-.6,.6);np.savez('wr.npz',W=W.astype(np.float32))
 def put(v,fill,dil=9):
@@ -63,7 +73,7 @@ t_,b_=tb(Vv[T],TU);cu=np.linalg.norm(t_,axis=1)/R;cv=np.linalg.norm(b_,axis=1)/R
 nx=np.zeros((R,R));ny=np.zeros((R,R));sc=np.ones((R,R,2))*.11;sc[I[:,0],I[:,1],0]=np.clip(cu[tr],.02,1);sc[I[:,0],I[:,1],1]=np.clip(cv[tr],.02,1);nx=-gx/sc[...,0];ny=-gy/sc[...,1]
 C=np.load('/opt/kalyeah-hero-study/narda/work/clips0.npz');uv=np.zeros((n,2));tt=np.zeros(n,int)
 for q in range(4):z=np.load(f'near{q}.npz');uv[q::4]=z['uv'];tt[q::4]=z['tt']
-keep=np.isfinite(uv[:,0])&~is_('shirt','band')&~(is_('leg')&(V[:,2]>25))&~(is_('head')&((V[:,2]<118.8)|((np.hypot((np.abs(V[:,0])-4.25)*.8,V[:,2]-133)<4.2)&(V[:,1]<-6))|((V[:,1]>1)&(V[:,2]<127))))
+keep=np.isfinite(uv[:,0])&~is_('shirt','band','hair')&~(is_('head')&(np.abs(V[:,0])<9.4)&~((np.abs(V[:,0])<3.6)&(V[:,2]>122.8)&(V[:,2]<127)&(V[:,1]<-8)))&~(is_('leg')&(V[:,2]>25))&~(is_('head')&((V[:,2]<118.8)|((V[:,1]<-9)&(np.abs(V[:,0])<4.8)&(V[:,2]>126.7)&(V[:,2]<130.2))|((V[:,1]<-9)&(np.abs(V[:,0])>2.5)&(np.abs(V[:,0])<4.8)&(V[:,2]>124.4)&(V[:,2]<127))|((np.hypot((np.abs(V[:,0])-4.25)*.8,V[:,2]-133)<4.2)&(V[:,1]<-6))|((V[:,1]>1)&(V[:,2]<127))))
 S=lambda f:(lambda a,x,y:np.stack([nd.map_coordinates(a[...,c],[y*a.shape[0]/R,x*a.shape[0]/R],order=1,mode='nearest') for c in range(a.shape[2])],1))(np.asarray(Image.open(TX+f)).astype(np.float32).reshape(*Image.open(TX+f).size[::-1],-1),uv[keep,0]*R-.5,(1-uv[keep,1])*R-.5)
 o=S('T_C01_Narda_Normal.png')[:,:3]/127.5-1;print('old bump strength',np.abs(o[:,:2]).mean().round(3));to,bo=tb((C['co']*149.68)[C['tri'].astype(int)],C['triuv']);dv=nz(to)[tt[keep]]*o[:,:1]+nz(bo)[tt[keep]]*o[:,1:2];dv/=np.maximum(o[:,2:3],.3)
 ii=I[keep];nx[ii[:,0],ii[:,1]]+=(dv*Th[keep]).sum(1);ny[ii[:,0],ii[:,1]]+=(dv*Bh[keep]).sum(1)
@@ -74,7 +84,7 @@ cav=np.zeros(n);c=is_('shirt','skirt');cav[c]=np.clip(-W[c,0]/.35,0,1)
 ao=np.ones(n);q=S('T_C01_Narda_AO.png')[:,0]/255;ao[keep]=q;ao=np.where(is_('hair','skirt','strap','head','leg'),ao,1)*(1-.35*cav);aoi=put(ao[:,None],1.)[...,0]
 A=np.asarray(Image.open('alb0.png')).astype(float)*(1-.16*put(cav[:,None],0.));Image.fromarray(A.clip(0,255).astype(np.uint8)).save('alb.png')
 Image.fromarray((aoi.clip(0,1)*255).astype(np.uint8)).resize((1024,1024),Image.BOX).save('ao.png')
-ms=np.zeros((n,2));ms[:,1]=.22;ms[is_('head','arm_l','arm_r'),1]=.38;ms[is_('leg'),1]=np.where(V[is_('leg'),2]>42.6,.12,.36);ms[is_('shirt','band'),1]=.10;ms[is_('skirt'),1]=.14;ms[is_('hair'),1]=.42;M=put(ms,0.)
+ms=np.zeros((n,2));ms[:,1]=.22;ms[is_('head','arm_l','arm_r'),1]=.38;ms[is_('leg'),1]=np.where(V[is_('leg'),2]>42.6,.12,.36);ms[is_('shirt','band'),1]=.04;ms[is_('skirt'),1]=.14;ms[is_('hair'),1]=.42;M=put(ms,0.)
 LB=np.load('lod0.npz')
 def box(k,a,b):
     x0,y0,x1,y1=LB['box_'+k];M[int((1-y1)*R):int(np.ceil((1-y0)*R)),int(x0*R):int(np.ceil(x1*R))]=[a,b]

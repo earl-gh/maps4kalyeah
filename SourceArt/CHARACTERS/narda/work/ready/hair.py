@@ -1,9 +1,9 @@
 # six hair bones after the 114: left, back and right lock, two bones each. Writes hair.npz and puts them into narda.json
 import numpy as np,json,base64,sys
 Wd='../';S=149.68;C=np.load(Wd+'clips0.npz');F=np.load('fix.npz');N=[str(x) for x in C['names']];co=F['co']*S;h=F['hair'];p=co[h]
-CH={'l':[[11.6,7.2,119],[13.2,8.6,109],[11.4,10.2,99]],'b':[[.3,13.6,119],[.3,14.6,108.5],[.3,12.6,97]],'r':[[-11.0,7.2,119],[-12.6,8.6,109],[-10.8,10.2,99]]};names=[f'hair_{c}_0{k}' for c in CH for k in(1,2)]
+CH={'l':[[10.6,6.0,134],[12.6,8.0,117],[11.4,10.2,99]],'b':[[.3,12.2,134],[.3,14.2,117],[.3,12.8,97.5]],'r':[[-10.0,6.0,134],[-12.0,8.0,117],[-10.8,10.2,99]]};names=[f'hair_{c}_0{k}' for c in CH for k in(1,2)]
 sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
-x,y,z=p.T;b=sm(1-np.abs(x-.3)/11.5);l=(1-b)*(x>.3);r=(1-b)*(x<=.3);top=sm((127-z)/16);lo=sm((114-z)/12);front=sm((y+4)/5);top=top*front
+x,y,z=p.T;b=sm(1-np.abs(x-.3)/11.5);l=(1-b)*(x>.3);r=(1-b)*(x<=.3);top=sm((144-z)/22);lo=sm((125-z)/17);front=sm((y+4)/5);top=top*front
 W=np.zeros((len(h),7));W[:,0]=1-top
 for k,w in enumerate((l,b,r)):W[:,1+2*k]=top*w*(1-lo);W[:,2+2*k]=top*w*lo
 ids=np.array([N.index('head')]+[114+i for i in range(6)]);o=np.argsort(-W,1)[:,:4];wi=ids[o];ww=np.take_along_axis(W,o,1);ww/=ww.sum(1)[:,None];print('hair points',len(h),'most bones',(W>1e-4).sum(1).max())
@@ -12,6 +12,7 @@ WI=F['wi'].astype(int).copy();WW=F['ww'].astype(float).copy();WI[h]=wi;WW[h]=ww
 def mixw(y,z):
     c=sm((126-z)/30)*(.35+.65*sm((y+3)/7))*.86;w=[max(1-abs(c-k)/.33,0) for k in(0,.33,.66,1.)];s=sum(w);return [round(float(a/s),4) for a in w]
 nod={c:[dict(p=q,w=mixw(q[1],q[2])) for q in v] for c,v in CH.items()}
+json.dump(nod,open('hair_nod.json','w'))
 np.savez('hair.npz',wi=WI,ww=WW.astype(np.float32),names=names,head=np.array([CH[n[5]][int(n[-1])-1] for n in names])/S,tail=np.array([CH[n[5]][int(n[-1])] for n in names])/S,par=['head' if n.endswith('1') else n[:-1]+'1' for n in names])
 if len(sys.argv)>1:
     f=sys.argv[1];J=json.load(open(f));src=np.frombuffer(base64.b64decode(J['src']),np.int32);a=np.frombuffer(base64.b64decode(J['wi']),np.uint8).reshape(-1,4).copy();c=np.frombuffer(base64.b64decode(J['ww']),np.float32).reshape(-1,4).copy();m=np.isin(src,h);a[m]=WI[src[m]];c[m]=WW[src[m]]

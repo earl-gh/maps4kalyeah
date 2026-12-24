@@ -1,4 +1,4 @@
-# Narda v44, new mesh
+# Narda v45, new mesh
 
 The look waits for the approval of the user. Not in the game. The Unity code, the FBX files and the lower detail levels still hold v42.
 
@@ -34,3 +34,21 @@ The legs reach 80 percent because her own feet stay as they are. The hair has th
 When a knee comes up, a real thigh flattens and tucks under the waist. `Fix_Hip` does the same: `depth.js` measures how far each point stands out of the cloth, `hip.py` turns that into one shape for each hip. The film uses 60 percent of it (`lap` in `narda.js`), the smallest amount that keeps the leg out of sight.
 
 The mesh, texture and data files of Narda stay out of this public repo.
+
+## v45: glasses, cotton shirt, pouch, skirt contact
+
+The user asks for four changes after v44.
+
+| Part | Change |
+|---|---|
+| Glasses | Frame 1.3 mm thick instead of 3, lens 2.4 cm high instead of 3.2. The frame is metal with a small light room as reflection. Two real lenses (12 triangles, own see-through material): nearly clear, brighter at a flat angle, with window lights that move when the head turns |
+| Shirt | `base.py` lets the cloth out by 1.4 cm on average and 3.1 cm at most: it puffs over the rope, the hem and the sleeves are wide, the sleeves are 2 cm longer. `wr.py` draws fewer, wider and softer folds, and a thick stitched hem |
+| Pouch | At the front right of the waist (46 degrees from the front), 14 percent smaller. The rope follows the looser shirt. The right arm steers round the pouch |
+| Skirt | The front cloth floats because its ring keeps a wide gap over the knee and cannot come closer without letting the leg through. Now the ring sits close, and `drape()` in `narda.js` moves every cloth point that would be inside a leg outward until it lies on the leg. The cloth lies on the thigh and falls from the knee |
+| Nose and mouth corners | The rough old paint round the nostrils is painted new by rule |
+
+`drape()` needs only the leg spheres and the cloth's outward line, so a vertex shader can do it. Unity does not have it yet.
+
+Triangles, v45: 16,720 for the body, over the own limit of 15,000. Hands, wrist, front strands and glasses cost it. Hand scripts: `hsdf.py` (shape), `hpose.py` (hinges, limits, swelling), `hand45.py` (mesh), `fist45.py`, `thumbsolve.py`, `gripsolve.py` (poses on the real skin), `haudit.py`, `gaps.py`, `void.py` (checks), `poses.json` (result). `hairsub.py` rounds the front strands.
+
+Triangles, v44: 14,986 for the body and 12 for the lenses. `hp.js` measures the hands against the pouch, `air.js` the gap between cloth and leg.

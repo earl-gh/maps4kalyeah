@@ -17,16 +17,33 @@ def old(k,bn):
     for s,n in zip(ps,pt):
         for i in range(1,n-1):t=[s,s+i,s+i+1];F.append([M[k+'_lv'][x] for x in t]+[-1]);U.append([M[k+'_uv'][x] for x in t]+[[0,0]])
     V=M[k+'_v']*S;return pack(V,np.array(F),np.array(U),*one(len(V),bn),np.full(len(V),-1))
-GF=json.load(open('../nrd/gripfit.json'));A=O['K']['A']['l'];g_,k_,n_=[np.array(A[x]) for x in('g','k','pn')];h0=np.array(O['H'][ix['hand_l']])
-def sling(V):
-    # handle thinner for a small hand, turned and moved into the palm
-    p=V-h0;q=np.c_[p@g_,p@k_,p@n_];a0,a1=map(np.array,(GF['a0'],GF['a1']));d=nz(a1-a0);t=(q-a0)@d;c=a0+np.outer(t,d);r=np.linalg.norm(q-c,axis=1);w=(1-sm((q[:,1]-2.2)/3.2))*(r<3.0)*(q[:,2]>-6.3);q=c+(q-c)*(1-(1-GF['th'])*w)[:,None]
-    m=np.array(GF['mid']);b_=np.radians(GF['be']);q=q-m;q=np.c_[q[:,0]*np.cos(b_)+q[:,1]*np.sin(b_),-q[:,0]*np.sin(b_)+q[:,1]*np.cos(b_),q[:,2]]+m;Mi=np.linalg.inv(np.array([g_,k_,n_]));return h0+(q@Mi.T)+np.array(GF['off'])
-_v=M['sling_v'].copy();M=dict(M);M['sling_v']=sling(_v*S)/S;np.savez('sling.npz',V=M['sling_v']);O['K']['grip']=GF['an']
-P+=[old('rope','pelvis'),pack(PO['V'],PO['F'],PO['UV'][PO['F']],*one(len(PO['V']),'pouch_swing'),np.full(len(PO['V']),-1)),old('sling','hand_l')];g+=['rope','pouch','sling']
+HP_=np.load('hand.npz');HJ=json.load(open('handj.json'));M=dict(M);M['sling_v']=np.load('sling45.npz')['V'];np.savez('sling.npz',V=M['sling_v'])
+for k_,v_ in HJ.items():
+    if k_ in ix:O['H'][ix[k_]]=v_
+    if k_ in O['K']['names']:O['K']['H'][O['K']['names'].index(k_)]=v_
+import hpose as HPS,hsdf as HS_
+O['K'].pop('grip',None);O['hair']=json.load(open('../nrd/hair_nod.json'))
+for b_,p_ in zip(np.load('../nrd/hair.npz')['names'],np.load('../nrd/hair.npz')['head']):O['H'][ix[str(b_)]]=(p_*S).tolist()
+O['K']['hand']=dict(M={q:HP_['M'+q].tolist() for q in'lr'},K={f:list(HS_.K[f]) for f in HS_.FN},MC={f:HS_.MC[f].tolist() for f in HS_.FN},J={f:HS_.J[f].tolist() for f in HS_.J},AX={f:HS_.AX[f].tolist() for f in HS_.AX},UP={f:[u.tolist() for u in HS_.UP[f]] for f in HS_.UP},BEND=HS_.BEND,SPR=HS_.SPR,CONV=HPS.CONV,balls=[[a,b_,np.array(c).tolist(),float(r),float(w)] for a,b_,c,r,w in HPS.balls()],pose={k:v for k,v in HPS.POSE.items() if k in('rest','ready','open','air','brace','stop','run','draw','fist','grip')})
+# flesh of the closing hand: which points swell, which way, driven by which joint
+FLS=[];rn=lambda b_,q:'hand_'+q if b_=='hand' else b_[:-2]+'_metacarpal_'+q if b_.endswith('_m') else b_[:-2]+'_0'+b_[-1]+'_'+q
+from scipy.spatial import cKDTree as KT_
+nv_=np.array(O['v'],float).reshape(-1,3) if not isinstance(O['v'],str) else None
+for q in'lr':
+    PL_=HP_['L'+q]
+    for b_,ja,jb,m_,v_ in HPS.flesh(PL_,HP_['G'+q]):FLS.append([rn(b_,q),rn(ja,q),rn(jb,q),HP_['V'+q][m_].round(4).tolist(),(v_@HP_['M'+q].T).round(4).tolist()])
+O['K']['hand']['flesh']=dict(l=FLS,a=HPS.FL['from'],w=HPS.FL['over'])
+M['rope_v']=np.load('rope.npz')['V']/S;P+=[old('rope','pelvis'),pack(PO['V'],PO['F'],PO['UV'][PO['F']],*one(len(PO['V']),'pouch_swing'),np.full(len(PO['V']),-1)),old('sling','hand_l')];g+=['rope','pouch','sling'];LN=np.load('lens.npz');x0,z0_,w_,h_=LN['c'];LU=np.c_[(np.abs(LN['V'][:,0])-x0)/w_*.5+.5,(LN['V'][:,2]-z0_)/h_*.5+.5];P+=[pack(LN['V'],LN['F'],LU[LN['F']],*one(len(LN['V']),'head'),np.full(len(LN['V']),-1),weld=False)];g+=['lens']
+# dark ear tips and clear nose pads get their own look
+G_=P[1];tv=B['par'][G_['src'],0].astype(int);tf=tv[G_['T']].max(1);assert g[1]=='glass'
+def sub_(m):
+    t=G_['T'][m];u_,iv=np.unique(t,return_inverse=True);return dict(v=G_['v'][u_],uv=G_['uv'][u_],n=G_['n'][u_],src=G_['src'][u_],T=iv.reshape(-1,3),wi=G_['wi'][u_],ww=G_['ww'][u_])
+P[1]=sub_(tf==0);tips_=[sub_(tf==1),sub_(tf==2)]
+for q_ in tips_:q_['src']=np.full(len(q_['v']),-1)
+P+=tips_;g+=['tips','pads']
 of=np.cumsum([0]+[len(p['v']) for p in P]);cat=lambda k:np.concatenate([p[k] for p in P]);T=np.concatenate([p['T']+o for p,o in zip(P,of)]);grp=[];s=0
 for p,k in zip(P,g):grp.append([s,len(p['T'])*3,k]);s+=len(p['T'])*3
-O['H'][ix['pouch_swing']]=PO['piv'].tolist()
+O['H'][ix['pouch_swing']]=PO['piv'].tolist();pc_=PO['V'][:204].mean(0);O['pou']=[*(PO['V'][17:119].mean(0)).tolist(),*(PO['V'][136:].mean(0)*0+PO['V'][119:153].mean(0)).tolist(),4.0]
 O.update(n=int(of[-1]),nb=int(of[1]),v=b(cat('v').astype('f4')),nn=b(cat('n').astype('f4')),uv=b(cat('uv').astype('f4')),src=b(cat('src').astype('i4')),T=b(T.astype('u2')),wi=b(cat('wi').astype('u1')),ww=b(cat('ww').astype('f4')),grp=grp);Z=np.load('bend.npz');O['shape']={}
 for k in('knee_l','knee_r','elbow_l','elbow_r'):
     d=Z[k];i=np.where(np.abs(d).max(1)>.01)[0];O['shape'][k]=dict(i=i.tolist(),d=np.round(d[i],3).ravel().tolist())

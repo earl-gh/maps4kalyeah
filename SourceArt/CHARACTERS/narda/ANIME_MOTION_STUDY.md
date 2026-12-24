@@ -1104,6 +1104,14 @@ The user found real motion too normal and asked for cooler poses, posture and ge
 - More pose means more skin stretch. The shoulder is weak today, because the collarbone hardly moves.
 - Numbers do not prove cool. Only the user's eye in motion does.
 
+## What the user asks after the first Narda video
+
+- The hair is not stuck to her back. It comes a little late and has airtime in a run.
+- In a run the hair looks as one. When the speed cannot lift all of it, the upper part still never looks tucked into the nape.
+- Every finger has the right turn and place during a move of the hand, from the root bone to the tip.
+- A tight fist has no gap. It never looks as if it holds something. This counts in the run too, not only in a close look.
+- The skirt does not float in front of her. The pouch sits at the front right.
+
 ## Order
 
 1. The user approves the motion on the gray dummy.
