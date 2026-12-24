@@ -564,6 +564,8 @@ Checks: `rules.js` passes. The worst hand jerk of the walking jump is 2.3, the r
 
 Not solved: the front leg still moves fast at the takeoff of the walking jump (18 cm change of step in one frame). Playback was not watched.
 
+Takeoff of the arms. The arms swing back in the short dip before the push. That swing was cut off in one frame at takeoff, so both hands snapped. `jk2.js` leaves the first 0.08 s out and did not show it. Now the swing starts softer and fades out in the air. Worst hand jolt at takeoff, from `off.js` over 8 step phases: walking jump 13.0 to 3.2, backward jump 13.1 to 3.2, standing jump 11.1 to 4.7, running jump 6.3 as before. The feet still leave the ground hard, 13 to 17 in a walking jump and 23 in a running jump.
+
 ## Loose normal jumps
 
 This part wins over older parts about the idle jump, the walking jump, and the backward jump.
