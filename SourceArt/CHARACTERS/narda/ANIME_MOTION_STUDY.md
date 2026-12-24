@@ -44,6 +44,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 35. In the air the arms are never stiff or stuck to the sides. The arm across from the front leg rises, slow and alternating, with the elbows out, like slow swimming strokes in the air.
 36. The arms never look like a scarecrow or a cloth hanger. The shoulder moves the upper arm, not only the forearm.
 37. Two Fortnite clips from the user are the reference for the air time and for the run. The combat jog goes away, walking comes back.
+38. Idle, walk, walking jump and backward jump get the same level of detail as the new run and running jump.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -505,6 +506,20 @@ What the recorded leaps give [S, CMU takes 49_04, 49_05, 16_07, 16_10]: the ches
 - A jump on the spot no longer tucks into a chair pose.
 - The player can move, roll or jump during the landing.
 - `lnd.js` prints the landing, `ledge.js` the drop from a ledge.
+
+## Idle, walk, walking jump and backward jump
+
+This part wins over the walk and backward jump notes in the next part. The clips from the user show no walk and no backward jump, so these poses are our own, built on common rules of human walking.
+
+- Idle. The free hand hangs low and open beside the hip, the sling hand stays ready in front. The weight goes from one leg to the other in about 6 seconds, 4 cm to each side. The hip over the standing leg rises, the shoulders tip the other way, the free heel lifts. The chest breathes, the knees give a small bounce, the fingers roll. After about one second the head scans 15 degrees to each side.
+- Walk. The hips are highest over the straight leg. Before, they were lowest there, like in a run, and that made the walk look like sneaking. The heel lands first and the toes roll down. The hips tip 4 degrees, the shoulders turn up to 25 degrees, before 14. `WALKA` holds the arms: the upper arm leads, forearm and hand drag behind it.
+- Walking jump. It uses 84 percent of the running jump pattern, before 55, so the legs change fully in the air.
+- Backward jump. The legs change fully too. The push leg starts ahead, sweeps long under the hips, reaches behind and lands on the ball. The other leg goes back first, then drives the knee and kicks out. Before, one pose held for half of the air time. The arms swap roles so that each still works against the legs. The trunk leans back 7 to 16 degrees.
+- Speed, height, distance and air time of the jumps stay the same. The run and the running jump stay the same.
+
+Checks: `rules.js` passes. `idm.js` prints the range of each body part and tests that the hip over the standing leg is the high one. The sharpest joint frame in the walk goes from 6.7 to 3.1 cm. A planted foot leaves its spot in 0.16 to 0.59 percent of random play, before 0.15 to 0.32. A knee folds wrongly in 13 of 36,000 frames, as before.
+
+Not solved: in the run the hip over the standing leg is still the low one. The hand that comes down just before the landing is the sharpest part of the walking jump, 4.5 cm in one frame.
 
 ## Walk, run and air time after the Fortnite clips
 
