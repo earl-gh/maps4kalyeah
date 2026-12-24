@@ -136,7 +136,7 @@ More from Riot people:
 
 | Seen | Where | For us |
 |---|---|---|
-| Triangle count 19,800 to 22,800 for a whole agent on PC | Fan uploads of five agents, see `narda/RETOPO_PLAN.md` | Our 15,000 for the own hero is generous for a phone |
+| Triangle count 19,800 to 22,800 for a whole agent on PC | Fan uploads of five agents, see `narda/RETOPO_PLAN.md` | For reference only. We have no triangle limit, see 8.2 |
 | Rows of edges run around limbs, close at joints and knuckles, wide between them | Same uploads [V] | Section 8 |
 | Hair in thick solid locks. Folds and seams mostly painted | Same [V] | Section 8 and 13 |
 | **UV sheet of one agent** [V] [A1]: upright panels, bent strips made straight, a **wide light painted edge** on each panel, soft clouds of value inside, almost no empty space, colors spread past every edge | Polycount wiki, study picture | Section 11 and 13 |
@@ -524,16 +524,17 @@ The step I am most tempted to skip, and the one that decides most.
 - One-click quad tools do not know where a body bends. The best of three automatic tools finds 36 percent of an artist's loops [A5]. My own trial with QuadriFlow moved the arm by up to 3.5 cm.
 - **Quads alone are not the goal. Closed rings are.** A mesh can be 100 percent quads and still have rows that run across the eyelid. See 8.12.
 
-### 8.2 Budget
+### 8.2 No triangle limit
 
-| Version | Triangles | Seen as |
-|---|---|---|
-| LOD0 | 15,000 or less | The own hero, and the hero menu |
-| LOD1 | 7,500 | 4 to 9 m |
-| LOD2 | 3,500 | 9 to 18 m |
-| LOD3 | 1,200 | Beyond |
+**There is no triangle limit [U].** The user removed it on 2026-12-24 and calls it a bad project law: it made hair, hands and cloth poor to save numbers that nobody sees. Each part gets the points that its outline, its bend and its drape need.
 
-Heroes with about 10,000 triangles now do not need filling up. Spend only where a joint or an outline asks for it.
+What stays is common sense, not a law:
+
+- No points that do nothing: no hidden faces, no dense flat areas.
+- Lower versions (LOD1 to LOD3) carry the far view. Enemies far away never use the full mesh.
+- The real test is the frame time on the budget phone. If a phone is too slow, measure first which part costs it, then act on that part.
+
+For reference only, Narda after this change: about 39,400 triangles with hair, rope, pouch and slingshot. The table under this line is an older guess of shares and binds nobody.
 
 **Share for a normal LOD0** [G]
 
@@ -695,6 +696,23 @@ To compare [A31], on other shapes and with their own way of counting, so only a 
 - Unity: more bones cost time, unused ones are nearly free, one root, at most 4 for each point [S7].
 
 **Limits for clips** (from `BODY_STUDY.md`, with sources there): elbow 0 to 150, knee 0 to 142, hip 135 forward and 20 back, wrist about 60 to 80 each way, forearm turn 81 and 90, foot up 17 free and 30 to 40 with weight, foot down 57. The knee and the elbow bend one way only. An anime pose may break a limit for two frames. A held pose may not.
+
+### 9.0 From the thumb to the torso: how the chain shares a motion
+
+Audit of all 11 clips with `work/ready/chain.js` [M]. The limits come from `BODY_STUDY.md`.
+
+| Place | Before | Now | Rule |
+|---|---|---|---|
+| Hips against chest, turn | 74 degrees | 43 | Soft limit from 26, never over 44 [G] |
+| Back bones | Each took one fifth of everything | Low back bends 51 percent in two joints, rib cage turns 62 percent in two joints | The waist bends, the chest turns |
+| Neck turn | 51 | 29 | Follows from the chest |
+| Wrist, jump between frames | 20 degrees | 1 | The wrist follows the forearm late and soft |
+| Forearm turn | Fixed | 21 degrees with the arm swing | Palm in at the front, palm back behind |
+| Wrist sideways | Fixed | 1 to 12 degrees to the little finger | A straight wrist looks like a doll |
+| Forearm and wrist, around | 97 to 101 percent | 98 to 101 percent | Flesh keeps its size |
+| Shoulder girdle | 13 degrees up at an arm lift of 97 | Same | Was right, not touched |
+
+The clips of the gray kid stay the same. The new rules only work when a hero has `flow` in its data.
 
 ### 9.1 The twist bones, now proven
 
@@ -969,6 +987,31 @@ Version 1 asked for folds that move with the pose. The known way since 2007 [A27
 - For us: zones elbow, armpit, waist, back, skirt. The joint angle gives the number. It needs a small part in the shader, so the map side decides [G].
 - Until then: broad folds in the mesh that the joint shapes push, as v43 does.
 - Blender Studio adds: made-by-rule folds only show what the mesh really does. If the mesh moves wrongly, the folds make the fault louder. Hand-made large folds plus made-by-rule small ones work best [A28].
+
+### 13.9 A texture at the level of VALORANT: order that works
+
+Read on 80.lv: artists who made Sova, Volva and Sacrifice explain their steps [A]. Riot itself explains the shader [S]. The numbers are ours [M] or a guess [G].
+
+1. One clean color for each material, together with its roughness [A]. Old projected paint never shines through: heal it or replace it.
+2. Very soft changes of color inside the same color range. "I always avoid pure black and white" [A]. We stay between 45 and 234 [G].
+3. Broad flat planes, 1 to 3 percent apart in value [G]. They read as hand paint and not as noise.
+4. Valleys cooler and darker, ridges warmer and lighter, measured on the real mesh and not invented [A] [M].
+5. A pattern follows the threads. The plaid comes from the column and the length of the skirt mesh, so it stays straight on every fold [M].
+6. Construction, not decoration: rib collar, sleeve seam, double stitch, hem edge. No print and no drawn design [U].
+7. Skin: redder where bone or blood is near (knuckles, elbow, knee, heel), cooler below. A little: a strong red looks like a wound [A] [M].
+8. Each material shines in its own way: cotton 0.93, skin 0.56, hair 0.56, rubber 0.70 to 0.72, stone 0.45, lips 0.36 [G]. Rubber at 0.42 gives a white rim that looks like a fault [M].
+
+### 13.10 Cloth, rope and hair: what went wrong and what fixed it
+
+- **A shirt that looks puffed** was a body shape made bigger. Cut the shirt as a flat pattern of straight tubes and let gravity hang it once (`tee.py`) [M] [U].
+- **A rope that floats** was a ring with its own shape. Measure the cloth for each angle and press the rope into it, with a real twist, a knot and two tails (`rope.py`). The tails follow the shirt in motion [M] [U].
+- **A shirt hem over a lifted thigh** must ride up along the surface of the skirt. A push away from the waist tears the hem [M].
+- **Cloth folds into itself** when a strip may get shorter than about 0.88 of its length [M].
+- **Skirt and shirt share one cloth step** at run time: thread length, legs as spheres, gravity, delay (`narda.js`, test `cloth.js`) [M].
+- **A belt is only tight if the waist under it is real.** Our belt ring was 92.6 cm long and the skirt band under it 74 cm. First shape the torso (ribs, waist, curve of the lower back, shoulder blades), then narrow the shirt pattern to 1.07 of the belt, then tie the belt slowly in the simulation, then show small gathers [M] [U].
+- **Hair is light as one mass, not strand by strand** [U]. The three hair chains share 90 percent of their swing and one rhythm. Lift stops at 38 degrees at the root and 60 at the tips.
+- **There is always hair at the nape** [U]. Nine short tufts grow on the back of the head and never lift. The scalp under them is painted as hair.
+- **Hair** is one dark closed layer with broad and narrow locks on it. The roots lie under the band. Old pieces near the ear are taken out, or they show as brown shards beside the neck (`locks.py`) [M].
 
 ---
 
@@ -1271,7 +1314,7 @@ Each gate has a machine part and an eye part. Both must pass. Numbers with [G] a
 | Gate | Machine | Eye |
 |---|---|---|
 | 1 Blockout | Numbers of the model sheet, limb sizes against table 5.2, upper arm bone longer than forearm bone, left and right bones equal, no other hero over 80% the same outline [G] | Black shape at 64 pixels, five poses |
-| 2 Mesh | 90% quads before the cut [G], closed rings by table 8.12, 0 tiny triangles, 0 edges with three faces, rows in every joint, parts named, budget | Wire over the old shape with a grid, from 8 sides, plus close pictures of eyes, mouth, nose, ears, fingers. Rows run around limbs |
+| 2 Mesh | 90% quads before the cut [G], closed rings by table 8.12, 0 tiny triangles, 0 edges with three faces, rows in every joint, parts named | Wire over the old shape with a grid, from 8 sides, plus close pictures of eyes, mouth, nose, ears, fingers. Rows run around limbs |
 | 2b Hand | Tunnel inside the fist 0, no finger outside the limits of `HAND_STUDY.md`, no cut deeper than 1 mm except the thumb press | Fist, grip, open hand and the hands inside the run, each from 4 sides |
 | 3 Bend | Elbow and knee keep 80% [G], all better than the old hero, twist bones have weight **and turn** in the clips, 0 points without weight, sum 1, at most 4 | Pose list, grey, close and at game size |
 | 4 UV | 60 islands or fewer, 0 tiny ones, 75% used, ratio 1.20 or less, size table, gaps | Checker picture. A stranger can name the parts |
@@ -1378,12 +1421,15 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 2 | 2026-12-24 | Second study. 15 new tests on all heroes: twist bones, blink, limb sizes, outlines, LODs, hidden triangles, face shade, small texture sizes, phone format, skin tones, pivots. Real child sizes from raw data. Valve's TF2 talks, Overwatch, Marvel Rivals, Epic, Blender Studio, one long AI-to-game report, three papers on AI judges and rigs. Corrected: normal maps in `export_ue5`, hand and foot size, upper arm against forearm, phone format |
 | 3 | 2026-12-24 | How others get accurate heroes with an AI like me: one paper, two public work manuals, two reports. New number: share of the surface on closed rings, with the script `loops.py`. New: 8.11, 8.12, 10.3, 16.6, working rules 11 to 15, gate 2. Corrected: "79 percent quads" is not enough, the head, legs and skirt of Narda v43 still need real rows |
 | 4 | 2026-12-24 | Hand study in its own page `HAND_STUDY.md`. New: list of faults of v45, 16.2b why we are far from VALORANT level, gate 2b for hands, hair rule in gate 6. Corrected: right finger lengths do not make a good hand |
+| 5 | 2026-12-24 | The triangle limit is gone [U], see 8.2. New: 13.9 order of a texture at the level of VALORANT, 13.10 lessons on cloth, rope and hair, 9.0 audit from thumb to torso |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 
 ---
 
 ## 21. Sources
+
+- Texture steps, 13.9: https://80.lv/articles/creating-sova-from-valorant-with-blender-zbrush-marvelous-designer , https://80.lv/articles/volva-stylized-character-workflow-in-zbrush-and-substance-painter , https://80.lv/articles/001agt-stylized-character-art-workflow-from-blockout-to-render
 
 Read in full or in the needed part, 2026-12-24, unless marked.
 

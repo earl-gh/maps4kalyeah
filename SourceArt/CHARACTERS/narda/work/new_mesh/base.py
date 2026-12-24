@@ -1,4 +1,5 @@
 # all parts of the new hero mesh in one file: old parts that stay, new arms, legs, glasses, necklace, soles, and clean weights
+import sys;TEE='tee' in sys.argv
 import json,collections
 import hpose as HPS
 from geo import *
@@ -70,16 +71,28 @@ sh=G['shirt'];V0_=sh['V'].copy();VS=V0_.copy();sT=TR(sh['F']);RPv=np.load('../nr
 adS=[set() for _ in VS]
 for f_ in sh['F']:
     for a_ in range(len(f_)):adS[f_[a_]].update((f_[(a_+1)%len(f_)],f_[a_-1]))
-av=np.arctan2(VS[:,0],-(VS[:,1]+2));rz_=np.array([np.median(RPv[np.abs((ac-a_+np.pi)%(2*np.pi)-np.pi)<.22][:,2]) for a_ in av]);dz_=VS[:,2]-rz_
-slv=sm((np.abs(VS[:,0])-14.2)/3.5)*(VS[:,2]>88);side=np.abs(np.sin(av));frt=np.clip(np.cos(av),0,1)
-amt=np.interp(dz_,[-6,-2.2,0,1.6,4.5,9,16,22,28],[1.5,.8,.15,1.5,2.7,2.5,1.7,1.0,.55])*(1+.22*np.sin(av*5+.7)+.16*np.sin(av*8+2.1)+.10*np.sin(av*3))*(1-.25*(1-frt)*(1-side));amt*=sm((117-VS[:,2])/8)
-c_=np.array([0,-1.6,0]);hz=nz((VS-c_)*[.92,1,0]);OFF=hz*(amt*(1-slv))[:,None]
-# cloth over the rope hangs a little lower than where it is held
-OFF[:,2]-=np.interp(dz_,[0,2,5,9,16],[0,1.0,1.1,.5,0])*(1-slv)
-for q,s_ in(('l',1),('r',-1)):
-    A_,E_=h('upperarm_'+q),h('lowerarm_'+q);d_=nz(E_-A_);u_=(VS-A_)@d_;rr=VS-A_-np.outer(u_,d_);dn=nz(np.array([-s_*.55,0,-1.])-d_*(np.array([-s_*.55,0,-1.])@d_));un=nz(rr)@dn;on=(VS[:,0]*s_>0)*slv;g_=np.interp(u_,[1,5,9,13],[.5,1.0,1.55,1.9])*(1+.55*un+.12*np.sin(np.arctan2(rr@np.cross(d_,dn),rr@dn)*4+1));OFF+=(nz(rr)*g_[:,None]+np.outer(np.interp(u_,[3,9,12],[0,1.2,2.0]),d_))*on[:,None]
-for _ in range(2):OFF=.7*OFF+.3*np.array([OFF[list(a_)].mean(0) for a_ in adS])
-sh['V']=VS+OFF;print('shirt let out: most',np.linalg.norm(OFF,axis=1).max().round(2),'mean',np.linalg.norm(OFF,axis=1).mean().round(2),'cm, points',len(VS))
+import tee
+B_,F_,(W__,OP_),_=tee.subdiv(sh['V'],sh['F'],[sh['W'],sh['OP']]);k_=np.exp(-((B_[:,2]-82.2)/3.2)**4)[:,None]*(np.abs(B_[:,0])<17)[:,None];W__=W__*(1-k_);W__[:,ix['pelvis']]+=k_[:,0];rr_=np.hypot(RPv[:,0],RPv[:,1]+1.6);ar_=np.arctan2(RPv[:,0],-(RPv[:,1]+1.6))
+bn_=np.linspace(-np.pi,np.pi,49);near_=[np.abs((ar_-a+np.pi)%(2*np.pi)-np.pi)<.2 for a in bn_];rzb=np.array([np.median(RPv[m,2]) for m in near_]);rrb=np.array([np.percentile(rr_[m],12) for m in near_])
+print('rope ring z',rzb.min().round(1),rzb.max().round(1),'radius',rrb.min().round(1),rrb.max().round(1))
+arms_=[(h('upperarm_'+q),h('lowerarm_'+q),3.6,3.1) for q in'lr']
+# the real torso under the shirt: ribs, a waist where the skirt sits, a curve in the lower back, shoulder blades and the groove of the spine
+SKR=G['skirt']['V'].reshape(-1,76,3);AS_=np.arctan2(SKR[-1][:,0],-(SKR[-1][:,1]+1.6));o_=np.argsort(AS_);per=lambda a,v:np.interp(a,np.r_[AS_[o_]-2*np.pi,AS_[o_],AS_[o_]+2*np.pi],np.tile(v[o_],3));RS_=np.array([np.hypot(r[:,0],r[:,1]+1.6) for r in SKR]);ZS_=np.array([r[:,2].mean() for r in SKR])
+def waist(a,z):      # width of the skirt band and the hips under the shirt
+    R=np.stack([per(a,r) for r in RS_[-3:]]);z=np.clip(z,ZS_[-3],ZS_[-1]+1.5);out=np.zeros(len(a))
+    for i in range(len(a)):out[i]=np.interp(z[i],ZS_[-3:],R[:,i])
+    return out
+def form(B):
+    B=B.copy();c=np.array([0,-1.6]);d=B[:,:2]-c;r=np.linalg.norm(d,axis=1);a=np.arctan2(d[:,0],-d[:,1]);z=B[:,2];wa_=sum(W__[:,ix[n_+q]] for q in'lr' for n_ in('upperarm_','upperarm_twist_01_','upperarm_twist_02_','lowerarm_'));on=(1-tee.sm((wa_-.2)/.4))*(z<103);k=sm((103-z)/17)*on;tg=waist(a,z)+.35;n=np.where(tg<r,r+(tg-r)*k,r);B[:,:2]=c+d*(n/r)[:,None]
+    y=np.where(B[:,1]>2,1.,0);g=lambda x0,z0,sx,sz:np.exp(-((B[:,0]-x0)/sx)**2-((z-z0)/sz)**2)*y
+    B[:,1]+=.95*(g(6.4,103.5,3.4,5.0)+g(-6.4,103.5,3.4,5.0))-.75*np.exp(-(B[:,0]/1.7)**2)*y*sm((z-84)/5)*sm((110-z)/5);return B
+print('waist around cm',np.linalg.norm(np.diff(SKR[-1],axis=0),axis=1).sum().round(1))
+X_,BK_=tee.drape(B_,F_,arms_,lambda a:(np.full(np.shape(a),82.5),waist(np.asarray(a),np.full(np.shape(a),82.5))+.75),form=form)
+np.savez('tee.npz',B=B_,X=X_,F=np.array(F_),bk=BK_)
+sh.update(par=np.zeros((len(X_),2)),bl=np.zeros((2,len(X_),3)),cl=np.zeros(len(F_),int),V=X_,W=W__,OP=OP_,F=[list(map(int,f)) for f in F_])
+for k_ in('par','bl','cl'):
+    if k_ in sh:print('shirt had',k_,np.shape(sh[k_]))
+if TEE:sys.exit()
 sh=G['shirt'];hr=G['hair'];sT=TR(sh['F']);vn=np.zeros_like(sh['V']);fn=np.cross(sh['V'][sT[:,1]]-sh['V'][sT[:,0]],sh['V'][sT[:,2]]-sh['V'][sT[:,0]])
 for i in range(3):np.add.at(vn,sT[:,i],fn)
 V=hr['V'];cl=closest(sh['V'],sT,V,40);fc=sh['V'][sT].mean(1);
@@ -131,7 +144,14 @@ for q in'lr':
     s=nz(np.cross(gd,HD['up'+q]));par=np.c_[(V-R)@gd,(V-R)@HD['up'+q]];F=F if q=='r' else F
     c=V[F].mean(1);nn=np.cross(V[F[:,2]]-V[F[:,0]],V[F[:,3]]-V[F[:,1]]);ax=A+np.outer(np.clip(along(c,A,E),0,1),E-A);u_=along(c,A,E)<.7
     if (((c-ax)*nn).sum(1)[u_]>0).mean()<.5:F=F[:,::-1]
-    part('arm_'+q,V,F,W,None,par,None,HD['K'+q])
+    # what the sleeve hides is slimmer, so skin never stands through the cloth
+    d_=nz(E-A);u_=(V-A)@d_;c_=A+np.outer(u_,d_);V=np.where((u_<12)[:,None],c_+(V-c_)*np.interp(u_,[4,7.5,11],[.5,.68,1.])[:,None],V)
+    # faces deep in the sleeve are never seen
+    kf_=np.array([u_[f].max()>7.5 for f in np.asarray(F)]);gone_=np.unique(np.asarray(F)[~kf_]);F=np.asarray(F)[kf_]
+    KQ=np.asarray(HD['K'+q]);KQ=KQ[kf_] if len(KQ)==len(kf_) else KQ;
+    # wrist knob: the end of the small forearm bone, on the back, on the side of the little finger
+    hd_=h('hand_'+q);up_=nz(np.asarray(HD['up'+q],float));fa_=nz(hd_-E);pk_=h('pinky_01_'+q)-h('index_01_'+q);pk_=nz(pk_-fa_*(pk_@fa_));c_=hd_-fa_*1.3;dr_=nz(up_*.75+pk_*.8);rv_=V-c_;al_=rv_@fa_;rd_=rv_-np.outer(al_,fa_);cs_=(nz(rd_)@dr_);kn_=.24*np.exp(-(al_/.85)**2)*np.exp(-((1-cs_)/.16)**2);V=V+nz(rd_)*kn_[:,None];print('wrist knob points',int((kn_>.08).sum()))
+    part('arm_'+q,V,F,W,None,par,None,KQ)
 # soles: one smooth outline with rounded edges -----------------------------------------------
 for q,ls in(('l',[13]),('r',[1])):
     t=T[np.isin(fl,ls)];u=np.unique(t);P=co[u];w=WD[u];c=P[:,:2].mean(0);fw_=nz(h('ball_'+q)[:2]-h('foot_'+q)[:2]);an=np.linspace(0,2*np.pi,22,False);sd_=np.array([-fw_[1],fw_[0]]);x=(P[:,:2]-c)@fw_;y=(P[:,:2]-c)@sd_
@@ -326,10 +346,18 @@ if __name__=='__main__':
         for k in('V','W','OP','par'):p[k]=p[k][u]
         p['bl']=p['bl'][:,u]
         if p['name']=='head':HTAG=HTAG[u]
+    # behind the band the hair is new: locks.py. The old piece stays only in front of the band
+    import locks
+    p=G['hair'];c=np.array([p['V'][f].mean(0) for f in p['F']]);kf=(c[:,1]<locks.bandy(c[:,2])-.7)&((c[:,2]>130.4)|(c[:,1]<-1))&(np.abs(c[:,0])<12.5);F=[f for f,k in zip(p['F'],kf) if k];u=np.unique(np.concatenate([np.array(f) for f in F]));m=np.full(len(p['V']),-1);m[u]=np.arange(len(u));p['F']=[[int(m[x]) for x in f] for f in F]
+    for k in('V','W','OP','par'):p[k]=p[k][u]
+    p['bl']=p['bl'][:,u];p['cl']=np.zeros(len(F),int);p['W']=np.zeros_like(p['W']);p['W'][:,ix['head']]=1
+    SQ=np.array(G['shirt']['F']);SV=G['shirt']['V'];sn=nz(np.cross(SV[SQ[:,2]]-SV[SQ[:,0]],SV[SQ[:,3]]-SV[SQ[:,1]]));sc_=SV[SQ].mean(1);sn*=np.sign((sn[:,:2]*(sc_[:,:2]-[0,-1.6])).sum(1).mean());str_=cKDTree(sc_)
+    def sdf_(q):e,i=str_.query(q,k=5);return ((q[:,None]-sc_[i])*sn[i]).sum(2).mean(1),sn[i].mean(1)
+    LV,LF,LP,LL_,LG=locks.build(sdf_,band=(G['band']['V'],G['band']['F']));LV,LW=locks.tie(LV,np.array(LF),LL_,locks.weights(LG));LV,LF,LP,LL_,LW=locks.nape(G['head']['V'],G['head']['F'],LV,LF,LP,LL_,LW);np.savez('locks.npz',V=LV,F=np.array(LF),par=LP,lock=LL_,W=LW);print('new locks',LL_.max(),'points',len(LV),'faces',len(LF),'in the shirt',int((sdf_(LV)[0][LV[:,2]<118]<0).sum()))
     # skull skin that lies close under hair or band moves inwards, so no skin shows through the locks
-    HD_=G['head'];cn=np.array([0,1.,136.]);on=np.where(HD_['V'][:,2]>136)[0];dr=nz(HD_['V'][on]-cn);hp=[G['hair'],G['band']];o1=0;v1=[];t1=[]
+    HD_=G['head'];cn=np.array([0,1.,136.]);on=np.where(HD_['V'][:,2]>136)[0];dr=nz(HD_['V'][on]-cn);hp=[G['hair'],G['band'],dict(V=LV,F=LF)];o1=0;v1=[];t1=[]
     for p in hp:v1.append(p['V']);t1.append(TR(p['F'])+o1);o1+=len(p['V'])
-    v1=np.concatenate(v1);t1=np.concatenate(t1);d1=ray(v1,t1,HD_['V'][on]-dr*.6,dr,'near')-.6;cov=np.zeros(len(HD_['V']),bool);cov[on]=np.isfinite(d1)&(d1<2.5);nb_=[set() for _ in cov]
+    v1=np.concatenate(v1);t1=np.concatenate(t1);d1=ray(v1,t1,HD_['V'][on]-dr*.6,dr,'near')-.6;cov=np.zeros(len(HD_['V']),bool);cov[on]=np.isfinite(d1)&(d1<3.2);nb_=[set() for _ in cov]
     for f in HD_['F']:
         for x in f:nb_[x]|=set(f)
     mv_=np.array([cov[i] and all(cov[x] for x in nb_[i]) for i in range(len(cov))]);HD_['V'][mv_]-=nz(HD_['V'][mv_]-cn)*.55;print('skull points under the hair moved in',mv_.sum(),'of',cov.sum())
@@ -344,5 +372,6 @@ for i,x in enumerate(HTAG):
     t=eval(x,{'np':np}) if 'np.' in x else eval(x);up=np.sin(t[2])>1e-6
     if t[0][:3]=='eye':EF[o0+i]=[(t[1]>=3)*(1 if up else 0),(t[1]>=3)*(0 if up else 1),t[1]==1 and up,t[1]>=1,0]
     if t[0]=='mouth' and t[1]==4:EF[o0+i,4]=1
-np.savez('base.npz',ef=EF,htag=HTAG,V=np.concatenate(V),F=F,CL=np.concatenate([p['cl'] for p in PT]),FP=np.array(FP),VP=np.array(VP),wi=o,ww=ww,OP=np.concatenate(OP),par=np.concatenate(PA),bl=np.concatenate(BL,1),parts=np.array([p['name'] for p in PT]),names=np.array(N),H=H)
+bk_=np.zeros(of);bk_[np.array(VP)==[p['name'] for p in PT].index('shirt')]=BK_
+np.savez('base.npz',bk=bk_,ef=EF,htag=HTAG,V=np.concatenate(V),F=F,CL=np.concatenate([p['cl'] for p in PT]),FP=np.array(FP),VP=np.array(VP),wi=o,ww=ww,OP=np.concatenate(OP),par=np.concatenate(PA),bl=np.concatenate(BL,1),parts=np.array([p['name'] for p in PT]),names=np.array(N),H=H)
 _l=1-np.sort(W,1)[:,-4:].sum(1)/W.sum(1);print('points that lose more than .03 of their bones:',(_l>.03).sum(),[(PT[VP[i]]['name'],np.round(V[i],1).tolist()) for i in np.argsort(-_l)[:4]] if isinstance(V,np.ndarray) else '')

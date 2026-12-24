@@ -3,9 +3,11 @@ from geo import *
 from PIL import Image
 from scipy import ndimage as nd
 S=149.68;M=np.load('../nrd/m.npz');B=np.load('base.npz');nm=[str(x) for x in B['parts']];rp=M['rope_v']*S;SH=B['F'][B['FP']==nm.index('shirt')];ST=np.r_[SH[:,:3],SH[SH[:,3]>=0][:,[0,2,3]]];cR=np.array([0,-1.6,0]);aR=np.arctan2(rp[:,0],-(rp[:,1]+1.6));gA=np.linspace(-np.pi,np.pi,73);rr_=np.hypot(rp[:,0],rp[:,1]+1.6);gW=[];gI=[]
+import rope
 for g in gA:
-    k=np.abs((aR-g+np.pi)%(2*np.pi)-np.pi)<.10;r0=np.percentile(rr_[k],12);zz=np.median(rp[k&(rr_<r0+1.6),2]);dr=np.array([np.sin(g),-np.cos(g),0]);w_=[80-ray(B['V'],ST,(cR+[0,0,zz+e]+dr*80)[None],-dr[None],'near')[0] for e in(-.7,0,.7)];w_=[x for x in w_ if np.isfinite(x)];gW.append(max(w_) if w_ else 0);gI.append(r0)
-gS=np.array(gW)-.22-np.array(gI);gS=np.max([np.roll(gS[:-1],k) for k in(-2,-1,0,1,2)],0);gS=np.convolve(np.r_[gS[-3:],gS,gS[:3]],np.ones(7)/7,'valid');gS=np.r_[gS,gS[0]];print('rope let out by',gS.min().round(2),'to',gS.max().round(2),'cm');mv_=np.interp(aR,gA,gS);rp=rp+np.c_[np.sin(aR),-np.cos(aR),0*aR]*mv_[:,None];np.savez('rope.npz',V=rp);ANG=np.radians(-46)   # from the front, minus is her right side, so this is the front right of the waist
+    k=np.abs((aR-g+np.pi)%(2*np.pi)-np.pi)<.16;gW.append(np.median(rp[k&(rr_[k].min()+1.6>rr_),2]))
+gW=np.convolve(np.r_[gW[-5:-1],gW,gW[1:5]],np.ones(9)/9,'valid');RV_,RF_,RU_,RING=rope.make(B['V'],ST,lambda a:float(np.interp(a,gA,gW)));np.savez('rope.npz',V=RV_,F=RF_,UV=RU_);rope.sheet('../nrd/site/p.png');rp=RV_[:132*11]
+ANG=np.radians(-46)   # from the front, minus is her right side, so this is the front right of the waist
 o=np.array([np.sin(ANG),-np.cos(ANG),0]);t=np.array([-o[1],o[0],0]);c0=np.array([.3,-1.5,0]);q=rp-c0;m=(np.abs(q@t)<1.5)&(q@o>0);RP=rp[m].mean(0);ro=(q[m]@o).max();print('rope there',RP.round(1),'out',ro.round(1))
 sk=B['V'][np.isin(B['VP'],[nm.index('skirt'),nm.index('shirt')])]-c0
 def wall(z):

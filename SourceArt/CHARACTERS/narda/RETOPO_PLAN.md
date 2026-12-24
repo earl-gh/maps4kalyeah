@@ -178,7 +178,7 @@ If a mesh choice looks clean but fails here, this gate wins.
 
 | Test | Must pass |
 |---|---|
-| Triangles | LOD0 15,000 or less, LOD1 7,500, LOD2 3,500, LOD3 1,200 |
+| Triangles | No limit since 2026-12-24, see the guide 8.2. The old plan was LOD0 15,000 |
 | Bones | Same 114, same names and order. At most 4 per point, weights add up to 1 |
 | Materials | Not more than now. Each extra one costs the phone a draw |
 | Textures | 2048 at most, saved from a 4096 bake |

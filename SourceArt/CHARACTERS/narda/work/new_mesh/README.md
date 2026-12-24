@@ -49,10 +49,21 @@ The user asks for four changes after v44.
 
 `drape()` needs only the leg spheres and the cloth's outward line, so a vertex shader can do it. Unity does not have it yet.
 
-Triangles, v45: 16,720 for the body, over the own limit of 15,000. Hands, wrist, front strands and glasses cost it. Hand scripts: `hsdf.py` (shape), `hpose.py` (hinges, limits, swelling), `hand45.py` (mesh), `fist45.py`, `thumbsolve.py`, `gripsolve.py` (poses on the real skin), `haudit.py`, `gaps.py`, `void.py` (checks), `poses.json` (result). `hairsub.py` rounds the front strands.
+Triangles, v45: 16,720 for the body, the old limit of 15,000 is gone. Hands, wrist, front strands and glasses cost it. Hand scripts: `hsdf.py` (shape), `hpose.py` (hinges, limits, swelling), `hand45.py` (mesh), `fist45.py`, `thumbsolve.py`, `gripsolve.py` (poses on the real skin), `haudit.py`, `gaps.py`, `void.py` (checks), `poses.json` (result). `hairsub.py` rounds the front strands.
 
 Triangles, v44: 14,986 for the body and 12 for the lenses. `hp.js` measures the hands against the pouch, `air.js` the gap between cloth and leg.
 
 ## The new slingshot in her hand
 
 The model comes from the branch `claude/slingshot-polish`, folder `SourceArt/CHARACTERS/slingshot`. Put that folder in `../tir/SourceArt/CHARACTERS/`, make `../tirout`, then run `sling_build.py`, `gripsolve.py`, `nk43.py`. `gripsolve.py` closes the hand on the real wood: every pad within 1.5 mm, 1 skin point deeper than 1 mm (1.8 mm). It never cuts skirt, leg, body or head in the 11 clips. The bands do not move yet, because no skill is made yet: bone `sling_pouch` and shape `Pull` come with the shooting.
+
+## After v45: new shirt, rope, hair and texture
+
+- `tee.py` cuts and hangs the shirt. `rope.py` ties the waist rope on the cloth. `locks.py` and `strands.py` make the hair and its sheet.
+- `mats.py` is the second paint pass, called by `paint.py`: plaid from the threads, sewn shirt, skin zones, clean feet and slippers, roughness for each material.
+- `wr.py` also writes `ro.png`, the roughness map. `nk43.py` adds the rolled collar.
+- In `../ready/`: `cloth.js` measures the run time cloth, `jb.js` its jolts.
+- `base.py` also shapes the torso under the shirt and the wrist knob. `locks.py` adds the short hair at the nape.
+- `../ready/chain.js` with `sumc.py` audits the joints from the wrist to the torso.
+- Triangles now: 16,700 for the body, about 39,400 with hair and all items. There is no limit.
+- Mesh, texture and data files of Narda stay out of this repo.

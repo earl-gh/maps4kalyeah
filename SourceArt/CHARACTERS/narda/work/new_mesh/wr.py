@@ -88,4 +88,4 @@ ms=np.zeros((n,2));ms[:,1]=.22;ms[is_('head','arm_l','arm_r'),1]=.38;ms[is_('leg
 LB=np.load('lod0.npz')
 def box(k,a,b):
     x0,y0,x1,y1=LB['box_'+k];M[int((1-y1)*R):int(np.ceil((1-y0)*R)),int(x0*R):int(np.ceil(x1*R))]=[a,b]
-box('cord',0,.15);box('stone',0,.45);box('glasses',.9,.78);r=half(M);Image.fromarray(np.dstack([r[...,0]]*3+[r[...,1]]).__mul__(255).clip(0,255).astype(np.uint8)).save('ms.png');print('maps written')
+box('cord',0,.15);box('stone',0,.45);box('glasses',.9,.78);r=half(M);Image.fromarray(np.dstack([r[...,0]]*3+[r[...,1]]).__mul__(255).clip(0,255).astype(np.uint8)).save('ms.png');ry=put(PTz['ro'][:,None].astype(float),.8)[...,0].clip(0,1);LB_=lambda k:(slice(int((1-LB['box_'+k][3])*R),int((1-LB['box_'+k][1])*R)+1),slice(int(LB['box_'+k][0]*R),int(LB['box_'+k][2]*R)+1));ry[LB_('cord')]=.85;ry[LB_('stone')]=.45;Image.fromarray((ry*255).astype(np.uint8)).resize((1024,1024),Image.BOX).save('ro.png');print('maps written')

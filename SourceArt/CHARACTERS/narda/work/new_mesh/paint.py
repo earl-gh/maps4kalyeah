@@ -112,7 +112,7 @@ for q in'lr':
                 Jo=[H[f'{o}_0{i}{Q}'] for i in(1,2,3)];dd=np.where(dist(Jo)<dd-1e-9,9,dd)
         fg=dd<1.25;dor=nz(HD['M'+q]@__import__('hsdf').UP[f][2]);sd_=np.cross(d3,dor);x=(v-J[2])@d3;y=(v-J[2])@sd_;e_=x[fg&(x>0)].max() if (fg&(x>0)).any() else 2
         for j,(p_,dj) in enumerate(((J[1],nz(D[0]+D[1])),(J[2],d3))):
-            a_=(v-p_)@dj;top=sm((nn@dor-.1)/.5)*fg;bot=sm((-(nn@dor)-.1)/.5)*fg;red+=.55*np.exp(-(a_/.5)**2)*top;hgt+=-.022*np.cos(a_*2*np.pi/.26)*np.exp(-(a_/.33)**2)*top;hgt-=.045*np.exp(-(a_/.07)**2)*bot
+            a_=(v-p_)@dj;top=sm((nn@dor-.1)/.5)*fg;bot=sm((-(nn@dor)-.1)/.5)*fg;red+=.55*np.exp(-(a_/.5)**2)*top;hgt+=-.009*np.cos(a_*2*np.pi/.26)*np.exp(-(a_/.33)**2)*top;hgt-=.045*np.exp(-(a_/.07)**2)*bot
         a_=(v-J[0])@D[0];red+=.4*np.exp(-(a_/.8)**2)*sm((nn@up-.2)/.5)*(dd<1.6)*(f!='thumb')
         red+=.5*sm((x/e_-.45)/.5)*fg*(1-0.)
         # the nail: a rounded plate with a pale half moon and a pale free edge
@@ -121,7 +121,9 @@ for q in'lr':
         na=sm(ds/.11+.5)*on_;ri=np.exp(-((ds+.05)/.06)**2)*on_
         nail=np.array([228,170,146.])*(1+.0*x)[:,None];moon=sm((x0+.17-x)/.12)[:,None];fre=sm((x-(x1-.10))/.11)[:,None];nail=nail*(1-moon*.5)+np.array([236,196,176.])*moon*.5;nail=nail*(1-fre)+np.array([238,208,190.])*fre;c=c*(1-na[:,None])+nail*na[:,None];red*=1-na;hgt+=.035*na-.05*ri*(1-na*.5);c*=(1-.16*ri*(1-na))[:,None]
     c*=1-np.clip(red,0,1)[:,None]*np.array([.03,.12,.12]);C[m]=c;hh[m]=hgt
-np.savez('pt.npz',C=C.astype(np.float32),hh=hh.astype(np.float32))
+import mats
+EYE=(is_('head')&(C.max(1)<60))|(is_('leg')&(pos[:,2]>40));keepC=C[EYE].copy();C,hh,RO=mats.run(C,hh,Z,B,nr);C[EYE]=keepC
+np.savez('pt.npz',C=C.astype(np.float32),hh=hh.astype(np.float32),ro=RO.astype(np.float32))
 def put(v,ch,fill):
     o=np.zeros((R,R,ch),np.float32);o[I[:,0],I[:,1]]=v.reshape(n,-1);k=np.zeros((R,R),bool);k[I[:,0],I[:,1]]=1;d,(iy,ix)=nd.distance_transform_edt(~k,return_indices=True);o=np.where((d<9)[...,None],o[iy,ix],np.array(fill,float));return o
 im=put(C,3,(150,140,120))
