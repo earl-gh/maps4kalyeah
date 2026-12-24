@@ -25,6 +25,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 16. Judge every main move against a fast shooter seen from behind, then fix the dashes, jumps, forward run, stance, crouch and framing.
 17. Replace the slow walk with a combat jog.
 18. Every move must feel as natural as the run. Fix the stiff ones and the weak points of the jog.
+19. Movement is a joystick, so every angle is open. This replaces the four direction rule. A forward, diagonal forward or side dash is a roll. A backward dash is a quick step back. No magic leap.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -278,6 +279,28 @@ Deadlock has no slow walk. The published control list has no walk key and no spr
 - On stairs the jog takes two steps at a time. On bumps a planted foot sinks 1.5 cm at worst. See the next section.
 
 Sources: https://www.shacknews.com/article/141162/deadlock-pc-controls-keybindings , https://deadlock.wiki/Move_Speed , https://deadlock.wiki/Sprinting
+
+## Roll and quick step
+
+The old dash slid 7.4 m on foot. No human does that. The new moves stay inside what an athletic kid can do.
+
+| Move | Direction | Distance | Time |
+|---|---|---|---|
+| Roll | Forward to 100 degrees each side | 3.4 m | 0.67 s |
+| Quick step | The rest, behind the kid | 1.7 m | 0.37 s |
+
+- Order of the roll: hands, one shoulder, back, hips, feet, up into the run. The body tilts so the shoulder lands and not the top of the head.
+- The skin itself sets the height, so the back touches the floor. `sk.js` prints the gap for each frame.
+- A foot lands before the hips leave the ground. The legs unfold round the hip, so no knee folds through the body.
+- The quick step keeps the guard up and the eyes on the aim.
+- A roll ends before a jump can start. There is no dash in the air, in a crouch or with a held object.
+- `rl.js` prints distance and time. `rt.js` tests the moves on slopes, bumps and stairs.
+
+**Weak in this part**
+
+- On bumps a body part sinks 4.4 cm for single frames in a side roll.
+- When the stick goes from forward to back in a circle, a foot still snaps by 26 cm.
+- The distances are design guesses. They are not measured from Deadlock.
 
 ## Third stiffness review: why only the run feels alive
 
