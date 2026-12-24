@@ -58,6 +58,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 49. The walking jump is removed. A jump while walking is the idle jump. This replaces the walking jump parts of 45 and 46. The walk must look natural like the run, without a wait at every step.
 50. The last combat jog replaces the walk, forward, to the sides and backward. This replaces the walk parts of 37, 40, 48 and 49. The idle jump while moving, the crouch and the quick step back stay.
 51. A sudden stop out of the combat jog and out of the run has its own well thought and realistic motion.
+52. "is narda ready for this character movement animations? if not, get her perfectly ready". She was not. She now does all current moves, see `work/ready/README.md`.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
