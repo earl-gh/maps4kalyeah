@@ -65,3 +65,7 @@ In a long skirt a high knee or a kicked heel has to lift the hem. So Narda keeps
 Unity and a phone. This machine has neither. The C# code compiles and gives the same numbers, but the first run in the Unity editor and the time it takes on a phone are still to be seen.
 
 LOD1 to LOD3 are plain triangles, and LOD2 and LOD3 have no blink, on purpose: they are only seen from far away.
+
+- `cu3.js`: close-ups for looking. Replays a move once, draws only the wanted frames. `CL=./cmix.js node cu3.js out.png clip frame:bone:angle:dist ...`
+- `shaud.js`: height of the shoulder joint and the shoulder skin against the rest pose, for each move.
+- `strain.js`: longest thread, jerk and time of the skirt cloth.

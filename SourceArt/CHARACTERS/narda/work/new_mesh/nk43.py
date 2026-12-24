@@ -26,7 +26,10 @@ for k_,v_ in HJ.items():
 import hpose as HPS,hsdf as HS_
 O['K'].pop('grip',None);O['K']['flow']=1;
 for q_ in'lr':
-    a_=O['K']['A'][q_];hk=lambda b:np.array(O['K']['H'][O['K']['names'].index(b+q_)],float);u_=hk('lowerarm_')-hk('upperarm_');l_=np.linalg.norm(u_);u_/=l_;f_=np.array(a_['f']);x_=np.cross(u_,f_);x_/=np.linalg.norm(x_);x_*=np.sign(x_@np.array(a_['ax']));print('arm',q_,'L1',a_['L1'],l_,'f0',a_['f0'],np.degrees(np.arccos(u_@f_)),'ax',a_['ax'],x_);a_.update(u=u_.tolist(),L1=float(l_),ax=x_.tolist(),f0=float(np.degrees(np.arccos(u_@f_))))
+    # same definition as in nk.py: hinge of the elbow, its forward side, rest bend and the rest turn of the forearm
+    a_=O['K']['A'][q_];hk=lambda b:np.array(O['K']['H'][O['K']['names'].index(b+q_)],float);nz_=lambda v:v/np.linalg.norm(v);d_=hk('lowerarm_')-hk('upperarm_');f_=np.array(a_['f']);k_h=hk('index_01_')-hk('pinky_01_')
+    def fr_(u):ax=nz_(np.cross(u,(0,-1,0)));fw=nz_(np.cross(ax,u));ins=nz_(fw-f_*(fw@f_));kk=nz_(k_h-f_*(k_h@f_));return ax,fw,np.degrees(np.arctan2(f_@fw,f_@u)),np.degrees(np.arctan2(np.cross(kk,ins)@f_,kk@ins))
+    o_=fr_(np.array(a_['u']));w_=fr_(nz_(d_));print('arm',q_,'hinge',o_[0].round(3),a_['ax'],'->',w_[0].round(3),'rest bend',round(o_[2],2),a_['f0'],'->',round(w_[2],2),'turn',o_[3]-w_[3]);a_.update(u=nz_(d_).tolist(),L1=float(np.linalg.norm(d_)),ax=w_[0].tolist(),b=(-w_[1]).tolist(),f0=float(w_[2]),off=a_['off']+float(w_[3]-o_[3]))
 
 import locks as LK__
 sm_=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))

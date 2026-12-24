@@ -55,3 +55,7 @@ RR("geo.setAttribute('uv',","{const lb=new Float32Array(Sk.n);for(let i=0;i<Sk.n
 RR("ms[0].onBeforeCompile=q=>{Object.assign(q.uniforms,FU);","ms[0].onBeforeCompile=q=>{Object.assign(q.uniforms,FU);q.uniforms.lF=window.lF=window.lF||{value:0};q.vertexShader='attribute float lb;uniform float lF;\\n'+q.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>\\n{vec4 q=projectionMatrix*(mvPosition-vec4(0.,0.,14.*lb*smoothstep(8.,20.,position.z-lF),0.));gl_Position.z=q.z/q.w*gl_Position.w;}`);")
 RR("window.foldsOn=()=>{","window.foldsOn=()=>{if(window.lF)lF.value=Sk.fl||0;")
 open('site/film.html','w').write(s)
+# the thin rubber bands throw no shadow: on the arm it reads as a scar
+s=open('site/film.html').read()
+RR("mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;","{const G=Sk.D.sl,a=new Float32Array(Sk.n);for(let i=0;i<G.w.length;i++)if(Math.hypot(G.pu[i*3]-G.co[i*3],G.pu[i*3+1]-G.co[i*3+1],G.pu[i*3+2]-G.co[i*3+2])>.3)a[G.o+i]=1;geo.setAttribute('ns',new T3.BufferAttribute(a,1));const m=new T3.MeshDepthMaterial({depthPacking:T3.RGBADepthPacking});m.onBeforeCompile=q=>{q.vertexShader='attribute float ns;\\n'+q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\\nif(ns>.5)gl_Position=vec4(0.,0.,9.,1.);')};mesh.customDepthMaterial=m}mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;")
+open('site/film.html','w').write(s)

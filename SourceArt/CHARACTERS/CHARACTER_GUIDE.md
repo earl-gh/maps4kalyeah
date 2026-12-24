@@ -736,15 +736,33 @@ The user set these rules [U]: 7 stones, then a reload of 3.5 seconds with the ha
 - The closed eye goes with the whole face: brows 0.6 cm in and 0.8 cm down, two upright folds and two short folds at the root of the nose, the cheek under the closed eye up 0.3 cm. The folds sit in the free channel of the wrinkle picture `w2.png`. Made by `new_mesh/frown.py`.
 - Check with `work/ready/sc.js`.
 
-### 9.0c Knees and the skirt
+### 9.0c A skirt no leg can pass
 
-Close shots of the crouch showed the knee through the skirt. The older check looked only at the skirt before the cloth step, so it missed this. What works, in this order:
+The first repair moved the guide of the cloth again and again, one case at a time. That never ends. The rule now is about the cloth itself: it cannot be passed, it cannot tear, it stretches a little, and then it takes cloth from its loose sides. What does the work:
 
-1. The place the cloth is pulled to must be right first. Every guide point of the front of the skirt lies in front of the leg. Front means the front side of the thigh or shin bone. The normal of folded cloth points anywhere, so do not use it.
-2. Each leg carries a sloped tent, not a bare ball. Cloth between two legs then rises over the knee instead of diving under it.
-3. A drawing safeguard: knee and thigh skin is drawn as if it lies 14 cm deeper, so cloth close behind it wins. Leave it out near the floor, where she kneels.
-4. `work/ready/bare.js` looks at her from eight sides and counts leg skin that has skirt above and below it. Before: 88 square cm at worst in the knee slide. Now: 0 in the jumps, 2 at most in the crouch walk, one short moment of 34 when she goes from crouch to crouch walk [M].
+1. **Legs and cloth move together in small steps.** A fast knee crosses 8 cm in one frame and jumps over the cloth. In small shared steps it meets the cloth and pushes it.
+2. **Every thread has a hard limit:** 1.05 of its length inside the solver, 1.35 at the end of the frame. Over the limit the neighbours must follow. That is the borrowing from the loose sides.
+3. **The threads speak last.** Contact first, then the limit. The other order tears the cloth into spikes, up to 14 times its length.
+4. **The guide only leads.** It pulls softly, 8 percent, and lies in front of the leg as a sloped tent.
+5. **When a knee shoots up faster than cloth can pass the pull on,** the whole skirt follows the guide for that moment: from 7 cm of knee travel in a frame the pull grows from 8 to 70 percent. The knee slide needs this for three frames.
+6. A drawing safeguard stays: knee and thigh skin is drawn as if it lies 14 cm deeper. Not near the floor, where she kneels.
 
+Results without the safeguard, eight sides [M]: 2 square cm of skin or less in the jumps, 8 in the crouch walk, 11 in the knee slide, 27 behind the quick step back, 34 for one frame behind the running jump. The last two are the calf that comes out under the hem, seen in pictures. Longest thread 1.3 to 1.6 times, 1.85 for one frame in the knee slide.
+
+Check with `bare.js` and `strain.js` in `work/ready`, and look at pictures of the worst frames. A number that says "fine" while the picture shows a knee is a wrong check: ours missed a bare knee tip because it looked only straight above and below each point.
+
+The cloth is heavy: about 30 ms a frame in one JavaScript thread on a desktop core. A phone needs a lighter version, fewer points or Burst code [G]. Not built yet.
+
+### 9.0d Where the arm begins
+
+The upper arm looked joined to the chest. Two causes:
+
+- **The joint sat 7 cm under the skin of the shoulder.** A body has it 3 to 4 cm under. It is 2.4 cm higher now. Only the rest place changed, names and order did not.
+- **The collar bone did not follow guided hands.** When a hand is placed on the slingshot, the arm goes up and the collar bone stayed down. Now it always follows the real direction of the upper arm and does about a third of the lift.
+
+After a joint moves, compute the hinge of the elbow, the rest bend and the turn of the forearm again, with the same definition as before. A hinge made from upper arm and forearm fails, because at rest the arm is almost straight and the answer is noise. Ours threw the drawing hand 20 cm off until this was fixed [M].
+
+Check with `shaud.js`: in both film takes the joint never sinks more than 0.2 cm under its rest height.
 
 ### 9.1 The twist bones, now proven
 
