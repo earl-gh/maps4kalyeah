@@ -33,6 +33,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 24. A moving jump does not reach for the most distance. This replaces that part of item 22. It looks like the speed of the jog or run carries the kid further. No leg kicks up before the landing. The roll must be as smooth as the quick step back.
 25. The moving jump must not look awkward or stiff. Study the moving jump of other games.
 26. Study the movement in the air after the push and the landing in games like Fortnite, not only the jump itself.
+27. The moving jumps must be as snappy as the roll.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -330,13 +331,15 @@ Each cell shows before and after. Rule from now on: the waist stays quiet, legs 
 
 The jump carries the speed of the jog or run, with a push of 15 percent. An earlier version launched the kid 4.6 m from a jog and 6.3 m from a run. The user found that too much.
 
-| Jump | Speed only | Launch, dropped | Now |
+| Jump | Launch, dropped | Floaty version, 0.73 s | Now, 0.53 s |
 |---|---|---|---|
-| Combat jog | 2.8 m | 4.6 m | 3.2 m |
-| Run | 3.8 m | 6.3 m | 4.3 m |
-| Out of a roll | 5.0 m | 6.5 m | 4.7 m |
+| Combat jog | 4.6 m | 3.2 m | 2.9 m |
+| Run | 6.3 m | 4.3 m | 3.9 m |
+| Out of a roll | 6.5 m | 4.7 m | 3.7 m |
 
-- Height and air time stay the same: 104 cm and 0.73 s. A standing jump does not change.
+- Every jump is short and sharp: about the same height, 101 cm, but 0.53 s in the air in place of 0.73 s. The kid falls faster than the kid rises. A fall stops speeding up at 1150 cm/s.
+- A moving jump starts with a burst that peaks at 625 cm/s from a jog and 843 cm/s from a run. It eases down inside the jump. Steering stays free.
+- These numbers are design guesses, not facts of the game.
 - The first version held one split pose for about 25 frames. That looked frozen. See the next part.
 - The extra speed goes away over the first strides.
 - A jump out of the backward jog gets no push, 2.8 m.
@@ -372,6 +375,26 @@ What the kid does now:
 - The share of the air time sets the pose, so it also fits a hill.
 - A jump out of the backward jog uses the table for a jump on the spot.
 
+### Snap
+
+The jump looked natural but slow next to the roll. `nim.js` compares the moves by the speed of hands and feet round the hips.
+
+| Move | Hands and feet | Frames under 150 cm/s |
+|---|---|---|
+| Roll | 479 cm/s | 2 of 48 |
+| Quick step back | 224 cm/s | 4 of 23 |
+| Run jump, before | 129 cm/s | 36 of 44 |
+| Run jump, now | 262 cm/s | 0 of 32 |
+| Jog jump, before | 109 cm/s | 42 of 44 |
+| Jog jump, now | 218 cm/s | 2 of 32 |
+
+- Launch: hard knee drive, long push leg, one arm punches up and the other whips back. The chest opens.
+- Then the shin snaps out to the reach, the chest folds forward and the arms sweep past each other low and wide.
+- The push leg comes through before the landing, so the next stride has already started. It stays low. The legs do not swap.
+- The jog jump is a compact hop. High knee, then the legs close under the hips.
+- The recorded leap moves 181 to 197 cm/s at the size of the kid. The kid is faster on purpose.
+- The hips no longer stop dead at the landing. A step offset was added by mistake at every landing. The run speed eases down over .3 s.
+
 ### Fall and landing
 
 What the sources give:
@@ -394,7 +417,7 @@ What the recorded leaps give [S, CMU takes 49_04, 49_05, 16_07, 16_10]: the ches
 
 - The landing speed sets the depth. A drop from 2.4 m sinks deeper, up to 1.55 times.
 - A jump on the spot no longer tucks into a chair pose.
-- The jump keys, distance, height, air time and speed do not change. The player can move, roll or jump during the landing.
+- The player can move, roll or jump during the landing.
 - `lnd.js` prints the landing, `ledge.js` the drop from a ledge.
 
 ## Roll and quick step
