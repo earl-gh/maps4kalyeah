@@ -70,3 +70,4 @@ Input drives the body, and no recorded motion plays. The user wants films, so `f
 - `clips_ac.js` holds the new backward jump and the camera rules. The look button is gone since the camera settles behind the kid.
 - `clips_ad.js` holds the camera that settles behind the kid, `clips_ae.js` holds hard stick changes for `turn.js`. `look_test.js` checks that a camera swing of the player changes nothing on the kid.
 - `clips_af.js` holds walking and jumping only. `off.js` measures the takeoff, which `jk2.js` leaves out.
+- `clips_ag.js` holds the ready walk, from standing to walking to a stop.

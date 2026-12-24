@@ -54,6 +54,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 45. The bunny hop is removed completely. This replaces the bunny hop parts of 41 to 44. The walking jump inherits the running jump with less power, because it starts from walking speed.
 46. The backward jump gets the physics of the walking jump. The camera and the body follow the logic of Call of Duty: Mobile battle royale, Fortnite and Deadlock.
 47. The kid does not look where the camera points. The camera always settles behind the kid, on the way it goes. Only the player turns the camera away, and the kid takes no notice. This replaces the camera part of 46.
+48. The walk must not turn stiff and straight after the alert idle stance. The walk is slightly faster, between the walk and the last combat jog.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -539,6 +540,23 @@ Our rules, from item 47. They differ from the three games on purpose, the user c
 Faults found and fixed on the way: a run into a backward walk stopped in 4 frames and one foot jumped 57 cm, now the kid brakes in 0.13 s and the worst joint jolt is 14.5. A very fast stick circle planted a lifted foot at once and it jumped 66 cm, now the foot finishes its step and the worst jolt is 12.7.
 
 Not solved: the camera no longer turns the kid, so the back slide cannot start with the camera. A fast stick back to front changes the way by about 4 degrees, because the camera had not settled. Skills with an aim need their own rule later, because the kid does not face the crosshair while the player looks to the side. Playback was not watched.
+
+## The ready walk
+
+Fault, seen in the pictures and in the numbers: the idle stands low, leans ahead and holds the arms in guard. The walk lifted the hips by 8 cm, took 6 degrees out of the chest lean and replaced the guard with hanging arms, in about 0.2 s.
+
+| Part | Before | Now |
+|---|---|---|
+| Speed | 150 cm/s | 235 cm/s. The last combat jog had 380 |
+| Hips under the standing height | 2.7 cm | 9 cm forward, 10.5 cm backward. Idle has 10.5 |
+| Trunk | 3.5 degrees lean, chest 3 | 9 degrees lean, chest 8.5. Backward keeps its lean to the back |
+| Steps | 1.18 cycles a second | 1.75 cycles a second, so the step gets quicker and hardly longer |
+| Foot on the ground | 60 percent of a cycle | 55 percent. One foot always stands, so it stays a walk and is no jog |
+| Arms | Hanging, elbows almost straight | Elbows bent, hands pass the hips and come up to the belly, table `WALKR` |
+
+The crouch keeps its old speed of 135 cm/s. The walking jump and the backward jump take their speed from the walk, so both reach 2.40 m now, before 1.53 m. The running jump stays at 5.24 m.
+
+Not solved: a knee folds wrongly in 16 of 36,000 random frames, before 11, all in slides on slopes and stairs. Playback was not watched.
 
 ## The walking jump is a small running jump
 
