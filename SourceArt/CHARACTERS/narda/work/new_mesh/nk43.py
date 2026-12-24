@@ -19,12 +19,15 @@ def old(k,bn):
     V=M[k+'_v']*S;return pack(V,np.array(F),np.array(U),*one(len(V),bn),np.full(len(V),-1))
 def TIR():      # the new slingshot, 2,666 triangles, own sheet
     z=np.load('../tirout/slingshot.npz');V=np.load('sling45.npz')['V']*S;return pack(V,z['quad'],z['uv'],*one(len(V),'hand_l'),np.full(len(V),-1))
-HP_=np.load('hand.npz');HJ=json.load(open('handj.json'));M=dict(M);M['sling_v']=np.load('sling45.npz')['V'];np.savez('sling.npz',V=M['sling_v'])
+HP_=np.load('hand.npz');HJ=json.load(open('handj.json'));HJ.update(json.load(open('shj.json')));M=dict(M);M['sling_v']=np.load('sling45.npz')['V'];np.savez('sling.npz',V=M['sling_v'])
 for k_,v_ in HJ.items():
     if k_ in ix:O['H'][ix[k_]]=v_
     if k_ in O['K']['names']:O['K']['H'][O['K']['names'].index(k_)]=v_
 import hpose as HPS,hsdf as HS_
 O['K'].pop('grip',None);O['K']['flow']=1;
+for q_ in'lr':
+    a_=O['K']['A'][q_];hk=lambda b:np.array(O['K']['H'][O['K']['names'].index(b+q_)],float);u_=hk('lowerarm_')-hk('upperarm_');l_=np.linalg.norm(u_);u_/=l_;f_=np.array(a_['f']);x_=np.cross(u_,f_);x_/=np.linalg.norm(x_);x_*=np.sign(x_@np.array(a_['ax']));print('arm',q_,'L1',a_['L1'],l_,'f0',a_['f0'],np.degrees(np.arccos(u_@f_)),'ax',a_['ax'],x_);a_.update(u=u_.tolist(),L1=float(l_),ax=x_.tolist(),f0=float(np.degrees(np.arccos(u_@f_))))
+
 import locks as LK__
 sm_=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
 def mixw(y,z):

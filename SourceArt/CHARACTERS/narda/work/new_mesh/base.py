@@ -6,7 +6,7 @@ from geo import *
 W_='/opt/kalyeah-hero-study/narda/work/';S=149.68;C=np.load(W_+'clips0.npz');X=np.load('../nrd/fix.npz');HZ=np.load('../nrd/hair.npz');M=np.load('../nrd/m.npz');T=C['tri'].astype(int);lab=X['lab'];OC=C['co']*S;co=np.load('leg.npz')['co'];hair=np.zeros(len(co),bool);hair[X['hair']]=1
 N=[str(x) for x in C['names']]+[str(x) for x in HZ['names']];ix={b:i for i,b in enumerate(N)};H=np.r_[C['rest'][:,:3,3]*S,HZ['head']*S];nb=len(N);h=lambda b:H[ix[b]]
 # finger joints and roots of the palm bones from the new hand
-HJ=json.load(open('handj.json'))
+HJ=json.load(open('handj.json'));HJ.update(json.load(open('shj.json')))
 for k_ in HJ:
     if k_ in ix:H[ix[k_]]=HJ[k_]
 WD=np.zeros((len(co),nb));
