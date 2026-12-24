@@ -69,3 +69,4 @@ LOD1 to LOD3 are plain triangles, and LOD2 and LOD3 have no blink, on purpose: t
 - `cu3.js`: close-ups for looking. Replays a move once, draws only the wanted frames. `CL=./cmix.js node cu3.js out.png clip frame:bone:angle:dist ...`
 - `shaud.js`: height of the shoulder joint and the shoulder skin against the rest pose, for each move.
 - `strain.js`: longest thread, jerk and time of the skirt cloth.
+- `cu4.js`: the same close-ups for late frames of a long move. Simulates without drawing first, so it is faster.

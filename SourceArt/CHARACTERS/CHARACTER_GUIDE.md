@@ -747,9 +747,12 @@ The first repair moved the guide of the cloth again and again, one case at a tim
 5. **When a knee shoots up faster than cloth can pass the pull on,** the whole skirt follows the guide for that moment: from 7 cm of knee travel in a frame the pull grows from 8 to 70 percent. The knee slide needs this for three frames.
 6. A drawing safeguard stays: knee and thigh skin is drawn as if it lies 14 cm deeper. Not near the floor, where she kneels.
 
-Results without the safeguard, eight sides [M]: 2 square cm of skin or less in the jumps, 8 in the crouch walk, 11 in the knee slide, 27 behind the quick step back, 34 for one frame behind the running jump. The last two are the calf that comes out under the hem, seen in pictures. Longest thread 1.3 to 1.6 times, 1.85 for one frame in the knee slide.
+7. **The leg shape must cover the whole leg.** Ours had a hole at the ankle and bare spheres for the feet, so the heel and the green sole came through the green cloth. Now there is an ankle ball, balls between foot and toes, and a ring of 14 small balls along the edge of each sole, taken from the real mesh.
+8. **A hem that hangs above its place falls faster:** the pull down grows to 50 percent. Otherwise the skirt stays up when she gets up from the slide.
 
-Check with `bare.js` and `strain.js` in `work/ready`, and look at pictures of the worst frames. A number that says "fine" while the picture shows a knee is a wrong check: ours missed a bare knee tip because it looked only straight above and below each point.
+Results without the safeguard, eight sides, skin above 30 cm at rest [M]: 0 square cm in the knee slide and the crouch walk, 2 in the running jump, 5 to 6 at worst in the quick step back and the film takes. Longest thread 1.3 to 1.6 times, 1.85 for one frame in the knee slide.
+
+Check with `bare.js` and `strain.js` in `work/ready`, and look at pictures of the worst frames. A number that says "fine" while the picture shows a knee is a wrong check: ours missed a bare knee tip because it looked only straight above and below each point, and it missed the heel because it skips everything lower than 30 cm. For ankle, heel and sole look at pictures from behind.
 
 The cloth is heavy: about 30 ms a frame in one JavaScript thread on a desktop core. A phone needs a lighter version, fewer points or Burst code [G]. Not built yet.
 
