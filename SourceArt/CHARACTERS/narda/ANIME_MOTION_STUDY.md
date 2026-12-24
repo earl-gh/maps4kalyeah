@@ -30,6 +30,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 21. No front flip. The combat jog must not look like a fast walk. Roll and quick step are the dash, so both aim for the most distance. More superhero in the motion itself, no smears and no effects.
 22. Crouch and dash share one button. The movement decides what it does. Moving jumps reach for the most distance and use the air time. No run, crouch, run.
 23. The body must not look awkward in the air of a moving jump. Study how Fortnite and other games use the air time.
+24. A moving jump does not reach for the most distance. This replaces that part of item 22. It looks like the speed of the jog or run carries the kid further. No leg kicks up before the landing. The roll must be as smooth as the quick step back.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -323,21 +324,21 @@ Each cell shows before and after. Rule from now on: the waist stays quiet, legs 
 - With a held object the button only crouches.
 - `rules.js` tests every row and direction, 28 cases.
 
-## Long jump
+## Moving jump
 
-A moving jump was the run speed carried through the air with bent legs. Now the push off turns speed into distance.
+The jump carries the speed of the jog or run, with a push of 15 percent. An earlier version launched the kid 4.6 m from a jog and 6.3 m from a run. The user found that too much.
 
-| Jump | Before | Now |
-|---|---|---|
-| Combat jog | 2.8 m | 4.6 m |
-| Run | 3.8 m | 6.3 m |
-| Out of a roll | 5.0 m | 6.5 m |
+| Jump | Speed only | Launch, dropped | Now |
+|---|---|---|---|
+| Combat jog | 2.8 m | 4.6 m | 3.2 m |
+| Run | 3.8 m | 6.3 m | 4.3 m |
+| Out of a roll | 5.0 m | 6.5 m | 4.7 m |
 
 - Height and air time stay the same: 104 cm and 0.73 s. A standing jump does not change.
 - The first version held one split pose for about 25 frames. That looked frozen. See the next part.
 - The extra speed goes away over the first strides.
-- A jump out of the backward jog gets less, 3.7 m.
-- 6.3 m is more than a real kid of this size can jump. `jd.js` prints the numbers, `ld.js` the landing.
+- A jump out of the backward jog gets no push, 2.8 m.
+- `jd.js` prints the numbers, `ld.js` the landing.
 
 ### In the air
 
@@ -353,7 +354,8 @@ What the kid does now:
 - The legs trade places once in the air, like one long stride. The leg that pushed off is the leg that lands.
 - Arms swing against the legs on the same beat, elbows bent. No arm points straight ahead.
 - The chest is tall at the push and folds a little for the landing. Before, it was hunched all the way.
-- A run jump opens wide. A jog jump is a smaller stride with high knees and the hands near the guard.
+- The rear leg stays low before the landing. It kicked up behind the hips in the version before, and that drew the eye.
+- A run jump opens wider. A jog jump is a smaller stride with high knees and the hands near the guard.
 - The share of the air time sets the pose, so it also fits a hill. Curves run through every key without a stop.
 - A double knee tuck for the jog was tried and dropped. It looked like sitting on a chair.
 
@@ -368,6 +370,9 @@ The old dash slid 7.4 m on foot. No human does that. The new moves stay inside w
 
 - Both moves are the dash, so both aim for distance. The roll starts as a dive: the legs push off, the body flies long and low with the arms ahead and the legs behind, and it tucks only at the floor.
 - The quick step back is one long low leap. The legs push out long, the shoulders lead, and the landing catches the weight.
+- The roll is one curve now. Before, the hips fell 27 cm, rose 27 cm and fell again, and the turn went from 8 to 3 to 18 degrees in a frame. Now the hips rise and fall once and the turn stays between 8 and 11 degrees. Mean jerk of the hips drops from 1.0 to 0.6 cm. The quick step back has 0.7. `sr.js` prints these numbers.
+- The speed of the roll eases in and leaves at run speed, so the run goes on without a jolt.
+- One knee still moves fast for one frame as the foot passes under the low hips.
 - Order of the roll after the dive: hands, one shoulder, back, hips, feet, up into the run. The body tilts so the shoulder lands and not the top of the head.
 - The skin itself sets the height, so the back touches the floor. `sk.js` prints the gap for each frame.
 - A foot lands before the hips leave the ground. The legs unfold round the hip, so no knee folds through the body.
