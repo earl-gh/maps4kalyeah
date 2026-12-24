@@ -26,6 +26,7 @@ The Guilty Gear talk is the most important source, and its file could not be ope
 17. Replace the slow walk with a combat jog.
 18. Every move must feel as natural as the run. Fix the stiff ones and the weak points of the jog.
 19. Movement is a joystick, so every angle is open. This replaces the four direction rule. A forward, diagonal forward or side dash is a roll. A backward dash is a quick step back. No magic leap.
+20. No backward run, only a combat jog. The quick step back is fast and agile. No goofy motion such as a swinging waist. Moves look athletic and gymnastic.
 
 **Camera values**: see the Deadlock case study below. The camera of `act3.py` and `act4.py` was wrong (too low, too close to the body line).
 
@@ -280,6 +281,31 @@ Deadlock has no slow walk. The published control list has no walk key and no spr
 
 Sources: https://www.shacknews.com/article/141162/deadlock-pc-controls-keybindings , https://deadlock.wiki/Move_Speed , https://deadlock.wiki/Sprinting
 
+## Fourth review: what made the moves goofy
+
+The third review spread the movement of the run to every move. The run itself had too much of it. A study of 12 sprinters gives about 9 degrees of hip tilt at the start and a turn of 16 to 24 degrees ([ISBS paper on thorax and pelvis in sprinting](https://ojs.ub.uni-konstanz.de/cpa/article/view/6065)). The kid was far past that.
+
+| Range in degrees | Run | Combat jog | Crouch walk | Stance |
+|---|---|---|---|---|
+| Hip tilt | 21 to 9 | 16 to 6 | 22 to 5 | 8 to 2 |
+| Hip turn | 38 to 19 | 31 to 15 | 29 to 10 | 10 to 2 |
+| Chest against hips | 121 to 57 | 86 to 47 | 88 to 29 | 16 to 4 |
+
+Each cell shows before and after. Rule from now on: the waist stays quiet, legs and arms carry the energy.
+
+- Arms drive from the shoulder, elbows in. Hand travel in the run rises from 44 to 50 cm.
+- Feet no longer cross under the body.
+- In a crouch the guard stays in front of the chest. The hands hung between the knees before.
+- In a fall the arms stay low and bent. They reached straight ahead before.
+- The quick step back pushes off hard, flies low and plants. It covers 2.2 m in 0.32 s. Before, 1.7 m in 0.37 s.
+- Backward input gives the combat jog at most, also on a back diagonal.
+- A jump out of a roll is a tucked front flip. It opens before the landing and goes into the run. The time to the ground sets the turn. The flip is not tested on a slope yet.
+
+**Weak in this part**
+
+- A foot still lands two frames late after a running jump and the flip.
+- A quick step back on stairs puts a foot up to 13 cm into a step.
+
 ## Roll and quick step
 
 The old dash slid 7.4 m on foot. No human does that. The new moves stay inside what an athletic kid can do.
@@ -287,7 +313,7 @@ The old dash slid 7.4 m on foot. No human does that. The new moves stay inside w
 | Move | Direction | Distance | Time |
 |---|---|---|---|
 | Roll | Forward to 100 degrees each side | 3.4 m | 0.67 s |
-| Quick step | The rest, behind the kid | 1.7 m | 0.37 s |
+| Quick step | The rest, behind the kid | 2.2 m | 0.32 s |
 
 - Order of the roll: hands, one shoulder, back, hips, feet, up into the run. The body tilts so the shoulder lands and not the top of the head.
 - The skin itself sets the height, so the back touches the floor. `sk.js` prints the gap for each frame.
