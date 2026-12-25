@@ -1,0 +1,26 @@
+// The look of berry.frag for the logo pieces: a clear thin film, glowing liquid in two layers right behind it, a bright heart deeper in.
+// Opaque. render.py hides the pieces from all rays but those of the camera, so nothing shines on the wood or outside the outline.
+#include "stdosl.h"
+color tap(string f, float x, float y, vector page) { return texture(f, (x - page[0]) / page[1], (y - page[0]) / page[2], "wrap", "clamp", "interp", "cubic"); }
+shader berry(string Liquid = "", string Tint = "", string Light = "", string Data = "", vector Page = vector(-40, 520, 800), point Heart = point(0), vector Long = vector(0, 1, 0), vector ToLight = vector(-.5, .6, .6), point Shine = point(0), vector Edge = vector(-1, 0, 0), float Unit = 100, normal Bump = N, float Glow = 1, output closure color Look = 0) {
+  // in Cycles I points from the surface to the eye
+  point p = P * Unit; vector V = I; normal n = normalize(N); float ndv = clamp(dot(Bump, V), 0, 1); vector r = normalize(refract(-I, n, .80));
+  color data = tap(Data, p[0], p[1], Page), tint = tap(Tint, p[0], p[1], Page), g = tap(Light, p[0], p[1], Page);
+  float front = smoothstep(.10, .35, n[2]), film = mix(1, data[1], front); g *= front;
+  point a = p + r * 24, b = p + r * 66; a[0] += a[2] * .35; b[1] += b[2] * .30;                 // two layers, they shift against each other when the look moves
+  color fold = tap(Liquid, a[0], a[1], Page); color deep = tap(Data, b[0] + (fold[1] - .5) * 24, b[1] + (fold[2] - .5) * 24, Page); float silk = deep[0];
+  float clear_ = smoothstep(.45, .97, clamp(-dot(r, n), 0, 1)), far = clamp(.5 - .5 * dot(n, normalize(ToLight)), 0, 1), w = clamp((dot(n, normalize(ToLight)) + .45) / 1.45, 0, 1); w *= w;
+  vector m = (p - Heart) / 112.0, L = normalize(Long); m -= L * dot(m, L) * .42; vector cl = m - r * dot(m, r); float ball = dot(cl, cl), cloud = .50 + .95 * silk;
+  color glow = color(.60, 1, .97) * exp(-ball * 15) * (.38 + .55 * silk) + color(.008, .72, .88) * exp(-ball * 3.2) * cloud * .66 + color(.001, .22, .26) + color(.10, .90, .95) * silk * clear_ * .30;
+  color body = fold * (1.02 + .16 * w + .55 * far * far) * tint + glow * mix(tint, color(1), .4 + .6 * clear_) * mix(.72, 1, clear_) + tint * color(.014, .08, .096) * w;
+  body *= mix(color(.10, .60, .76), color(1), smoothstep(.10, .97, ndv));
+  color c = mix(g * .3, body, film) + g * 1.6; c *= Glow;
+  float hot = max(c[0], max(c[1], c[2])); c = mix(c, color(.74, 1, 1) * hot, clamp((hot - 1) * .5, 0, .70)); c = c / (1 + .9 * max(max(c[0], max(c[1], c[2])) - .88, 0));
+  // the mirror on the film: pale cyan at the rim, one soft window along the lit edge, a faint bounce on the other side
+  float fr = .04 + .96 * pow(1 - clamp(dot(n, V), 0, 1), 5); vector R = reflect(-I, n), E = normalize(Edge), D = vector(-E[1], E[0], 0), q = p - Shine;
+  color room = mix(color(.05, .19, .21), color(.34, .66, .71), smoothstep(-.5, .9, R[1]));
+  float side = dot(n, E), way = abs(dot(vector(q[0], q[1], 0), D)) / Shine[2], mid = (side - .235) / .115, k = pow(way, 5) + pow(abs(mid), 2.6);
+  float win = (1 - smoothstep(.75, 1.15, k)) * step(.2, n[2]), low = smoothstep(.45, .62, -side) * (1 - smoothstep(.74, .92, -side));
+  c += film * (fr * room * .85 + win * color(.95, 1, 1) * .50 + low * .10 * color(.75, .92, 1));
+  Look = c * emission();
+}
