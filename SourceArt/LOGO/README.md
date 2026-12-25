@@ -4,6 +4,14 @@ An uppercase K made of three pieces. The middle piece is half of a slingshot: it
 
 The scripts build all of it from nothing. No picture, model or vector file of the logo lives in this public repo.
 
+## Cardboard version
+
+`cardboard.py` renders the exact K + Y as thick painted blocks on torn cardboard, after a reference picture from the user. Run `python cardboard.py FOLDER OUT.png SIZE SAMPLES`. The ground is transparent. **Not approved yet, and not in the game.**
+
+- The half slingshot is yellow, the K parts are white, as KAL and YEAH in the reference.
+- The camera looks straight at the front from far below with a shifted lens. The front keeps its exact shape, and the undersides show the depth.
+- Everything is modelled and painted by the script: board, folds, open wavy ends, tape, worn paint. Nothing comes from the reference file itself.
+
 ## Variants of the K + Y
 
 `variants.py` draws eight variants of the K below, white on black, for the user to choose from: sharp, sharp slanted, sharp wide, sharp tall, friendly, friendly slanted, round, round wide. A second set of eight, `creative`, changes how the strokes move: curve, bowl, round curve, jump, bolt, gem, zig, heavy. A third set, `blade`, cuts every end at the angle of the shoulder. Run `python variants.py FOLDER`. **None is approved yet, and none is in the game.**
