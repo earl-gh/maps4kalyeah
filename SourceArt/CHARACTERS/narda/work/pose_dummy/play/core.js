@@ -359,8 +359,8 @@ class Player{
     if(S.s==5&&S.t>=T.reload){S.n=T.stones;go(want?1:0)}
     const to=(k,g,up,dn)=>{const r=dt/(g>S[k]?up:dn);S[k]=S[k]<g?Math.min(S[k]+r,g):Math.max(S[k]-r,g)},on=S.s>=1&&S.s<=4,rl=S.s==5,rb=rl&&S.t<2.92;
     // the weight of each arm starts and ends softly, also when a shot begins while the arm still goes down
-    S.ql=S.ql||0;S.qr=S.qr||0;S.vl=S.vl||0;S.vr=S.vr||0;to('ql',on||rb?1:0,.12,.30);to('qr',on||rb?1:0,.10,.30);for(const[q,w]of[['l',34],['r',38]]){const n=Math.max(1,Math.ceil(dt/.005)),h=dt/n;for(let k=0;k<n;k++){S['v'+q]+=((S['q'+q]-S['w'+q])*w*w-2*w*S['v'+q])*h;S['w'+q]+=S['v'+q]*h}S['w'+q]=cl(S['w'+q],0,1);if(S['q'+q]==0&&S['w'+q]<.002){S['w'+q]=S['v'+q]=0}if(S['q'+q]==1&&S['w'+q]>.998&&Math.abs(S['v'+q])<.2)S['w'+q]=1}
-    to('lo',rl?1:on?0:S.lo,.40,.16);to('hd',on?1:0,.16,.28);S.pop=S.s==4?Math.min((S.pop||0)+dt/.05,1)*(S.t>.08?Math.exp(-dt*5):1):(S.pop||0)*Math.exp(-dt*22);to('sq',S.s==2&&S.t>.06||S.s==3||S.s==4&&S.t<.08?1:0,.12,.14);
+    S.ql=S.ql||0;S.qr=S.qr||0;S.vl=S.vl||0;S.vr=S.vr||0;to('ql',on?1:0,.12,.30);to('qr',on||rb?1:0,.10,.30);for(const[q,w]of[['l',34],['r',38]]){const n=Math.max(1,Math.ceil(dt/.005)),h=dt/n;for(let k=0;k<n;k++){S['v'+q]+=((S['q'+q]-S['w'+q])*w*w-2*w*S['v'+q])*h;S['w'+q]+=S['v'+q]*h}S['w'+q]=cl(S['w'+q],0,1);if(S['q'+q]==0&&S['w'+q]<.002){S['w'+q]=S['v'+q]=0}if(S['q'+q]==1&&S['w'+q]>.998&&Math.abs(S['v'+q])<.2)S['w'+q]=1}
+    S.lo=0;to('hd',on?1:0,.16,.28);S.pop=S.s==4?Math.min((S.pop||0)+dt/.05,1)*(S.t>.08?Math.exp(-dt*5):1):(S.pop||0)*Math.exp(-dt*22);to('sq',S.s==2&&S.t>.06||S.s==3||S.s==4&&S.t<.08?1:0,.12,.14);
     this.fireW=cl(this.fireW+(on?dt/.14:-dt/(rl?.45:.26)),0,1);
     const u=S.s==2?cl(S.t/T.draw,0,1):0;S.dk=S.s==2?1-(1-u)*(1-u)*(1-u)*(1+.0*u):S.s==3?1:S.s==4?1:S.s==1?(S.d0||0)*(1-sm(cl(S.t/(T.grab*.85),0,1))):S.dk*Math.exp(-dt*14);if(S.s==4)S.d0=1;else if(S.s!=1)S.d0=S.dk;
     S.att=S.s==2||S.s==3?1:S.s==1?sm(cl((S.t-T.grab*.62)/(T.grab*.38),0,1)):0;
@@ -394,7 +394,7 @@ uz=dot(sub(an,eye),u)*SHN(this.K).fz;
     else S.open=0;
     const loc_=p=>{const v=sub(p,cs);return[dot(v,r),dot(v,a),v[2]]},Az=mk(r,a,u);if(S.ps!==S.s&&S.s!=5&&S.lz&&wr>.02&&S.ps!==undefined&&!(S.ps==1&&S.s==2)&&!(S.ps==2&&S.s==3)&&!(S.ps==3&&S.s==4)){S.of=sub(S.lz.p,loc_(tR.p));S.oR=mm(mm(Az,S.lz.R),tr(tR.R));S.ot=0}S.ps=S.s;if(S.s!=0)S.l0=null;
     if(S.of){S.ot+=dt;const k=1-sm(cl(S.ot/.16,0,1));if(k<=0)S.of=null;else tR={p:add(tR.p,at3(S.of[0]*k,S.of[1]*k,S.of[2]*k)),R:mm(slerp(I,S.oR,k),tR.R)}}
-    S.lz={p:loc_(tR.p),R:mm(tr(Az),tR.R)};S.last={R:tR.R,p:tR.p,o:sub(tR.p,cs)};S.dbg=[L,F.p];if(S.s!=0)S.l0=S.lz;const kr=S.s==5&&S.t<.6?1:wr,kl=wl,pv_=add(P.pelvis,mv(R.pelvis,sub((this.B&&this.B.pou||Q.pou),B.h('pelvis'))));S.gd=nz(add(add(mul(nz(sub(add(eye,mul(a,900)),eye)),hk*(1-re)),mul(nz(sub(pv_,eye)),re)),add(mul(nz(sub(O,eye)),rs),mul(a,.05))));S.gw=Math.max(hk,re,rs);
+    S.lz={p:loc_(tR.p),R:mm(tr(Az),tR.R)};S.last={R:tR.R,p:tR.p,o:sub(tR.p,cs)};S.dbg=[L,F.p];if(S.s!=0)S.l0=S.lz;const kr=S.s==5&&S.t<.6?1:wr,kl=wl,pv_=add(P.pelvis,mv(R.pelvis,sub((this.B&&this.B.pou||Q.pou),B.h('pelvis'))));S.gd=a;S.gw=hk;
     // the elbow of the pull arm: look round its circle for the place where the forearm runs on in the line of the bands, level with the hand and never behind the back
     const lev=()=>{const s0=FL.r.s,l1=len(sub(B.h('lowerarm_r'),B.h('upperarm_r'))),l2=len(sub(B.h('hand_r'),B.h('lowerarm_r'))),v=sub(tR.p,s0),D=cl(len(v),Math.abs(l1-l2)+.5,l1+l2-.5),x_=nz(v),c=(l1*l1-l2*l2+D*D)/(2*D),h=Math.sqrt(Math.max(l1*l1-c*c,.01)),e1=nz(sub(u,mul(x_,x_[2]))),e2=cross(x_,e1),d=nz(at3(SHN(this.K).hr[0],1,SHN(this.K).hr[1]));let W=0,po=[0,0,0];
       for(let n=0;n<48;n++){const q=n*Math.PI/24,e=add(mul(e1,Math.cos(q)),mul(e2,Math.sin(q))),E=sub(add(add(s0,mul(x_,c)),mul(e,h)),tR.p),dz=(E[2]+SHN(this.K).eh)/l2,f=dot(E,d)/-l2,w=Math.exp(SHN(this.K).sh*(f-dz*dz*SHN(this.K).lv));W+=w;po=add(po,mul(e,w))}
