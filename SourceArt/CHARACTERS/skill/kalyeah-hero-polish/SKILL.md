@@ -82,7 +82,7 @@ Unity files, lower detail levels and the phone test come after the user approves
 - `scripts/motion`: the motion code `core.js`, Narda's live parts `narda.js`, film and all checks.
 - `scripts/motion/drape.js`: real cloth for hems and openings. Call `.fine('jum')` or `.fine('nar')` on the hero before the first step and give a new hero its own entry in `SET`. `berry.js` is the ammo of every hero.
 - `scripts/measure/shoulder_check.js` (summary) with `shoulder_measure.js` (frame by frame): both arms against human limits. `reload_start.js`: does the reload begin at the real hand, out of eleven moves. Run all three on every new hero, his arms are longer or shorter. `towel_check.js`: free cloth against the shirt, stretch and jerk.
-- `scripts/measure/slingshot_gap.js`: the slingshot against the head in idle, moves and reload. Over 3 cm on every hero, a big head needs `K.sl.num.il`.
+- `scripts/measure/slingshot_gap.js`: the slingshot against the head in idle, moves and reload. About 3 cm or more on every hero, a big head needs `K.sl.num.il`.
 - `scripts/mesh/face_dump.js`, `crunch.py`, `frown_wide.py`: the crunch between the eyes while aiming, for every hero. A texture bake empties it, so run it last and use `check`.
 - `scripts/measure/cloth_check.js`, `skin_out.js`, `layers_off.js`: cloth against the body in all clips, skin that comes out of the shorts, and the same pose with one crease layer after another switched off.
 - `scripts/mesh`: how Narda's mesh, hands, shirt, rope, hair and texture are built. Written for her numbers: read them as worked examples and adapt.
