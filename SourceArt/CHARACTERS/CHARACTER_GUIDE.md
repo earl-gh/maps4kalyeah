@@ -1474,6 +1474,16 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 
 ---
 
+### 18.1 Lessons of the second hero, Jumong
+
+- Clean the surface of the hero. Do not push the parts of the first hero towards the next one. The parts of the first hero give only the direction of the quads. The user calls the other way "building a new model instead of just polishing the original model".
+- The character sheet is the target for the face, the colors and all worn things. The original mesh is a rough copy of it. Ask for the sheet before the work starts.
+- Measure the face against the sheet through one front camera with almost no perspective (3 degrees). Compare eye corners, lids, brows, nose, mouth, chin and face width first, then lay on the colors.
+- Measure each part against the original surface. The mean distance stays under 0.45 cm, or there is a written reason.
+- Measure the shoulder height against the original. Jumong was about 3 cm low, Narda about 1.5 cm low at the outer edge. The number `shr` in the hero data lifts the collar bones in all moves, in degrees.
+- A folded cloth looks folded: layers with slanted edges, creases that run to the knot, a print that the folds cut.
+- Cloth on cloth lies on the measured surface below it and takes its bones from there, smoothed over the neighbours. Rows that are tucked in stay fixed, only the hanging part swings.
+
 ## 19. Open questions and tests to run
 
 | Question | Test |
@@ -1507,6 +1517,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 4 | 2026-12-24 | Hand study in its own page `HAND_STUDY.md`. New: list of faults of v45, 16.2b why we are far from VALORANT level, gate 2b for hands, hair rule in gate 6. Corrected: right finger lengths do not make a good hand |
 | 5 | 2026-12-24 | The triangle limit is gone [U], see 8.2. New: 13.9 order of a texture at the level of VALORANT, 13.10 lessons on cloth, rope and hair, 9.0 audit from thumb to torso |
 | 6 | 2026-12-24 | 9.0b the reload hand goes into the opening of the pouch. 13.10 hair hangs, lifts with speed, drapes over one shoulder, and floats a little differently each time |
+| 7 | 2026-12-25 | 18.1 lessons of the second hero: original surface and character sheet first, likeness measured in cm, shoulder height, folded cloth, cloth on cloth |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 
