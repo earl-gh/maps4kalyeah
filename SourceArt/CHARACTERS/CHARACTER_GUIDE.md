@@ -740,6 +740,9 @@ The user set these rules [U]: 7 stones, then a reload of 3.5 seconds with the ha
 - The body stands side on and upright, only the head turns to the target.
 - The slingshot lies sideways: one tip above the other, back of the bow hand on top (`cant` 82 degrees). The bands turn a quarter so their wide side stands upright.
 - The bow arm is almost straight, 167 degrees when she stands, with the elbow to the outside, not down. An elbow that points down twists upper arm and forearm against each other (82 and 64 degrees, now 27 and 6).
+- Forearm, wrist and bow hand are one line [U]. Turn the hand round the handle until the wrist is straight: 7 degrees off at most, before it was up to 21.
+- The chest stays upright over the hips, also in a slide, a jog backward or a jump [U]. If the chest leans back with the hips, the shoulder sinks, the hand stays at the cheek and the pull arm folds and twists. The hips and legs keep the lean of the move.
+- The hidden end of the arm inside the sleeve is slimmer, or it comes through the shirt when the shoulder pushes. Test: `work/ready/sp.js`.
 - The pull hand lies at the cheek beside the mouth, 2 to 3 cm under the nose tip. Its back reaches to under the ear.
 - The elbow of the pull arm is level with the hand, within 5 cm in all moves. Elbow, hand, bands and fork make one line.
 - The fork is at the height of the pull hand, so the bands run level.

@@ -75,6 +75,7 @@ LOD1 to LOD3 are plain triangles, and LOD2 and LOD3 have no blink, on purpose: t
 - `el.js`: angle of the left elbow while she aims.
 - `pa.js`: height of the pull hand against the nose, elbow against the hand, bend of the wrist, for each shot.
 - `roll.js`, `tm.js`: bend of the elbow and roll of upper arm and forearm, frame by frame and the worst values of each take. `roll_l.js` is the same for the bow arm.
+- `lw.js`: bend of the left wrist at full draw. `ln.js`: lean of hips, chest and head at each shot. `sp.js`: skin that comes through the shirt at the shoulders.
 - `rk.js old new`: how far the right arm, head and spine differ between two versions of `core.js`.
 - `hv.js`: how high each part of the hair floats, for three different lots.
 - `../new_mesh/clean.py`: takes stray stitch marks off the body of the shirt.
