@@ -1,4 +1,4 @@
-# Variants of the K + Y, white on black. python variants.py FOLDER writes one PNG and one SVG for each. Needs shapely and pillow.
+# Variants of the K + Y, white on black. python variants.py FOLDER [ky] [creative] writes one PNG and one SVG for each. Needs shapely and pillow.
 # Three strokes drawn from their middle lines with one width, so every stroke stays equal: handle and arm (the half slingshot), upper stem, leg.
 import math, sys
 from shapely.geometry import LineString, Polygon, box
@@ -53,6 +53,35 @@ VARIANTS = dict(
     round_wide=dict(ends='round', bow=170, reach=90, gap=40, h=620, w=144, turn=220, bend=240, arm=60, leg=58, foot=510))
 
 
+def path(p, radii):
+    """A line through points, each corner with its own radius."""
+    o = [p[0]]
+    for i in range(1, len(p) - 1): o += bow(p[i - 1], p[i], p[i + 1], radii[i - 1])
+    return o + [p[-1]]
+
+
+def free(A, B, C, w=140., gap=44., h=720., c=0., i=0., cap='flat', clip=True):
+    """Three strokes from free middle lines, each one points and radii: half slingshot, stem, leg. The stem and the leg keep the gap."""
+    A, B, C = (LineString(path(*q)).buffer(w / 2, cap_style=cap, join_style='mitre', mitre_limit=20, quad_segs=48) for q in (A, B, C)); page = box(-3000, 0, 3000, h)
+    if clip: A, B, C = (p.intersection(page) for p in (A, B, C))
+    room = A.buffer(gap, join_style='mitre', mitre_limit=20, quad_segs=48); big = lambda p: max(getattr(p, 'geoms', [p]), key=lambda q: q.area)
+    return [p.buffer(-c).buffer(c, quad_segs=48).buffer(i, quad_segs=48).buffer(-i, quad_segs=48) for p in (A, big(B.difference(room)), big(C.difference(room)))]
+
+
+def stem(x, y0, y1): return [(x, y0), (x, y1)], []
+
+
+CREATIVE = dict(
+    curve=lambda: free(([(70,-9),(70,340),(390,340),(390,900)],[150,150]),stem(70,300,900),([(100,155),(390,155),(390,-99)],[150])),
+    bowl=lambda: free(([(70,-9),(70,325),(430,325),(430,900)],[0,300]),stem(70,200,900),([(80,130),(430,130),(430,-99)],[160]),w=134),
+    curve_round=lambda: free(([(68,68),(68,345),(410,345),(410,652)],[160,160]),stem(68,484,652),([(246,158),(410,158),(410,68)],[89]),w=136,gap=40,cap='round',clip=False),
+    jump=lambda: free(([(70,-9),(70,330),(270,400),(420,800)],[0,120]),stem(70,300,900),([(70,280),(275,200),(390,-90)],[120]),i=10,c=8),
+    bolt=lambda: free(([(67,-9),(67,270),(667,870)],[0]),stem(67,200,900),([(0,560),(660,-100)],[]),w=134),
+    gem=lambda: free(([(67,-9),(67,235),(390,558),(390,900)],[0,0]),stem(67,200,900),([(60,470),(390,140),(390,-99)],[0]),w=134,gap=42),
+    zig=lambda: free(([(67,-9),(67,250),(250,433),(250,520),(650,920)],[0,0,0]),stem(67,200,900),([(0,480),(600,-120)],[]),w=130),
+    heavy=lambda: free(([(104,-9),(104,290),(370,397),(560,867)],[0,0]),stem(104,200,900),([(172,760),(542,-154)],[]),w=208,gap=26))
+
+
 def box_of(P): x = [p.bounds for p in P]; return min(b[0] for b in x), min(b[1] for b in x), max(b[2] for b in x), max(b[3] for b in x)
 
 
@@ -69,4 +98,6 @@ def svg(P):
 
 
 if __name__ == '__main__':
-    for i, (n, k) in enumerate(VARIANTS.items(), 1): P = build(**k); png(P, 2048).save(f'{sys.argv[1]}/kalyeah_ky_{i}_{n}.png'); open(f'{sys.argv[1]}/ky_{i}_{n}.svg', 'w').write(svg(P))
+    sets = dict(ky=[(n, build(**k)) for n, k in VARIANTS.items()], creative=[(n, f()) for n, f in CREATIVE.items()])
+    for t in sys.argv[2:] or sets:
+        for i, (n, P) in enumerate(sets[t], 9 if t == 'creative' else 1): png(P, 2048).save(f'{sys.argv[1]}/kalyeah_ky_{i}_{n}.png'); open(f'{sys.argv[1]}/ky_{i}_{n}.svg', 'w').write(svg(P))
