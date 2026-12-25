@@ -716,7 +716,9 @@ The clips of the gray kid stay the same. The new rules only work when a hero has
 
 ### 9.0b Shooting with a slingshot, combined with every move
 
-The user set these rules [U]: 7 stones, then a reload of 3.5 seconds with the hand in the waist pouch. She must really aim with her eyes. Every shot has its own stretch, but the rhythm is as fast as an archer's.
+The ammo is the glowing blue berry with stem and leaves, for every hero [U]. It replaces the stone completely. Its model lives on the branch `claude/berry-polish`. The near version sits in the hand and in the leather, the light version flies. The stone on the necklace of Narda stays.
+
+The user set these rules [U]: 7 berries, then a reload of 3.5 seconds with the hand in the waist pouch. She must really aim with her eyes. Every shot has its own stretch, but the rhythm is as fast as an archer's.
 
 | Phase | Seconds | What the body does |
 |---|---|---|
@@ -724,13 +726,13 @@ The user set these rules [U]: 7 stones, then a reload of 3.5 seconds with the ha
 | Draw | 0.23 | Push and pull: the bow arm goes out while the other hand comes to the cheek |
 | Aim | 0.30 | The left eye shuts, the brows go in and down, the skin between them folds, the right eye stays on the line and does not blink |
 | Let go | 0.20 | The bands snap past the fork and settle. The hand opens and goes back 5 cm |
-| Reload | 3.5 | Look down, two fingers in the pouch, feel for stones twice, up to the slingshot, press one in, a short test pull, ready |
+| Reload | 3.5 | Look down, two fingers in the pouch, feel for a berry twice, hold it by the finger tips with the stem up, up to the slingshot, press one in, a short test pull, ready |
 
 - The head goes to the line, not the line to the head. The fork stands in front of the open eye, the leather lies at the cheek under it.
 - Pose the hands from the slingshot: first the fork on the aim, then the left hand from the fork, then the right hand on the leather. The gap from finger to leather is 0.00 cm in every shot.
 - The slingshot turns 84 degrees in the hand between carrying and aiming. The grip for walking and the grip for aiming are not the same.
 - Arms and head shoot, legs and hips keep their own move. So one shot fits every move, on the ground and in the air.
-- A helper that keeps hands out of the skirt must let go while she aims. Ours pushed the bow arm 10 to 15 cm off and the stone flew 23 degrees wide. Now it stays within 5 degrees of the aim [M].
+- A helper that keeps hands out of the skirt must let go while she aims. Ours pushed the bow arm 10 to 15 cm off and the shot flew 23 degrees wide. Now it stays within 5 degrees of the aim [M].
 - At each change of phase start from where the hand is and let the gap melt away in 0.16 seconds. Otherwise the hand jumps.
 - Blend weights of an arm start and end softly. A straight ramp that turns round in the middle of a move makes the hand jerk: 15 cm before, 8.6 cm at most now, in the 0.15 second grab [M].
 - The closed eye goes with the whole face: brows 0.6 cm in and 0.8 cm down, two upright folds and two short folds at the root of the nose, the cheek under the closed eye up 0.3 cm. The folds sit in the free channel of the wrinkle picture `w2.png`. Made by `new_mesh/frown.py`.
@@ -1467,6 +1469,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 6 | Domeng | One welded piece: neck pulls the mouth |
 | 7 | Tere | Painted hair on the face, cap strap, dark skin needs the real skin mask |
 | 8 | 2026-12-25 | 18.1 skin inside the collar, the default berry pouch and its place, terry cloth |
+| 9 | 2026-12-25 | 9.0b the berry replaces the stone. 18.1 hems as real cloth, folds that show the thickness of the cloth |
 | 8 | Karding | Weak elbow, cape cuts, brown on brown |
 | 9 | Paeng | Arm opens at the shoulder |
 | 10 | Jumong | Ear, towel letters |
@@ -1487,6 +1490,9 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 - **Upper torso [U] [M].** The user calls the first one "crushed or mashed", while the shirt itself matches the original within 2 mm. The skin inside the collar lies 1 to 3 cm too deep, so the neck stands in a dark funnel. Skin in a neckline or an armhole follows the original too, and so does the last ring of the neck. Compare idle, run, crouch and full draw, not only the rest pose.
 - **Default berry pouch [U].** The pouch of the branch `claude/berry-pouch-polish` is the pouch of every hero, one each. It hangs at the right hip side, 74 degrees from the front. At 46 degrees the thigh throws it up in every stride [M]. The right arm steers around it early and softly. A push only at contact makes the arm jerk [M].
 - **Terry cloth [U] [M].** Random noise on near white looks like glossy plaster. A towel needs rows of loops, a flat woven band under the letters, stitched side hems, a base color far below white, no hard shine and a pale fuzz at the edge.
+- **Hems and openings [U] [M].** An opening with 24 to 48 points around looks like a stiff lampshade. The mesh near a hem is split twice, so there are four times as many points around. The split alone changes little: the hem needs real cloth motion with weight, a fixed thread length and contact. `drape.js` holds it for all heroes.
+- **What a hem needs to stay clean [M].** The turned in edge follows the outside edge, it is never moved on its own. The leg under the cloth is a round solid, so the way out is always clear. The leg sweeps from its last place as seen from the hips: seen from the world it cuts through the cloth at running speed. Shorts travel with the thigh they rest on. The skin of the thigh goes on to the hip and stays under the cloth, or a dark hole shows when the knee comes up.
+- **Folds show the thickness of the cloth [U] [M].** The user sees "very thin fabric". The cause is the number and the width of the folds, not the mesh: 26 painted folds around the waist, one every 3.7 cm and about 1 cm wide, are silk. Cotton jersey folds 4 to 7 cm wide [G], and there are few: 5 to 9 around a body. The rule holds for all layers at once: painted folds, folds in the shape, and the stiffness of the moving cloth. Test it by switching off one layer after another in the same pose.
 
 ## 19. Open questions and tests to run
 

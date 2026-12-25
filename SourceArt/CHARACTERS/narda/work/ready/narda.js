@@ -8,6 +8,7 @@ const SKT={real:1,hgr:1,hvr:.26,hld:.13,hsd:7,hv:760,hcr:20,hsm:14,hcm:.6,hcs:3,
 // the lower of two neighbours rises first, both rise only when that is not enough
 const lvl2=(a,b,v,pa,pb)=>{const s=2*v-a-b,hi=Math.abs(a-b);if(s<=hi)return a<b?[s,0]:[0,s];const r=s-hi,k=pa/(pa+pb);return a<b?[hi+r*k,r*(1-k)]:[r*k,hi+r*(1-k)]};
 const PR=[1,1,.3,1,1,1,.3,1];
+const BERRYQ={open:.6,y:-.4,z:0,stem:[0,-.45,.9]};
 class Skirt{
   constructor(N){this.N=N;const r=this.r=N.skrest,id=b=>N.H[N.names.indexOf(b)];this.L=r.map(c=>[0,1,2,3].map(j=>len(sub(c[j+1],c[j]))));this.pel=id('pelvis');this.co=N.col.map(c=>{const o=sub([c[1],c[2],c[3]],id(c[0])),q=c[0].slice(-1);return/^(foot|ball)/.test(c[0])?mv(RZ(q=='l'?-N.FC.l:-N.FC.r),o):o});this.o=r.map(c=>nz([c[4][0]-c[0][0],c[4][1]-c[0][1],0]));this.f0=r.map((c,i)=>[0,1,2,3].map(j=>{const d=sub(c[j+1],c[j]);return Math.atan2(dot(d,this.o[i]),-d[2])/D2}));const R0=this.frames(r,I);this.off=R0.map(c=>c.map(m=>tr(m)));this.reset()}
   frames(P,Rp){const o=[],m=P.map(c=>[0,1,2,3].map(j=>mixv3(c[j],c[j+1],.5))),r0=this.m0=this.m0||this.r.map(c=>[0,1,2,3].map(j=>mixv3(c[j],c[j+1],.5)));for(let i=0;i<8;i++){const c=[];for(let j=0;j<4;j++){const d=nz(sub(P[i][j+1],P[i][j])),t0=sub(m[(i+1)%8][j],m[(i+7)%8][j]),t1=mv(Rp,sub(r0[(i+1)%8][j],r0[(i+7)%8][j]));let t=add(t0,mul(t1,.6));t=nz(sub(t,mul(d,dot(t,d))));const n=cross(t,d);c.push([t[0],d[0],n[0],t[1],d[1],n[1],t[2],d[2],n[2]])}o.push(c)}return o}
@@ -126,6 +127,7 @@ class Hero{
       else if(b.includes('metacarpal'))r=B.R[b]||B.R['hand_'+q];
       else if(b=='skirt_root')r=B.R.pelvis;
       else if(b.startsWith('skirt_')){sk=sk||this.skirt.step(B,dt,gz);const m=b.match(/skirt_(\w+)_0(\d)/);r=sk[C8.indexOf(m[1])][+m[2]-1]}
+      else if(b=='pouch_swing'&&this.D.bag)r=mm(B.R.pelvis,rot(cross([0,0,-1],this.D.bag.o),this.bagA||0));
       else if(b=='pouch_swing'){const K=this.skirt,o=nz(add(K.O[7],mul(K.O[0],.15))),g=K.a[7][0]*.95-K.f0[7][0];this.pg=(this.pg||0)+(cl(g*.62,-6,52)-(this.pg||0))*(1-Math.exp(-(dt||.016)*22));r=mm(rot(cross([0,0,-1],o),this.pg),B.R.pelvis)}
       else if(b.startsWith('hair_')){if(!ha&&SKT.hgr){if(!this.hair.bl)this.hair.body(this);this.hair.carry(R,P)}ha=ha||this.hair.step(R,P,X,B,dt||1/60);r=ha[b]}
       else r=B.R[al[b]||b];
@@ -153,9 +155,10 @@ class Hero{
     // the slingshot lies sideways while she aims: each band turns a quarter between fork and pouch, so its wide side stands upright
     if(!L.tw){L.tw=new Float32Array(m);L.bc=new Float32Array(m*3);const g={};for(let i=0;i<m;i++)if(w[i]>.01&&w[i]<.99){const h=(pu[i*3]>0?'l':'r')+w[i].toFixed(3),e=g[h]=g[h]||{n:0,c:[0,0,0],i:[]};e.n++;e.i.push(i);for(let c=0;c<3;c++)e.c[c]+=pu[i*3+c]}for(const h in g)for(const i of g[h].i){for(let c=0;c<3;c++)L.bc[i*3+c]=g[h].c[c]/g[h].n;L.tw[i]=sm(cl((w[i]-.02)/.2,0,1))*sm(cl((.99-w[i])/.14,0,1))*Math.PI/2}}
     for(let i=0;i<m;i++){const j=i*3,p=[0,1,2].map(c=>co[j+c]+(pu[j+c]-co[j+c])*k+f[c]*w[i]),nl=[0,1,2].map(c=>n0[j+c]+(n1[j+c]-n0[j+c])*kn);if(L.tw[i]&&kn>0){const a=L.tw[i]*kn,c=Math.cos(a)-1,s=Math.sin(a),x=(pu[j]-L.bc[j])*kn,z=(pu[j+2]-L.bc[j+2])*kn,nx=nl[0],nw=nl[2];p[0]+=x*c+z*s;p[2]+=z*c-x*s;nl[0]+=nx*c+nw*s;nl[2]+=nw*c-nx*s}const q=mv(A,p),nn=nz(mv(A,nl));for(let c=0;c<3;c++){V[o+j+c]=q[c]+Q.t[c];this.N0[o+j+c]=nn[c]}}
-    const pc=add(Q.rest.map((x,i)=>x+(Q.pul[i]-x)*k),f);this.stone=att>.5&&S.s!=4&&S.s!=0?wor(add(pc,[0,-.4,0])):null;this.pin=pin;if(att>.5||!this.shotDir){this.shotDir=nz(sub(wor(Q.tip),wor(pc)));this.shotTip=wor(Q.tip)}this.pullK=k;this.gapPin=len(sub(tg,pc));
+    const pc=add(Q.rest.map((x,i)=>x+(Q.pul[i]-x)*k),f);{// the berry: in the leather its stem looks out of the open side. In the reload the fingers lift it out of the waist pouch by the stem and lay it into the leather
+      const ax=(v)=>nz(sub(wor(v),wor([0,0,0]))),Y=BERRYQ,inL=att>.5&&S.s!=4&&S.s!=0,st=ax(Y.stem),sd=ax([1,0,0]),pL=wor(add(pc,[0,Y.y,Y.z]));let b=null;if(S&&S.s==5&&S.t>1.34&&S.t<2.34){const u=sm(cl((S.t-2.02)/.30,0,1)),h=[0,0,1],z=nz(add(mul(h,1-u),mul(st,u)));const tip=(a,c,k)=>{const i=X[a+'_r'],j=X[c+'_r'];return add(this.P[i],mv(this.R[i],mul(nz(sub(D.H[i],D.H[j])),k)))},fp=mul(add(tip('index_03','index_02',1.3),tip('thumb_03','thumb_02',1.4)),.5);b={p:add(mul(sub(fp,mul(h,1.55)),1-u),mul(pL,u)),z,x:sd}}else if(inL)b={p:pL,z:st,x:sd};this.berry=b;this.stone=b&&b.p}this.pin=pin;if(att>.5||!this.shotDir){this.shotDir=nz(sub(wor(Q.tip),wor(pc)));this.shotTip=wor(Q.tip)}this.pullK=k;this.gapPin=len(sub(tg,pc));
     if(S){const hr=this.R[X.head],d=S.gd&&S.gw>0?mv(tr(hr),S.gd):[0,-1,0],Z=swing([0,-1,0],nz(d)),an=Math.acos(cl((Z[0]+Z[4]+Z[8]-1)/2,-1,1))/D2,E=slerp(I,Z,(S.gw||0)*Math.min(1,24/Math.max(an,1)));for(const q of'lr'){const c=D.eyes[q].c;for(const i of L.src[q]){const p=add(c,mv(E,[this.V0[i*3]-c[0],this.V0[i*3+1]-c[1],this.V0[i*3+2]-c[2]]));V[i*3]=p[0];V[i*3+1]=p[1];V[i*3+2]=p[2]}}
-      L.op=(L.op||0)+((S.open||0)-(L.op||0))*(1-Math.exp(-dt*18));const b=D.K.sl.pou;for(let i=D.pg[0];i<D.pg[1];i++){const j=i*3,x=this.V0[j]-b[0],y=this.V0[j+1]-b[1],g=Math.hypot(x,y)<3.2?1+.85*L.op*sm(cl((this.V0[j+2]-79)/2.2,0,1)):1;V[j]=b[0]+x*g;V[j+1]=b[1]+y*g}}}
+      L.op=(L.op||0)+((S.open||0)-(L.op||0))*(1-Math.exp(-dt*18));const b=D.K.sl.pou;if(D.bag){if(L.op>.004||L.wo){L.wo=L.op>.004;for(let i=D.pg[0];i<D.pg[1];i++){const j=i*3,x=this.V0[j]-b[0],y=this.V0[j+1]-b[1],g=Math.hypot(x,y)<2.7?1+BERRYQ.open*L.op*sm(cl((this.V0[j+2]-b[2]+2.4)/2.2,0,1)):1;V[j]=b[0]+x*g;V[j+1]=b[1]+y*g}}}else for(let i=D.pg[0];i<D.pg[1];i++){const j=i*3,x=this.V0[j]-b[0],y=this.V0[j+1]-b[1],g=Math.hypot(x,y)<3.2?1+.85*L.op*sm(cl((this.V0[j+2]-79)/2.2,0,1)):1;V[j]=b[0]+x*g;V[j+1]=b[1]+y*g}}}
   skin(){this.shapes();this.blink();this.live(this.dt||1/60);const{V,N0,pos,nor,wi,ww,n,M}=this,H=this.D.H;for(let i=0;i<this.R.length;i++){let m=this.R[i];const p=this.P[i],h=H[i],o=i*12,sc=this.sc&&this.sc[i];if(sc){const c=this.skirt.r[sc[2]],u=nz(sub(c[sc[3]+1],c[sc[3]])),k=sc[0]-1,g=mv(m,u);m=m.map((x,e)=>x+k*g[e/3|0]*u[e%3])}      // a gathered link is shorter, only along the cloth
      for(let r=0;r<3;r++){M[o+r*4]=m[r*3];M[o+r*4+1]=m[r*3+1];M[o+r*4+2]=m[r*3+2];M[o+r*4+3]=p[r]-(m[r*3]*h[0]+m[r*3+1]*h[1]+m[r*3+2]*h[2])}}
     for(let i=0,j=0,k=0;i<n;i++,j+=3,k+=4){const vx=V[j],vy=V[j+1],vz=V[j+2],a=N0[j],b=N0[j+1],c=N0[j+2];let x=0,y=0,z=0,s=0,t=0,u=0;for(let e=0;e<4;e++){const g=ww[k+e];if(!g)continue;const o=wi[k+e]*12;x+=g*(M[o]*vx+M[o+1]*vy+M[o+2]*vz+M[o+3]);y+=g*(M[o+4]*vx+M[o+5]*vy+M[o+6]*vz+M[o+7]);z+=g*(M[o+8]*vx+M[o+9]*vy+M[o+10]*vz+M[o+11]);s+=g*(M[o]*a+M[o+1]*b+M[o+2]*c);t+=g*(M[o+4]*a+M[o+5]*b+M[o+6]*c);u+=g*(M[o+8]*a+M[o+9]*b+M[o+10]*c)}pos[j]=x;pos[j+1]=y;pos[j+2]=z;const l=Math.hypot(s,t,u)||1;nor[j]=s/l;nor[j+1]=t/l;nor[j+2]=u/l}if(SKT.hgr&&this.hair&&this.hair.bl)this.hair.drape(this);this.knuckles();SKT.cloth?this.cloth():this.drape()}
@@ -269,13 +272,36 @@ class Hero{
       bo=Math.max(bo,T.base*(this.sh?1-sm(q=='l'?this.sh.wl:this.sh.wr):1)*sm(cl(Math.hypot(this.skirt.pv[0],this.skirt.pv[1])/120,0,1)));const fr0=this.sh?1-sm(q=='l'?this.sh.wl:this.sh.wr):1,o=go(0,bo)*fr0,f=Math.min(go(3,bf),mxF)*fr0;this.ao=this.ao||{l:[0],r:[0]};this.ao[q][0]=o;this.ao[q][1]=f;
       const turn=(k0,c,Q)=>{for(let i=k0;i<P.length;i++){if(!this.sub(i,k0))continue;R[i]=mm(Q,R[i]);P[i]=add(c,mv(Q,sub(P[i],c)))}};
       if(f>.05)turn(X['lowerarm_'+q],e,rot(av,f));if(o*fr_>.05)turn(X['upperarm_'+q],A,rot(ax,o*fr_))}}
+  // the berry pouch: one stiff bag on the waist rope. It hangs, comes late, and the live cloth or a raised thigh pushes it out, so nothing cuts through it
+  bag(dt,B){const D=this.D,X=this.ix,G=D.bag;if(!G)return;const j=X.pouch_swing,Rp=this.R[X.pelvis],{pos,nor}=this,V0=this.V0||this.V,h0=D.H[j],o0=G.o,t0=cross([0,0,-1],o0),NX=12,NR=14,x0=-4.8,r0=2.3,r1=12.6,D3=D2;
+    if(!this.BG){const g=this.BG={a:null,w:0,p:null,v:[0,0,0],ac:[0,0,0],pr:new Float64Array(NX*NR).fill(999),c:[],q:[],r:[],ra:[0,0,0]},[a,b]=D.pg,T=this.T,sm_=[];
+      const put=(x,y,z)=>{const d=[x-h0[0],y-h0[1],z-h0[2]],t=dot(d,t0),u=dot(d,o0),r=Math.hypot(u,d[2]),i=Math.floor((t-x0)/.8),k=Math.floor((r-r0)/(r1-r0)*NR);if(i<0||i>=NX||k<0||k>=NR)return;const an=Math.atan2(u,-d[2])/D3;if(an<g.pr[i*NR+k])g.pr[i*NR+k]=an};
+      const at=i=>[V0[i*3],V0[i*3+1],V0[i*3+2]];for(let e=0;e<T.length;e+=3)if(T[e]>=a&&T[e]<b){const p=at(T[e]),q=at(T[e+1]),s=at(T[e+2]);if(Math.abs(dot(sub(p,h0),t0))<.9&&p[2]>h0[2]-4.6&&dot(sub(p,h0),o0)<1.0)continue;for(const[l,m]of[[0,0],[1,0],[0,1],[.33,.33]])put(...[0,1,2].map(c=>p[c]*(1-l-m)+q[c]*l+s[c]*m))}
+      const near=i=>Math.hypot(V0[i*3]-h0[0],V0[i*3+1]-h0[1])<30&&V0[i*3+2]>h0[2]-50&&V0[i*3+2]<h0[2]+6,ok=i=>/^(shirt|tank|skirt|shorts|side|leg)$/.test(D.part[i]);
+      for(let i=0;i<this.n;i++)if(ok(i)&&near(i))g.c.push(i);for(let e=0;e<T.length;e+=3)if(ok(T[e])&&ok(T[e+1])&&ok(T[e+2])&&near(T[e]))g.q.push(T[e],T[e+1],T[e+2]);
+      const R=D.grp.find(x=>x[2]=='rope');for(const i of new Set(T.slice(R[0],R[0]+R[1])))if(Math.hypot(V0[i*3]-h0[0],V0[i*3+1]-h0[1],V0[i*3+2]-h0[2])<1.7){g.r.push(i);g.ra=add(g.ra,at(i))}g.ra=mul(g.ra,1/g.r.length)}
+    const g=this.BG;let c=[0,0,0];for(const i of g.r){c[0]+=pos[i*3];c[1]+=pos[i*3+1];c[2]+=pos[i*3+2]}c=add(mul(c,1/g.r.length),mv(Rp,sub(h0,g.ra)));
+    const o=mv(Rp,o0),t=mv(Rp,t0),z=mv(Rp,[0,0,1]);let need=-20;const tryp=(x,y,w)=>{const u=x*o[0]+y*o[1]+w*o[2],e=x*z[0]+y*z[1]+w*z[2],r=Math.sqrt(u*u+e*e);if(r<r0||r>r1)return;const s=x*t[0]+y*t[1]+w*t[2],fi=(s-x0)/.8,i=Math.floor(fi);if(i<0||i>=NX)return;const k=Math.min(Math.floor((r-r0)/(r1-r0)*NR),NR-1),b=g.pr[i*NR+k];if(b>900)return;const an=Math.atan2(u,-e)/D3;if(an<-100||an>120)return;const d=an-b+.18/r/D3;if(d>need)need=d};
+    for(const i of g.c)tryp(pos[i*3]-c[0],pos[i*3+1]-c[1],pos[i*3+2]-c[2]);for(let e=0;e<g.q.length;e+=3){const a=g.q[e]*3,b=g.q[e+1]*3,d=g.q[e+2]*3;tryp((pos[a]+pos[b]+pos[d])/3-c[0],(pos[a+1]+pos[b+1]+pos[d+1])/3-c[1],(pos[a+2]+pos[b+2]+pos[d+2])/3-c[2])}
+    // free swing of a short weight, 8 cm under the rope
+    if(!g.p||len(sub(c,g.p))>60){g.p=c;g.v=[0,0,0];g.ac=[0,0,0];g.a=null;g.n=3}const v=mul(sub(c,g.p),1/dt),ac=g.n-->0?[0,0,0]:mul(sub(v,g.v),1/dt);g.p=c;g.v=v;g.ac=add(g.ac,mul(sub(ac.map(q=>cl(q,-3000,3000)),g.ac),.3));
+    const f=sub([0,0,-981],mul(g.ac,.55)),tg=cl(Math.atan2(dot(f,o),Math.max(-dot(f,z),250))/D3,-20,55);if(g.a===null){g.a=Math.max(need,tg);g.w=0}const h=dt/3,a0=g.a;for(let s=0;s<3;s++){g.w+=((tg-g.a)*121-2*.45*11*g.w)*h;g.a+=g.w*h}
+    if(g.a<need){g.a=Math.min(need,95);g.w=Math.max(g.w,0)*.3}this.need=need;this.bagA=g.a;
+    // put the bag there: the bones of this frame used the angle of the frame before
+    const R1=mm(rot(t,g.a),Rp),Q=mm(R1,tr(this.R[j])),p0=this.P[j];for(let i=D.pg[0];i<D.pg[1];i++){const k=i*3,q=mv(Q,[pos[k]-p0[0],pos[k+1]-p0[1],pos[k+2]-p0[2]]),m=mv(Q,[nor[k],nor[k+1],nor[k+2]]);for(let e=0;e<3;e++){pos[k+e]=c[e]+q[e];nor[k+e]=m[e]}}
+    this.R[j]=R1;this.P[j]=c;const K=D.K.sl;if(B&&K)B.pou=add(h0,mv(rot(t0,g.a),sub(K.pou,h0)))}
   sub(i,k){while(i>k)i=this.D.pa[i];return i==k}
   // how much of every crease set shows, 0 to 1: belly, back, twist to both sides, pull of the left and the right arm, skirt gathers, pull of the knees
   folds(dt){const R=this.R,X=this.ix,m=mm(tr(R[X.pelvis]),R[X.spine_05]),bend=Math.atan2(-(-m[5]),m[8])/D2*-1,tw=Math.atan2(m[3],m[0])/D2,sd=Math.atan2(m[2],m[8])/D2,ang=(b,c)=>{const r=nz(sub(this.h(c),this.h(b))),q=mv(mm(tr(R[X.spine_05]),R[X[b]]),r);return Math.acos(cl(-q[2],-1,1))/D2},lift=q=>{const r=nz(sub(this.h('calf_'+q),this.h('thigh_'+q))),v=mv(mm(tr(R[X.pelvis]),R[X['thigh_'+q]]),r);return Math.atan2(-v[1],-v[2])/D2},lt=Math.max(lift('l'),lift('r')),K=this.skirt;
     let sw=0;for(let i=0;i<8;i++)sw+=Math.abs(K.a[i][1]-K.f0[i][1])+Math.abs(K.a[i][2]-K.a[(i+1)%8][2])*.6;sw/=8;
     const g=[bend/30+Math.max(lt-50,0)/110,-bend/16,tw/24+sd/40,-tw/24-sd/40,(ang('upperarm_l','lowerarm_l')-18)/55,(ang('upperarm_r','lowerarm_r')-18)/55,.25+sw/26,(lt-12)/60].map(x=>sm(cl(x,0,1)));
     this.fw=this.fw||g.slice();const k=1-Math.exp(-(dt||1/60)*16);for(let i=0;i<8;i++)this.fw[i]+=(g[i]-this.fw[i])*k;return this.fw}
-  run(B,dt,gz){this.dt=dt||1/60;this.sh=B.sh;this.fl=gz?gz(B.P.pelvis[0],B.P.pelvis[1],B.P.pelvis[2]):0;this.bones(B,dt||1/60,gz);this.arms(dt||1/60);this.folds(dt);this.skin()}
+  run(B,dt,gz){this.dt=dt||1/60;this.sh=B.sh;this.fl=gz?gz(B.P.pelvis[0],B.P.pelvis[1],B.P.pelvis[2]):0;this.bones(B,dt||1/60,gz);this.arms(dt||1/60);this.folds(dt);this.skin();this.ground();this.hems('nar');this.bag(this.dt,B)}
+  // soft floor: feet and sandals press flat, they never sink in
+  ground(){const{pos}=this;if(!this.ft){this.ft=[];this.D.part.forEach((p,i)=>{if(/^(leg|sole_|strap)/.test(p))this.ft.push(i*3+2)})}for(const k of this.ft){const h=pos[k]-this.fl-.4;if(h<0)pos[k]=this.fl+.4*Math.exp(h/.4)}}
+  // finer cloth at the openings, see drape.js. The page asks for it before it makes the mesh, a check without pictures works without it
+  hems(w){if(this.DP)this.DP.run(Math.min(this.dt||1/60,1/30))}
+  fine(w){if(G.Drape&&!this.DP){if(this.SH)throw Error('fine() comes before the first step');this.DP=new G.Drape(this,this.D,w);this.TF_=this.DP.T}return this}
 }
 Object.assign(G,{NardaHero:Hero,NardaSkirt:SKT});
 })(typeof window!='undefined'?window:globalThis);
