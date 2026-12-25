@@ -738,6 +738,8 @@ The user set these rules [U]: 7 stones, then a reload of 3.5 seconds with the ha
 
 **The bow arm** [U] [M]: a bent bow arm looks weak. At full draw the elbow opens to about 160 degrees (it was 132), never fully locked, and the left collar bone pushes the shoulder 2 to 3 cm forward. The push comes late in the draw, so the pull hand keeps its path (within 0.5 cm). Do not turn the chest for it: that moves the right shoulder too. Tests: `work/ready/el.js` for the elbow, `work/ready/rk.js old_core.js new_core.js` for the side that must stay.
 
+**The pull arm** [U] [M]: pull to just behind the ear, at the height of the nose tip. Take that height from the nose in the world, because a tilted head lifts a point beside the ear by about 3 cm, and a high hand bends the wrist. The elbow goes far back, level with the hand, so hand, forearm and bands make one line. One fixed elbow direction works only for one lean of the body: it bent the wrist up to 63 degrees in the slide. Look round the circle of the elbow in every frame and take the place where the forearm runs on in the line of the bands. The wrist then stays under 20 degrees in all moves. Do not let elbow and hand each follow the other, they run away and flip. Test: `work/ready/pa.js`.
+
 **The reload hand** [U] [M]: aim at the opening of the pouch, not at the middle of the pouch. The hand comes from above, the knuckles stay over the rim, index and middle finger go straight down 1 to 2 cm, ring and little finger stay folded, the thumb stays at the rim. A hand that only comes near the pouch pushes its fingers through the front wall. Measure the finger tips in the space of the pouch (`work/ready/dig.js`) and look from the front and from the side.
 
 ### 9.0c A skirt no leg can pass
