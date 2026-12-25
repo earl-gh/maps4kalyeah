@@ -6,11 +6,12 @@ The scripts build all of it from nothing. No picture, model or vector file of th
 
 ## Cardboard version
 
-`cardboard.py` renders the exact K + Y as thick painted blocks on torn cardboard, after a reference picture from the user. Run `python cardboard.py FOLDER OUT.png SIZE SAMPLES`. The ground is transparent. **Not approved yet, and not in the game.**
+`cardboard.py` renders the exact K + Y as thick blocks on torn cardboard, after a reference picture from the user. Run `python cardboard.py FOLDER OUT.png SIZE SAMPLES`. The ground is transparent. **Not approved yet, and not in the game.**
 
-- The half slingshot is yellow, the K parts are white, as KAL and YEAH in the reference.
-- Seen from the lower right, as the letters of the reference: level strokes climb to the right, the right sides and the undersides show. The K is glued on at a slant of 8 degrees, and its arm rises past the board.
-- Everything is modelled and painted by the script: board, folds, open wavy ends, tape, worn paint. Nothing comes from the reference file itself.
+- The half slingshot has the guava wood of the slingshot. The K parts have the rift berry, with deeper sides and a pale round edge, so the depth reads.
+- The board lies level, faces the viewer and is arched, with open wavy ends, a thick lower edge, folds and tape.
+- The logo stands upright and its level strokes climb 10 degrees to the right, as the K of the reference does. All depth runs down and to the right.
+- Everything is modelled and painted by the script. Nothing comes from the reference file itself.
 
 ## Variants of the K + Y
 

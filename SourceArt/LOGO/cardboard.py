@@ -1,32 +1,28 @@
-# The exact K + Y as thick painted blocks on a torn piece of cardboard. python cardboard.py FOLDER OUT.png SIZE SAMPLES     DRAFT=1 paints at a third of the size
-# Seen from the lower right, turned as the K of the reference picture: the level lines climb to the right, the right sides and the undersides show.
+# The exact K + Y as thick blocks on a torn piece of cardboard. python cardboard.py FOLDER OUT.png SIZE SAMPLES     DRAFT=1 paints at a third of the size
+# The half slingshot has the guava wood of the slingshot, the K parts have the rift berry. The board lies level and faces the viewer, as in the reference picture.
+# The logo stands upright, its level strokes climb to the right as the K of the reference does, and all depth runs down and to the right, so the right sides and the undersides show.
 import sys, os, math, bpy, numpy as np
 from mathutils import Matrix, Vector
 from mathutils.geometry import tessellate_polygon
 from scipy.spatial import cKDTree
 from shapely import contains_xy
-from shapely.affinity import rotate, translate
 from shapely.geometry import LineString, Polygon, box
-from outline import pieces, even, EXACT
+import outline
+outline.SET.update(outline.EXACT)                                               # before the paint is loaded, so the grain follows the exact shape
+from outline import pieces, even
 from wood import noise, st
-from render import picture, lamp
+from render import picture, lamp, mesh, strip, paint, wood_material, berry_material, PAGE, HEARTS, L as LIGHT
 U, FINE = 100., 1.2 if os.environ.get('DRAFT') else 3.6
-DEEP = 215.                                                                    # depth of the blocks
-# where one step along x, y and forward goes in the picture: x climbs, y leans right, forward goes up and left. Together they are one true turn in space.
-# With the logo glued on at a slant, its strokes run as the K of the reference does
-def turn(ax=math.radians(8), ay=math.radians(11)):
-    from scipy.optimize import fsolve
-    f = lambda v: ((v[0] * math.cos(ax)) ** 2 + (v[1] * math.sin(ay)) ** 2 + v[2] ** 2 - 1, (v[0] * math.sin(ax)) ** 2 + (v[1] * math.cos(ay)) ** 2 + v[2] ** 2 - 1, v[0] ** 2 * math.cos(ax) * math.sin(ax) + v[1] ** 2 * math.sin(ay) * math.cos(ay) - v[2] ** 2)
-    a, b, c = fsolve(f, (.89, .81, .53)); r1, r2 = np.array([a * math.cos(ax), b * math.sin(ay), -c]), np.array([a * math.sin(ax), b * math.cos(ay), c]); return r1, r2, np.cross(r1, r2)
-SIDE, UP, BACK = turn(); AIM, DIST, WIDE = np.array([212., 385., 40.]), 2900., 1340.; EYE = AIM + BACK * DIST; FOOT = EYE[:2]
-BEVEL, T, OUT = 13., 105., 50.                                       # round edge of the blocks, thickness of the board, how far its lower paper sticks out at the open ends
+DEEP, FAR, FOOT, WIDE, MID = 205., 1500., (960., -830.), 1290., (330., 196.)       # depth of the blocks, camera distance to the front, the point all depth runs to, width of the picture on the front, its middle
+CLIMB, LEAN, MOVE = 10., 2., (22., -38.)                                     # how the logo is glued on: level strokes climb, upright ones lean to the right, in degrees, and the shift
+BEVEL, T, OUT = 12., 105., 50.                                       # round edge of the blocks, thickness of the board, how far its lower paper sticks out at the open ends
 C = lambda *v: np.array(v, float) / 255
-WHITE, YELLOW, CARD = C(232, 225, 214), C(250, 188, 42), C(178, 117, 66)
+CARD = C(182, 121, 72)
 REF_TOP = [(5, 98), (50, 88), (51, 56), (160, 16), (325, 0), (336, 12), (515, 36), (530, 30), (608, 36), (614, 20), (700, 17), (765, 25), (866, 58), (872, 76), (965, 106), (992, 130)]      # the outline of the board in the reference, in its pixels
 REF_LOW = [(996, 300), (925, 342), (850, 351), (735, 344), (560, 332), (440, 334), (336, 345), (330, 296), (230, 308), (105, 352), (62, 350), (36, 326)]
-at = lambda x, y: (-345 + x * 1.13, 868 - y * 1.55) if y < 180 else (-345 + x * 1.13, -92 + (357 - y) * 1.55)
-BOARD = [at(*p) for p in REF_TOP] + [(772, 520), (756, 500), (760, 330), (782, 306), (778, 150)] + [at(*p) for p in REF_LOW] + [(-314, 130), (-336, 152), (-332, 300), (-312, 322), (-316, 470), (-340, 492)]
-CREASES = [[at(*p) for p in c] for c in (((160, 16), (166, 60), (158, 120)), ((325, 0), (318, 60), (326, 130)), ((640, 30), (650, 90), (640, 150)), ((866, 58), (858, 110), (868, 170)), ((336, 298), (450, 291), (600, 288), (735, 298), (900, 306)), ((51, 88), (110, 70), (190, 66)), ((560, 332), (556, 290), (564, 262)), ((890, 340), (884, 280), (892, 230)), ((105, 312), (200, 282), (330, 274)))]
+at = lambda x, y: (-342 + x * 1.18, (890 if y < 180 else 342) - y * 1.35 - (100 if y < 180 else 60) * (x / 500 - 1) ** 2)      # arched a little more than in the reference, because this board is shorter
+BOARD = [at(*p) for p in REF_TOP] + [(846, 470), (826, 452), (833, 250), (858, 226), (853, 20)] + [at(*p) for p in REF_LOW] + [(-304, 20), (-330, 44), (-326, 250), (-303, 274), (-307, 440), (-333, 464)]
+CREASES = [[at(*p) for p in c] for c in (((160, 16), (166, 60), (158, 120)), ((325, 0), (318, 60), (326, 130)), ((640, 30), (650, 90), (640, 150)), ((866, 58), (858, 110), (868, 170)), ((336, 298), (450, 291), (600, 288), (735, 298), (900, 306)), ((51, 88), (110, 70), (190, 66)), ((560, 332), (556, 290), (564, 262)), ((890, 340), (884, 280), (892, 230)), ((700, 17), (706, 100), (694, 170)), ((230, 20), (236, 80), (228, 176)), ((866, 100), (930, 128), (990, 176)), ((51, 230), (60, 190), (50, 178)), ((740, 351), (736, 270), (744, 200)), ((105, 312), (200, 282), (330, 274)))]
 mix = lambda a, b, t: a + (np.asarray(b) - a) * t[:, None]
 
 
@@ -37,20 +33,8 @@ def near(P, lines): return cKDTree(np.concatenate([even_line(l) for l in lines])
 def even_line(l): l = LineString(l); return np.array([l.interpolate(t).coords[0] for t in np.arange(0, l.length, 1.)])
 
 
-def paint_block(p, base, chip, f, seed):
-    """Old matte paint: smudges, and chips that start at the edges."""
-    a, b, c, d = p.bounds; w, h = c - a + 20, d - b + 20
-    if os.path.exists(f): return a - 10, b - 10, w, h
-    x, y = grid(a - 10, b - 10, w, h, FINE); P = np.c_[x.ravel(), y.ravel()]; e = cKDTree(even(p, 1.)).query(P, workers=-1)[0]
-    big, mid, fine = fractal(P, .009, seed), fractal(P, .045, seed + 5), fractal(P, .16, seed + 9); q = base * (1 + .035 * big + .02 * mid)[:, None]
-    smudge = st(.34, .60, mid + .35 * big) * (.6 + .5 * fine); q = mix(q, base * .72 + chip * .26, np.clip(smudge, 0, 1) * .55)
-    k = st(.54, .72, mid * .75 + fine * .30 + .45 * big + .30 * np.exp(-e / 22)); q = mix(q, chip, k * np.clip(.55 + .5 * fine, 0, 1))
-    rub = np.exp(-(e / 9.) ** 2) * st(-.35, .45, fine + .5 * mid); q = mix(q, np.minimum(base * 1.05 + .07, 1), rub * .5)
-    picture(np.c_[q, .5 - .35 * k + .05 * mid].reshape(*x.shape, 4), f); return a - 10, b - 10, w, h
-
-
 def paint_board(f, line):
-    x0, y0, w, h = -420., -140., 1280., 1070.
+    x0, y0, w, h = -520., -290., 1540., 1270.
     if os.path.exists(f): return x0, y0, w, h
     x, y = grid(x0, y0, w, h, FINE * .8); P = np.c_[x.ravel(), y.ravel()]
     e = near(P, [line])[0]; big, mid, fine, rib = fractal(P, .006, 31), fractal(P, .03, 35), fractal(P, .15, 39), noise(np.c_[P[:, 0] * .004, P[:, 1] * .055, 0 * e + 5], 44)
@@ -100,12 +84,12 @@ def tape(name, spot, turn, w, l, over, seed, mat):
 
 def sink(X, Y, z, k=1.):
     """Moves points from the face of the board down to z, so that they stay at the same place in the picture. k below 1 shows a little of the walls."""
-    m = 1 - k * np.asarray(z) / EYE[2]; return FOOT[0] + (X - FOOT[0]) * m, FOOT[1] + (Y - FOOT[1]) * m
+    m = 1 - k * np.asarray(z) / (DEEP + FAR); return FOOT[0] + (X - FOOT[0]) * m, FOOT[1] + (Y - FOOT[1]) * m
 
 
 def flutes(name, line, left, mat, floor):
     """The open end of the board: wavy paper between two flat papers. The cut is slanted and the tubes lean back, so the viewer looks almost straight into them."""
-    y0, y1 = (-36, 706) if left else (4, 656); y = np.arange(y0, y1, 1.5); o = 0 * y; sgn = -1 if left else 1; wob = noise(np.c_[y * .012, o, o + sgn], 7); sine = np.sin(2 * np.pi * y / 44 + 1.1 * wob); wave = .5 - .47 * np.tanh(1.5 * sine) / math.tanh(1.5) * (1 - .12 * np.abs(noise(np.c_[y * .03, o, o], 8)))
+    y0, y1 = (-100, 622) if left else (-70, 582); y = np.arange(y0, y1, 1.5); o = 0 * y; sgn = -1 if left else 1; wob = noise(np.c_[y * .012, o, o + sgn], 7); sine = np.sin(2 * np.pi * y / 44 + 1.1 * wob); wave = .5 - .47 * np.tanh(1.5 * sine) / math.tanh(1.5) * (1 - .12 * np.abs(noise(np.c_[y * .03, o, o], 8)))
     edge = np.array([(lambda g: g.bounds[0] if left else g.bounds[2])(line.intersection(LineString([(-900, v), (1500, v)]))) for v in y])
     tuck = st(y0, y0 + 46, y) * (1 - st(y1 - 46, y1, y)); X, Y = sink(np.r_[edge + sgn * (OUT * tuck - 14 * (1 - tuck)), [edge[-1] - sgn * 60, edge[0] - sgn * 60]], np.r_[y, y[-1], y[0]], -96.); slab(name + '_floor', Polygon(np.c_[X, Y]).buffer(0), -96, -104, 2.5, floor, floor, None)
     for i, (k, thick) in enumerate(((wave, 6.), (o + 1. + .05 * noise(np.c_[y * .05, o, o], 11), 8.))):      # the wave, then the lower paper
@@ -120,25 +104,46 @@ def rough_line(P, seed, a=3.):
 
 
 def build(d):
-    os.makedirs(d, exist_ok=True); K = {k: translate(rotate(p, 8, origin=(250, 360)), 62, 26) for k, p in pieces(**EXACT).items()}; board = rough_line(BOARD, 3); flap = rough_line([at(700, 10), at(706, 86), at(846, 100), at(852, 44)], 8, 2.)
+    os.makedirs(d, exist_ok=True); board = rough_line(BOARD, 3); flap = rough_line([at(700, 10), at(706, 86), at(846, 100), at(852, 44)], 8, 2.)
     card = material('board', None, CARD * .93, .82, .35, .03, .15, CARD * .74, 1.6, (1, 1, 2.5)); dark = material('inside', None, CARD * .62, .9, .3, .03, .1, CARD * .5); wave = material('wave', None, C(196, 130, 72), .85, .3, .02, .1, CARD * .8, 5.)
     uv = paint_board(f'{d}/board.exr', list(board.exterior.coords)); top = material('paper', f'{d}/board.exr', rough=.9, bump=.8, dist=.09, spec=.05)
-    slab('paper', board, 0, -9, 2.5, top, card, uv); slab('body', board.buffer(-2.5).intersection(box(-250, -900, 660, 2000)), -7, -T + 5, 3, card, card, None, 5., 4)
+    slab('paper', board, 0, -9, 2.5, top, card, uv); slab('body', board.buffer(-2.5).intersection(box(-245, -900, 742, 2000)), -7, -T + 5, 3, card, card, None, 5., 4)
     for l in (True, False): flutes(f'waves_{l}', board, l, wave, dark)
     slab('flap', flap, 9, 0, 2.5, top, card, uv)
     glue = material('tape', None, C(222, 182, 126), .42, .35, .03, .4, C(206, 162, 106), 2.2); t = glue.node_tree; b = t.nodes['Principled BSDF']; b.inputs['Alpha'].default_value = .84
     for o in (tape('tape_1', at(792, 74), 3, 80, 112, None, 21, glue), ): o.location.z = .09
     low = lambda x: board.intersection(LineString([(x, -900), (x, 300)])).bounds[1]; tape('tape_2', at(118, 318), 5, 92, 120, low(at(118, 0)[0]) - 1, 22, glue); tape('tape_3', at(800, 316), -6, 92, 130, low(at(800, 0)[0]) - 1, 23, glue)
-    for k, base, chip, side, grime, seed in (('A', YELLOW, C(214, 190, 130), C(212, 134, 18), C(190, 112, 12), 3), ('B', WHITE, C(198, 172, 140), C(200, 191, 181), C(180, 168, 155), 60), ('C', WHITE, C(198, 172, 140), C(200, 191, 181), C(180, 168, 155), 90)):
-        uv = paint_block(K[k], base, chip, f'{d}/block_{k}.exr', seed); slab('block_' + k, K[k], DEEP, -1, BEVEL, material('front_' + k, f'{d}/block_{k}.exr', rough=.68, bump=.45, dist=.03, spec=.12), material('side_' + k, None, side, .52, .25, .03, .35, grime, 1.3), uv, 1.2, seed)
+    blocks(d)
+
+def rubbed(a):
+    """The round edge of the wood is rubbed lighter, so front and sides stay apart."""
+    t = a.node_tree; b = t.nodes['Principled BSDF'].inputs['Base Color']; old = b.links[0].from_socket; g, x, c, m = (t.nodes.new('ShaderNode' + n) for n in ('NewGeometry', 'SeparateXYZ', 'ValToRGB', 'Mix')); t.links.new(g.outputs['Normal'], x.inputs[0]); t.links.new(x.outputs[2], c.inputs[0]); e = c.color_ramp.elements
+    e[0].position, e[1].position = .12, 1.; e[1].color = (0, 0, 0, 1); [setattr(e.new(p), 'color', (.62,) * 3 + (1,)) for p in (.45, .85)]; m.data_type = 'RGBA'; m.inputs[7].default_value = (.78, .58, .38, 1); t.links.new(c.outputs[0], m.inputs[0]); t.links.new(old, m.inputs[6]); t.links.new(m.outputs[2], b)
+
+
+def blocks(d):
+    """The three thick pieces. Their mesh stays on the page of the flat logo, so wood and berry are painted as on the other pictures. Then each one is turned and glued on."""
+    S = {}; hold = bpy.data.objects.new('hold', None); bpy.context.collection.objects.link(hold)                  # only the parent matrix can hold a slant
+    for k, p in pieces().items():
+        E = even(p, 1.2); n = len(E); t = np.roll(E, -1, 0) - np.roll(E, 1, 0); t /= np.linalg.norm(t, axis=1)[:, None]; N = np.c_[t[:, 1], -t[:, 0]]; a = np.linspace(0, math.pi / 2, 14)
+        rim = [np.c_[E - N * BEVEL * (1 - math.sin(v)), np.full(n, 1 - BEVEL * (1 - math.cos(v)))] for v in a] + [np.c_[E, np.full(n, z)] for z in np.linspace(1 - BEVEL, -DEEP - 1, 26)[1:]]; Nr = [np.c_[N * math.sin(v), np.full(n, math.cos(v))] for v in a] + [np.c_[N, 0 * N[:, 0]]] * 25
+        x0, y0, x1, y1 = p.bounds; q = np.random.default_rng(4).uniform((x0, y0), (x1, y1), (60000, 2)); q = np.r_[rim[0][:, :2], q[contains_xy(p.buffer(-BEVEL), q[:, 0], q[:, 1])]]; front = np.c_[q, np.ones(len(q))]; S[k] = (np.stack(rim), front, None, np.stack(Nr), np.tile([0., 0., 1.], (len(q), 1)), None)
+    paint(d, S, ('A', 'berry'))
+    for k, (rim, front, _, Nr, Nf, _) in S.items():
+        m, n = rim.shape[:2]; I = np.arange(m * n).reshape(m, n); J = np.roll(I, -1, 1); F = np.stack([I[:-1], I[1:], J[1:], J[:-1]], -1).reshape(-1, 4); w = strip(rim); a = np.tile(np.arange(n), m - 1); u = np.stack([a, a, a + 1, a + 1], 1) / n; v = w[F // n] / w[-1]
+        cap = np.array([c for c in tessellate_polygon([[Vector(q) for q in rim[0]]])]); q = rim[0]; z = (q[cap[:, 1], 0] - q[cap[:, 0], 0]) * (q[cap[:, 2], 1] - q[cap[:, 0], 1]) - (q[cap[:, 1], 1] - q[cap[:, 0], 1]) * (q[cap[:, 2], 0] - q[cap[:, 0], 0]); cap = cap[abs(z) > 1e-9]; z = z[abs(z) > 1e-9]; cap[z < 0] = cap[z < 0][:, ::-1]
+        mr, mf = (wood_material('wood_' + t, f'{d}/wood_A_{t}.exr', False) for t in ('rim', 'front')) if k == 'A' else [berry_material('berry_' + k, d, *HEARTS[k], LIGHT, False, 1.)] * 2
+        if k == 'A': rubbed(mr)
+        for o in (mesh(k + '_rim', rim.reshape(-1, 3), Nr.reshape(-1, 3), F, np.stack([u, v], -1), mr, k != 'A'), mesh(k + '_front', rim[0], np.tile([0., 0., 1.], (n, 1)), cap, ((rim[0][:, :2] - PAGE[0]) / [PAGE[1], PAGE[2]])[cap], mf, k != 'A')):
+            c = Vector((2.5, 3.6, 0)); o.parent = hold; o.matrix_parent_inverse = Matrix.Translation(c + Vector((MOVE[0] / U, MOVE[1] / U, DEEP / U))) @ Matrix(((1, math.tan(math.radians(LEAN)), 0, 0), (math.tan(math.radians(CLIMB)), 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))) @ Matrix.Translation(-c)
 
 
 def scene(size, samples):
-    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.samples = samples; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 5; c.use_adaptive_sampling = True; c.adaptive_threshold = .012; s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; s.view_settings.view_transform = 'Standard'; s.render.resolution_x, s.render.resolution_y = size, int(size * .85)
-    k = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(k); s.camera = k; k.location = EYE / U; k.rotation_euler = Matrix((SIDE, UP, BACK)).transposed().to_euler(); k.data.sensor_width = 36; k.data.lens = 36 * DIST / WIDE; k.data.clip_end = 200
-    w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; g = w.node_tree.nodes['Background'].inputs; g[0].default_value = (1, .93, .86, 1); g[1].default_value = .30
-    sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = 3.15; sun.data.color = (1, .93, .82); sun.data.angle = math.radians(2.2); sun.rotation_euler = Vector((.50, -.62, -1.)).to_track_quat('-Z', 'Y').to_euler(); s.collection.objects.link(sun)
-    lamp('low', (2.5, -14, 9), (2.5, 3, 0), (12, 5), 110, (1, .86, .7)); return s
+    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.shading_system = True; c.samples = samples; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 5; c.use_adaptive_sampling = True; c.adaptive_threshold = .012; s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; s.view_settings.view_transform = 'Standard'; s.render.resolution_x, s.render.resolution_y = size, int(size * .88)
+    k = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(k); s.camera = k; k.location = (FOOT[0] / U, FOOT[1] / U, (DEEP + FAR) / U); k.data.sensor_width = 36; k.data.lens = 36 * FAR / WIDE; k.data.shift_x, k.data.shift_y = (MID[0] - FOOT[0]) / WIDE, (MID[1] - FOOT[1]) / WIDE; k.data.clip_end = 200
+    w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; g = w.node_tree.nodes['Background'].inputs; g[0].default_value = (1, .93, .86, 1); g[1].default_value = .24
+    sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = 3.5; sun.data.color = (1, .93, .82); sun.data.angle = math.radians(2.2); sun.rotation_euler = Vector((.50, -.62, -1.)).to_track_quat('-Z', 'Y').to_euler(); s.collection.objects.link(sun)
+    lamp('low', (2.5, -14, 9), (2.5, 3, 0), (12, 5), 45, (1, .86, .7)); return s
 
 
 if __name__ == '__main__':
