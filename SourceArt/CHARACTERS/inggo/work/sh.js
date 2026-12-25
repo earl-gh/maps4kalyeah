@@ -1,0 +1,4 @@
+// shoulder height against the neck, in the frame of the chest, for both heroes
+require('./site/core.js');require('./site/narda.js');require('./site/inggo.js');const {sub,mv,tr}=KidMath;
+for(const[h,js,C]of[['narda','../nrd/narda.json',NardaHero],['inggo','./site/inggo.json',InggoHero]]){const N=require(js),r=k=>{const i=N.names.indexOf(k);return N.H[i]};const rr=sub(r('upperarm_l'),r('neck_01'));console.log(h,'rest l',rr.map(v=>v.toFixed(1)).join(' '));
+for(const[n,fn,F]of[['idle',f=>({}),120],['jog',f=>({my:.75}),100],['run',f=>({my:1}),100],['aim',f=>({fire:f>20}),60]]){const P=new KidPlayer(N.K,[]),H=new C(N);for(let f=0;f<F;f++){P.update(Object.assign({mx:0,my:0,yaw:0,pitch:-7},fn(f)),1/60);H.run(P.B,1/60,(x,y,z)=>P.gz(x,y,z))}const s=[];for(const q of'lr'){const i=H.ix['upperarm_'+q],n=H.ix.neck_01,d=mv(tr(H.R[H.ix.spine_05]),sub(H.P[i],H.P[n]));s.push(q+' '+d.map(v=>v.toFixed(1)).join(' '))}console.log('  ',n,s.join(' | '))}}

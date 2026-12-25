@@ -1,0 +1,6 @@
+// upper body against its own rest shape, in chest space. node ch.js
+const S='__WORK__/',d=S+'ing/site/';for(const f of['core','narda','inggo'])require(d+f+'.js');const N=require(d+'inggo.json'),{sub,mv,add,len}=KidMath,I=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]];
+const M={idle:()=>({}),run:(f)=>({my:f>10?1:0}),shoot:f=>({fire:f>20,aim:f>20}),crouch:()=>({low:true,crouch:true})};
+for(const n in M){const P=new KidPlayer(N.K,[]),H=new InggoHero(N),st=i=>{P.update(Object.assign({mx:0,my:0,yaw:0,pitch:-7},i),1/60);H.run(P.B,1/60,()=>0)};for(let f=0;f<75;f++)st(M[n](f));const X=H.ix,V=H.V0||H.V,j=X.spine_05,Ri=I(H.R[j]),un=p=>add(mv(Ri,sub(p,H.P[j])),N.H[j]);
+ const J=b=>sub(un(H.P[X[b]]),N.H[X[b]]).map(x=>x.toFixed(1)).join();console.log(n,'joint moves: arm l',J('upperarm_l'),'arm r',J('upperarm_r'),'clav',J('clavicle_l'),'neck',J('neck_01'),'head',J('head'));
+ for(const part of['chest','side','tank']){const o={};N.part.forEach((p,i)=>{if(p!=part)return;const v=[V[i*3],V[i*3+1],V[i*3+2]];if(v[2]<104)return;const q=un([H.pos[i*3],H.pos[i*3+1],H.pos[i*3+2]]),e=sub(q,v),k=(v[1]<-2.5?'front':v[1]>2?'back':'top')+(Math.abs(v[0])<5?' mid':Math.abs(v[0])<10?' strap':' outer')+(v[0]>0?' L':' R');(o[k]=o[k]||[]).push(e)});for(const k in o){const a=[0,1,2].map(c=>o[k].reduce((s,e)=>s+e[c],0)/o[k].length);console.log('  ',part,k,a.map(x=>x.toFixed(1)).join())}}}

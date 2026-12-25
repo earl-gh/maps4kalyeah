@@ -24,7 +24,7 @@ Numbers come from measuring the files in characters4kalyeah, commit 6d77c2c, and
 | **Karding** | Cape, 5 strips of 4 bones | Cloth rules of the skirt. The cape opens at the front and hangs from the shoulders | Elbow weak (37 and 44). Hip and knee cut through the cape. Index finger longer than the middle one. Knee pivot 2.9 cm off. Brown on brown walls. The bedsheet cape is his identity, keep it |
 | **Paeng** | None | Shirt, hands | Arm comes apart at the shoulder when raised. Outline 91 percent the same as Manoy |
 | **Jumong** (in review, waits for the approval of the user) | None, but a towel on the shoulders | Shirt, a light cloth step for the towel | Ear is a few flat triangles. Towel letters are nonsense. Elbows 48 and 58. Hands large (16.6 cm) |
-| **Inggo** | None | Shirt, hands | Light and dark painted into skin and clothes. 28 percent of the triangles never seen. LOD1 outline worst. Back of the hand 20 L darker: glove or paint? |
+| **Inggo** (in review, waits for the approval of the user) | Two goggle ribbons with a light cloth step | Rules only, no parts | Faults of the original: light and dark painted into skin and clothes, 28 percent of the triangles never seen, back of the hand 20 L darker, which is only paint: the sheet shows no glove. SUPER and the goggles stay, the pants are long denim folded up to above the knee, both decided by the user |
 | **Manoy** | None | Shirt, hands | Shirt close to the toy brand Coldwheels: **ask the user**. Outline like Paeng. Shorts are open tubes in a squat |
 | **Narda** | Skirt, hair, pouch | | Finished in the browser. Unity files, phone cloth and lower detail levels wait for approval |
 

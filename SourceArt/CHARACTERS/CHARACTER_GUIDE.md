@@ -1498,6 +1498,21 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 - **No seam without a reason [U].** The user calls the painted seam between shoulder and sleeve unnecessary. A plain shirt has a sleeve hem and a waist hem, nothing across the shoulder.
 - **Every fix of one hero is checked on the heroes before it [U].** The deep collar of Jumong was in Narda too.
 
+### 18.2 Lessons of the third hero, Inggo
+
+- **One net for the upper body [U] [M].** Chest, neck and shoulders are one net of quads, laid on the original surface. The arms join it at a closed ring under the shirt. Both sides of that ring use one rule for how the skin moves under the cloth. With two rules the ring opens 2.7 cm when the arm lifts, with one rule it stays at 0.
+- **A mesh gate before the paint [U] [M].** `meshq.py` prints for each part the share of quads, thin faces, corner angles, bent faces, poles, loose points and edges with three faces. A part goes to the paint only after it passes, or with a written reason. Narrow turned in edges and the tips of hair locks stay thin on purpose.
+- **Spiky hair, lock by lock [M].** A remesh of the whole hair rounds the tips off. Each lock gets its own clean tube of quads along its middle line, on a smooth cap. A scalp part goes from the open ring of the skin up under the hair, so no gap shows above the ear or at the temple.
+- **His pants [U].** Long denim pants, folded up to above the knee. They are not shorts with a cuff. The band shows two folds on top of each other, the pale inside of the denim, the open side seams and the old hem with two rows of thread at the top.
+- **A folded band rides on the leg cloth [M].** Band and leg cloth as two free layers pass through each other in a knee slide. Each point of the band hangs on the 10 nearest places of the leg cloth. With one place per point the edge looks torn.
+- **A knee that comes down in two frames [M].** Points of the cloth stay behind on the wrong side of the leg and one edge stretches to 18 cm. The setting `hard` in `drape.js` takes them back to the guide before the last rounds, and the stretch stays under 4 cm.
+- **Pants under a shirt [M].** The raised thigh pushes the pants through the shirt under the rope. The last step moves every covered point of the pants back under the nearest place of the shirt.
+- **Turned normals [M].** Near a sharp opening the calculated direction of a cloth point can turn around for one frame. The cloth step then throws the edge out by 12 cm. When the direction disagrees with the bones, the direction of the bones wins.
+- **Ribs under the arm [M].** Skin and cloth under the armpit belong to the chest. Only the last centimetres go with the arm. With more, a wing grows between arm and ribs.
+- **Turned in edges get their own place in the texture [M].** An edge that shares the place of the outside takes over its trim and looks jagged.
+- **Slippers [M].** The strap lies on the skin of the foot over its full width and goes down between the toes into the sole. The sole is a grid with a round edge.
+- **The hold of the slingshot is measured for each hero [M].** The eyes of Inggo are 3 cm lower than those of Jumong, and the same hold touches the face. The nearest distance in all clips is the number to look at, over 1.5 cm. The pull point sits at the nose, given by `num.nose` and `num.an` in absolute height. Left at the height of the hero before, it lifts the left arm behind the chest.
+
 ## 19. Open questions and tests to run
 
 | Question | Test |

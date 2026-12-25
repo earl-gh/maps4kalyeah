@@ -49,7 +49,7 @@ All these originals are identical to the public files in characters4kalyeah (che
 
 ## Heroes and tools
 
-- `narda/`, `jumong/README.md`: one folder per hero.
+- `narda/`, `jumong/README.md`, `inggo/README.md`: one folder per hero.
 - `shared/README.md`: tools and checks for all heroes.
 - `skill/README.md`: the hero polish skill, text and scripts only.
 - Models and textures of the polished heroes and props: characters4kalyeah, branch `character-polish`, the `polish` folders.

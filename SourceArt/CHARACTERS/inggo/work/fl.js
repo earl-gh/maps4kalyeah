@@ -1,0 +1,5 @@
+// sole under the floor and joint steps for both heroes. node fl.js hero clip
+const h=process.argv[2];require('./site/core.js');require('./site/narda.js');require('./site/inggo.js');const N=require(h=='n'?'../nrd/narda.json':'./site/inggo.json'),{sub,len}=KidMath,C=[...require('../nrd/clips_nf.js'),...require('../nrd/clips_shot.js')],c=C[process.argv[3]];
+const P=new KidPlayer(N.K,[]),H=new(h=='n'?NardaHero:InggoHero)(N),st=i=>{P.update(Object.assign({mx:0,my:0,yaw:0,pitch:-7},i),1/60);H.run(P.B,1/60,(x,y,z)=>P.gz(x,y,z))};for(let f=0;f<150;f++)st({});let l=null,s=[0],w=[0],b=[0];
+for(let f=0;f<c.T*60;f++){st(c.fn(f/60+1e-7));for(let i=2;i<H.pos.length;i+=3)if(-H.pos[i]>w[0])w=[-H.pos[i],f,(N.part?N.part[(i-2)/3]:N.names[H.wi[(i-2)/3*4]])];const n=['lowerarm_l','lowerarm_r','hand_l','hand_r','calf_l','calf_r'].map(k=>sub(H.P[H.ix[k]],H.P[H.ix.pelvis]));if(l)n.forEach((x,i)=>{const d=len(sub(x,l[i]));if(d>s[0])s=[d,f,i]});l=n;for(const k of['ball_l','ball_r','foot_l','foot_r'])if(-H.P[H.ix[k]][2]+0>b[0]-9)b=[Math.max(b[0]-9,-H.P[H.ix[k]][2])+9,f,k]}
+console.log(h,c.n||'shots '+c.i,'floor',w,'step',s,'lowest foot joint z',(9-b[0]).toFixed(1),b.slice(1));

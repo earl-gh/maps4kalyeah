@@ -79,6 +79,7 @@ Unity files, lower detail levels and the phone test come after the user approves
 - `scripts/connect`: any hero onto the motion. General, tested on all 12.
 - `scripts/measure`: measuring scripts for all heroes.
 - `scripts/match`: staying 1 to 1 with the original and the sheet. Also Jumong's cloth, bandana, towel and paint code as the second worked example.
+- `inggo/work` in the characters folder: the third worked example: one net for the upper body, hair lock by lock with a scalp, goggles, sando, folded denim pants, slippers. `scripts/mesh/meshq.py` is the mesh gate for every hero: run it before the paint. Read guide section 18.2 first.
 - `scripts/motion`: the motion code `core.js`, Narda's live parts `narda.js`, film and all checks.
 - `scripts/motion/drape.js`: real cloth for hems and openings. Call `.fine('jum')` or `.fine('nar')` on the hero before the first step and give a new hero its own entry in `SET`. `berry.js` is the ammo of every hero.
 - `scripts/measure/shoulder_check.js` (summary) with `shoulder_measure.js` (frame by frame): both arms against human limits. `reload_start.js`: does the reload begin at the real hand, out of eleven moves. Run all three on every new hero, his arms are longer or shorter. `towel_check.js`: free cloth against the shirt, stretch and jerk.
