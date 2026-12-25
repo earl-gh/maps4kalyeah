@@ -1,8 +1,8 @@
 # Berry
 
-The fruit of the berry bush. A soft, slightly sagging berry with a very thin glass skin. Inside there is only strong cyan light: a thick glowing liquid with a bright pool low in the middle, and wide currents that drift. The skin has a few little cracks that run like the rift cracks. No light, particle or veil lies outside the outline.
+The fruit of the berry bush. A soft, slightly sagging berry with a very thin glass skin. Inside there is only strong cyan light: a thick, dense glowing liquid with a bright pool low in the middle, and heavy currents that wind round it and drift. The skin has a few little cracks that run like the rift cracks. No light, particle or veil lies outside the outline.
 
-The user asked for: a normal berry with no effects outside, alive and glowing inside, little cracks like the rift, soft, skin like very thin glass, very glowing cyan inside, magical, no violet, no darkness, cracks that do not make the skin look thick, no seeds, nothing like a universe, an inside like a liquid that does not clash with the cracks, a rounder body, larger and wider leaves. **Not approved yet. Not in the game.**
+The user asked for: a normal berry with no effects outside, alive and glowing inside, little cracks like the rift, soft, skin like very thin glass, very glowing cyan inside, magical, no violet, no darkness, cracks that do not make the skin look thick, no seeds, nothing like a universe, an inside like a liquid that does not clash with the cracks, a liquid that is thicker, denser and easy to see, a rounder body, larger and wider leaves. **Not approved yet. Not in the game.**
 
 The scripts build all of it from nothing. No picture or model file lives in this public repo.
 
@@ -58,7 +58,7 @@ For Unity: the shader works in object space, so view and light go into object sp
 
 The first version had a groove 0.06 deep with a dark band beside it, and that read as a thick wall. Now a crack is only 0.011 deep, a third narrower, with no dark band and only a faint clear hairline at the edge. Light leaks out of it. Keep it so: a dark line or a second outline makes the film look thick again.
 
-The liquid has no thin line, no dot and no narrow dark seam, so the cracks stay the only sharp lines.
+The liquid looks thick because each current has light on its upper side and a deeper cyan on its lower side. This is paint in the cube, so it adds no cost. The currents stay wider and softer than the cracks.
 
 ## Study
 

@@ -55,11 +55,13 @@ def disc(size, low, sep):
 def inside(n=256):
     """The inside as a cube of six pictures: thick glowing liquid in wide soft folds. No thin line and no dot, so nothing in there looks like a crack. Alpha holds the deeper folds."""
     a = (np.arange(n) + .5) / n * 2 - 1; s, t = np.meshgrid(a, a); o = np.ones_like(s); D = unit(np.concatenate([np.stack(f, -1) for f in ((o, -t, -s), (-o, -t, s), (s, o, t), (s, -o, -t), (s, -t, o), (-s, -t, -o))], 1))
-    w = lambda c, k: np.stack([noise(D / c + 9 * i, k + i) for i in range(3)], -1) - .5
-    def pour(c, k, turn, wide):
-        q = D * [1, 1, .85] + turn * w(1.15, k) + .10 * w(.6, k + 5); v = .8 * noise(q / c + 4, k + 9) + .2 * noise(q / c * 2.1 + 8, k + 11); return st(.5 - wide, .5 + wide, v)      # one current melts into the next: no edge, no narrow valley
-    A = pour(.62, 60, 1.0, .24); B = pour(.72, 80, .85, .26); hue = noise(D / .9 + 40, 9); lit = mix(CYAN, GREEN * [.6, 1.05, 1.15], st(.40, .70, hue) * .6)
-    c = lit * (.10 + .44 * A)[..., None]; c = mix(c, CORE * .8, A ** 3 * .10); return c, np.clip(B, 0, 1)
+    w = lambda D, c, k: np.stack([noise(D / c + 9 * i, k + i) for i in range(3)], -1) - .5
+    # stirred: long currents that wind round the middle
+    def pour(D, c, k, turn, wide):
+        t = 1.2 * D[..., 2] + .9 * np.sin(1.3 * D[..., 0] + k); q = np.stack([D[..., 0] * np.cos(t) - D[..., 1] * np.sin(t), D[..., 0] * np.sin(t) + D[..., 1] * np.cos(t), D[..., 2] * 1.4 + .60 * D[..., 0] * np.cos(k)], -1) * [.62, .62, 1] + turn * w(D, 1.15, k); v = .8 * noise(q / c + 4, k + 9) + .2 * noise(q / c * 2.1 + 8, k + 11); return st(.5 - wide, .5 + wide, v)      # one current melts into the next: no edge, no narrow valley
+    up = unit(np.array([0, 0, 1.]) - D * D[..., 2:3] * .98) * .085; A, B = pour(D, .60, 60, .55, .17), pour(D, .66, 80, .50, .17)
+    roll = A - pour(unit(D + up), .60, 60, .55, .17); top_, low_ = np.clip(roll, 0, 1), np.clip(-roll, 0, 1)                              # each fold is thick: light lies on its upper side, its lower side is deeper in color
+    hue = noise(D / .9 + 40, 9); lit = mix(CYAN, GREEN * [.6, 1.05, 1.15], st(.40, .70, hue) * .6); c = mix(np.array([.003, .27, .36]), lit * .74, A); c = c * (1 - .35 * low_)[..., None]; c = mix(c, CORE * .95, np.clip(top_ * 1.5, 0, .75)); return c, B
 
 
 def island(size, box):

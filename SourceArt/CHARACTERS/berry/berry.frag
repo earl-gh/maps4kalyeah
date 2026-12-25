@@ -21,9 +21,9 @@ void main() {
   vec4 near = texture(uIn, d1); float silk = texture(uIn, d2 + (near.gba - .5) * .22).a; vec3 f1 = pow(near.rgb, vec3(2.2));
   float through = clamp(-dot(r, normalize(p)), 0., 1.), clear_ = smoothstep(.45, .97, through), far = clamp(.5 - .5 * dot(N, uL), 0., 1.);      // light that went in on one side gathers on the other
   vec3 m = p - vec3(0., 0., -.40), cl = m - r * dot(m, r); float ball = dot(cl, cl);                                                         // how close the look passes the heart
-  float cloud = .45 + .95 * silk;                                                                                                           // the heart is a cloud, not a lamp
-  vec3 glow = vec3(.60, 1., .97) * exp(-ball * 17.) * (.30 + .70 * silk) + vec3(.008, .72, .88) * exp(-ball * 3.6) * cloud * .80 + vec3(.002, .37, .46) + vec3(.10, .90, .95) * silk * clear_ * .26;
-  vec3 body = f1 * (.72 + .16 * w + .55 * far * far) * a * uGlow * breath + glow * uGlow * breath * mix(a, vec3(1.), .4 + .6 * clear_) * mix(.72, 1., clear_) + a * light * vec3(.008, .045, .055);
+  float cloud = .50 + .95 * silk;                                                                                                           // the heart is a cloud, not a lamp
+  vec3 glow = vec3(.60, 1., .97) * exp(-ball * 19.) * (.38 + .55 * silk) + vec3(.008, .72, .88) * exp(-ball * 3.6) * cloud * .66 + vec3(.001, .22, .26) + vec3(.10, .90, .95) * silk * clear_ * .30;
+  vec3 body = f1 * (1.02 + .16 * w + .55 * far * far) * a * uGlow * breath + glow * uGlow * breath * mix(a, vec3(1.), .4 + .6 * clear_) * mix(.72, 1., clear_) + a * light * vec3(.008, .045, .055);
   body *= mix(vec3(.16, .74, .84), vec3(1.), smoothstep(.0, .45, ndv));           // the look is longest through the film at the edge, so its tint is deepest there
   col = mix(col, body + g * uGlow * breath * 1.6, film);
   // --- the mirror on the film: a crisp window, a low bounce, a clear edge
