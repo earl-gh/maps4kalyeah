@@ -48,9 +48,9 @@ def scatter(P, n, seed, ratio, wide, frame):
 
 
 # for each piece: its frame, number of large and small flakes, seed, rings where a leaf sat (place along the branch, turn), short closed slits (from, to, across, half width)
-PART = dict(A=(along, 74, 230, 21, ((2.55, .3), (10.6, 1.9)), ((4.0, 5.5, .62, .062), (8.7, 9.9, -.62, .055), (12.3, 13.5, .45, .055))),
+PART = dict(A=(along, 74, 230, 21, ((2.55, .3), (10.6, 1.9)), ((4.0, 5.5, .62, .062),)),
             B=(straight((STEM / 2, 0), 90), 24, 74, 5, ((11.6, 1.2),), ((12.7, 14.0, .5, .058),)),
-            C=(straight((FOOT, 0), 180 - SET['leg']), 24, 74, 1, ((4.3, 2.1),), ((2.0, 3.3, .45, .058),)))
+            C=(straight((FOOT, 0), 180 - SET['leg']), 24, 74, 4, ((4.3, 2.1),), ((2.0, 3.3, .45, .058),)))
 
 
 class Paint:

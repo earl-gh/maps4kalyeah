@@ -49,7 +49,7 @@ def berry_material(name, d, heart, axis, shine, edge, light, clay):
     if clay: return wood_material(name, None, True)
     # the values go into the shader text, because the bpy package has no oslquery to make sockets
     import _cycles; txt = open(HERE + '/berry.osl').read(); g = lambda v: '"%s"' % v if isinstance(v, str) else '%r' % float(v) if np.ndim(v) == 0 else '(%s)' % ', '.join('%r' % float(x) for x in v)
-    for k, v in dict(Liquid=f'{d}/liquid.exr', Tint=f'{d}/tint.exr', Data=f'{d}/data.exr', Page=PAGE, Heart=heart, Long=axis, ToLight=light, Shine=shine, Edge=edge, Unit=U).items():
+    for k, v in dict(Liquid=f'{d}/liquid.exr', Tint=f'{d}/tint.exr', Data=f'{d}/data.exr', Page=(PAGE[0] + (SHIFT if name == 'berry_O' else 0), *PAGE[1:]), Heart=heart, Long=axis, ToLight=light, Shine=shine, Edge=edge, Unit=U).items():
         kind = {'Page': 'vector', 'Heart': 'point', 'Long': 'vector', 'ToLight': 'vector', 'Shine': 'point', 'Edge': 'vector'}.get(k, ''); txt, n = re.subn(r'(\b%s = )("[^"]*"|\w+\([^)]*\)|[-.\d]+)' % k, lambda m: m.group(1) + kind + g(v), txt, count=1); assert n, k
     tmp = tempfile.mkdtemp(); open(f'{tmp}/{name}.osl', 'w').write(txt); assert _cycles.osl_compile(f'{tmp}/{name}.osl', f'{tmp}/{name}.oso'), 'the shader does not compile'
     a = bpy.data.materials.new(name); a.use_nodes = True; T = a.node_tree; T.nodes.remove(T.nodes['Principled BSDF']); s = T.nodes.new('ShaderNodeScript'); s.mode = 'EXTERNAL'; s.filepath = f'{tmp}/{name}.oso'
@@ -57,7 +57,8 @@ def berry_material(name, d, heart, axis, shine, edge, light, clay):
 
 
 L = (-.62, .66, .62)
-HEARTS = dict(A=((190, 325, 4), (.6, .8, 0), (287, 600, 62), (-.927, .375, 0)), B=((66, 505, 4), (0, 1, 0), (0, 640, 42), (-1, 0, 0)), C=((400, 72, 4), (-.4, 1, 0), (285, 170, 44), (-.927, -.375, 0)))      # heart, its long axis, middle and half length of the window, side it lies on
+SHIFT = 90.                                         # the round berry reads a calmer place of the liquid
+HEARTS = dict(A=((265, 392, 4), (.8, .5, 0), (341, 600, 62), (-.927, .375, 0)), B=((66, 520, 4), (0, 1, 0), (0, 640, 42), (-1, 0, 0)), C=((440, 72, 4), (-.4, 1, 0), (325, 170, 44), (-.927, -.375, 0)), O=((250, 622, 4), (0, 1, 0), (216, 668, 26), (-.707, .707, 0)))      # heart, its long axis, middle and half length of the window, side it lies on
 
 
 def lamp(name, at, to, size, power, color=(1, 1, 1), glossy=True):
@@ -70,7 +71,7 @@ def stage(size, samples, yaw=0, pitch=0, osl=True):
     from mathutils import Vector, Matrix
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.shading_system = osl; s.cycles.samples = samples; s.cycles.use_denoising = True; s.cycles.denoiser = 'OPENIMAGEDENOISE'; s.cycles.max_bounces = 4; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .01
     s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.color_depth = '16'; s.view_settings.view_transform = 'Standard'; s.render.resolution_x = s.render.resolution_y = size; s.cycles.pixel_filter_type = 'BLACKMAN_HARRIS'
-    c = Vector((2.41, HEIGHT / 2 / U, -.1)); e = Vector((math.sin(yaw) * math.cos(pitch), math.sin(pitch), math.cos(yaw) * math.cos(pitch)))
+    c = Vector((2.61, HEIGHT / 2 / U, -.1)); e = Vector((math.sin(yaw) * math.cos(pitch), math.sin(pitch), math.cos(yaw) * math.cos(pitch)))
     # the open right side of a K is lighter, so the logo sits 9 units right of the measured middle
     cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(cam); s.camera = cam; dist = 32.5; cam.location = c + e * dist; X = Vector((0, 1, 0)).cross(e).normalized(); cam.rotation_euler = Matrix((X, e.cross(X), e)).transposed().to_euler(); cam.data.type = 'ORTHO'; cam.data.ortho_scale = 8.5      # no perspective, so the outline of the picture is exactly the vector outline
     W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.80, .90, 1, 1); W.node_tree.nodes['Background'].inputs[1].default_value = .42
@@ -87,13 +88,13 @@ if __name__ == '__main__':
         paint(os.path.abspath(sys.argv[1]), S, sys.argv[2:]); sys.exit()
     d, out, size, samples, view = sys.argv[1:6]; d = os.path.abspath(d); v = view.split(','); yaw, pitch = math.radians(float(v[0])), math.radians(float(v[1])); clay, woody = 'clay' in v, 'wood' in v
     s = stage(int(size), int(samples), yaw, pitch, not clay)
-    S = {}
-    for k, p in pieces().items(): r, f, D = solid(p, IN=IN if k == 'A' or woody else SOFT); S[k] = (r, f, D, *normals(r, f, D))
-    if not clay: paint(d, S, 'ABC' if woody else ('A', 'berry'))
+    S = {}; bark = 'ABC' if woody else 'A'
+    for k, p in pieces().items(): r, f, D = solid(p, IN=IN if k in bark else SOFT); S[k] = (r, f, D, *normals(r, f, D))
+    if not clay: paint(d, S, (*bark, 'berry'))
     for k, (r, f, D, Nr, Nf, q) in S.items():
         m, n = r.shape[:2]
-        if k == 'A' or woody: mr, mf = (wood_material(f'wood_{k}_{t}', f'{d}/wood_{k}_{t}.exr', clay) for t in ('rim', 'front'))
+        if k in bark: mr, mf = (wood_material(f'wood_{k}_{t}', f'{d}/wood_{k}_{t}.exr', clay) for t in ('rim', 'front'))
         else: mr = mf = berry_material('berry_' + k, d, *HEARTS[k], L, clay)
-        i, j = np.divmod(q, n); w = strip(r); j = j.copy(); wrap = (j.max(1) == n - 1) & (j.min(1) == 0); j[wrap] = np.where(j[wrap] == 0, n, j[wrap]); glow = k != 'A' and not woody and not clay; mesh(k + '_rim', r.reshape(-1, 3), Nr.reshape(-1, 3), q, np.stack([j / n, w[i] / w[-1]], -1), mr, glow)
+        i, j = np.divmod(q, n); w = strip(r); j = j.copy(); wrap = (j.max(1) == n - 1) & (j.min(1) == 0); j[wrap] = np.where(j[wrap] == 0, n, j[wrap]); glow = k not in bark and not clay; mesh(k + '_rim', r.reshape(-1, 3), Nr.reshape(-1, 3), q, np.stack([j / n, w[i] / w[-1]], -1), mr, glow)
         mesh(k + '_front', f, Nf, D, ((f[:, :2] - PAGE[0]) / [PAGE[1], PAGE[2]])[D], mf, glow)
     s.render.filepath = os.path.abspath(out); bpy.ops.render.render(write_still=True)
