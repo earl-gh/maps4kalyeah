@@ -6,7 +6,7 @@ The scripts build all of it from nothing. No picture, model or vector file of th
 
 ## Variants of the K + Y
 
-`variants.py` draws eight variants of the K below, white on black, for the user to choose from: sharp, sharp slanted, sharp wide, sharp tall, friendly, friendly slanted, round, round wide. A second set of eight, `creative`, changes how the strokes move: curve, bowl, round curve, jump, bolt, gem, zig, heavy. Run `python variants.py FOLDER`. **None is approved yet, and none is in the game.**
+`variants.py` draws eight variants of the K below, white on black, for the user to choose from: sharp, sharp slanted, sharp wide, sharp tall, friendly, friendly slanted, round, round wide. A second set of eight, `creative`, changes how the strokes move: curve, bowl, round curve, jump, bolt, gem, zig, heavy. A third set, `blade`, cuts every end at the angle of the shoulder. Run `python variants.py FOLDER`. **None is approved yet, and none is in the game.**
 
 - Three strokes only, no added symbols. Each variant has one stroke width and one gap.
 - Each stroke comes from its middle line, so slant and size do not change its width.

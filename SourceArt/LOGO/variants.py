@@ -1,4 +1,4 @@
-# Variants of the K + Y, white on black. python variants.py FOLDER [ky] [creative] writes one PNG and one SVG for each. Needs shapely and pillow.
+# Variants of the K + Y, white on black. python variants.py FOLDER [ky] [creative] [blade] writes one PNG and one SVG for each. Needs shapely and pillow.
 # Three strokes drawn from their middle lines with one width, so every stroke stays equal: handle and arm (the half slingshot), upper stem, leg.
 import math, sys
 from shapely.geometry import LineString, Polygon, box
@@ -82,6 +82,16 @@ CREATIVE = dict(
     heavy=lambda: free(([(104,-9),(104,290),(370,397),(560,867)],[0,0]),stem(104,200,900),([(172,760),(542,-154)],[]),w=208,gap=26))
 
 
+def blade(w=140., gap=44., h=600., turn=290., bend=200., rise=22., arm=68., leg=62., end=-1):
+    """Every end is cut at the angle of the shoulder. The leg starts below the elbow. end: -1 cuts its foot as the mirror of the handle, 1 cuts it the same way."""
+    T = lambda a: math.tan(math.radians(a)); k = T(rise); f = 3000.; x = w / 2; big = lambda p: max(getattr(p, 'geoms', [p]), key=lambda q: q.area)
+    band = lambda *p: LineString(p).buffer(w / 2, cap_style='flat', join_style='mitre', mitre_limit=20); above = lambda x, y, k: Polygon([(-f, y + (-f - x) * k), (f, y + (f - x) * k), (f, 2 * f), (-f, 2 * f)])
+    r = (x + bend, turn + bend * k); A = band((x, -900), (x, turn), r, (r[0] + 1200 / T(arm), r[1] + 1200)); room = A.buffer(gap, join_style='mitre', mitre_limit=20)
+    m, d = math.radians((rise + arm) / 2), (w / 2 + gap) / math.cos(math.radians((arm - rise) / 2)); half = w / 2 / math.sin(math.radians(leg)); foot = r[0] + d * math.sin(m) + (r[1] - d * math.cos(m)) / T(leg) - half
+    B = band((x, turn - 100), (x, 2000)); C = band((foot - (turn + 100) / T(leg), turn + 100), (foot + 900 / T(leg), -900)); page = above(0, 0, k).difference(above(0, h, k))
+    return [A.intersection(page), big(B.intersection(page).difference(room)), big(C.intersection(above(foot - end * half, 0, end * k)).difference(room))]
+
+
 def box_of(P): x = [p.bounds for p in P]; return min(b[0] for b in x), min(b[1] for b in x), max(b[2] for b in x), max(b[3] for b in x)
 
 
@@ -98,6 +108,6 @@ def svg(P):
 
 
 if __name__ == '__main__':
-    sets = dict(ky=[(n, build(**k)) for n, k in VARIANTS.items()], creative=[(n, f()) for n, f in CREATIVE.items()])
+    sets = dict(ky=[(n, build(**k)) for n, k in VARIANTS.items()], creative=[(n, f()) for n, f in CREATIVE.items()], blade=[('blade', blade()), ('blade_parallel', blade(end=1))]); first = dict(ky=1, creative=9, blade=17)
     for t in sys.argv[2:] or sets:
-        for i, (n, P) in enumerate(sets[t], 9 if t == 'creative' else 1): png(P, 2048).save(f'{sys.argv[1]}/kalyeah_ky_{i}_{n}.png'); open(f'{sys.argv[1]}/ky_{i}_{n}.svg', 'w').write(svg(P))
+        for i, (n, P) in enumerate(sets[t], first[t]): png(P, 2048).save(f'{sys.argv[1]}/kalyeah_ky_{i}_{n}.png'); open(f'{sys.argv[1]}/ky_{i}_{n}.svg', 'w').write(svg(P))
