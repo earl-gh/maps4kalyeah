@@ -1468,8 +1468,6 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 5 | Oriang | Torn necklace strip, armpit |
 | 6 | Domeng | One welded piece: neck pulls the mouth |
 | 7 | Tere | Painted hair on the face, cap strap, dark skin needs the real skin mask |
-| 8 | 2026-12-25 | 18.1 skin inside the collar, the default berry pouch and its place, terry cloth |
-| 9 | 2026-12-25 | 9.0b the berry replaces the stone. 18.1 hems as real cloth, folds that show the thickness of the cloth |
 | 8 | Karding | Weak elbow, cape cuts, brown on brown |
 | 9 | Paeng | Arm opens at the shoulder |
 | 10 | Jumong | Ear, towel letters |
@@ -1493,6 +1491,12 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 - **Hems and openings [U] [M].** An opening with 24 to 48 points around looks like a stiff lampshade. The mesh near a hem is split twice, so there are four times as many points around. The split alone changes little: the hem needs real cloth motion with weight, a fixed thread length and contact. `drape.js` holds it for all heroes.
 - **What a hem needs to stay clean [M].** The turned in edge follows the outside edge, it is never moved on its own. The leg under the cloth is a round solid, so the way out is always clear. The leg sweeps from its last place as seen from the hips: seen from the world it cuts through the cloth at running speed. Shorts travel with the thigh they rest on. The skin of the thigh goes on to the hip and stays under the cloth, or a dark hole shows when the knee comes up.
 - **Folds show the thickness of the cloth [U] [M].** The user sees "very thin fabric". The cause is the number and the width of the folds, not the mesh: 26 painted folds around the waist, one every 3.7 cm and about 1 cm wide, are silk. Cotton jersey folds 4 to 7 cm wide [G], and there are few: 5 to 9 around a body. The rule holds for all layers at once: painted folds, folds in the shape, and the stiffness of the moving cloth. Test it by switching off one layer after another in the same pose.
+- **An opening is a real opening [U] [M].** The mesh from the AI closes sleeve, collar and waist with a lid of cloth. From near, a sleeve with a lid looks like a cut of meat. Take the lid out. One layer of cloth is enough: a folded edge 0.3 cm thick, and the back of the cloth darker with the depth. A second layer inside breaks through the first one where the armpit squeezes.
+- **The body goes on inside [U] [M].** After the lid is gone, no stump may show. The arm goes on at full thickness to a round shoulder, the thigh to the hip, the neck to the chest. The hidden part follows the edge it grows from, stays under the cloth in every frame, and moves with the bones of the cloth above it. The shorts go on up to the rope, so a lifted shirt shows a waistband and no open cup.
+- **Test for hidden skin [M].** From each hidden point a line goes into the body. When it meets the outer side of the cloth within 3 cm, the point lies outside. A test with the nearest plane gives false alarms at every edge. `poke_shirt.js` does it for all clips.
+- **Outer cloth lies on the inner cloth as it is drawn [M].** A shirt that only knows the leg below sinks into the shorts and shows up inside the leg opening. The last step of the shirt is a push out of the finished surface of the shorts, shared with the neighbours.
+- **No seam without a reason [U].** The user calls the painted seam between shoulder and sleeve unnecessary. A plain shirt has a sleeve hem and a waist hem, nothing across the shoulder.
+- **Every fix of one hero is checked on the heroes before it [U].** The deep collar of Jumong was in Narda too.
 
 ## 19. Open questions and tests to run
 
@@ -1528,6 +1532,9 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 5 | 2026-12-24 | The triangle limit is gone [U], see 8.2. New: 13.9 order of a texture at the level of VALORANT, 13.10 lessons on cloth, rope and hair, 9.0 audit from thumb to torso |
 | 6 | 2026-12-24 | 9.0b the reload hand goes into the opening of the pouch. 13.10 hair hangs, lifts with speed, drapes over one shoulder, and floats a little differently each time |
 | 7 | 2026-12-25 | 18.1 lessons of the second hero: original surface and character sheet first, likeness measured in cm, shoulder height, folded cloth, cloth on cloth |
+| 8 | 2026-12-25 | 18.1 skin inside the collar, the default berry pouch and its place, terry cloth |
+| 9 | 2026-12-25 | 9.0b the berry replaces the stone. 18.1 hems as real cloth, folds that show the thickness of the cloth |
+| 10 | 2026-12-25 | 18.1: real openings with a whole body part inside, waistband up to the rope, test for hidden skin, cloth on the finished cloth below, no seam across the shoulder |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 

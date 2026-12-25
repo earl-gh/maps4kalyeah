@@ -70,7 +70,7 @@ def run(C,hh,Z,B,nr):
     def seam(c,h,d,s=1.):k=(1-st(.035,.13,np.abs(d)));li=(1-st(.05,.16,np.abs(d-.17)));c=mix(c,c*col(.70,.69,.74),k*.85*s);c=mix(c,c*1.03+4,li*.7*s);return c,h-.045*k*s+.02*li*s
     def stitch(c,h,d,t,at_,s=.8):k=(1-st(.045,.085,np.abs(d-at_)))*(((t/.40)%1)<.66);g=(1-st(.09,.24,np.abs(d-at_)));c=mix(c,c*col(.93,.925,.95),g*s);c=mix(c,c*col(.80,.79,.80),k*s);return c,h+.018*k-.02*g
     h=np.zeros(len(m));RB=1.55;t=np.arctan2(p[:,0],-(p[:,1]+.8))*7.2;inr=1-st(RB-.03,RB+.03,dc);rib=np.sin(t*2*np.pi/.36);c=mix(c,c*(.965+.035*rib[:,None]),inr);h+=.022*rib*inr;c,h=seam(c,h,dc-RB);c,h=stitch(c,h,dc,t,RB+.38);c=mix(c,c*1.03+4,(1-st(.05,.2,dc))*.8)
-    armh=np.where(ds<29,11.2-ds,9.);on=np.ones(len(p));c0,h0=seam(c,h,armh);c=mix(c,c0,on);h=h+(h0-h)*on;c0,h0=stitch(c,h,-armh,p[:,2]+p[:,1],.36,.6);c=mix(c,c0,on);h=h+(h0-h)*on
+    # no seam between shoulder and sleeve: the shirt is plain there, one clean surface from collar to sleeve hem
     for d,t_ in((dh,ang*15),(ds,np.arctan2(p[:,1],p[:,2]-96)*6.5)):
         k=1-st(2.10,2.20,d);c=mix(c,c*col(.975,.972,.985),k);c0,h0=stitch(c,h,d,t_,1.75);c,h=stitch(c0,h0,d,t_+.2,2.12);c=mix(c,c*1.02+4,(1-st(.12,.45,d+.12*noise(p*1.1,43)))*.8);h=h-.02*(1-st(.03,.14,np.abs(d-2.35)))
     # the tight belt gathers the cloth: short soft folds that start at the rope and fade up and down, uneven like real ones
