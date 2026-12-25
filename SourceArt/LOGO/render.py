@@ -72,7 +72,7 @@ def stage(size, samples, yaw=0, pitch=0, osl=True):
     s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.color_depth = '16'; s.view_settings.view_transform = 'Standard'; s.render.resolution_x = s.render.resolution_y = size; s.cycles.pixel_filter_type = 'BLACKMAN_HARRIS'
     c = Vector((2.41, HEIGHT / 2 / U, -.1)); e = Vector((math.sin(yaw) * math.cos(pitch), math.sin(pitch), math.cos(yaw) * math.cos(pitch)))
     # the open right side of a K is lighter, so the logo sits 9 units right of the measured middle
-    cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(cam); s.camera = cam; cam.data.lens = 135; dist = 32.5; cam.location = c + e * dist; X = Vector((0, 1, 0)).cross(e).normalized(); cam.rotation_euler = Matrix((X, e.cross(X), e)).transposed().to_euler(); cam.data.sensor_width = 36; cam.data.lens = 36 * dist / 8.6
+    cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(cam); s.camera = cam; dist = 32.5; cam.location = c + e * dist; X = Vector((0, 1, 0)).cross(e).normalized(); cam.rotation_euler = Matrix((X, e.cross(X), e)).transposed().to_euler(); cam.data.type = 'ORTHO'; cam.data.ortho_scale = 8.5      # no perspective, so the outline of the picture is exactly the vector outline
     W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.80, .90, 1, 1); W.node_tree.nodes['Background'].inputs[1].default_value = .42
     lamp('key', (-6.5, 12, 11), (2.2, 3.6, 0), (4.5, 4.5), 2100, (1, .95, .87)); lamp('fill', (13, 2, 9), (2.2, 3.6, 0), (3, 9), 260, (.86, .94, 1)); lamp('rim', (9, 12, -5), (2.2, 3.6, 0), (6, 3), 700, (.9, .97, 1))
     return s

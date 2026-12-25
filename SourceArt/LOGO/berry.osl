@@ -15,11 +15,11 @@ shader berry(string Liquid = "", string Tint = "", string Data = "", vector Page
   body *= mix(color(.10, .60, .76), color(1), smoothstep(.10, .97, ndv));
   color c = body * Glow;
   float hot = max(c[0], max(c[1], c[2])); c = mix(c, color(.74, 1, 1) * hot, clamp((hot - 1) * .5, 0, .70)); c = c / (1 + .9 * max(max(c[0], max(c[1], c[2])) - .88, 0));
-  // the mirror on the film: pale cyan at the rim, one soft window along the lit edge, a faint bounce on the other side
+  // the mirror on the film: pale cyan at the rim and one soft window along the lit edge
   float fr = .04 + .96 * pow(1 - clamp(dot(n, V), 0, 1), 5); vector R = reflect(-I, n), E = normalize(Edge), D = vector(-E[1], E[0], 0), q = p - Shine;
   color room = mix(color(.05, .19, .21), color(.34, .66, .71), smoothstep(-.5, .9, R[1]));
   float side = dot(n, E), way = abs(dot(vector(q[0], q[1], 0), D)) / Shine[2], mid = (side - .235) / .115, k = pow(way, 5) + pow(abs(mid), 2.6);
-  float win = (1 - smoothstep(.75, 1.15, k)) * step(.2, n[2]), low = smoothstep(.45, .62, -side) * (1 - smoothstep(.74, .92, -side));
-  c += (fr * room * .85 + win * color(.95, 1, 1) * .50 + low * .10 * color(.75, .92, 1));
+  float win = (1 - smoothstep(.75, 1.15, k)) * step(.2, n[2]);
+  c += (fr * room * .85 + win * color(.95, 1, 1) * .50);
   Look = c * emission();
 }

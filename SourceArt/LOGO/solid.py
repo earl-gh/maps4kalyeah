@@ -32,7 +32,10 @@ def solid(p, step=1.6):
 def normals(rim, front, D):
     """One smooth normal field over both parts."""
     m, n = rim.shape[:2]; I = np.arange(m * n).reshape(m, n); J = np.roll(I, -1, 1); q = np.stack([I[:-1], I[1:], J[1:], J[:-1]], -1).reshape(-1, 4); V = np.r_[rim.reshape(-1, 3), front]; k = lambda t: np.where(t < n, t, t + m * n); T = np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]], k(D)]
-    f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); N = np.zeros_like(V); [np.add.at(N, T[:, i], f) for i in range(3)]; N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12; a = N[:m * n].reshape(m, n, 3); return a, np.r_[a[0], N[m * n + n:]], q
+    f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); N = np.zeros_like(V); [np.add.at(N, T[:, i], f) for i in range(3)]; N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12
+    M = coo_matrix((np.ones(6 * len(T)), (np.r_[T, T[:, [1, 2, 0]]].T.ravel(), np.r_[T[:, [1, 2, 0]], T].T.ravel())), (len(V), len(V))).tocsr(); M.data[:] = 1; M = M.multiply(1 / np.maximum(M.sum(1), 1)).tocsr(); k = np.arange(len(V)) >= 3 * n; k[3 * n:m * n] = False; k[:4 * n] = True
+    for _ in range(12): N[k] = (N * .5 + (M @ N) * .5)[k]                          # evens out the small steps where the rings meet the grid
+    N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12; a = N[:m * n].reshape(m, n, 3); return a, np.r_[a[0], N[m * n + n:]], q
 
 
 if __name__ == '__main__':

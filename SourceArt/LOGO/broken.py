@@ -58,7 +58,7 @@ if __name__ == '__main__':
     d, out, size, samples = sys.argv[1:5]; d = os.path.abspath(d); f = d + '/wood_broken.exr'
     if not os.path.exists(f): texture(f)
     import render as R; from solid import solid, normals
-    s = R.stage(int(size), int(samples)); s.camera.data.lens *= .86; R.paint(d, {}, ('berry',)); hole = opening()
+    s = R.stage(int(size), int(samples)); s.camera.data.ortho_scale = 10.; R.paint(d, {}, ('berry',)); hole = opening()
     # the wood: flat bark, a broken lip, a steep wall
     n = int(AREA[2] / MESH); a = np.linspace(0, AREA[2], n); x, y = np.meshgrid(AREA[0] + a, AREA[1] + a); P = np.c_[x.ravel(), y.ravel()]; e = edge_distance(P, hole); q = np.c_[P / CM, 0 * e]; rough = noise(q * [7, 1.6, 1], 61)
     z = -7 * (1 - st(-1, 11, e)) ** 1.5 * (1 + .25 * rough) - (DEEP + 14) * np.clip((-e - 1.4 * rough) / 13.5, 0, 1) ** 1.25; I = np.arange(n * n).reshape(n, n); F = np.stack([I[:-1, :-1], I[:-1, 1:], I[1:, 1:], I[1:, :-1]], -1).reshape(-1, 4); F = F[(e[F] > -20).any(1)]
