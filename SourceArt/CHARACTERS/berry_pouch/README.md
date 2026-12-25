@@ -1,6 +1,6 @@
 # Berry pouch
 
-Old brown sack cloth, almost round, a little saggy because it is full. Berries press through the cloth. A loose cord ties it right under the opening, and the opening is dark, so no berry shows. The shape is fixed. The user asked for this look. Not approved for the game yet.
+Old brown sack cloth, almost round, a little saggy because it is full. Berries press through the cloth. A loose cord ties it right under the opening, and the opening is dark, so no berry shows. The shape is fixed. The user asked for this look and approved it on 2026-12-25 as the default berry pouch, first on Narda and Jumong. Not in the game yet.
 
 The scripts build all of it from nothing. No picture or model file lives in this public repo.
 
