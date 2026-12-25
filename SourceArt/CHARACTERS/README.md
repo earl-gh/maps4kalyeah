@@ -46,3 +46,9 @@ Paths in the scripts, the `opn` test in `n.py` and `work/b.sh` are already chang
 The Narda retopology study and plan is in `narda/RETOPO_PLAN.md`.
 
 All these originals are identical to the public files in characters4kalyeah (checked by hash). No pictures are published here: see `HANDOFF.md` section 11 before adding any.
+
+## Heroes and tools
+
+- `narda/`, `jumong/README.md`: one folder per hero.
+- `shared/README.md`: tools and checks for all heroes.
+- `skill/README.md`: the hero polish skill, text and scripts only.

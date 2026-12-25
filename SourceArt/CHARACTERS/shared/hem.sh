@@ -1,0 +1,1 @@
+cd __WORK__/jum; (node sj.js ../bp/h1.png 760 620 3 idle:60:0:2:thigh_l:85 idle:60:-90:2:pelvis:90 run:85:20:2:pelvis:95 run:92:120:5:pelvis:110 crouch:80:-30:6:pelvis:110 slide:110:-50:8:pelvis:130)& (cd ../nrd; node sjn.js ../bp/h2.png 760 620 3 idle:60:0:4:pelvis:75 idle:60:130:4:pelvis:75 run:90:-60:6:pelvis:90)& wait

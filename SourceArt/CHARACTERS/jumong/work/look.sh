@@ -1,0 +1,1 @@
+(timeout 60 node sj.js j2.png 460 460 4 shoot:110:-20:0:clavicle_l:55 shoot:110:90:0:clavicle_l:60 shoot:110:-130:0:upperarm_r:60 shoot:110:180:0:spine_05:80 & timeout 60 node sj.js j1.png 460 460 4 run:98:-10:0:spine_05:70 run:112:10:0:spine_05:70 slide:80:-60:0:spine_05:70 crouch:60:40:0:spine_05:70;  wait)

@@ -1,0 +1,1 @@
+cd __WORK__/n43 && python3 lab.py && cp narda.json ../nrd/narda.json && cd ../nrd && cp ../n43/ro.png site/r.png && cp ../n43/alb.png site/a.png && cp ../n43/nrm.png site/n.png && cp ../n43/pouch.png ../n43/w[012].png site/ && python3 colfit.py && python3 hip.py && cp core.js narda.js narda.json site/ && python3 ../n43/clean.py site narda.json

@@ -1,0 +1,1 @@
+(timeout 60 node sj.js j2.png 460 460 4 run:92:0:0:pelvis:110 run:98:30:0:pelvis:110 run:104:-30:0:pelvis:110 run:110:180:0:pelvis:120 & timeout 60 node sj.js j1.png 460 460 4 crouch:60:30:0:pelvis:120 slide:80:20:0:pelvis:110 slide:80:-90:0:pelvis:110 idle:40:0:0:pelvis:100;  wait)

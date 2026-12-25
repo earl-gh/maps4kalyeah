@@ -1,0 +1,89 @@
+---
+name: kalyeah-hero-polish
+description: Polish a Kalyeah hero (Jumong, Inggo, Jopay, Oriang, Paeng, Kikay, Karding, Manoy, Tere, Pamela, Domeng, or Narda again) to a game-ready, animation-ready model with the finished movement and slingshot shooting, the way Narda was done. Use it whenever the user names one of these heroes or "the other characters" together with model, mesh, retopology, quads, hands, fingers, hair, skirt, cape, shirt, texture, rig, weights, bending, clipping, idle, run, jump, slide, crouch, shooting, reload, skill animation, a movement video or a character review, also when they only say "next character" or "do the same as Narda". Holds the user's decisions, the guide and studies, the motion code, checks, and a tool that puts any of the 12 heroes on the current motion in one command. Not for the map, the game scripts or the design doc.
+---
+
+# Polish a Kalyeah hero
+
+Kalyeah is a third-person 5v5 phone game with 12 child heroes who play Filipino street games. Narda came first and took about 85 rounds of correction. This skill exists so the next 11 do not need those rounds again: most of the user's corrections were about taste and body logic, not about Narda, so they already apply to every hero.
+
+Polish means the same child, made well. It is not a redesign.
+
+**The rule that matters most: clean the hero's own surface, do not fit Narda's parts to him.** With Jumong (hero 2) the head, arms and clothes started from Narda's parts and were pushed towards him. Every round drifted further, and the user said so four times: "you are building a new model instead of just polishing the original". Narda's parts give only the edge flow (how the rings of quads run). The shape comes from the original mesh, the face from the character sheet. `references/match-original.md` has the method and the gate; read it before any mesh work.
+
+## Read first
+
+| When | File |
+|---|---|
+| Always, before any work | `references/user-direction.md`: what the user decided and what they hate |
+| Always | `references/heroes.md`: the section of this hero |
+| Before head, body, clothes, hair, props | `references/match-original.md`: how to stay 1 to 1 with the original and the sheet |
+| Before mesh, weights, UV, texture | `references/guide.md`: use its contents list, read the sections you need |
+| Before any hand or grip | `references/hand-study.md` |
+| Before touching bends or joints | `references/body-study.md`, and guide sections 9 and 10 |
+| Before new moves or skill animation | `references/motion-study.md` |
+| Before running or changing a script | `references/pipeline.md` |
+
+`references/all-heroes-study.md` has the first study with all 36 skills. The three files `narda-motion-files.md`, `narda-mesh-files.md`, `gray-kid-files.md` explain single scripts. Older pages describe older stages: when two pages disagree, `user-direction.md` wins, then the newest date. If the repo has a newer `SourceArt/CHARACTERS/CHARACTER_GUIDE.md`, use that one.
+
+Skill names, damage, ranges and times come only from the Kalyeah design doc (link in `user-direction.md`). Read it, never edit it. If it does not open, tell the user and do not fill the gap from memory.
+
+## The order of work
+
+Each step ends with a look at pictures and a check with numbers. Go on only when both agree.
+
+1. **Connect the hero to the finished motion.** One command, a few seconds:
+   `bash scripts/connect/connect.sh HERO.fbx ALBEDO.png work/HERO`
+   It needs Blender, Node with Playwright, Python with numpy. All 12 heroes pass the joint checks. It gives a page in `work/HERO/site` and a list of faults. Then `node scripts/connect/look_hero.js work/HERO/site sheet.png 0:1:20 1:1.6:60 2:1.4:60 5:0.9:90 7:1.6:60 8:1.5:90` draws a sheet (move:second:angle). Now you see the hero in real moves before you change anything, and every later step can be compared with it.
+   Skirt, cape, bag and hair bones only follow their parent here. The body can come through, so do not send pictures of such a hero yet.
+2. **Audit like a stranger.** Measure (`scripts/measure`), look from eight sides, in the game view and close. Write the ten scores of guide section 17 and the worst faults, worst first. Compare with `heroes.md`, some faults are already known.
+3. **Agree the direction with the user**, in one short message: what stays, what changes, brand or likeness questions. **Ask for the character reference sheet of this hero in the same message.** The original 3D face is a rough copy of that sheet, so the sheet is the target for the face, the colors and every worn item. Look at each item on the sheet enlarged, front and back, before building it. Then work through without stopping for things the user has already decided.
+4. **Body first:** true volumes, clean closed rings of quads, arms, legs, hands and feet. Take the edge flow from the shared parts, then pull every point onto the ORIGINAL surface with `scripts/match/stick.py` and run the likeness gate `scripts/match/like.py`: under 0.45 cm mean per part, or a stated reason. Measure the shoulder height against the original here (`sil.py`); it came out low on both heroes. The twelve get equal quality, not equal bodies.
+5. **Weights and bends** on a plain gray mesh. No UV before the bends pass. All 16 twist bones need weight, they are empty on every old hero.
+6. **Head, against the sheet:** same camera, same scale, sheet, original and new side by side (`ov.py`). Eye corners, lids, brows, nose, mouth and chin within 2 mm, then the sheet's own colors laid on through that camera (`refface.py`). Then rings round eyes and mouth, a blink that closes, eyes that turn, a left eye that shuts and brows that fold while aiming.
+7. **Hands:** fist, grip and open hand on this child's own skin. This is where the user looks first.
+8. **Clothes and hair** with one general rule each, never fixed case by case. Short hair is kept: clean the original hair to quads, no rebuild, no motion. Only long hair gets Narda's kind of motion. Reuse the live cloth and the hair from `scripts/motion/narda.js`.
+9. **UV and texture** in the order of guide 13.9.
+10. **Motion and shooting:** the shared moves stay the same. Give the hero a personality in the idle, in head and spine, and in the hand shape. Set the shooting numbers for this body, then check every move with a shot in it.
+11. **Film** one short video with labels, look at its frames, send it, ask one question.
+12. **Write the lessons** into the repo guide the same day, and tell the user when this skill should be updated.
+
+Unity files, lower detail levels and the phone test come after the user approves the look.
+
+## How to work with this user
+
+- They read on a phone, in English, sometimes writing Tagalog. Answer in short, plain English. Lead with the result.
+- They want a video, not a page to play with. No slow motion, no montage at the end, a label on every part.
+- **Fix a weak thing you know about. Do not list it for later.** A list of known faults at the end annoys them, and they are right: they then have to ask twice. Say honestly what is not checked.
+- The newest message wins over older ones. Before every step, compare it with `user-direction.md`.
+- When they criticise one part, look for the same fault in every other part and every other move, and fix the rule behind it.
+- Their eye beats your numbers. If a number says fine and the picture looks wrong, the check is wrong. Repair the check, and break something on purpose to prove that it can fail.
+- Cloth shows its thickness by its folds. Cotton has few folds, 4 to 7 cm wide. Many narrow ones read as silk or foil, wherever they come from: paint, shape or motion. Openings need many points around and real cloth motion. See 18.1 in the guide.
+- Judge your own work hard and without comfort, also not falsely modest. After three tries on one part change the method, not the numbers.
+- Research means reading real pages, marking what a studio says, what a picture shows and what is a guess, and copying nothing.
+
+## Limits that protect people and the project
+
+- **The heroes are children.** Modest and fully clothed in every picture, and look at each picture before you send it. If a skirt lifts, describe it in words and send nothing. The old clips have this fault: never render these from the original files for sending: Slide, SlideLoop, Jump, Knockout, Piko_BlinkDepart, Piko_Throw, Ult_BatoPik_CastWave, Ult_BatoPik_RunCastWave, CrouchWalk.
+- **The repo maps4kalyeah is public.** Never push pictures, textures, meshes, blend files, or anything from `assets/kit/narda`. Scripts and text are fine. No secrets, no private details, no names of people from file paths.
+- Work on copies. Originals, skeleton names and bone order stay, because every clip and the game code depend on them.
+- Character work only: not the map, not game scripts, not the build, nothing under `Assets`. Nothing goes into the game before the user approves Branch Review 2 and says so.
+- Push only to the branch the user names. No pull request and no merge until asked. Never push to characters4kalyeah. Never use repos or folders named kalyeah or kalyeah-2.
+- No brand, TV or game art on clothes and things. Ask the user when an old design looks like one.
+- Reference photos and clips from the user are for study only and stay private.
+
+## What is in this skill
+
+- `scripts/connect`: any hero onto the motion. General, tested on all 12.
+- `scripts/measure`: measuring scripts for all heroes.
+- `scripts/match`: staying 1 to 1 with the original and the sheet. Also Jumong's cloth, bandana, towel and paint code as the second worked example.
+- `scripts/motion`: the motion code `core.js`, Narda's live parts `narda.js`, film and all checks.
+- `scripts/motion/drape.js`: real cloth for hems and openings. Call `.fine('jum')` or `.fine('nar')` on the hero before the first step and give a new hero its own entry in `SET`. `berry.js` is the ammo of every hero.
+- `scripts/measure/shoulder_check.js` (summary) with `shoulder_measure.js` (frame by frame): both arms against human limits. `reload_start.js`: does the reload begin at the real hand, out of eleven moves. Run all three on every new hero, his arms are longer or shorter. `towel_check.js`: free cloth against the shirt, stretch and jerk.
+- `scripts/mesh/face_dump.js`, `crunch.py`, `frown_wide.py`: the crunch between the eyes while aiming, for every hero. A texture bake empties it, so run it last and use `check`.
+- `scripts/measure/cloth_check.js`, `skin_out.js`, `layers_off.js`: cloth against the body in all clips, skin that comes out of the shorts, and the same pose with one crease layer after another switched off.
+- `scripts/mesh`: how Narda's mesh, hands, shirt, rope, hair and texture are built. Written for her numbers: read them as worked examples and adapt.
+- `scripts/setup.sh`: rebuilds Narda's complete work folder to look, compare or copy from.
+- `assets/kit`: the gray kid, a free child body, and Narda's finished parts and data. Private.
+
+If this session runs in a fresh container, copy the result of a hero somewhere that lasts before you stop: send the user a private zip. The repo is public and cannot hold it, and a container disappears.

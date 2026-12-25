@@ -1,0 +1,2 @@
+const {N}=require('./shl.js'),F=v=>v.map(x=>x.toFixed(1)).join(' ');const P=new KidPlayer(N.K,[]),st=i=>P.update(Object.assign({mx:0,my:0,yaw:0,pitch:-7},i),1/60);for(let f=0;f<90;f++)st({});
+for(let g=-2;g<3;g++){st(g>=0?{reload:true}:{});const a=P.pose.arm.r.ik;console.log(g,P.sh&&P.sh.s,'hand',F(P.B.P.hand_r),'ik',a&&F(a.p),'rh',F(P.rh.p),'elbow',F(P.B.P.lowerarm_r),'arv',P.B.arv&&P.B.arv.r,'S',F(P.B.P.upperarm_r),'spine03',F(P.B.P.spine_03),'pel',F(P.B.P.pelvis))}

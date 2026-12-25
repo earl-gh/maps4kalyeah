@@ -1,0 +1,3 @@
+const S='__WORK__/',fs=require('fs');require(S+'nrd/site/core.js');require(S+'nrd/site/narda.js');require(S+'jum/site/jumong.js');
+for(const w of['jum','nrd']){const N=JSON.parse(fs.readFileSync(S+(w=='jum'?'jum/site/jumong.json':'nrd/site/narda.json'))),H=(w=='jum'?new JumongHero(N):new NardaHero(N));const V=H.V0||H.V;
+fs.writeFileSync(S+'bp/t/fd_'+w+'.json',JSON.stringify({V:Array.from(V),T:Array.from(H.T||H.D.T),uv:Array.from(H.uv||H.D.uv),src:Array.from(H.src),part:N.part,eyes:{l:N.eyes.l.c,r:N.eyes.r.c},ball:[...N.eyes.l.i,...N.eyes.r.i],frown:N.frown,grp:N.grp,nb:N.nb}));console.log(w,V.length/3,(H.T||H.D.T).length/3,H.uv&&H.uv.length/2,N.eyes.l.c,N.grp.map(g=>g.join(',')).join(' | '))}

@@ -1,0 +1,7 @@
+require('./site/core.js');require('./site/narda.js');require('./site/jumong.js');Object.assign(JumongSet,{rgap:1.5,up:1000,smx:1.2});const N=require('./site/jumong.json'),{sub,mv,tr}=KidMath,P=new KidPlayer(N.K,[]),H=new JumongHero(N);for(let f=0;f<=98;f++){P.update({mx:0,my:f>10?1:0,yaw:0,pitch:-7},1/60);H.run(P.B,1/60,(x,y,z)=>P.gz(x,y,z))}
+const T=H.CL.tank,S=H.CL.shorts,X=H.ix.pelvis,Ri=tr(H.R[X]),L=p=>{const q=mv(Ri,sub(p,H.P[X]));return[q[0],q[1]-2.88,q[2]+80.3]};
+console.log([...T.rf].map((v,k)=>k+':'+(v*57).toFixed(0)).join(' '));T.rg.slice(18).concat(T.rg.slice(0,7)).forEach((g,i)=>console.log((i+18)%24,g.C.map(v=>v.toFixed(1)),g.D.map(v=>v.toFixed(2)),g.off.map(v=>v.toFixed(1))));
+for(const[i,w,k,f,ox,oy,d]of T.rp){const x=T.p0[i*3],y=T.p0[i*3+1];if(y<-8&&x<0&&d>0&&k>=20)console.log('T',k,f.toFixed(1),'d',d.toFixed(1),L([T.x[i*3],T.x[i*3+1],T.x[i*3+2]]).map(v=>v.toFixed(1)).join(' '))}
+for(let i=0;i<S.n;i++){const q=L([S.x[i*3],S.x[i*3+1],S.x[i*3+2]]);if(q[0]<1&&q[0]>-12&&q[1]<-14&&S.p0[i*3+2]>60)console.log('S',q.map(v=>v.toFixed(1)).join(' '),'rest z',S.p0[i*3+2].toFixed(0))}
+console.log('----');for(let i=0;i<S.n;i++){const q=L([S.x[i*3],S.x[i*3+1],S.x[i*3+2]]);if(q[0]<2&&q[0]>-16&&q[1]<-13&&q[2]>76){const o=S.of[i]*3,r=L([H.pos[o],H.pos[o+1],H.pos[o+2]]);console.log('S',q.map(v=>v.toFixed(1)).join(' '),'drawn',r.map(v=>v.toFixed(1)).join(' '),'rest',[0,1,2].map(c=>S.p0[i*3+c].toFixed(0)).join(' '))}}
+if(process.env.FL){let m=0;}

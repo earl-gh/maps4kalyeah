@@ -1,0 +1,14 @@
+// node chk.js narda|jum  part parts : bag against the real cloth in every clip, independent of the fit code. Ray test: a bag point is inside when its way out along the bag's outward direction meets the cloth
+const w=process.argv[2],k=+process.argv[3]||0,n=+process.argv[4]||1,S='__WORK__/',d=w=='jum'?S+'jum/site/':S+'nrd/';require(d+'core.js');require(d+'narda.js');if(w=='jum')require(d+'jumong.js');
+const N=require(process.env.J||d+(w=='jum'?'jumong.json':'narda.json')),HC=w=='jum'?JumongHero:NardaHero,{add,sub,mv,len,dot,mul}=KidMath,C=[...require(S+'nrd/clips_nf.js'),...require(S+'nrd/clips_shot.js')];
+C.forEach((c,ci)=>{if(ci%n!=k)return;const P=new KidPlayer(N.K,[]),H=new HC(N),st=i=>{P.update(Object.assign({mx:0,my:0,yaw:0,pitch:-7},i),1/60);H.run(P.B,1/60,(x,y,z)=>P.gz(x,y,z))};for(let f=0;f<60;f++)st({});
+ const X=H.ix,j=X.pouch_swing,T=H.T,cl=[];for(let e=0;e<T.length;e+=3)if(/^(shirt|tank|skirt|shorts|side|leg)$/.test(N.part[T[e]]))cl.push(e);const sm=[];for(let i=N.pg[0];i<N.pg[1];i+=9)sm.push(i);
+ const hands=[];for(let i=0;i<H.nn||i<N.n;i+=2)if(/^arm_/.test(N.part[i]))hands.push(i);
+ let amn=99,amx=-99,step=0,la=null,deep=0,at=0,cnt=0,fr=0,hd=0,ha=0,rl=[];const V0=H.V0||H.V;
+ for(let f=0;f<c.T*60;f++){st(c.fn(f/60+1e-7));const a=H.bagA;amn=Math.min(amn,a);amx=Math.max(amx,a);if(la!==null)step=Math.max(step,Math.abs(a-la));la=a;if(f%4)continue;fr++;
+  const p=H.pos,g=i=>[p[i*3],p[i*3+1],p[i*3+2]],c0=H.P[j],R=H.R[j],o=mv(R,N.bag.o),ce=add(c0,mv(R,[N.bag.o[0]*2.8,N.bag.o[1]*2.8,-7.3])),tr=[];for(const e of cl){const A=g(T[e]);if(len(sub(A,ce))<14)tr.push([A,g(T[e+1]),g(T[e+2])])}
+  let wd=0;for(const i of sm){{const d=[V0[i*3]-N.H[j][0],V0[i*3+1]-N.H[j][1]];if(V0[i*3+2]>N.H[j][2]-1.2||(V0[i*3+2]>N.H[j][2]-4.7&&d[0]*N.bag.o[0]+d[1]*N.bag.o[1]<1))continue}const q=g(i);for(const[A,B,D]of tr){const e1=sub(B,A),e2=sub(D,A),h=[o[1]*e2[2]-o[2]*e2[1],o[2]*e2[0]-o[0]*e2[2],o[0]*e2[1]-o[1]*e2[0]],dt=dot(e1,h);if(Math.abs(dt)<1e-8)continue;const s=sub(q,A),u=dot(s,h)/dt;if(u<0||u>1)continue;const Q=[s[1]*e1[2]-s[2]*e1[1],s[2]*e1[0]-s[0]*e1[2],s[0]*e1[1]-s[1]*e1[0]],v=dot(o,Q)/dt;if(v<0||u+v>1)continue;const t=dot(e2,Q)/dt;if(t>0&&t<2.5&&t>wd)wd=t}}
+  if(wd>.05)cnt++;if(wd>deep){deep=wd;at=f}
+  // hands: depth inside the belly of the bag, taken as an ellipsoid
+  const I=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]],Ri=I(R),O=N.bag.o;let hw=0;for(const i of hands){const q=mv(Ri,sub(g(i),c0)),t=q[0]*-O[1]+q[1]*O[0],u=q[0]*O[0]+q[1]*O[1]-2.8,z=q[2]+7.3,l=Math.sqrt((t/4.4)**2+(u/3.1)**2+(z/3.8)**2);if(l<1&&(1-l)*3.4>hw)hw=(1-l)*3.4}if(process.env.TR&&hw>.3)rl.push(f+":"+hw.toFixed(1)+(P.sh&&P.sh.w!==undefined?"s"+P.sh.w.toFixed(1):""));if(hw>hd){hd=hw;ha=f}}
+ console.log(String(ci).padStart(2),(c.n||'shots').slice(0,30).padEnd(30),'angle',amn.toFixed(0),'to',amx.toFixed(0),'largest step',step.toFixed(1),'| in cloth cm',deep.toFixed(2)+'@'+at,'frames',cnt+'/'+fr,'| arm in bag',hd.toFixed(2)+'@'+ha,rl.join(" "))})
