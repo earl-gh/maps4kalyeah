@@ -6,10 +6,10 @@ The scripts build all of it from nothing. No picture, model or vector file of th
 
 ## Cardboard version
 
-`cardboard.py` renders the exact K + Y as thick blocks on real sheets of corrugated cardboard. Run `python cardboard.py FOLDER OUT.png SIZE SAMPLES [yaw,pitch]`. The ground is transparent. **Not approved yet, and not in the game.**
+`cardboard.py` renders the exact K + Y as thick blocks on one thick sheet of corrugated cardboard. Run `python cardboard.py FOLDER OUT.png SIZE SAMPLES [yaw,pitch]`. The ground is transparent. **Not approved yet, and not in the game.**
 
 - The half slingshot has the guava wood of the slingshot. The K parts have the rift berry, with deeper sides and a pale round edge, so the depth reads.
-- A sheet is two flat papers with a wave of paper between them, all modelled. The front sheet has two folds, a notch and a torn corner that shows the wave.
+- The sheet is two flat papers with a wave of paper between them, all modelled. It has two folds and a torn corner that shows the wave.
 - Logo and cardboard are one scene in front of one plain camera, 19 degrees to the right and 22 degrees below. The outline of the logo itself is not changed.
 
 ## Variants of the K + Y

@@ -1,4 +1,4 @@
-# The exact K + Y as thick blocks on real sheets of corrugated cardboard. python cardboard.py FOLDER OUT.png SIZE SAMPLES [yaw,pitch]     DRAFT=1 paints at a third of the size
+# The exact K + Y as thick blocks on one thick sheet of corrugated cardboard. python cardboard.py FOLDER OUT.png SIZE SAMPLES [yaw,pitch]     DRAFT=1 paints at a third of the size
 # The half slingshot has the guava wood of the slingshot, the K parts have the rift berry. Logo and cardboard are one scene in front of one plain camera, nothing is faked for the view.
 # A sheet is two flat papers with a wave of paper between them. The tubes run up, so the lower edges show open ends.
 import sys, os, math, bpy, numpy as np
@@ -14,11 +14,10 @@ from wood import noise, st
 from render import picture, lamp, mesh, strip, paint, wood_material, berry_material, PAGE, HEARTS, L as LIGHT
 U, FINE = 100., 1.2 if os.environ.get('DRAFT') else 3.
 DEEP, BEVEL = 175., 12.                                                         # depth and round edge of the blocks
-THICK, PAPER, PITCH = 74., 6.5, 70.                                              # one sheet, one paper, one wave
-VIEW, AIM, DIST, WIDE = (19., -22.), (300., 288., 20.), 2700., 1340.             # camera to the right and below, the point it looks at, how far, width of the picture there
-FOLD = ((598., 17.), (-92., 13.))                                                # the front sheet is folded forward here: place, degrees
-FRONT = [(-240, -40), (-160, -112), (330, -118), (338, -80), (384, -78), (392, -120), (752, -108), (760, 260), (746, 640), (754, 760), (690, 826), (300, 838), (292, 812), (40, 828), (-232, 834), (-226, 420), (-238, 300)]
-REAR = [(-180, -30), (-90, -196), (340, -226), (690, -252), (682, 60), (640, 500), (560, 900), (330, 924), (-60, 944), (-290, 962), (-240, 860), (-195, 560), (-190, 300)]
+THICK, PAPER, PITCH = 140., 9., 96.                                              # one sheet, one paper, one wave
+VIEW, AIM, DIST, WIDE = (19., -22.), (302., 306., 0.), 2700., 1290.             # camera to the right and below, the point it looks at, how far, width of the picture there
+FOLD = ((598., 17.), (-92., 13.))                                                # the sheet is folded forward here: place, degrees
+FRONT = [(-240, -40), (-160, -112), (330, -120), (752, -108), (760, 260), (746, 640), (754, 760), (690, 826), (300, 838), (292, 812), (40, 828), (-232, 834), (-226, 420), (-238, 300)]
 TEAR = [(-500, 118), (-228, 126), (-188, 96), (-162, 104), (-128, 50), (-98, 32), (-86, -18), (-44, -40), (-32, -86), (6, -102), (12, -300), (-500, -300)]      # here the upper paper is ripped off
 CARD, PALE = np.array((186, 129, 78)) / 255, np.array((222, 172, 116)) / 255
 mix = lambda a, b, t: a + (np.asarray(b) - a) * t[:, None]
@@ -69,7 +68,7 @@ def build_mesh(name, V, F, mats, which=None, uv=None, normals=None):
 def flat_paper(name, p, top, face, side, page, folded):
     """One paper of a sheet, with a fine mesh so that it can be folded."""
     E = even(p, 2.5); n = len(E); t = np.roll(E, -1, 0) - np.roll(E, 1, 0); t /= np.linalg.norm(t, axis=1)[:, None]; N = np.c_[t[:, 1], -t[:, 0]]; x0, y0, x1, y1 = p.bounds; gx, gy = np.meshgrid(np.arange(x0, x1, 7.), np.arange(y0, y1, 24.)); G = np.c_[gx.ravel(), gy.ravel()]; G = G[contains_xy(p.buffer(-3), G[:, 0], G[:, 1])]
-    inner = E - N * 1.2; Q = np.r_[inner, G]; D = Delaunay(Q).simplices; c = Q[D].mean(1); D = D[contains_xy(p, c[:, 0], c[:, 1])]; a, b, c = (Q[D[:, i]] for i in range(3)); z = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0]); D, z = D[abs(z) > 1e-6], z[abs(z) > 1e-6]; D[z < 0] = D[z < 0][:, ::-1]
+    inner = E - N * 1.2; Q = np.r_[inner, G]; D = Delaunay(Q).simplices; c = Q[D].mean(1); D = D[contains_xy(p.buffer(-.3), c[:, 0], c[:, 1])]; a, b, c = (Q[D[:, i]] for i in range(3)); z = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0]); D, z = D[abs(z) > 1e-6], z[abs(z) > 1e-6]; D[z < 0] = D[z < 0][:, ::-1]
     m = len(Q); V = np.r_[np.c_[Q, np.full(m, top)], np.c_[E, np.full(n, top - 1.2)], np.c_[E, np.full(n, top - PAPER)], np.c_[Q, np.full(m, top - PAPER)]]; M = np.r_[np.tile([0., 0, 1], (m, 1)), np.c_[N, np.full(n, .3)], np.c_[N, np.zeros(n)], np.tile([0., 0, -1], (m, 1))]; i = np.arange(n); j = (i + 1) % n
     F = D.tolist() + np.stack([i, m + i, m + j, j], 1).tolist() + np.stack([m + i, m + n + i, m + n + j, m + j], 1).tolist() + (D[:, ::-1] + m + 2 * n).tolist(); uv = (V[:, :2] - page[:2]) / page[2:]
     if folded: V, M = bend(V, M)
@@ -94,7 +93,7 @@ def rough_line(P, seed, a):
 
 def build(d):
     os.makedirs(d, exist_ok=True); side = material('cut', None, PALE * 1.04, .9, .3, .02, .05, CARD * .9, 6.); core = material('core', None, PALE * .98, .9, .3, .02, .05, PALE * .86, 4.); inside = material('inside', None, CARD * 1.05, .92, .3, .02, .05, CARD * .95, 3.)
-    for name, P, top, across, folded, seed in (('front', FRONT, 0., False, True, 3), ('rear', REAR, -THICK - 16, False, False, 8)):
+    for name, P, top, across, folded, seed in (('front', FRONT, 0., False, True, 3),):
         p = rough_line(P, seed, 2.); page = paint_paper(f'{d}/{name}.exr', p, FOLD if folded else (), seed * 10, across); face = material(name, f'{d}/{name}.exr', rough=.88, bump=.55, dist=.06, spec=.08); upper = p
         if folded: upper = p.difference(rough_line(TEAR, 5, 7.)); upper = max(getattr(upper, 'geoms', [upper]), key=lambda g: g.area)
         flat_paper(name + '_upper', upper, top, face, side, page, folded); flat_paper(name + '_lower', p, top - THICK + PAPER, inside, side, page, folded); wave(name + '_wave', p, top, across, core, folded, seed)
@@ -129,7 +128,7 @@ def scene(size, samples, yaw, pitch):
     k = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(k); s.camera = k; a, b = math.radians(yaw), math.radians(pitch); e = Vector((math.sin(a) * math.cos(b), math.sin(b), math.cos(a) * math.cos(b))); x = Vector((0, 1, 0)).cross(e).normalized(); k.location = (Vector(AIM) + e * DIST) / U; k.rotation_euler = Matrix((x, e.cross(x), e)).transposed().to_euler(); k.data.sensor_width = 36; k.data.lens = 36 * DIST / WIDE; k.data.clip_end = 200
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; g = w.node_tree.nodes['Background'].inputs; g[0].default_value = (1, .93, .86, 1); g[1].default_value = .24
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = 3.5; sun.data.color = (1, .93, .82); sun.data.angle = math.radians(2.2); sun.rotation_euler = Vector((.50, -.62, -1.)).to_track_quat('-Z', 'Y').to_euler(); s.collection.objects.link(sun)
-    lamp('low', (4, -15, 2.5), (2.5, -1, -.5), (14, 3), 420, (1, .86, .7)); return s
+    lamp('low', (4, -15, 2.5), (2.5, -1, -.5), (14, 3), 560, (1, .86, .7)); return s
 
 
 if __name__ == '__main__':
