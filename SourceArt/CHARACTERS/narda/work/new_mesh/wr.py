@@ -64,7 +64,10 @@ im=put(W[:,1:],0.)
 im=nd.gaussian_filter(im,(1.0,1.0,0));enc=lambda a:np.clip(127.5+a/.6*127.5,0,255).round().astype(np.uint8);half=lambda a:a.reshape(1024,2,1024,2,-1).mean((1,3))
 e=enc(half(im))
 # four maps of three channels are safe everywhere (an alpha channel would darken colours on load): sets 1-3, 4-6, 7-8
-for i,c in enumerate(((0,1,2),(3,4,5),(6,7,7))):Image.fromarray(e[...,list(c)]).save(f'w{i}.png')
+for i,c in enumerate(((0,1,2),(3,4,5),(6,7,7))):
+    q_=e[...,list(c)].copy()
+    if i==2:q_[...,2]=127      # this layer belongs to crunch.py: run it now, a bake empties it
+    Image.fromarray(q_).save(f'w{i}.png')
 # normal map: folds that are always there, small things, and what the old map knew of hair, skirt and face
 hb=put((W[:,0]+PTz['hh'])[:,None],0.)[...,0]+np.load('box.npz')['hx'];hb=nd.gaussian_filter(hb,.6);gy,gx=np.gradient(hb);gy=-gy
 T=Z['T'];TU=Z['TU'];Vv=np.load('lod0.npz')['V'];tr=Z['t']
