@@ -771,7 +771,7 @@ The first repair moved the guide of the cloth again and again, one case at a tim
 
 Results without the safeguard, eight sides, skin above 30 cm at rest [M]: 0 square cm in the knee slide and the crouch walk, 2 in the running jump, 5 to 6 at worst in the quick step back and the film takes. Longest thread 1.3 to 1.6 times, 1.85 for one frame in the knee slide.
 
-Check with `bare.js` and `strain.js` in `work/ready`, and look at pictures of the worst frames. A number that says "fine" while the picture shows a knee is a wrong check: ours missed a bare knee tip because it looked only straight above and below each point, and it missed the heel because it skips everything lower than 30 cm. For ankle, heel and sole look at pictures from behind.
+Check with `bare.js` and `strain.js` in `work/ready`, and look at pictures of the worst frames. Prove the check too: `PUSH=-14` moves the legs forward on purpose, and the number must jump. Cloth of the far side, seen under a raised hem, is not a leg through the skirt. A number that says "fine" while the picture shows a knee is a wrong check: ours missed a bare knee tip because it looked only straight above and below each point, and it missed the heel because it skips everything lower than 30 cm. For ankle, heel and sole look at pictures from behind.
 
 The cloth is heavy: about 30 ms a frame in one JavaScript thread on a desktop core. A phone needs a lighter version, fewer points or Burst code [G]. Not built yet.
 
