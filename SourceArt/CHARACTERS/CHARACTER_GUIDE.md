@@ -1466,6 +1466,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 5 | Oriang | Torn necklace strip, armpit |
 | 6 | Domeng | One welded piece: neck pulls the mouth |
 | 7 | Tere | Painted hair on the face, cap strap, dark skin needs the real skin mask |
+| 8 | 2026-12-25 | 18.1 skin inside the collar, the default berry pouch and its place, terry cloth |
 | 8 | Karding | Weak elbow, cape cuts, brown on brown |
 | 9 | Paeng | Arm opens at the shoulder |
 | 10 | Jumong | Ear, towel letters |
@@ -1504,6 +1505,9 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | Which three anchors and which idle for each hero? | One page for each hero, user picks |
 | Which heads tall for each hero? | Model sheets, user picks |
 | How much do ten new heroes cost on a cheap phone? | Only in the game |
+- **Upper torso [U] [M].** The user calls the first one "crushed or mashed", while the shirt itself matches the original within 2 mm. The skin inside the collar lies 1 to 3 cm too deep, so the neck stands in a dark funnel. Skin in a neckline or an armhole follows the original too, and so does the last ring of the neck. Compare idle, run, crouch and full draw, not only the rest pose.
+- **Default berry pouch [U].** The pouch of the branch `claude/berry-pouch-polish` is the pouch of every hero, one each. It hangs at the right hip side, 74 degrees from the front. At 46 degrees the thigh throws it up in every stride [M]. The right arm steers around it early and softly. A push only at contact makes the arm jerk [M].
+- **Terry cloth [U] [M].** Random noise on near white looks like glossy plaster. A towel needs rows of loops, a flat woven band under the letters, stitched side hems, a base color far below white, no hard shine and a pale fuzz at the edge.
 
 ---
 
