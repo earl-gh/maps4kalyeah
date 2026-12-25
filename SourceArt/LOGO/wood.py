@@ -57,6 +57,10 @@ class Paint:
     def __init__(self, surface, part='A'):
         self.frame, big, small, seed, self.nodes, self.slits = PART[part]; self.a = S, T, W, r = scatter(surface, big, seed, 2.3, (.8, 1.35), self.frame); z = .42 * r.random(len(S)) + .58 * (.5 + noise(S * .30 + 7, 23)); self.lv = np.digitize(z, np.quantile(z, [.05, .22, .72])); self.b = scatter(surface, small, 9, 3.6, (.5, 1.), self.frame); self.l2 = self.b[3].integers(0, 3, small)
 
+    def cuts(self, P, u, ring):
+        """Where the wood is fresh: above zero, in cm from the edge of the bark."""
+        return (P[:, 1] - HEIGHT) / CM + .86 + .26 * noise(ring + 4, 52) + .10 * np.cos(u * 2.4 + 1), .50 - P[:, 1] / CM + .26 * u + .20 * noise(ring, 51)
+
     def __call__(self, P, N):
         """Color 0 to 255 and the relief in cm for points on the surface."""
         s, v, g, w = self.frame(P); p = P / CM; Pw = p + .10 * np.stack([noise(p * 1.5 + k, 3 + i) for i, k in enumerate((0, 9, 31))], 1) + .035 * np.stack([noise(p * 5 + k, 6 + i) for i, k in enumerate((0, 9, 31))], 1)
@@ -72,6 +76,6 @@ class Paint:
             t = (s - s0) / (s1 - s0); wd = hw * np.sqrt(np.clip(np.sin(np.pi * np.clip(t, 0, 1)), 0, 1)); dv = v - v0 - .1 * np.sin(s * 1.7 + v0 * 5); d = abs(dv); on = (wd > .012) * (P[:, 2] > 0); col = mix(col, col * .52 + C(22, 8, 8), (1 - st(wd, wd + .05, d)) * on * .85); col = mix(col, col * 1.16 + 6, (1 - st(.02, .07, abs(d - wd - .085))) * on * (dv > 0) * .8); h = h - .05 * (1 - st(wd, wd + .06, d)) * on
         # fresh knife cuts at both ends: cream wood, a thin green line, then the skin
         ring = np.stack([v * 1.1, P[:, 2] / CM * .8, 0 * s], 1)
-        for q in ((P[:, 1] - HEIGHT) / CM + .86 + .26 * noise(ring + 4, 52) + .10 * np.cos(u * 2.4 + 1), .50 - P[:, 1] / CM + .26 * u + .20 * noise(ring, 51)):
+        for q in self.cuts(P, u, ring):
             z = st(-.025, .025, q); d = q; k = mix(CUTW, CUTW * .945, grain); k = mix(k, k * 1.05, 1 - st(.10, .16, abs(d - .24))); col = mix(col, k, z); col = mix(col, GREEN, z * (1 - st(.045, .10, d)) * .85); col = mix(col, col * .74, (1 - z) * (1 - st(.0, .09, -d)) * .8); h = h * (1 - z) - .03 * z
         return np.clip(col, 45, 236), h

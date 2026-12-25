@@ -56,9 +56,26 @@ def berry_material(name, d, heart, axis, shine, edge, light, clay):
     o = s.outputs.get('Look') or s.outputs.new('NodeSocketShader', 'Look'); T.links.new(o, T.nodes['Material Output'].inputs[0]); return a
 
 
+L = (-.62, .66, .62)
+HEARTS = dict(A=((190, 325, 4), (.6, .8, 0), (287, 600, 62), (-.927, .375, 0)), B=((66, 505, 4), (0, 1, 0), (0, 640, 42), (-1, 0, 0)), C=((400, 72, 4), (-.4, 1, 0), (285, 170, 44), (-.927, -.375, 0)))      # heart, its long axis, middle and half length of the window, side it lies on
+
+
 def lamp(name, at, to, size, power, color=(1, 1, 1), glossy=True):
     from mathutils import Vector
     l = bpy.data.objects.new(name, bpy.data.lights.new(name, 'AREA')); l.data.shape = 'RECTANGLE'; l.data.size, l.data.size_y = size; l.data.energy = power; l.data.color = color; l.location = at; l.rotation_euler = (Vector(to) - Vector(at)).to_track_quat('-Z', 'Y').to_euler(); l.visible_camera = False; l.visible_glossy = glossy; bpy.context.collection.objects.link(l); return l
+
+
+def stage(size, samples, yaw=0, pitch=0, osl=True):
+    """Empty scene with the camera and the light that all pictures share."""
+    from mathutils import Vector, Matrix
+    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.shading_system = osl; s.cycles.samples = samples; s.cycles.use_denoising = True; s.cycles.denoiser = 'OPENIMAGEDENOISE'; s.cycles.max_bounces = 4; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .01
+    s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.color_depth = '16'; s.view_settings.view_transform = 'Standard'; s.render.resolution_x = s.render.resolution_y = size; s.cycles.pixel_filter_type = 'BLACKMAN_HARRIS'
+    c = Vector((2.41, HEIGHT / 2 / U, -.1)); e = Vector((math.sin(yaw) * math.cos(pitch), math.sin(pitch), math.cos(yaw) * math.cos(pitch)))
+    # the open right side of a K is lighter, so the logo sits 9 units right of the measured middle
+    cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(cam); s.camera = cam; cam.data.lens = 135; dist = 32.5; cam.location = c + e * dist; X = Vector((0, 1, 0)).cross(e).normalized(); cam.rotation_euler = Matrix((X, e.cross(X), e)).transposed().to_euler(); cam.data.sensor_width = 36; cam.data.lens = 36 * dist / 8.6
+    W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.80, .90, 1, 1); W.node_tree.nodes['Background'].inputs[1].default_value = .42
+    lamp('key', (-6.5, 12, 11), (2.2, 3.6, 0), (4.5, 4.5), 2100, (1, .95, .87)); lamp('fill', (13, 2, 9), (2.2, 3.6, 0), (3, 9), 260, (.86, .94, 1)); lamp('rim', (9, 12, -5), (2.2, 3.6, 0), (6, 3), 700, (.9, .97, 1))
+    return s
 
 
 if __name__ == '__main__':
@@ -69,22 +86,14 @@ if __name__ == '__main__':
         for k, p in pieces().items(): r, f, D = solid(p); S[k] = (r, f, D, *normals(r, f, D))
         paint(os.path.abspath(sys.argv[1]), S, sys.argv[2:]); sys.exit()
     d, out, size, samples, view = sys.argv[1:6]; d = os.path.abspath(d); v = view.split(','); yaw, pitch = math.radians(float(v[0])), math.radians(float(v[1])); clay, woody = 'clay' in v, 'wood' in v
-    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.shading_system = not clay; s.cycles.samples = int(samples); s.cycles.use_denoising = True; s.cycles.denoiser = 'OPENIMAGEDENOISE'; s.cycles.max_bounces = 4; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .01
-    s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.color_depth = '16'; s.view_settings.view_transform = 'Standard'; s.render.resolution_x = s.render.resolution_y = int(size); s.cycles.pixel_filter_type = 'BLACKMAN_HARRIS'
+    s = stage(int(size), int(samples), yaw, pitch, not clay)
     S = {}
     for k, p in pieces().items(): r, f, D = solid(p); S[k] = (r, f, D, *normals(r, f, D))
     if not clay: paint(d, S, 'ABC' if woody else ('A', 'berry'))
-    L = (-.62, .66, .62)
-    hearts = dict(B=((66, 505, 4), (0, 1, 0), (0, 640, 42), (-1, 0, 0)), C=((400, 72, 4), (-.4, 1, 0), (285, 170, 44), (-.927, -.375, 0)))      # heart, its long axis, middle and half length of the window, side it lies on
     for k, (r, f, D, Nr, Nf, q) in S.items():
         m, n = r.shape[:2]
         if k == 'A' or woody: mr, mf = (wood_material(f'wood_{k}_{t}', f'{d}/wood_{k}_{t}.exr', clay) for t in ('rim', 'front'))
-        else: mr = mf = berry_material('berry_' + k, d, *hearts[k], L, clay)
+        else: mr = mf = berry_material('berry_' + k, d, *HEARTS[k], L, clay)
         i, j = np.divmod(q, n); w = strip(r); j = j.copy(); wrap = (j.max(1) == n - 1) & (j.min(1) == 0); j[wrap] = np.where(j[wrap] == 0, n, j[wrap]); glow = k != 'A' and not woody and not clay; mesh(k + '_rim', r.reshape(-1, 3), Nr.reshape(-1, 3), q, np.stack([j / n, w[i] / w[-1]], -1), mr, glow)
         mesh(k + '_front', f, Nf, D, ((f[:, :2] - PAGE[0]) / [PAGE[1], PAGE[2]])[D], mf, glow)
-    c = Vector((2.41, HEIGHT / 2 / U, -.1)); e = Vector((math.sin(yaw) * math.cos(pitch), math.sin(pitch), math.cos(yaw) * math.cos(pitch)))
-    # the open right side of a K is lighter, so the logo sits 9 units right of the measured middle
-    cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(cam); s.camera = cam; cam.data.lens = 135; dist = 32.5; cam.location = c + e * dist; X = Vector((0, 1, 0)).cross(e).normalized(); cam.rotation_euler = Matrix((X, e.cross(X), e)).transposed().to_euler(); cam.data.sensor_width = 36; cam.data.lens = 36 * dist / 8.6
-    W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.80, .90, 1, 1); W.node_tree.nodes['Background'].inputs[1].default_value = .42
-    lamp('key', (-6.5, 12, 11), (2.2, 3.6, 0), (4.5, 4.5), 2100, (1, .95, .87)); lamp('fill', (13, 2, 9), (2.2, 3.6, 0), (3, 9), 260, (.86, .94, 1)); lamp('rim', (9, 12, -5), (2.2, 3.6, 0), (6, 3), 700, (.9, .97, 1))
     s.render.filepath = os.path.abspath(out); bpy.ops.render.render(write_still=True)
