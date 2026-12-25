@@ -726,7 +726,7 @@ The user set these rules [U]: 7 berries, then a reload of 3.5 seconds with the h
 | Draw | 0.23 | Push and pull: the bow arm goes out while the other hand comes to the cheek |
 | Aim | 0.30 | The left eye shuts, the brows go in and down, the skin between them folds, the right eye stays on the line and does not blink |
 | Let go | 0.20 | The bands snap past the fork and settle. The hand opens and goes back 5 cm |
-| Reload | 3.5 | Look down, two fingers in the pouch, feel for a berry twice, hold it by the finger tips with the stem up, up to the slingshot, press one in, a short test pull, ready |
+| Reload | 3.5 | The hand goes from where it is to the pouch, two fingers feel inside for 2.4 seconds, then the arm falls back into its own swing. No berry shows and nothing is put on the slingshot [U]. The eyes look at the pouch first and then ahead |
 
 - The head goes to the line, not the line to the head. The fork stands in front of the open eye, the leather lies at the cheek under it.
 - Pose the hands from the slingshot: first the fork on the aim, then the left hand from the fork, then the right hand on the leather. The gap from finger to leather is 0.00 cm in every shot.
@@ -1541,6 +1541,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 9 | 2026-12-25 | 9.0b the berry replaces the stone. 18.1 hems as real cloth, folds that show the thickness of the cloth |
 | 10 | 2026-12-25 | 18.1: real openings with a whole body part inside, waistband up to the rope, test for hidden skin, cloth on the finished cloth below, no seam across the shoulder |
 | 11 | 2026-12-25 | 18.1: limits of the shoulder, forearm and wrist choose the elbow, new shoulder check, the reload starts at the real hand, free cloth is simulated |
+| 12 | 2026-12-25 | The reload is only the search in the pouch |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 
