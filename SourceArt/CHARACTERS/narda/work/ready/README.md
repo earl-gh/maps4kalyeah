@@ -74,7 +74,7 @@ LOD1 to LOD3 are plain triangles, and LOD2 and LOD3 have no blink, on purpose: t
 - `dig.js`: where the finger tips are against the opening of the waist pouch during the reload.
 - `el.js`: angle of the left elbow while she aims.
 - `pa.js`: height of the pull hand against the nose, elbow against the hand, bend of the wrist, for each shot.
-- `tw.js`, `tm.js`: bend of the elbow and roll of upper arm and forearm, frame by frame and the worst values of each take.
+- `roll.js`, `tm.js`: bend of the elbow and roll of upper arm and forearm, frame by frame and the worst values of each take.
 - `rk.js old new`: how far the right arm, head and spine differ between two versions of `core.js`.
 - `hv.js`: how high each part of the hair floats, for three different lots.
 - `../new_mesh/clean.py`: takes stray stitch marks off the body of the shirt.
