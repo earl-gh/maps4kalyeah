@@ -736,6 +736,14 @@ The user set these rules [U]: 7 stones, then a reload of 3.5 seconds with the ha
 - The closed eye goes with the whole face: brows 0.6 cm in and 0.8 cm down, two upright folds and two short folds at the root of the nose, the cheek under the closed eye up 0.3 cm. The folds sit in the free channel of the wrinkle picture `w2.png`. Made by `new_mesh/frown.py`.
 - Check with `work/ready/sc.js`.
 
+**The form of a shot** [U] [M], from a photo of a slingshot shooter that the user chose. It overrides the pull behind the ear and the 160 degree bow arm in the notes below:
+- The body stands side on and upright, only the head turns to the target.
+- The slingshot lies sideways: one tip above the other, back of the bow hand on top (`cant` 82 degrees). The bands turn a quarter so their wide side stands upright.
+- The bow arm is almost straight, 167 degrees when she stands, with the elbow to the outside, not down. An elbow that points down twists upper arm and forearm against each other (82 and 64 degrees, now 27 and 6).
+- The pull hand lies at the cheek beside the mouth, 2 to 3 cm under the nose tip. Its back reaches to under the ear.
+- The elbow of the pull arm is level with the hand, within 5 cm in all moves. Elbow, hand, bands and fork make one line.
+- The fork is at the height of the pull hand, so the bands run level.
+
 **The bow arm** [U] [M]: a bent bow arm looks weak. At full draw the elbow opens to about 160 degrees (it was 132), never fully locked, and the left collar bone pushes the shoulder 2 to 3 cm forward. The push comes late in the draw, so the pull hand keeps its path (within 0.5 cm). Do not turn the chest for it: that moves the right shoulder too. Tests: `work/ready/el.js` for the elbow, `work/ready/rk.js old_core.js new_core.js` for the side that must stay.
 
 **The pull arm** [U] [M]: pull to just behind the ear, at the height of the nose tip. Take that height from the nose in the world, because a tilted head lifts a point beside the ear by about 3 cm, and a high hand bends the wrist. The elbow goes far back, level with the hand, so hand, forearm and bands make one line. One fixed elbow direction works only for one lean of the body: it bent the wrist up to 63 degrees in the slide. Look round the circle of the elbow in every frame and take the place where the forearm runs on in the line of the bands. The wrist then stays under 20 degrees in all moves. Do not let elbow and hand each follow the other, they run away and flip. Test: `work/ready/pa.js`.
