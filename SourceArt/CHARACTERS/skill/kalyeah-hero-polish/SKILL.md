@@ -28,6 +28,8 @@ Polish means the same child, made well. It is not a redesign.
 
 Skill names, damage, ranges and times come only from the Kalyeah design doc (link in `user-direction.md`). Read it, never edit it. If it does not open, tell the user and do not fill the gap from memory.
 
+One hero, one conversation: the user wants each next hero in a separate conversation, one at a time.
+
 ## The order of work
 
 Each step ends with a look at pictures and a check with numbers. Go on only when both agree.
@@ -37,7 +39,7 @@ Each step ends with a look at pictures and a check with numbers. Go on only when
    It needs Blender, Node with Playwright, Python with numpy. All 12 heroes pass the joint checks. It gives a page in `work/HERO/site` and a list of faults. Then `node scripts/connect/look_hero.js work/HERO/site sheet.png 0:1:20 1:1.6:60 2:1.4:60 5:0.9:90 7:1.6:60 8:1.5:90` draws a sheet (move:second:angle). Now you see the hero in real moves before you change anything, and every later step can be compared with it.
    Skirt, cape, bag and hair bones only follow their parent here. The body can come through, so do not send pictures of such a hero yet.
 2. **Audit like a stranger.** Measure (`scripts/measure`), look from eight sides, in the game view and close. Write the ten scores of guide section 17 and the worst faults, worst first. Compare with `heroes.md`, some faults are already known.
-3. **Agree the direction with the user**, in one short message: what stays, what changes, brand or likeness questions. **Ask for the character reference sheet of this hero in the same message.** The original 3D face is a rough copy of that sheet, so the sheet is the target for the face, the colors and every worn item. Look at each item on the sheet enlarged, front and back, before building it. Then work through without stopping for things the user has already decided.
+3. **Agree the direction with the user**, in one short message: what stays, what changes, brand or likeness questions. **The character sheets of all heroes are in characters4kalyeah, folder `sheets`** (study only). Ask the user for one only when it is missing or too small. The original 3D face is a rough copy of that sheet, so the sheet is the target for the face, the colors and every worn item. Look at each item on the sheet enlarged, front and back, before building it. Then work through without stopping for things the user has already decided.
 4. **Body first:** true volumes, clean closed rings of quads, arms, legs, hands and feet. Take the edge flow from the shared parts, then pull every point onto the ORIGINAL surface with `scripts/match/stick.py` and run the likeness gate `scripts/match/like.py`: under 0.45 cm mean per part, or a stated reason. Measure the shoulder height against the original here (`sil.py`); it came out low on both heroes. The twelve get equal quality, not equal bodies.
 5. **Weights and bends** on a plain gray mesh. No UV before the bends pass. All 16 twist bones need weight, they are empty on every old hero.
 6. **Head, against the sheet:** same camera, same scale, sheet, original and new side by side (`ov.py`). Eye corners, lids, brows, nose, mouth and chin within 2 mm, then the sheet's own colors laid on through that camera (`refface.py`). Then rings round eyes and mouth, a blink that closes, eyes that turn, a left eye that shuts and brows that fold while aiming.
@@ -65,10 +67,10 @@ Unity files, lower detail levels and the phone test come after the user approves
 ## Limits that protect people and the project
 
 - **The heroes are children.** Modest and fully clothed in every picture, and look at each picture before you send it. If a skirt lifts, describe it in words and send nothing. The old clips have this fault: never render these from the original files for sending: Slide, SlideLoop, Jump, Knockout, Piko_BlinkDepart, Piko_Throw, Ult_BatoPik_CastWave, Ult_BatoPik_RunCastWave, CrouchWalk.
-- **The repo maps4kalyeah is public.** Never push pictures, textures, meshes, blend files, or anything from `assets/kit/narda`. Scripts and text are fine. No secrets, no private details, no names of people from file paths.
+- **Both repos are public.** In maps4kalyeah: scripts and text only, no pictures, textures, meshes or blend files. Models and textures of polished heroes and props live in characters4kalyeah, branch `character-polish`, in the `polish` folders. The user allowed that for Narda, Jumong and the three props: ask once before the first push of another hero. Never touch its `main` or the original files. Look at every texture for TV or brand art first. No secrets, no private details, no names of people from file paths.
 - Work on copies. Originals, skeleton names and bone order stay, because every clip and the game code depend on them.
 - Character work only: not the map, not game scripts, not the build, nothing under `Assets`. Nothing goes into the game before the user approves Branch Review 2 and says so.
-- Push only to the branch the user names. No pull request and no merge until asked. Never push to characters4kalyeah. Never use repos or folders named kalyeah or kalyeah-2.
+- Push only to the branch the user names. No pull request and no merge until asked. In characters4kalyeah only the branch `character-polish`. Never use repos or folders named kalyeah or kalyeah-2.
 - No brand, TV or game art on clothes and things. Ask the user when an old design looks like one.
 - Reference photos and clips from the user are for study only and stay private.
 
@@ -86,4 +88,4 @@ Unity files, lower detail levels and the phone test come after the user approves
 - `scripts/setup.sh`: rebuilds Narda's complete work folder to look, compare or copy from.
 - `assets/kit`: the gray kid, a free child body, and Narda's finished parts and data. Private.
 
-If this session runs in a fresh container, copy the result of a hero somewhere that lasts before you stop: send the user a private zip. The repo is public and cannot hold it, and a container disappears.
+If this session runs in a fresh container, copy the result of a hero somewhere that lasts before you stop: send the user a private zip. A container disappears. After the user agrees, the hero also goes to characters4kalyeah, branch `character-polish`.
