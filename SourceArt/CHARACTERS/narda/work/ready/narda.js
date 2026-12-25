@@ -10,6 +10,8 @@ const lvl2=(a,b,v,pa,pb)=>{const s=2*v-a-b,hi=Math.abs(a-b);if(s<=hi)return a<b?
 const PR=[1,1,.3,1,1,1,.3,1];
 // how far the eyes may turn in the head, degrees: down, up, sideways. The lids do not follow, so more up hides the iris under the lid
 const EYE=[-12,-3,14];
+// aiming: how much of the brow pull the side of the open right eye takes
+const OPENB=.5;
 const BERRYQ={open:.6,y:-.4,z:0,stem:[0,-.45,.9]};
 class Skirt{
   constructor(N){this.N=N;const r=this.r=N.skrest,id=b=>N.H[N.names.indexOf(b)];this.L=r.map(c=>[0,1,2,3].map(j=>len(sub(c[j+1],c[j]))));this.pel=id('pelvis');this.co=N.col.map(c=>{const o=sub([c[1],c[2],c[3]],id(c[0])),q=c[0].slice(-1);return/^(foot|ball)/.test(c[0])?mv(RZ(q=='l'?-N.FC.l:-N.FC.r),o):o});this.o=r.map(c=>nz([c[4][0]-c[0][0],c[4][1]-c[0][1],0]));this.f0=r.map((c,i)=>[0,1,2,3].map(j=>{const d=sub(c[j+1],c[j]);return Math.atan2(dot(d,this.o[i]),-d[2])/D2}));const R0=this.frames(r,I);this.off=R0.map(c=>c.map(m=>tr(m)));this.reset()}
@@ -144,7 +146,7 @@ class Hero{
     // aiming: the left eye shuts, the right eye looks down the bands and does not blink
     for(const[i,x,y,z]of this.BK){const w=this.V0[i*3]>0?wL:wR;for(let c=0;c<3;c++)this.V[i*3+c]=this.V0[i*3+c]+w*[x,y,z][c]}
     // the brows go in and down and the skin between them folds. The crease layer of the picture follows the same number
-    if(D.frown){if(!this.FR){const by={},v=[],own=new Set(this.BK.map(b=>b[0]));D.frown.i.forEach((s,j)=>by[s]=j);for(let i=0;i<this.n;i++){const j=by[this.src[i]];if(j!==undefined&&this.src[i]>=0)v.push([i,D.frown.d[j*3],D.frown.d[j*3+1],D.frown.d[j*3+2],own.has(i)])}this.FR=v}
+    if(D.frown){if(!this.FR){const by={},v=[],own=new Set(this.BK.map(b=>b[0]));D.frown.i.forEach((s,j)=>by[s]=j);for(let i=0;i<this.n;i++){const j=by[this.src[i]];if(j!==undefined&&this.src[i]>=0){const e=D.eyes.l.c[0]*.3,k=OPENB+(1-OPENB)*sm((this.V0[i*3]+e)/(2*e));v.push([i,D.frown.d[j*3]*k,D.frown.d[j*3+1]*k,D.frown.d[j*3+2]*k,own.has(i)])}}this.FR=v}
       this.frw=q;for(const[i,x,y,z,o]of this.FR){const d=[x,y,z];for(let c=0;c<3;c++)this.V[i*3+c]=(o?this.V[i*3+c]:this.V0[i*3+c])+q*d[c]}}}
   // the live parts of a shot: bands and pouch of the slingshot, the turn of the eyes, the mouth of the waist pouch
   live(dt){const D=this.D,S=this.sh,X=this.ix,V=this.V;if(!D.sl)return;const Q=D.K.sl;if(!this.LV){const L=this.LV={src:{},x:0,v:0,off:[0,0,0]};for(const q of'lr'){const s=new Set(D.eyes[q].i);L.src[q]=[];for(let i=0;i<this.n;i++)if(s.has(this.src[i])&&this.src[i]>=0)L.src[q].push(i)}L.r=0}
