@@ -12,6 +12,8 @@ The scripts build all of it from nothing. No picture, model or vector file of th
 - The sheet is two flat papers with a wave of paper between them, all modelled. It has two folds and a torn corner that shows the wave.
 - Logo and cardboard are one scene in front of one plain camera, 19 degrees to the right and 22 degrees below. The outline of the logo itself is not changed.
 
+`cardboard_ball.py` shows the same cardboard on a preview sphere, as in a material library: flat paper with a faint print of the wave, and one torn place that shows the wave. Run `python cardboard_ball.py OUT.png SIZE SAMPLES`.
+
 ## Variants of the K + Y
 
 `variants.py` draws eight variants of the K below, white on black, for the user to choose from: sharp, sharp slanted, sharp wide, sharp tall, friendly, friendly slanted, round, round wide. A second set of eight, `creative`, changes how the strokes move: curve, bowl, round curve, jump, bolt, gem, zig, heavy. A third set, `blade`, cuts every end at the angle of the shoulder. Run `python variants.py FOLDER`. **None is approved yet, and none is in the game.**
