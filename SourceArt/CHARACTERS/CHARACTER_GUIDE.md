@@ -1518,6 +1518,9 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | Which three anchors and which idle for each hero? | One page for each hero, user picks |
 | Which heads tall for each hero? | Model sheets, user picks |
 | How much do ten new heroes cost on a cheap phone? | Only in the game |
+- **An arm needs human limits, not one fixed elbow direction. [U][T]** The user saw the arm turn backward in the reload. The code gave the elbow one fixed direction and nobody asked if a shoulder can do that. Measured in the old reload: upper arm lifted 65 to 75 degrees, pushed 28 degrees behind the back and twisted 60 degrees inward at the same time. On the jog the twist ran up to 179 degrees and the left wrist asked for 90 to 100. Healthy adults reach about 45 to 60 degrees behind the back and 70 to 90 of inward twist, and daily tasks need about 38 and 64. Rule now, in `core.js`: `strain` rates every place of the elbow (lift, behind the back, across the chest, twist, forearm, wrist, distance to the chest), `easy` takes the easiest place and goes there without a jump, `soft` lets the hand give in before the wrist breaks. The body helps: the chest turns 14 degrees to the pouch and leans 7. The fork stands up while the arm rests and tips over only with the draw. Check: `shoulder_check.js`, all phases of the slingshot, both arms. Numbers of the limits sit in `JL`.
+- **Never mix two elbow directions by adding them. [T]** When they point to opposite sides the elbow flips in one frame (5000 degrees per second here). Put the wishes in the same rating and let one search decide.
+- **Cloth that hangs free is simulated, not swung. [U][T]** The towel was one angle for the whole sheet plus 1.8 cm of play, so it looked like a board. Now every point has its own speed, air presses on each small face, threads do not stretch, bending is easy, and back, arms and head are solid (`cape` in `jumong.js`, numbers in `TC`). Three things keep it calm: part of the body's sudden speed goes to the cloth directly, the air close to the back is slower, and in a fall the sheet stays level and does not stand up over the head. Check: `towel_check.js`.
 
 ---
 
@@ -1535,6 +1538,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 8 | 2026-12-25 | 18.1 skin inside the collar, the default berry pouch and its place, terry cloth |
 | 9 | 2026-12-25 | 9.0b the berry replaces the stone. 18.1 hems as real cloth, folds that show the thickness of the cloth |
 | 10 | 2026-12-25 | 18.1: real openings with a whole body part inside, waistband up to the rope, test for hidden skin, cloth on the finished cloth below, no seam across the shoulder |
+| 11 | 2026-12-25 | 18.1: limits of the shoulder, forearm and wrist choose the elbow, new shoulder check, free cloth is simulated |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 
