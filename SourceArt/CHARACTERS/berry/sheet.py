@@ -9,7 +9,7 @@ from shape import *; from shape import _cells
 
 C = lambda *a: (np.array(a, float) / 255) ** 2.2                      # sRGB to linear
 mix = lambda a, b, t: a + (b - a) * np.asarray(t)[..., None]
-DUSK, NIGHT, BLUSH, FILM = C(104, 206, 218), C(76, 178, 198), C(56, 150, 172), C(206, 244, 250)      # tints of the clear film, and its cut edge
+DUSK, NIGHT, BLUSH, FILM = C(112, 220, 230), C(94, 206, 222), C(86, 198, 216), C(206, 244, 250)      # tints of the clear film, and its cut edge
 # the light of the rift: deep, sky blue, bluish cyan, a little greenish cyan, pale core
 DEEP, SKY, CYAN, GREEN, CORE = map(np.array, ((.004, .110, .200), (.022, .490, .880), (.020, .700, .880), (.030, .800, .620), (.58, 1., .98)))
 LEAF, LEAFLO, LEAFHI, WOOD, WINE = C(116, 142, 84), C(74, 104, 70), C(166, 182, 112), C(140, 116, 78), C(146, 112, 66)
@@ -40,12 +40,12 @@ def disc(size, low, sep):
     f = lambda c, k: sum(noise(P / c * 1.9 ** i + 9 * i, k + i) * .5 ** i for i in range(3)) / 1.75
     up = P[..., 2] / R; big = f(1.4, 1); col = mix(DUSK, NIGHT, st(.35, .70, big)); col = mix(col, BLUSH, st(-.35, .80, up + 1.0 * (f(1.5, 30) - .5)))
     # --- the crack: cut skin, then flesh
-    wall = np.minimum(.030, w * .7 + .003); inn = -d / wall; fl = st(.2, 1.1, inn); warm = st(0, .045, w); pe = np.zeros_like(d); K = inn > 0; pe[K] = pulp(P[K])[1]
-    edge = np.exp(-((d - .003) / .0125) ** 2) * st(.002, .014, w); film = st(-.013, .009, d)                       # the film is thin: its cut edge is one fine clear line
-    hue = noise(P / .55 + 40, 9); lit = mix(CYAN * [1, .92, 1.02], CYAN, st(.40, .55, hue)); lit = mix(lit, GREEN, st(.52, .72, hue) * .7); col = mix(col, lit * .30 + .02, fl); col = mix(col, C(18, 96, 112), np.clip(np.exp(-((d + .004) / .020) ** 2) * st(.002, .014, w) * 1.1, 0, 1))
+    wall = np.minimum(.018, w * .7 + .003); inn = -d / wall; fl = st(.2, 1.1, inn); warm = st(0, .028, w); pe = np.zeros_like(d); K = inn > 0; pe[K] = pulp(P[K])[1]
+    edge = np.exp(-((d - .002) / .0085) ** 2) * st(.002, .014, w); film = st(-.010, .006, d)                       # the film is thin: its cut edge is one fine clear line
+    hue = noise(P / .55 + 40, 9); lit = mix(CYAN * [1, .92, 1.02], CYAN, st(.40, .55, hue)); lit = mix(lit, GREEN, st(.52, .72, hue) * .7); col = mix(col, lit * .30 + .02, fl); col = mix(col, FILM * .8, edge * .35)
     # --- the light of the open flesh: soft drops of juice, deepest under the edge of the film
-    mid = st(.15, 1.0, -d / np.maximum(w, .012)); E = mix(DEEP * .7, lit, st(.10, .75, mid)) * (st(-.1, .8, inn) * (.62 + .38 * pe))[..., None]; E = mix(E, CORE, st(.25, 1, mid) * (.55 + .45 * pe) * .92 * (.4 + .6 * warm))
-    E = E + FILM * (edge * .16)[..., None] + (lit * .5 + DEEP) * (np.exp(-np.maximum(fd, 0) / .16) * .05 * film)[..., None]
+    mid = st(.15, 1.0, -d / np.maximum(w, .012)); E = mix(lit * .9, lit, st(.05, .55, mid)) * (st(-.5, .5, inn) * (.92 + .08 * pe))[..., None]; E = mix(E, CORE, st(.05, .85, mid) * (.92 + .08 * pe) * (.4 + .6 * warm))
+    E = E + FILM * (edge * .10)[..., None] + (lit * .5 + DEEP) * (np.exp(-np.maximum(fd, 0) / .16) * .05 * film)[..., None]
     # --- shade in the stem bowl, under the sepals, at the flower scar
     near = sep.query(F.reshape(-1, 3), workers=-1)[0].reshape(d.shape); ao = (1 - .50 * np.exp(-near / .070)) * (1 - .35 * st(.36, .12, th)); scar = np.pi - th; dry = st(.17, .10, scar + .035 * np.sin(5 * ph)); col = mix(col, C(150, 118, 92) * (.7 + .5 * noise(P / .05, 15))[..., None], dry); ao = ao * (1 - .35 * st(.07, .02, scar))
     E = E * (1 - dry)[..., None] * (.4 + .6 * ao)[..., None]; thin = film * (1 - dry) * (.25 + .75 * ao); smooth = np.where(dry > .5, .35, .85)

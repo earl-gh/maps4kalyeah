@@ -2,7 +2,7 @@
 
 The fruit of the berry bush. A soft, slightly sagging berry with a very thin glass skin. Inside there is only strong cyan light: a bright cloudy heart and silky ribbons that drift. The skin has a few little cracks that run like the rift cracks. No light, particle or veil lies outside the outline.
 
-The user asked for: a normal berry with no effects outside, alive and glowing inside, little cracks like the rift, soft, skin like very thin glass, very glowing cyan inside, magical, no violet, no seeds, nothing like a universe. **Not approved yet. Not in the game.**
+The user asked for: a normal berry with no effects outside, alive and glowing inside, little cracks like the rift, soft, skin like very thin glass, very glowing cyan inside, magical, no violet, no darkness, cracks that do not make the skin look thick, no seeds, nothing like a universe. **Not approved yet. Not in the game.**
 
 The scripts build all of it from nothing. No picture or model file lives in this public repo.
 
@@ -45,7 +45,7 @@ Centimeters. Zero is the middle of the body, **Z goes up along the stem**, -Y is
 - All faces are quads before the cut to triangles. The columns follow the cracks.
 - One material, opaque, one pass, five texture reads: three from the sheet, two from the cube. No transparency.
 - Three 1024 pictures and a cube of 6 by 256. With ASTC 6x6 and mip levels this is about 2.1 MB, calculated, not measured.
-- The top disc has 127 texture pixels for each cm. The thinnest crack end is 0.02 wide, about 2.5 pixels at 1024. At 512 it falls to 1.3, under the 1.5 pixel rule, so 512 suits the far version only.
+- The top disc has 127 texture pixels for each cm. The widest crack is 0.083, the thinnest end 0.016, about 2 pixels at 1024. At 512 it falls to 1, under the 1.5 pixel rule, so 512 suits the far version only.
 - At 1080 lines and a 60 degree view the body is about 24 pixels wide at 1 m, 12 at 2 m and 6 at 4 m. There it reads as a bright cyan dot with a green top. The cracks show from about 1 m and closer.
 
 ## How the inside works
@@ -53,6 +53,10 @@ Centimeters. Zero is the middle of the body, **Z goes up along the stem**, -Y is
 The surface is opaque. For each pixel the shader bends the look into the berry and finds where it meets two shells inside, then reads the ribbons there. The two layers shift against each other when the berry turns, so the inside has depth. The bright heart is plain math: how close the look passes the middle. The two layers drift slowly and the light breathes by 10 percent with the rhythm of the rift, about one breath in 3 seconds.
 
 For Unity: the shader works in object space, so view and light go into object space first. The alpha of `berry_c` and `berry_e` is data: turn "Alpha is Transparency" off, or the light in the cracks gets lost when the picture is made smaller. `berry_n` and all alpha channels are linear, the colors are sRGB. The window that mirrors in the skin is drawn by the shader and follows the main light.
+
+## Why the skin looks thin
+
+The first version had a groove 0.06 deep with a dark band beside it, and that read as a thick wall. Now a crack is only 0.011 deep, a third narrower, with no dark band and only a faint clear hairline at the edge. Light leaks out of it. Keep it so: a dark line or a second outline makes the film look thick again.
 
 ## Study
 
@@ -82,5 +86,6 @@ The berry has no pattern, so it borrows none from an indigenous people.
 - Not tested in Unity or on a phone. The pictures come from the shader in a browser without a graphics chip.
 - No Unity shader yet. `berry.frag` is the draft.
 - Not in a hand and not on a bush.
-- 4 back face pixels stay in 26 near views, 0 in the far ones, against 1,591 with 12 faces missing.
+- 2 back face pixels stay in 26 near views, 0 in the far ones, against 1,506 with 12 faces missing.
+- A crack in front of the bright heart is hard to see, because both are almost white. This shows at the flower end.
 - No photo of a split berry was open from here, only text. The shape of the torn edge is a guess. [G]

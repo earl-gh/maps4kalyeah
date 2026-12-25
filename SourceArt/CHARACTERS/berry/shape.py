@@ -35,21 +35,21 @@ def bend(q, times=1):
     return q
 
 
-def leg(t0, t1, ph, wide, side, peak=.35, tip=.010):
+def leg(t0, t1, ph, wide, side, peak=.35, tip=.008):
     """Opens like a real split: a point, the widest place at peak, then a long thin end."""
     n = len(side); u = np.linspace(0, 1, n); t = t0 + (t1 - t0) * u; p = ph + np.asarray(side) / (R * np.maximum(np.sin(t), .3)); w = wide / 2 * np.where(u < peak, st(-.25 * peak, peak, u) ** .8, 1 - .92 * (np.maximum(u - peak, 0) / (1 - peak)) ** 1.15) * np.where(np.arange(n) % 2, 1.12, .88)
     return bend(np.c_[t, p, np.maximum(w, tip)], 2)
 
 
 def fork(m, at, dth, side, wide):
-    i = int(at * (len(m) - 1)); t, p, _ = m[i]; n = len(side); u = np.linspace(0, 1, n); return bend(np.c_[t + dth * u, p + np.asarray(side) / (R * np.sin(t)), np.maximum(wide / 2 * (1 - .9 * u ** 1.2), .010)], 2)
+    i = int(at * (len(m) - 1)); t, p, _ = m[i]; n = len(side); u = np.linspace(0, 1, n); return bend(np.c_[t + dth * u, p + np.asarray(side) / (R * np.sin(t)), np.maximum(wide / 2 * (1 - .9 * u ** 1.2), .008)], 2)
 
 
 def cracks():
-    A = leg(.36, 1.38, .12, .128, [0, .055, -.065, .07, -.055, .06, -.03, .01], .36); A1 = fork(A, .42, .34, [0, .16, .20, .36, .42], .078); A2 = fork(A, .62, .24, [0, -.12, -.15, -.27], .058)
-    B = leg(.36, 1.08, 2.30, .100, [0, -.055, .055, -.05, .02], .42); B1 = fork(B, .55, .22, [0, .12, .15, .25], .052)
-    D = leg(1.00, 1.62, -1.75, .098, [-.10, .00, -.03, .10, .08, .19], .45)
-    E = leg(np.pi - .40, 2.25, -.55, .085, [0, .05, -.045, .035, -.01], .40)
+    A = leg(.36, 1.38, .12, .086, [0, .055, -.065, .07, -.055, .06, -.03, .01], .36); A1 = fork(A, .42, .34, [0, .16, .20, .36, .42], .054); A2 = fork(A, .62, .24, [0, -.12, -.15, -.27], .040)
+    B = leg(.36, 1.08, 2.30, .068, [0, -.055, .055, -.05, .02], .42); B1 = fork(B, .55, .22, [0, .12, .15, .25], .036)
+    D = leg(1.00, 1.62, -1.75, .064, [-.10, .00, -.03, .10, .08, .19], .45)
+    E = leg(np.pi - .40, 2.25, -.55, .058, [0, .05, -.045, .035, -.01], .40)
     return [A, A1, A2, B, B1, D, E]
 
 
@@ -102,10 +102,10 @@ def pulp(P):
 
 def height(P, th, fine=True):
     """How far the skin sits above the soft body. The skin is a thin film: it ends in a thin edge that lifts a little, and the soft flesh swells right under it."""
-    d, w, f = dist(P); deep = .062 * st(.0, .050, w); wall = np.minimum(.030, w * .7 + .003); e = .016
-    h = -deep * st(0, 1, (e - d) / (e + wall)) + .009 * st(.006, .05, w) * np.exp(-(np.maximum(f, 0) / .16) ** 2) * st(-.020, .016, d)
+    d, w, f = dist(P); deep = .011 * st(.0, .035, w); wall = np.minimum(.018, w * .7 + .003); e = .006
+    h = -deep * st(0, 1, (e - d) / (e + wall)) + .003 * st(.006, .05, w) * np.exp(-(np.maximum(f, 0) / .16) ** 2) * st(-.020, .016, d)
     if fine:
-        inn = st(.9, 2.2, -d / wall); k = inn > 0; e = np.zeros_like(h); e[k] = pulp(P[k])[1]; h = h + inn * (.014 * (e - .5) * st(.015, .05, w) + .030 * st(.01, .05, w) * st(.1, 1, -d / np.maximum(w, .012)))
+        inn = st(.9, 2.2, -d / wall); k = inn > 0; e = np.zeros_like(h); e[k] = pulp(P[k])[1]; h = h + inn * (.002 * (e - .5) * st(.010, .035, w) + .009 * st(.008, .035, w) * st(.1, 1, -d / np.maximum(w, .012)))
     scar = np.pi - np.asarray(th); h = h + .020 * np.exp(-((scar - .15) / .06) ** 2) - .018 * st(.13, .05, scar)      # the ring that the flower left
     return h, d, w, f
 

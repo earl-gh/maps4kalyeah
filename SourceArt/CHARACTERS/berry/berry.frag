@@ -13,19 +13,18 @@ void main() {
   vec3 N = normalize(vN), T = normalize(vT - N * dot(N, vT)), n = normalize(T * q.x + cross(N, T) * q.y + N * q.z), V = uEye;
   vec3 a = pow(c.rgb, vec3(2.2)), g = pow(e.rgb, vec3(2.2)); float ndv = clamp(dot(n, V), 0., 1.), film = e.a, breath = .90 + .10 * sin(uTime * 2.145 + vP.z * .9);
   float d = dot(n, uL), w = clamp((d + .45) / 1.45, 0., 1.); w *= w; vec3 light = vec3(1., .97, .92) * 1.75 * w + mix(vec3(.30, .29, .29), vec3(.52, .55, .60), n.z * .5 + .5);
-  vec3 col = a * light + g * 1.6 * uGlow * breath;          // stem, sepals, open flesh
+  vec3 col = a * light * (1. - .8 * step(.8, c.a)) + g * 1.9 * uGlow * breath;          // stem, sepals, open flesh
   // --- through the film
   vec3 p = vP / SIZE, r = normalize(refract(-V, normalize(mix(N, n, .5)), .80)); p *= .985 / max(length(p), .5);
   float an = uTime * .16; mat2 turn = mat2(cos(an), sin(an), -sin(an), cos(an)); vec3 d1 = at(p, r, .86), d2 = at(p, r, .50); d1.xy = turn * d1.xy; d2.xy = d2.xy * turn;     // two layers of ribbons drift past each other, slowly
   vec4 near = texture(uIn, d1); float silk = texture(uIn, d2).a; vec3 f1 = pow(near.rgb, vec3(2.2));
   float through = clamp(-dot(r, normalize(p)), 0., 1.), clear_ = smoothstep(.45, .97, through), far = clamp(.5 - .5 * dot(N, uL), 0., 1.);      // light that went in on one side gathers on the other
-  vec3 m = p - vec3(0., 0., -.20), cl = m - r * dot(m, r); float ball = dot(cl, cl);                                                         // how close the look passes the heart
+  vec3 m = p - vec3(0., 0., -.30), cl = m - r * dot(m, r); float ball = dot(cl, cl);                                                         // how close the look passes the heart
   float cloud = .30 + 1.25 * silk;                                                                                                           // the heart is a cloud, not a lamp
-  vec3 glow = vec3(.60, 1., .97) * exp(-ball * 24.) * (.70 + .9 * silk) + vec3(.008, .72, .88) * exp(-ball * 4.6) * cloud * 1.15 + vec3(.001, .15, .20) + vec3(.10, .90, .95) * silk * silk * clear_ * .50;
-  vec3 body = f1 * (.60 + .16 * w + .55 * far * far) * a * uGlow * breath + glow * uGlow * breath * mix(a, vec3(1.), .4 + .6 * clear_) * mix(.35, 1., clear_) + a * light * vec3(.008, .045, .055);
-  body *= 1. - .38 * smoothstep(.12, .50, length(q.xy));    // the film bends in at a crack and shows its edge as a thin dark line
-  body *= mix(vec3(.03, .30, .42), vec3(1.), smoothstep(.0, .60, ndv));           // the look is longest through the film at the edge, so its tint is deepest there
-  col = mix(col, body + g * uGlow * breath * 1.5, film);
+  vec3 glow = vec3(.60, 1., .97) * exp(-ball * 24.) * (.70 + .9 * silk) + vec3(.008, .72, .88) * exp(-ball * 4.6) * cloud * 1.15 + vec3(.002, .37, .46) + vec3(.10, .90, .95) * silk * silk * clear_ * .50;
+  vec3 body = f1 * (.72 + .16 * w + .55 * far * far) * a * uGlow * breath + glow * uGlow * breath * mix(a, vec3(1.), .4 + .6 * clear_) * mix(.72, 1., clear_) + a * light * vec3(.008, .045, .055);
+  body *= mix(vec3(.16, .74, .84), vec3(1.), smoothstep(.0, .45, ndv));           // the look is longest through the film at the edge, so its tint is deepest there
+  col = mix(col, body + g * uGlow * breath * 1.6, film);
   // --- the mirror on the film: a crisp window, a low bounce, a clear edge
   vec3 nm = normalize(mix(N, n, .30)), rf = reflect(-V, nm); float fr = .04 + .96 * pow(1. - clamp(dot(nm, V), 0., 1.), 5.), gloss = smoothstep(.55, .8, c.a);
   vec3 room = mix(vec3(.05, .19, .21), vec3(.34, .66, .71), smoothstep(-.5, .9, rf.z));
