@@ -7,6 +7,8 @@ from shapely.geometry import Polygon, LineString
 U = 20.
 SET = dict(high=36, stem=7, gap=3, shoulder=19, bend=6, top=24, foot=25, round=.85, inner=.5,      # in grid steps
            rise=10., arm=68., leg=68., thin=.97)      # degrees. thin: a slanted stroke of the same width looks heavier than an upright one, so arm and leg are 3 percent thinner
+EDGE = 25 + 1 / np.tan(np.radians(68)) + 1 / np.sin(np.radians(68)) - 1                                    # where the sharp corner of arm and leg stands, so that the rounded edge ends exactly on step 25
+EXACT = dict(shoulder=18, bend=7, round=1., rise=22., top=EDGE, foot=EDGE)                                 # the strict version: 25 by 36 steps, corners of one step, shoulder square to the leg, arm and leg end on one line
 HEIGHT, STEM = SET['high'] * U, SET['stem'] * U
 rad = np.radians; vec = lambda a: np.array([np.cos(rad(a)), np.sin(rad(a))]); left = lambda d: np.array([-d[1], d[0]])
 
@@ -81,7 +83,7 @@ def svg(color='#0c1a20', pad=2 * U, guides=False, **k):
     for n, name in (('B', 'stem'), ('A', 'half-slingshot'), ('C', 'leg')): o.append(f'  <path id="{name}" fill="{color}"' + (' fill-opacity=".82"' if guides else '') + f' d="{path(P[n], H)}"/>')
     if guides:
         r = '#e4442e'; o += [f'  <circle cx="{m.O[0]:.3f}" cy="{H - m.O[1]:.3f}" r="{q:.3f}" fill="none" stroke="{r}" stroke-width="1.6"/>' for q in (m.ri - m.g, m.ri, m.ro, m.ro + m.g)]
-        o += [ln((-pad, y), (x1 + pad, y), r, 1.6, 'stroke-dasharray="7 5"') for y in (0, H, m.h, m.h + m.g)] + [ln((x, -pad), (x, H + pad), r, 1.6, 'stroke-dasharray="7 5"') for x in (0, m.W, x1)]
+        o += [ln((-pad, y), (x1 + pad, y), r, 1.6, 'stroke-dasharray="7 5"') for y in (0, H)] + [ln((-pad, y - pad * np.tan(rad(m.s.rise))), (x1 + pad, y + (x1 + pad) * np.tan(rad(m.s.rise))), '#2b7fb8', 1.3, 'stroke-dasharray="7 5"') for y in (m.h, m.h + m.g / np.cos(rad(m.s.rise)))] + [ln((x, -pad), (x, H + pad), r, 1.6, 'stroke-dasharray="7 5"') for x in (0, m.W, max(p.bounds[2] for p in pieces(**k).values()))]
         for x, a in ((m.s.foot * U, 180 - m.s.leg), (m.s.legin * U, 180 - m.s.leg), (m.s.top * U, m.s.arm), (m.s.top * U - m.w / np.sin(rad(m.s.arm)), m.s.arm)):      # the two equal strokes, 68 degrees both ways
             y = 0 if a > 90 else H; d = vec(a); o.append(ln((x - d[0] / d[1] * (y + pad), -pad), (x + d[0] / d[1] * (H + pad - y), H + pad), '#2b7fb8', 1.3, 'stroke-dasharray="7 5"'))
     return '\n'.join(o + ['</svg>\n'])
@@ -94,5 +96,6 @@ def balance(P):
 
 
 if __name__ == '__main__':
-    for f, k in (('logo_flat', 0), ('logo_grid', 1)): open(f'{sys.argv[1]}/{f}.svg', 'w').write(svg(guides=k))
+    for f, k in (('logo_flat', 0), ('logo_grid', 1)):
+        for g, e in (('', {}), ('_exact', EXACT)): open(f'{sys.argv[1]}/{f}{g}.svg', 'w').write(svg(guides=k, **e))
     P = pieces(); print('weight off the middle, lean of the upper half, percent of the width:', balance(P)); print('gaps', round(P['A'].distance(P['B']), 2), round(P['A'].distance(P['C']), 2), 'parts', {k: len(c) for k, c in build()[0].items()})

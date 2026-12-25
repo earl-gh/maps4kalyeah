@@ -26,6 +26,15 @@ Needs Python with numpy, scipy, numba, shapely and bpy 5.3. `FOLDER` is any fold
 
 `DRAFT=1` makes the paint at half size. The paint stays in `FOLDER`: delete it there after a change. `wood.py`, `liquid.py` and `berry.osl` hold the look.
 
+## Exact version
+
+`EXACT` in `outline.py` is the strict vertical K. `outline.py FOLDER` writes `logo_flat_exact.svg` and `logo_grid_exact.svg`. **Not approved yet, and not in the game.**
+
+- One grid step is 20. The K is 25 steps wide and 36 tall, measured on the visible edge.
+- Stem and handle 7 steps, both gaps 3 steps, outer corners 1 step, inner corner half a step.
+- Arm and leg slant by 68 degrees, mirrored, and end on the same line. The shoulder rises by 22, square to the leg.
+- Arm and leg are 135.8 wide, 3 percent thinner than the stem, because slanted strokes look heavier.
+
 ## Shape
 
 - One grid step is 20 units. The logo is 36 steps tall and 25 wide.
