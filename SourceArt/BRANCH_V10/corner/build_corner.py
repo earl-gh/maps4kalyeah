@@ -1002,6 +1002,7 @@ def main():
     (G.HERE / "build/sign_sizes.json").write_text(json.dumps(sorted(N.SIZES), ensure_ascii=False), encoding="utf-8")
     (G.HERE / "corner/lamps.json").write_text('{"lamps": [\n' + ",\n".join("  " + json.dumps({"at": [round(v, 2) for v in p], "tint": c, "range": r, "power": q}) for p, c, r, q in K.LAMPS) + "\n]}\n", encoding="utf-8", newline="\n")
     (G.HERE / "build/pairs.json").write_text(json.dumps(sorted({(m, name.split("@")[1]) for name, m in K.parts if "@" in name})))
+    (G.HERE / "build/fronts.json").write_text(json.dumps(S.F.BAYS))
     tris = K.triangles()
     by = {}
     for (name, _), n in tris.items():

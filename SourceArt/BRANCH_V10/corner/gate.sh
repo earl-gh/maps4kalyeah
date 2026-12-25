@@ -18,10 +18,10 @@ run b corner check_footprint footprint
 run tests
 run layout
 wait
-grep -hE "^(CULL|LIFT|BACKS|ONE-SIDED|VISIBLE|EXPORTED)|SEEN views|DOUBLES|doubled places|^CLIP|FOOTPRINT|rules pass" $out/*.txt
+grep -hE "^(CULL|LIFT|BACKS|ONE-SIDED|VISIBLE|EXPORTED)|SEEN views|DOUBLES|doubled places|^CLIP|FOOTPRINT|^FRONTS|rules pass" $out/*.txt
 bad=0
 need() { grep -qE "$1" "$out/$2.txt" || { echo "FAILED $2: no line like '$1'"; bad=1; }; }
 need "missing parts: 0$" visible; need "holes: 0$" visible; need "DOUBLES passed" double; need "ONE-SIDED passed" backs; need ", 0 cuts" clip
-need "limit 0.15" footprint; need "^OK" tests; need "54 of 54" layout
+need "limit 0.15" footprint; need ", 0 buried" footprint; need "^OK" tests; need "54 of 54" layout
 grep -qiE "error|fail|OUT" $out/footprint.txt $out/clip.txt && { echo "FAILED footprint or clip"; bad=1; }
 [ $bad = 0 ] && echo "GATE passed" || { echo "GATE stopped"; exit 1; }

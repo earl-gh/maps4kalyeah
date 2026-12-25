@@ -2,6 +2,7 @@
 
 Run: blender -b build/corner.blend -P corner/check_footprint.py
 Every new vertex between 3 cm and head height must lie inside, or within LIMIT of, a solid from the layout spec.
+Then it looks at every shop front from just before it: the first thing there must be the front, not the wall that it stands on.
 """
 import json
 import math
@@ -70,4 +71,21 @@ for ob in bpy.data.objects:
 print(f"FOOTPRINT {count} points, worst reach {worst:.3f} m, limit {LIMIT} m")
 for name, items in bad.items():
     print("  OUT", name, len(items), max(items))
-sys.exit(1 if bad else 0)
+fronts, buried = json.loads((ROOT / "build/fronts.json").read_text()), []
+view = bpy.context.evaluated_depsgraph_get()
+for zone, kind, x, z, nx, nz, half, y0, y1 in fronts:
+    hits = []
+    for s in (-0.7, -0.2, 0.3, 0.8):
+        for t in (0.3, 0.5, 0.7):
+            eye = (x + nx * 0.135 - nz * s * half, z + nz * 0.135 + nx * s * half, y0 + (y1 - y0) * t)
+            hit, _, _, _, ob, _ = bpy.context.scene.ray_cast(view, eye, (-nx, -nz, 0), distance=0.3)
+            name = ob.name if hit else "nothing"
+            if name.startswith("V10_booth@St_") or any(outside(eye[:2], q) == 0 for i, q in solids if i.startswith("St_")):
+                continue   # a stair stands right before the shop
+            hits.append(name.startswith((f"V10_shop_2026@{zone}__", "V10_signs", "V10_blockers")) and not name.endswith({"tindahan": "__concrete", "walled": "?"}.get(kind, ("__concrete", "__paint"))))   # a low wall is painted, and block joints are open
+    if sum(hits) < len(hits) * 0.8:
+        buried.append((zone, kind, round(x, 1), round(z, 1), f"{len(hits) - sum(hits)} of {len(hits)} looks end on the wall"))
+print(f"FRONTS {len(fronts)} shop fronts, {len(buried)} buried in a wall")
+for q in buried:
+    print("  OUT", *q)
+sys.exit(1 if bad or buried else 0)

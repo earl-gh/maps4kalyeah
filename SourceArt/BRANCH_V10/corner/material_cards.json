@@ -574,6 +574,14 @@
     },
     "shop_2026": {
       "allow": [
+        "crate",
+        "tile",
+        "rubber",
+        "lrtblue",
+        "lrtyellow",
+        "bd_red",
+        "bd_yellow",
+        "bd_blue",
         "concrete",
         "paint",
         "paint2",

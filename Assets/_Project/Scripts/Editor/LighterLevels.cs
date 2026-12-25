@@ -21,11 +21,12 @@ namespace Branch.Editor
         private const float Margin = 0.05f; // metres a surface may run past its piece of the light map: under one of its pixels
         private const float Far = 0.25f; // metres that light may be off: four of those pixels
         private const float Dim = 0.02f; // how far painted shade may be off, of 1. It darkens the foot of a wall, and a flat wall has points for nothing else
+        private const int Channels = 9; // red, green and blue for each of the three ways a face can look
         private const float Box = 0.5f; // metres: how finely space is divided to look for surfaces
 
         [DllImport("libdl.so.2")] private static extern IntPtr dlopen(string file, int flags);
         [DllImport("libdl.so.2")] private static extern IntPtr dlsym(IntPtr library, string name);
-        private delegate UIntPtr Simplify(int[] to, int[] from, UIntPtr count, Vector3[] at, UIntPtr points, UIntPtr stride, Vector3[] shade, UIntPtr shadeStride, float[] weights, UIntPtr shades, IntPtr locked, UIntPtr target, float error, uint options, IntPtr result);
+        private delegate UIntPtr Simplify(int[] to, int[] from, UIntPtr count, Vector3[] at, UIntPtr points, UIntPtr stride, float[] shade, UIntPtr shadeStride, float[] weights, UIntPtr shades, IntPtr locked, UIntPtr target, float error, uint options, IntPtr result);
         private static Simplify _simplify;
 
         public sealed class Shape
@@ -80,7 +81,7 @@ namespace Branch.Editor
         {
             var levels = new List<int[]>();
             int[] bare = Joined(s, out Vector3[] spots);
-            Vector3[] dim = Shades(s, bare, spots.Length);
+            float[] dim = Shades(s, bare, spots.Length);
             int[] sheet = Sheets(s.at.Length, s.tri);
             var corner = new Dictionary<(int place, int sheet), int>();
             for (int i = 0; i < bare.Length; i++)
@@ -266,23 +267,38 @@ namespace Branch.Editor
 
         private static IEnumerable<int> Pick(int[] tri, int[] part, HashSet<int> set, bool within) => tri.Where((_, i) => set.Contains(part[tri[i - i % 3]]) == within);
 
-        /// <summary>The painted shade of every joined point: the mean of the corners that meet there.</summary>
-        private static Vector3[] Shades(Shape s, int[] bare, int points)
+        /// <summary>
+        /// The painted shade of every joined point, once for each way its faces look: a wall is dark where it meets a pale ceiling, and one mean of
+        /// both would hide that from the simplifier. A way with no face there takes the mean of the whole point.
+        /// </summary>
+        private static float[] Shades(Shape s, int[] bare, int points)
         {
-            var sum = new Vector3[points];
-            var count = new int[points];
+            var sum = new Vector3[points * 3];
+            var count = new int[points * 3];
             for (int i = 0; i < bare.Length && s.shade.Length > 0; i++)
             {
+                int t = i - i % 3;
+                Vector3 n = Vector3.Cross(s.at[s.tri[t + 1]] - s.at[s.tri[t]], s.at[s.tri[t + 2]] - s.at[s.tri[t]]);
+                float x = Mathf.Abs(n.x), y = Mathf.Abs(n.y), z = Mathf.Abs(n.z);
+                int way = bare[i] * 3 + (x >= y && x >= z ? 0 : y >= z ? 1 : 2);
                 Color c = s.shade[s.tri[i]];
-                sum[bare[i]] += new Vector3(c.r, c.g, c.b);
-                count[bare[i]]++;
+                sum[way] += new Vector3(c.r, c.g, c.b);
+                count[way]++;
             }
+            var all = new float[points * Channels];
             for (int i = 0; i < points; i++)
-                sum[i] /= Mathf.Max(count[i], 1);
-            return sum;
+            {
+                Vector3 mean = (sum[i * 3] + sum[i * 3 + 1] + sum[i * 3 + 2]) / Mathf.Max(count[i * 3] + count[i * 3 + 1] + count[i * 3 + 2], 1);
+                for (int k = 0; k < 3; k++)
+                {
+                    Vector3 c = count[i * 3 + k] > 0 ? sum[i * 3 + k] / count[i * 3 + k] : mean;
+                    (all[i * Channels + k * 3], all[i * Channels + k * 3 + 1], all[i * Channels + k * 3 + 2]) = (c.x, c.y, c.z);
+                }
+            }
+            return all;
         }
 
-        private static int[] Run(int[] tri, Vector3[] at, Vector3[] shade, float error)
+        private static int[] Run(int[] tri, Vector3[] at, float[] shade, float error)
         {
             if (_simplify == null)
             {
@@ -297,7 +313,7 @@ namespace Branch.Editor
                 box.Encapsulate(p);
             float weight = error / (Dim * Mathf.Sqrt(3f) * Mathf.Max(box.size.x, box.size.y, box.size.z));
             var to = new int[tri.Length];
-            int n = (int)_simplify(to, tri, (UIntPtr)tri.Length, at, (UIntPtr)at.Length, (UIntPtr)12, shade, (UIntPtr)12, new[] { weight, weight, weight }, (UIntPtr)3, IntPtr.Zero, UIntPtr.Zero, error, Absolute | Prune, IntPtr.Zero);
+            int n = (int)_simplify(to, tri, (UIntPtr)tri.Length, at, (UIntPtr)at.Length, (UIntPtr)12, shade, (UIntPtr)(Channels * 4), Enumerable.Repeat(weight, Channels).ToArray(), (UIntPtr)Channels, IntPtr.Zero, UIntPtr.Zero, error, Absolute | Prune, IntPtr.Zero);
             Array.Resize(ref to, n);
             return to;
         }

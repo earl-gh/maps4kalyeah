@@ -153,6 +153,7 @@ class Atelier(unittest.TestCase):
         code = (ASSETS / "Scripts/Editor/LighterLevels.cs").read_text(encoding="utf-8")
         self.assertIn('"meshopt_simplifyWithAttributes"', code)
         self.assertIn("Dim = 0.02f", code)
+        self.assertIn("Channels = 9", code)   # a wall keeps its own shade where it meets a pale ceiling
 
     def test_the_rift_stays_blue_beside_its_panels(self):
         looks = {k["name"]: k for k in json.loads((ROOT / "corner/looks.json").read_text(encoding="utf-8"))["looks"]}

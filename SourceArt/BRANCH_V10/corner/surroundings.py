@@ -8,6 +8,7 @@ import random
 import bpy
 
 import bridge as R
+import fronts as F
 import kit as K
 import sculpt as C
 import signs as N
@@ -128,49 +129,6 @@ def blocked(w, line, d, how, rng):
 
 
 # City blocks of 2026 ---------------------------------------------------------
-def rolap(w, a, b, y0, y1, d):
-    """A roll-up steel shutter, always down. The slats are one folded sheet."""
-    n = max(5, round((y1 - y0 - 0.12) / 0.17))
-    K.stone()
-    y, h = y0 + 0.1, (y1 - y0 - 0.1) / n
-    for k in range(n):
-        p = [(y + h * k, d), (y + h * (k + 0.2), d + 0.035), (y + h * (k + 0.85), d + 0.035), (y + h * (k + 1), d)]
-        for (q, e), (r, f) in zip(p, p[1:]):
-            K.face("rolap", [w.p(a, q, e), w.p(b, q, e), w.p(b, r, f), w.p(a, r, f)], w.dir(0, (e - f) / 0.035, 1))
-    w.block("steel", a, b, y0, y0 + 0.1, d, d + 0.06, 0.012)
-    for u in (a, b - 0.07):
-        w.block("steel", u, u + 0.07, y0, y1, d, d + 0.08, 0.01)
-    w.block("rolap", a, b, y1 - 0.02, y1 + 0.3, d - 0.1, d + 0.16, 0.03)
-    w.block("iron", (a + b) / 2 - 0.06, (a + b) / 2 + 0.06, y0 + 0.03, y0 + 0.13, d + 0.06, d + 0.09, 0.01)
-
-
-def walled(w, a, b, y0, y1, d, rng):
-    """A shopfront closed for good with hollow blocks."""
-    rows, y = max(1, round((y1 - y0) / 0.29)), y0
-    h = (y1 - y0) / rows
-    for r in range(rows):
-        u = a - (0.24 if r % 2 else 0)
-        while u < b - 0.01:
-            e = min(u + 0.48, b)
-            if e - max(u, a) > 0.05:
-                w.block("chb", max(u, a) + 0.006, e - 0.006, y + 0.006, y + h - 0.006, d - 0.05, d + rng.uniform(-0.008, 0.01), 0)
-            u += 0.48
-        y += h
-
-
-def gate(w, a, b, y0, y1, d):
-    """Sheeted steel gate: nobody sees or shoots through it."""
-    m = (a + b) / 2
-    w.block("paint2", a, b, y0, y1, d - 0.04, d, 0)
-    for u0, u1 in ((a, m - 0.012), (m + 0.012, b)):
-        for x0, x1, h0, h1 in ((u0, u0 + 0.06, y0, y1), (u1 - 0.06, u1, y0, y1), (u0, u1, y0, y0 + 0.07), (u0, u1, y1 - 0.07, y1), (u0, u1, y0 + 0.95, y0 + 1.02)):
-            w.block("steel", x0, x1, h0, h1, d, d + 0.045, 0.008)
-        n = max(3, round((u1 - u0) / 0.16))
-        for k in range(1, n):
-            u = u0 + (u1 - u0) * k / n
-            w.block("steel", u - 0.014, u + 0.014, y0 + 1.02, y1 - 0.07, d, d + 0.03, 0)
-
-
 def beside(w, u0, u1, reach, kinds=("pole", "trunk")):
     """Posts and trunks that stand before this part of a wall, as places along it."""
     out = []
@@ -206,16 +164,28 @@ def awning(w, a, b, y, reach, rng):
         w.bar("steel", (u, y - 0.62, 0.02), (u, y - 0.32, reach * 0.85), 0.016, 4)
 
 
-_next = {}
+_next, _shown = {}, set()
 
 
-def board(w, a, b, y0, y1, rng, d=0.02):
-    """Each bay of a building is another business, in the order listed in signs.py."""
+def trade(awning=False):
+    """The next business of this building, in the order listed in signs.py. None is a shop without a board, as many small ones are.
+    An awning takes the place of a board, but only once every name of the building has been on the street."""
     names = N.SIGNS.get(K.zone, N.SPARE)
+    new = [q for q in names if q and (K.zone, q["text"]) not in _shown]
+    if awning and not new:
+        return None, True
     k = _next[K.zone] = _next.get(K.zone, -1) + 1
     spec = names[k % len(names)]
-    if spec:  # many small shops have no sign at all
-        long = min(b - a, 3.4)   # a board is as long as its shop could pay for, not as long as the wall
+    if awning and spec not in new:
+        spec = new[0]
+    if spec:
+        _shown.add((K.zone, spec["text"]))
+    return spec, False
+
+
+def board(w, a, b, y0, y1, spec, d=0.02):
+    if spec:
+        long = min(b - a, 3.4) // 0.5 * 0.5   # as long as its shop could pay for, not as the wall. Whole half metres: one painting serves several boards
         m = (a + b) / 2
         N.board(w, m - long / 2, m + long / 2, y0, y1, spec, d)
 
@@ -237,13 +207,19 @@ def shop(bid, spec):
     poly, top, base = G.ccw(spec["poly"]), spec["top"], spec.get("base", 0)
     flags = G.exposed(poly, bid)
     piece("shop_2026")
+    row = F.Row(rng)
     first = min(3.5, top - 0.9)
     n = len(poly)
-    K.prism("concrete", G.offset(poly, [-0.34 if f else 0 for f in flags]), base, first)
+    edge = [Wall(poly[i], poly[(i + 1) % n]) for i in range(n)]
+    # The core stands back behind the fronts. Where a house is half a metre thin it must leave room for a front on either side.
+    long = [k for k in range(n) if flags[k] and edge[k].len > 1.5]
+    thin = min([R.away(edge[k].at(edge[k].len * t / 20, 0), poly[m], poly[(m + 1) % n]) for k in long for m in long if (k - m) % n not in (0, 1, n - 1) for t in range(1, 20)
+                if (poly[m][0] - poly[k][0]) * edge[k].n[0] + (poly[m][1] - poly[k][1]) * edge[k].n[1] < -0.1] + [9])
+    core = min(0.34, thin * 0.45)
+    K.prism("concrete", G.offset(poly, [-core if f else 0 for f in flags]), base, first)
     K.band("concrete", poly, flags, [(-0.34, first - 0.32), (0.0, first - 0.32), (0.06, first - 0.26), (0.06, first - 0.04), (0.12, first), (-0.34, first)])
     out = 0.4 if top > 6 else 0.0
     # Where a post stands hard against the wall the upper floor does not oversail: nobody builds a room round a live pole
-    edge = [Wall(poly[i], poly[(i + 1) % n]) for i in range(n)]
     body = G.offset(poly, [(0.0 if beside(edge[i], -0.45, edge[i].len + 0.45, 0.5, ("pole",)) else out) if f else 0 for i, f in enumerate(flags)])
     K.prism("paint", body, first, top)
     K.band("concrete", body, flags, [(-0.05, top - 0.15), (0.12, top - 0.1), (0.12, top + 0.02), (0.05, top + 0.06), (0.05, top + 0.5), (0.1, top + 0.54), (0.1, top + 0.62), (-0.14, top + 0.62), (-0.14, top)])
@@ -257,9 +233,9 @@ def shop(bid, spec):
         k = max(1, round(w.len / 3.3))
         for q in range(k + 1):
             u = min(max(w.len * q / k, 0.17), max(w.len - 0.17, 0.17))
-            w.block("paint", u - 0.17, u + 0.17, max(base, 1.0) if base < 0.1 else base, first - 0.3, -0.34, 0.07, 0.025)
+            w.block("paint", u - 0.17, u + 0.17, max(base, 1.0) if base < 0.1 else base, first - 0.3, -core, 0.07, 0.025)
             if base < 0.1:   # two-tone walls, the way Manila paints: a dark base takes the dirt, a thin line ends it
-                w.block("dado", u - 0.17, u + 0.17, 0, 1.0, -0.34, 0.075, 0.025)
+                w.block("dado", u - 0.17, u + 0.17, 0, 1.0, -core, 0.075, 0.025)
                 w.block("concrete", u - 0.2, u + 0.2, 0, 0.16, -0.02, 0.1, 0.02)
                 w.block("white", u - 0.175, u + 0.175, 0.99, 1.04, -0.02, 0.082, 0)
         for q in range(k):
@@ -269,41 +245,35 @@ def shop(bid, spec):
                 w.panel("paint", [(a, base), (b, base), (b, first - 0.3), (a, first - 0.3)], [], 0)
                 continue
             w.panel("paint", [(a, h1), (b, h1), (b, first - 0.3), (a, first - 0.3)], [], 0)
-            kind = rng.choice(("rolap", "stock", "gate", "rolap", "stock", "walled", "gate"))
-            w.block("concrete", a, b, 0, 0.09, -0.34, 0.10 if kind == "stock" else 0.04, 0.02)
-            if kind == "gate":
-                gate(w, a, b, 0.09, h1, -0.2)
-            elif kind == "walled":
-                walled(w, a, b, 0.09, h1, -0.1, rng)
-                for q_ in range(rng.randint(1, 3)):  # rooms to let, the barangay league, work: one group per wall
-                    u, y = a + 0.4 + 0.62 * q_ + rng.uniform(-0.05, 0.05), 1.25 + rng.uniform(-0.1, 0.25)
-                    if u + 0.5 < b:
-                        K.face("bill", [w.p(u, y, -0.085), w.p(u + 0.5, y, -0.085), w.p(u + 0.5, y + 0.68, -0.085), w.p(u, y + 0.68, -0.085)], w.dir(0, 0, 1))
-            else:
-                rolap(w, a, b, 0.09, h1 - 0.02, -0.22)
-            if kind == "stock":  # goods left against the shutter
+            sheet, spec = first >= 3.4 and rng.random() < 0.5, None   # an awning or a board: both do not fit
+            if first >= 3.4 and b - a > 1.6:
+                spec, sheet = trade(sheet)
+            kind = row.next(spec, b - a > 1.9)
+            stock = kind in ("rolap", "band", "boards") and core == 0.34 and rng.random() < 0.6
+            w.block("concrete", a, b, 0, 0.09, -core, 0.10 if stock else 0.04, 0.02)
+            F.build(kind, w, a, b, 0.09, h1, 0.07 - core, rng)
+            if stock:  # goods left against the shutter
                 piece("blockers")
+                sacks = kind == "boards"
                 u = max(a, 0.37) + 0.40   # clear of the shutter rail and the corner pier
                 while u < min(b, w.len - 0.37) - 0.38:
                     if not room(w, u - 0.28, u + 0.28, 0.02, 0.2, bid):
                         u += 0.6
                         continue
-                    if rng.random() < 0.5:
-                        for r in range(rng.randint(2, 4)):
-                            w.block("plastic", u - 0.26, u + 0.26, 0.09 + 0.3 * r, 0.385 + 0.3 * r, -0.13, 0.12 - rng.uniform(0, 0.03), 0.03)
-                    else:
+                    if sacks:
                         for r in range(rng.randint(2, 3)):
                             sack(w, u, 0.09 + 0.2 * r, -0.13, 0.28, deep=0.245)
+                    else:
+                        for r in range(rng.randint(1, 4)):
+                            w.block("plastic", u - 0.26, u + 0.26, 0.09 + 0.3 * r, 0.385 + 0.3 * r, -0.13, 0.12 - rng.uniform(0, 0.03), 0.03)
                     u += 0.6
                 piece("shop_2026")
-            if kind in ("rolap", "walled") and rng.random() < 0.4:
-                N.card_on(w, (a + b) / 2 + rng.uniform(-0.3, 0.3), 1.35, -0.13 if kind == "rolap" else -0.08, rng.choice(N.CARDS))
-            if first >= 3.4 and rng.random() < 0.5:
+            if sheet:
                 awning(w, a, b, 3.42, rng.uniform(0.7, 1.0), rng)
             elif first >= 3.4 and b - a > 1.6:
                 if (q + i) % 2 == 0:
                     tubelight(w, (a + b) / 2, 2.60)
-                board(w, a + 0.15, b - 0.15, 2.68, 3.4, rng)
+                board(w, a + 0.15, b - 0.15, 2.68, 3.4, spec)
         if not floors:
             continue
         v = Wall(body[i], body[(i + 1) % n])
@@ -610,7 +580,7 @@ def booth(c):
         m = 2 if a.len > 3 else 1
         for k in range(m):
             u0, u1 = 0.36 + (a.len - 0.72) * k / m, 0.36 + (a.len - 0.72) * (k + 1) / m
-            rolap(a, u0 + 0.05, u1 - 0.05, 1.04, 2.1, -0.10)
+            F.rolap(a, u0 + 0.05, u1 - 0.05, 1.04, 2.1, -0.10, hood=0.3)
             N.rim(a, N.outline(u0 + 0.03, u1 - 0.03, 1.05, 2.36, "round"), "steel", -0.12, 0.0, 0.06)
     K.band("lrtblue", q, every, [(-0.2, 2.36), (0.02, 2.36), (0.06, 2.40), (0.06, 2.66), (0.02, 2.70), (-0.2, 2.70)])
     K.band("lrtyellow", q, every, [(0.05, 2.45), (0.075, 2.46), (0.075, 2.52), (0.05, 2.53)])
@@ -799,6 +769,7 @@ def undercroft():
     for q in G.SPEC["platforms"]:
         old, K.zone = q["era"] == "1896", q["id"]
         rng = random.Random(sum(map(ord, q["id"])))
+        row = F.Row(rng)
         p = G.ccw(q["poly"])
         for a, b in zip(p, p[1:] + p[:1]):
             w = Wall(a, b)
@@ -825,6 +796,7 @@ def undercroft():
                     w.run("stone", 0, w.len, [(-0.05, 3.4), (0.06, 3.4), (0.1, 3.5), (0.2, 3.58), (0.2, 3.7), (0.12, 3.78), (-0.05, 3.78)])
                 continue
             piece("shop_2026")
+            w.panel("paint", [(0, 0), (w.len, 0), (w.len, 3.79 if under else 3.42), (0, 3.79 if under else 3.42)], [], 0.008)   # the raised floor behind is a bare block
             n = max(1, round(w.len / 3.0))
             for k in range(n + 1):
                 u = min(max(w.len * k / n, 0.16), w.len - 0.16)
@@ -835,9 +807,10 @@ def undercroft():
                 u0, u1 = w.len * k / n + 0.18, w.len * (k + 1) / n - 0.18
                 if u1 - u0 < 0.8:
                     continue
-                (gate if rng.random() < 0.3 else rolap)(w, u0, u1, 0.06, 2.4, -0.03)
+                spec = trade()[0] if u1 - u0 > 1.5 else None
+                F.build(row.next(spec, u1 - u0 > 1.9), w, u0, u1, 0.06, 2.4, 0.015, rng)   # in front of the block, never inside it
                 if u1 - u0 > 1.5:
-                    board(w, u0 + 0.05, u1 - 0.05, 2.76, 3.34, rng, 0.0)
+                    board(w, u0 + 0.05, u1 - 0.05, 2.76, 3.34, spec, 0.02)
                     if k % 2 == 0:
                         tubelight(w, (u0 + u1) / 2, 2.62)
             if not under:
@@ -905,9 +878,9 @@ def stairs():
             for u in (0.17, e.len - 0.17):
                 e.block("concrete", u - 0.17, u + 0.17, 0, 3.3, -0.02, 0.1, 0.025)
             e.block("concrete", 0, e.len, 2.36, 2.62, -0.02, 0.08, 0.025)
-            gate(e, 0.36, 1.98, 0.04, 2.34, 0.045)
-            walled(e, 2.0, e.len - 0.35, 0, 2.36, 0.03, rng)
-            N.card_on(e, 2.55, 1.35, 0.045, N.CARDS[0])
+            F.gate(e, 0.36, 1.98, 0.04, 2.34, 0.02)
+            F.walled(e, 2.0, e.len - 0.35, 0, 2.36, 0.02, rng)
+            N.card_on(e, 2.55, 1.35, 0.09, N.CARDS[0])
             for u in (0.9, 1.7, 2.5):  # three air slots over the beam
                 e.block("steel", u - 0.26, u + 0.26, 2.82, 3.02, -0.02, 0.03, 0.01)
         if not old:   # yellow edge on every step: safer, and it leads the eye up
