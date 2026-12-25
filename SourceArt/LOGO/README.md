@@ -9,7 +9,7 @@ The scripts build all of it from nothing. No picture, model or vector file of th
 `cardboard.py` renders the exact K + Y as thick painted blocks on torn cardboard, after a reference picture from the user. Run `python cardboard.py FOLDER OUT.png SIZE SAMPLES`. The ground is transparent. **Not approved yet, and not in the game.**
 
 - The half slingshot is yellow, the K parts are white, as KAL and YEAH in the reference.
-- The camera looks straight at the front from far below with a shifted lens. The front keeps its exact shape, and the undersides show the depth.
+- Seen from the lower right, as the letters of the reference: level strokes climb to the right, the right sides and the undersides show. The K is glued on at a slant of 8 degrees, and its arm rises past the board.
 - Everything is modelled and painted by the script: board, folds, open wavy ends, tape, worn paint. Nothing comes from the reference file itself.
 
 ## Variants of the K + Y
