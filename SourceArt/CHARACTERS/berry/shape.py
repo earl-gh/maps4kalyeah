@@ -15,11 +15,11 @@ unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12
 def body(th, ph):
     """A ripe berry that gives a little: widest below the middle, a soft bowl at the stem, slack places on the cheeks."""
     th, ph = np.broadcast_arrays(np.asarray(th, float), np.asarray(ph, float)); s, c = np.sin(th), np.cos(th)
-    slack = .036 * np.sin(2 * ph + .7) * s ** 2 + .026 * np.sin(3 * ph + 1.9 + 1.1 * c) * s ** 3 + .020 * np.sin(ph - 1.) * c * s
-    r = R * (1 + .030 * np.sin(th) ** 2 * -c + slack / R)
-    r = r - .022 * np.exp(-((th - .42) / .26) ** 2) * (.5 + .5 * np.cos(5 * ph + .9 + .5 * np.sin(ph)))      # soft pleats round the stem
+    slack = .014 * np.sin(2 * ph + .7) * s ** 2 + .006 * np.sin(3 * ph + 1.9 + 1.1 * c) * s ** 3 + .010 * np.sin(ph - 1.) * c * s
+    r = R * (1 + .026 * np.sin(2 * th) ** 2 + .012 * np.sin(th) ** 2 * -c + slack / R)
+    r = r - .010 * np.exp(-((th - .42) / .26) ** 2) * (.5 + .5 * np.cos(5 * ph + .9 + .5 * np.sin(ph)))      # soft pleats round the stem
     x, y = r * s * np.sin(ph), -r * s * np.cos(ph)
-    z = r * .945 * c - .25 * np.exp(-(th / .36) ** 2) + .10 * np.exp(-((np.pi - th) / .42) ** 2) + .035 * s ** 2 * np.sin(ph + .5)
+    z = r * .965 * c - .20 * np.exp(-(th / .30) ** 2) + .045 * np.exp(-((np.pi - th) / .50) ** 2) + .012 * s ** 2 * np.sin(ph + .5)
     return np.stack([x, y, z], -1)
 
 
@@ -106,7 +106,7 @@ def height(P, th, fine=True):
     h = -deep * st(0, 1, (e - d) / (e + wall)) + .003 * st(.006, .05, w) * np.exp(-(np.maximum(f, 0) / .16) ** 2) * st(-.020, .016, d)
     if fine:
         inn = st(.9, 2.2, -d / wall); k = inn > 0; e = np.zeros_like(h); e[k] = pulp(P[k])[1]; h = h + inn * (.002 * (e - .5) * st(.010, .035, w) + .009 * st(.008, .035, w) * st(.1, 1, -d / np.maximum(w, .012)))
-    scar = np.pi - np.asarray(th); h = h + .020 * np.exp(-((scar - .15) / .06) ** 2) - .018 * st(.13, .05, scar)      # the ring that the flower left
+    scar = np.pi - np.asarray(th); h = h + .008 * np.exp(-((scar - .15) / .06) ** 2) - .018 * st(.13, .05, scar)      # the ring that the flower left
     return h, d, w, f
 
 
@@ -160,12 +160,12 @@ def strip(nr, m, closed): return [(i * m + j, (i + 1) * m + j, (i + 1) * m + (j 
 def ladder(m, base, flip): r = [(base + j, base + j + 1, base + m - 2 - j, base + m - 1 - j) for j in range(m // 2 - 1)]; return [q[::-1] for q in r] if flip else r
 
 
-STEM = np.array([[0, 0, .86], [0, 0, 1.0], [.015, -.01, 1.16], [.05, -.02, 1.34], [.11, -.03, 1.52], [.185, -.03, 1.68], [.225, -.03, 1.745], [.245, -.03, 1.772]]); STEM_R = np.array([.165, .118, .082, .073, .073, .088, .100, .086])
+STEM = np.array([[0, 0, .86], [0, 0, 1.0], [.015, -.01, 1.16], [.05, -.02, 1.34], [.11, -.03, 1.52], [.185, -.03, 1.68], [.225, -.03, 1.745], [.245, -.03, 1.772]]); STEM[:, 2] += body(.05, 0.)[2] - .955; STEM_R = np.array([.165, .118, .082, .073, .073, .088, .100, .086])
 def _fine(keep=18):
     from scipy.interpolate import PchipInterpolator, CubicSpline
     l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(STEM, axis=0), axis=-1))]; t = np.r_[np.linspace(0, l[-3], keep - 5)[:-1], np.linspace(l[-3], l[-1], 6)]; return CubicSpline(l, STEM)(t), PchipInterpolator(l, STEM_R)(t)
 STEM, STEM_R = _fine()
-SEPALS = [(.72, .56, .37), (1.80, .48, .33), (3.08, .57, .37), (4.33, .50, .34), (5.55, .55, .36)]       # direction, length, half width x2
+SEPALS = [(.74, .66, .50), (1.86, .59, .46), (3.10, .68, .51), (4.34, .60, .47), (5.53, .65, .49)]       # direction, length, half width x2
 STEM_UV, SEP_UV = (.70, .41, .27, .20), [(.045 + .185 * i, .70, .165, .27) for i in range(5)]
 
 

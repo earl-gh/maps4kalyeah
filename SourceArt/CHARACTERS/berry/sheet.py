@@ -1,6 +1,6 @@
 # Paint. python3 sheet.py FOLDER 1024   writes berry_c.png (color or tint of the film, alpha = smoothness), berry_n.png (relief),
 # berry_e.png (light of the open flesh, alpha = where the clear film is) and 
-# and berry_i.png (the inside as a cube: silky ribbons of light, alpha = the deeper ribbons)
+# and berry_i.png (the inside as a cube: wide folds of glowing liquid, alpha = the deeper folds)
 import sys, numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
@@ -53,13 +53,13 @@ def disc(size, low, sep):
 
 
 def inside(n=256):
-    """The inside as a cube of six pictures: slow silky ribbons of cyan light, wide and soft, no dots and no grain. Alpha holds a second, wider set for the deep layer."""
+    """The inside as a cube of six pictures: thick glowing liquid in wide soft folds. No thin line and no dot, so nothing in there looks like a crack. Alpha holds the deeper folds."""
     a = (np.arange(n) + .5) / n * 2 - 1; s, t = np.meshgrid(a, a); o = np.ones_like(s); D = unit(np.concatenate([np.stack(f, -1) for f in ((o, -t, -s), (-o, -t, s), (s, o, t), (s, -o, -t), (s, -t, o), (-s, -t, -o))], 1))
     w = lambda c, k: np.stack([noise(D / c + 9 * i, k + i) for i in range(3)], -1) - .5
-    def silk(c, k, turn, sharp):
-        q = D * [1, 1, .55] + turn * w(.80, k) + .16 * w(.34, k + 5); m = noise(q / c + 4, k + 9); return np.exp(-((m - .5) / sharp) ** 2) * st(.25, .65, noise(D / .6 + 12, k + 10))
-    A = silk(.62, 60, .95, .060); B = silk(.80, 80, .80, .10); wide = noise(D / .7 + 3, 95); hue = noise(D / .8 + 40, 9); lit = mix(CYAN, GREEN * [.6, 1.05, 1.15], st(.40, .70, hue) * .6)
-    c = lit * (.03 + .30 * st(.30, .80, wide))[..., None]; c = mix(c, lit, silk(.62, 60, .95, .15) * .55); c = mix(c, CORE, A ** 1.5 * .75); return c, np.clip(B * .8 + .35 * st(.3, .8, wide), 0, 1)
+    def pour(c, k, turn, wide):
+        q = D * [1, 1, .85] + turn * w(1.15, k) + .10 * w(.6, k + 5); v = .8 * noise(q / c + 4, k + 9) + .2 * noise(q / c * 2.1 + 8, k + 11); return st(.5 - wide, .5 + wide, v)      # one current melts into the next: no edge, no narrow valley
+    A = pour(.62, 60, 1.0, .24); B = pour(.72, 80, .85, .26); hue = noise(D / .9 + 40, 9); lit = mix(CYAN, GREEN * [.6, 1.05, 1.15], st(.40, .70, hue) * .6)
+    c = lit * (.10 + .44 * A)[..., None]; c = mix(c, CORE * .8, A ** 3 * .10); return c, np.clip(B, 0, 1)
 
 
 def island(size, box):

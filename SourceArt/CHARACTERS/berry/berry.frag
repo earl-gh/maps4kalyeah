@@ -1,11 +1,11 @@
 #version 300 es
 // The look of the berry, as one opaque pass. A draft: a Unity version needs the same few lines.
-// A clear thin film, the soft flesh right behind it, ribbons of light and a bright heart deeper in. Nothing is transparent for the graphics chip, nothing shines outside the outline.
+// A clear thin film, the soft flesh right behind it, glowing liquid and a bright heart deeper in. Nothing is transparent for the graphics chip, nothing shines outside the outline.
 // Reads: color, relief, light, two from one small cube.
 precision highp float;
 uniform sampler2D uCol, uNor, uEmi; uniform samplerCube uIn; uniform vec3 uL, uEye; uniform float uTime, uGlow, uDebug;
 in vec3 vP, vN, vT; in vec2 vU; out vec4 o;
-const vec3 SIZE = vec3(1.27, 1.27, 1.17);
+const vec3 SIZE = vec3(1.28, 1.28, 1.23);
 vec3 at(vec3 p, vec3 r, float k) { float b = dot(p, r), h = b * b - dot(p, p) + k * k; return p + r * (-b - .5 * (h + sqrt(h * h + .004)) / sqrt(sqrt(h * h + .004) + .02)); }   // where the look into the berry meets a shell of size k
 float box(vec3 r, vec3 d, vec2 s, float e) { vec3 x = normalize(cross(vec3(0, 0, 1), d)), y = cross(d, x); float f = dot(r, d); vec2 q = abs(vec2(dot(r, x), dot(r, y)) / max(f, .05)) - s; float m = length(max(q, 0.)) + min(max(q.x, q.y), 0.); return smoothstep(e, e * .62, m) * step(.05, f); }   // a soft window that mirrors in the film
 void main() {
@@ -16,12 +16,13 @@ void main() {
   vec3 col = a * light * (1. - .8 * step(.8, c.a)) + g * 1.9 * uGlow * breath;          // stem, sepals, open flesh
   // --- through the film
   vec3 p = vP / SIZE, r = normalize(refract(-V, normalize(mix(N, n, .5)), .80)); p *= .985 / max(length(p), .5);
-  float an = uTime * .16; mat2 turn = mat2(cos(an), sin(an), -sin(an), cos(an)); vec3 d1 = at(p, r, .86), d2 = at(p, r, .50); d1.xy = turn * d1.xy; d2.xy = d2.xy * turn;     // two layers of ribbons drift past each other, slowly
-  vec4 near = texture(uIn, d1); float silk = texture(uIn, d2).a; vec3 f1 = pow(near.rgb, vec3(2.2));
+  float an = uTime * .16; mat2 turn = mat2(cos(an), sin(an), -sin(an), cos(an)); vec3 d1 = at(p, r, .86), d2 = at(p, r, .50); d1.xy = turn * d1.xy; d2.xy = d2.xy * turn;     // two layers of liquid drift past each other, slowly
+  // the upper layer bends the lower one, as in the liquid under the bridge
+  vec4 near = texture(uIn, d1); float silk = texture(uIn, d2 + (near.gba - .5) * .22).a; vec3 f1 = pow(near.rgb, vec3(2.2));
   float through = clamp(-dot(r, normalize(p)), 0., 1.), clear_ = smoothstep(.45, .97, through), far = clamp(.5 - .5 * dot(N, uL), 0., 1.);      // light that went in on one side gathers on the other
-  vec3 m = p - vec3(0., 0., -.30), cl = m - r * dot(m, r); float ball = dot(cl, cl);                                                         // how close the look passes the heart
-  float cloud = .30 + 1.25 * silk;                                                                                                           // the heart is a cloud, not a lamp
-  vec3 glow = vec3(.60, 1., .97) * exp(-ball * 24.) * (.70 + .9 * silk) + vec3(.008, .72, .88) * exp(-ball * 4.6) * cloud * 1.15 + vec3(.002, .37, .46) + vec3(.10, .90, .95) * silk * silk * clear_ * .50;
+  vec3 m = p - vec3(0., 0., -.40), cl = m - r * dot(m, r); float ball = dot(cl, cl);                                                         // how close the look passes the heart
+  float cloud = .45 + .95 * silk;                                                                                                           // the heart is a cloud, not a lamp
+  vec3 glow = vec3(.60, 1., .97) * exp(-ball * 17.) * (.30 + .70 * silk) + vec3(.008, .72, .88) * exp(-ball * 3.6) * cloud * .80 + vec3(.002, .37, .46) + vec3(.10, .90, .95) * silk * clear_ * .26;
   vec3 body = f1 * (.72 + .16 * w + .55 * far * far) * a * uGlow * breath + glow * uGlow * breath * mix(a, vec3(1.), .4 + .6 * clear_) * mix(.72, 1., clear_) + a * light * vec3(.008, .045, .055);
   body *= mix(vec3(.16, .74, .84), vec3(1.), smoothstep(.0, .45, ndv));           // the look is longest through the film at the edge, so its tint is deepest there
   col = mix(col, body + g * uGlow * breath * 1.6, film);

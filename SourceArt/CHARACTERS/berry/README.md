@@ -1,8 +1,8 @@
 # Berry
 
-The fruit of the berry bush. A soft, slightly sagging berry with a very thin glass skin. Inside there is only strong cyan light: a bright cloudy heart and silky ribbons that drift. The skin has a few little cracks that run like the rift cracks. No light, particle or veil lies outside the outline.
+The fruit of the berry bush. A soft, slightly sagging berry with a very thin glass skin. Inside there is only strong cyan light: a thick glowing liquid with a bright pool low in the middle, and wide currents that drift. The skin has a few little cracks that run like the rift cracks. No light, particle or veil lies outside the outline.
 
-The user asked for: a normal berry with no effects outside, alive and glowing inside, little cracks like the rift, soft, skin like very thin glass, very glowing cyan inside, magical, no violet, no darkness, cracks that do not make the skin look thick, no seeds, nothing like a universe. **Not approved yet. Not in the game.**
+The user asked for: a normal berry with no effects outside, alive and glowing inside, little cracks like the rift, soft, skin like very thin glass, very glowing cyan inside, magical, no violet, no darkness, cracks that do not make the skin look thick, no seeds, nothing like a universe, an inside like a liquid that does not clash with the cracks, a rounder body, larger and wider leaves. **Not approved yet. Not in the game.**
 
 The scripts build all of it from nothing. No picture or model file lives in this public repo.
 
@@ -27,13 +27,13 @@ Centimeters. Zero is the middle of the body, **Z goes up along the stem**, -Y is
 | Point | X, Y, Z |
 |---|---|
 | Middle of the body | 0, 0, 0 |
-| Stem leaves the berry | 0, 0, 0.86 |
-| End of the stem, where it hangs on the bush | 0.245, -0.03, 1.77 |
+| Stem leaves the berry | 0, 0, 1.05 |
+| End of the stem, where it hangs on the bush | 0.245, -0.03, 1.85 |
 | Stem direction at the end | 0.59, 0, 0.81 |
-| Flower end, lowest point | 0, 0, -1.12 |
+| Flower end, lowest point | 0, 0, -1.18 |
 
-- Body 2.50 by 2.59 wide, 2.16 tall. With the stem 2.94 tall. The berries that shape the pouch cloth are 2.3 to 2.7 wide.
-- Grip hint: thumb and one or two fingers on the widest part, Z -0.3 to 0.2, about 2.5 apart. The leaves start above Z 0.8, so fingers do not touch them. Or thumb and finger on the stem, 0.15 thick.
+- Body 2.52 by 2.56 wide, 2.30 tall. With the stem 3.08 tall. The berries that shape the pouch cloth are 2.3 to 2.7 wide.
+- Grip hint: thumb and one or two fingers on the widest part, Z -0.3 to 0.2, about 2.5 apart. The leaves start above Z 0.7, so fingers do not touch them. Or thumb and finger on the stem, 0.15 thick.
 
 ## Budget
 
@@ -50,13 +50,15 @@ Centimeters. Zero is the middle of the body, **Z goes up along the stem**, -Y is
 
 ## How the inside works
 
-The surface is opaque. For each pixel the shader bends the look into the berry and finds where it meets two shells inside, then reads the ribbons there. The two layers shift against each other when the berry turns, so the inside has depth. The bright heart is plain math: how close the look passes the middle. The two layers drift slowly and the light breathes by 10 percent with the rhythm of the rift, about one breath in 3 seconds.
+The surface is opaque. For each pixel the shader bends the look into the berry and finds where it meets two shells inside, then reads the liquid there. The upper layer bends the lower one, the way the liquid under the bridge does. The two layers shift against each other when the berry turns, so the inside has depth. The bright heart is plain math: how close the look passes the middle. The two layers drift slowly and the light breathes by 10 percent with the rhythm of the rift, about one breath in 3 seconds.
 
 For Unity: the shader works in object space, so view and light go into object space first. The alpha of `berry_c` and `berry_e` is data: turn "Alpha is Transparency" off, or the light in the cracks gets lost when the picture is made smaller. `berry_n` and all alpha channels are linear, the colors are sRGB. The window that mirrors in the skin is drawn by the shader and follows the main light.
 
 ## Why the skin looks thin
 
 The first version had a groove 0.06 deep with a dark band beside it, and that read as a thick wall. Now a crack is only 0.011 deep, a third narrower, with no dark band and only a faint clear hairline at the edge. Light leaks out of it. Keep it so: a dark line or a second outline makes the film look thick again.
+
+The liquid has no thin line, no dot and no narrow dark seam, so the cracks stay the only sharp lines.
 
 ## Study
 
@@ -86,6 +88,6 @@ The berry has no pattern, so it borrows none from an indigenous people.
 - Not tested in Unity or on a phone. The pictures come from the shader in a browser without a graphics chip.
 - No Unity shader yet. `berry.frag` is the draft.
 - Not in a hand and not on a bush.
-- 2 back face pixels stay in 26 near views, 0 in the far ones, against 1,506 with 12 faces missing.
-- A crack in front of the bright heart is hard to see, because both are almost white. This shows at the flower end.
+- 1 back face pixel stays in 26 near views, 0 in the far ones, against 1,607 with 12 faces missing.
+- A crack in front of the bright heart is hard to see, because both are almost white. This shows at the flower end, and at the front crack when you look down from above.
 - No photo of a split berry was open from here, only text. The shape of the torn edge is a guess. [G]
