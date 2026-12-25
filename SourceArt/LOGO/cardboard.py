@@ -100,14 +100,15 @@ def build(d):
     blocks(d)
 
 
-def rubbed(a):
+def rubbed(a, wrap=None):
     """The round edge of the wood is rubbed lighter, so front and sides stay apart."""
     t = a.node_tree; b = t.nodes['Principled BSDF'].inputs['Base Color']; old = b.links[0].from_socket; g, x, c, m = (t.nodes.new('ShaderNode' + n) for n in ('NewGeometry', 'SeparateXYZ', 'ValToRGB', 'Mix')); t.links.new(g.outputs['Normal'], x.inputs[0]); t.links.new(x.outputs[2], c.inputs[0]); e = c.color_ramp.elements
     e[0].position, e[1].position = .12, 1.; e[1].color = (0, 0, 0, 1); [setattr(e.new(p), 'color', (.62,) * 3 + (1,)) for p in (.45, .85)]; m.data_type = 'RGBA'; m.inputs[7].default_value = (.78, .58, .38, 1); t.links.new(c.outputs[0], m.inputs[0]); t.links.new(old, m.inputs[6]); t.links.new(m.outputs[2], b)
+    if wrap: g = t.nodes.new('ShaderNodeAttribute'); g.attribute_name = 'Facing'; t.links.new(g.outputs['Vector'], x.inputs[0])
 
 
-def blocks(d):
-    """The three thick pieces. Their mesh stays on the page of the flat logo, so wood and berry are painted as on the other pictures."""
+def blocks(d, wrap=None):
+    """The three thick pieces. Their mesh stays on the page of the flat logo, so wood and berry are painted as on the other pictures. wrap bends them: it takes flat points and gives places, and the directions across, up, out and of the depth."""
     S = {}
     for k, p in pieces().items():
         E = even(p, 1.2); n = len(E); t = np.roll(E, -1, 0) - np.roll(E, 1, 0); t /= np.linalg.norm(t, axis=1)[:, None]; N = np.c_[t[:, 1], -t[:, 0]]; a = np.linspace(0, math.pi / 2, 14)
@@ -117,10 +118,17 @@ def blocks(d):
     for k, (rim, front, _, Nr, Nf, _) in S.items():
         m, n = rim.shape[:2]; I = np.arange(m * n).reshape(m, n); J = np.roll(I, -1, 1); F = np.stack([I[:-1], I[1:], J[1:], J[:-1]], -1).reshape(-1, 4); w = strip(rim); a = np.tile(np.arange(n), m - 1); u = np.stack([a, a, a + 1, a + 1], 1) / n; v = w[F // n] / w[-1]
         cap = np.array([c for c in tessellate_polygon([[Vector(q) for q in rim[0]]])]); q = rim[0]; z = (q[cap[:, 1], 0] - q[cap[:, 0], 0]) * (q[cap[:, 2], 1] - q[cap[:, 0], 1]) - (q[cap[:, 1], 1] - q[cap[:, 0], 1]) * (q[cap[:, 2], 0] - q[cap[:, 0], 0]); cap = cap[abs(z) > 1e-9]; z = z[abs(z) > 1e-9]; cap[z < 0] = cap[z < 0][:, ::-1]
-        mr, mf = (wood_material('wood_' + t, f'{d}/wood_A_{t}.exr', False) for t in ('rim', 'front')) if k == 'A' else [berry_material('berry_' + k, d, *HEARTS[k], LIGHT, False, 1.)] * 2
-        if k == 'A': rubbed(mr)
-        for o in (mesh(k + '_rim', rim.reshape(-1, 3), Nr.reshape(-1, 3), F, np.stack([u, v], -1), mr, k != 'A'), mesh(k + '_front', rim[0], np.tile([0., 0., 1.], (n, 1)), cap, ((rim[0][:, :2] - PAGE[0]) / [PAGE[1], PAGE[2]])[cap], mf, k != 'A')):
-            o.location.z = DEEP / U
+        mr, mf = (wood_material('wood_' + t, f'{d}/wood_A_{t}.exr', False) for t in ('rim', 'front')) if k == 'A' else [berry_material('berry_' + k, d, *HEARTS[k], LIGHT, False, 1., float(bool(wrap)))] * 2
+        if k == 'A': rubbed(mr, wrap)
+        flat = [(rim.reshape(-1, 3), Nr.reshape(-1, 3), F, np.stack([u, v], -1), mr), (rim[0], np.tile([0., 0., 1.], (n, 1)), cap, None, mf)]
+        if wrap:                                                         # a bent front needs points inside too
+            x0, y0, x1, y1 = pieces()[k].bounds; gx, gy = np.meshgrid(np.arange(x0, x1, 7.), np.arange(y0, y1, 7.)); q = np.c_[gx.ravel(), gy.ravel()]; q = q[contains_xy(pieces()[k].buffer(-BEVEL - 3), q[:, 0], q[:, 1])]; q = np.r_[rim[0], np.c_[q, np.ones(len(q))]]; D = Delaunay(q[:, :2]).simplices; c = q[D].mean(1); D = D[contains_xy(Polygon(rim[0][:, :2]).buffer(-.02), c[:, 0], c[:, 1])]
+            a, b, c = (q[D[:, i]] for i in range(3)); z = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0]); D[z < 0] = D[z < 0][:, ::-1]; flat[1] = (q, np.tile([0., 0., 1.], (len(q), 1)), D, None, mf)
+        for name, (V, N, F, uv, mat) in zip(('rim', 'front'), flat):
+            uv = ((V[:, :2] - PAGE[0]) / [PAGE[1], PAGE[2]])[F] if uv is None else uv
+            if not wrap: mesh(f'{k}_{name}', V, N, F, uv, mat, k != 'A').location.z = DEEP / U; continue
+            W, X, Y, Z, e = wrap(V + [0, 0, DEEP]); Q = N[:, :1] * X + N[:, 1:2] * Y; Q = Q - Z * ((Q * e).sum(1) / (Z * e).sum(1))[:, None] + N[:, 2:] * Z; o = mesh(f'{k}_{name}', W * U, Q / np.linalg.norm(Q, axis=1)[:, None], F, uv, mat, k != 'A')
+            for t, val in (('Flat', V), ('Across', X), ('Upward', Y), ('Facing', N)): o.data.attributes.new(t, 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', val.astype(np.float32).ravel())
 
 
 def scene(size, samples, yaw, pitch):

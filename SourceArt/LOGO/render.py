@@ -45,14 +45,15 @@ def wood_material(name, f, clay):
     T.links.new(t.outputs[0], g.inputs[0]); T.links.new(g.outputs[0], b.inputs['Base Color']); T.links.new(t.outputs[1], k.inputs['Height']); T.links.new(k.outputs[0], b.inputs['Normal']); return a
 
 
-def berry_material(name, d, heart, axis, shine, edge, light, clay, thick=0.):
+def berry_material(name, d, heart, axis, shine, edge, light, clay, thick=0., wrap=0.):
     if clay: return wood_material(name, None, True)
     # the values go into the shader text, because the bpy package has no oslquery to make sockets
     import _cycles; txt = open(HERE + '/berry.osl').read(); g = lambda v: '"%s"' % v if isinstance(v, str) else '%r' % float(v) if np.ndim(v) == 0 else '(%s)' % ', '.join('%r' % float(x) for x in v)
-    for k, v in dict(Liquid=f'{d}/liquid.exr', Tint=f'{d}/tint.exr', Data=f'{d}/data.exr', Page=PAGE, Heart=heart, Long=axis, ToLight=light, Shine=shine, Edge=edge, Unit=U, Thick=thick).items():
+    for k, v in dict(Liquid=f'{d}/liquid.exr', Tint=f'{d}/tint.exr', Data=f'{d}/data.exr', Page=PAGE, Heart=heart, Long=axis, ToLight=light, Shine=shine, Edge=edge, Unit=U, Thick=thick, Wrap=wrap).items():
         kind = {'Page': 'vector', 'Heart': 'point', 'Long': 'vector', 'ToLight': 'vector', 'Shine': 'point', 'Edge': 'vector'}.get(k, ''); txt, n = re.subn(r'(\b%s = )("[^"]*"|\w+\([^)]*\)|[-.\d]+)' % k, lambda m: m.group(1) + kind + g(v), txt, count=1); assert n, k
     tmp = tempfile.mkdtemp(); open(f'{tmp}/{name}.osl', 'w').write(txt); assert _cycles.osl_compile(f'{tmp}/{name}.osl', f'{tmp}/{name}.oso'), 'the shader does not compile'
     a = bpy.data.materials.new(name); a.use_nodes = True; T = a.node_tree; T.nodes.remove(T.nodes['Principled BSDF']); s = T.nodes.new('ShaderNodeScript'); s.mode = 'EXTERNAL'; s.filepath = f'{tmp}/{name}.oso'
+    for q in ('Flat', 'Facing', 'Across', 'Upward') if wrap else (): v = T.nodes.new('ShaderNodeAttribute'); v.attribute_name = q; T.links.new(v.outputs['Vector'], s.inputs.get(q) or s.inputs.new('NodeSocketVector', q))
     o = s.outputs.get('Look') or s.outputs.new('NodeSocketShader', 'Look'); T.links.new(o, T.nodes['Material Output'].inputs[0]); return a
 
 

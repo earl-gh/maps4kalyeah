@@ -2,9 +2,12 @@
 // Opaque. render.py hides the pieces from all rays but those of the camera, so nothing shines on the wood or outside the outline.
 #include "stdosl.h"
 color tap(string f, float x, float y, vector page) { return texture(f, (x - page[0]) / page[1], (y - page[0]) / page[2], "wrap", "clamp", "interp", "cubic"); }
-shader berry(string Liquid = "", string Tint = "", string Data = "", vector Page = vector(-40, 520, 800), point Heart = point(0), vector Long = vector(0, 1, 0), vector ToLight = vector(-.5, .6, .6), point Shine = point(0), vector Edge = vector(-1, 0, 0), float Unit = 100, float Thick = 0, normal Bump = N, float Glow = 1, output closure color Look = 0) {
+shader berry(string Liquid = "", string Tint = "", string Data = "", vector Page = vector(-40, 520, 800), point Heart = point(0), vector Long = vector(0, 1, 0), vector ToLight = vector(-.5, .6, .6), point Shine = point(0), vector Edge = vector(-1, 0, 0), float Unit = 100, float Thick = 0, float Wrap = 0, point Flat = point(0), vector Facing = vector(0, 0, 1), vector Across = vector(1, 0, 0), vector Upward = vector(0, 1, 0), normal Bump = N, float Glow = 1, output closure color Look = 0) {
   // in Cycles I points from the surface to the eye
   point p = transform("object", P) * Unit; vector V = normalize(transform("object", I)); normal n = normalize(transform("object", N)); float ndv = clamp(dot(normalize(transform("object", Bump)), V), 0, 1); vector r = normalize(refract(-V, n, .80));
+  if (Wrap > 0) {      // the piece is bent round a ball: go back to the flat logo with its own directions
+    vector out = normalize(cross(Across, Upward)); p = Flat; V = normalize(vector(dot(I, Across), dot(I, Upward), dot(I, out))); n = normalize(Facing); ndv = clamp(dot(n, V), 0, 1); r = normalize(refract(-V, n, .80));
+  }
   color tint = tap(Tint, p[0], p[1], Page);
   point a = p + r * 24, b = p + r * 66; a[0] += a[2] * .35; b[1] += b[2] * .30;                 // two layers, they shift against each other when the look moves
   color fold = tap(Liquid, a[0], a[1], Page); color deep = tap(Data, b[0] + (fold[1] - .5) * 24, b[1] + (fold[2] - .5) * 24, Page); float silk = deep[0];

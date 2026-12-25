@@ -36,8 +36,11 @@ def bake(wide):
     with Pool(4) as p: return np.concatenate(p.map(field, [(l, wide) for l in np.array_split(lat, n)], 1)).reshape(wide // 2, wide, 5)
 
 
-if __name__ == '__main__':
-    out, size, samples = os.path.abspath(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]); mapw, meshw = (2048, 1024) if DRAFT else (6144, 2560); M = bake(mapw); H = bake(meshw)[..., 3]
+def maps(): return (bake(2048), bake(1024)[..., 3]) if DRAFT else (bake(6144), bake(2560)[..., 3])      # before bpy is loaded, because the work is split over processes
+
+
+def studio(M, H, size, samples, wide=2.75):
+    """The ball on a plain gray floor with its light and camera."""
     import bpy; from mathutils import Vector; from render import picture, lamp
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; k = s.cycles; k.samples = samples; k.use_denoising = True; k.denoiser = 'OPENIMAGEDENOISE'; k.use_adaptive_sampling = True; k.adaptive_threshold = .012; k.max_bounces = 5; s.view_settings.view_transform = 'Standard'; s.render.resolution_x = s.render.resolution_y = size
     f = tempfile.mkdtemp() + '/ball.exr'; picture(M[..., [0, 1, 2, 4]], f)
@@ -50,5 +53,10 @@ if __name__ == '__main__':
     y = np.r_[-8, np.linspace(3, 6, 24), 6.]; z = np.r_[0, 3 - np.sqrt(np.maximum(9 - (np.linspace(3, 6, 24) - 3) ** 2, 0)), 14.]; n = len(y); fl = bpy.data.meshes.new('studio'); fl.from_pydata([(x, p, q) for x in (-16, 16) for p, q in zip(y, z)], [], [(i, i + n, i + n + 1, i + 1) for i in range(n - 1)]); fl.polygons.foreach_set('use_smooth', [True] * (n - 1)); o = bpy.data.objects.new('studio', fl); s.collection.objects.link(o); c = bpy.data.materials.new('studio'); c.use_nodes = True; c.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.36, .36, .37, 1); c.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .8; fl.materials.append(c)
     W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.93, .96, 1, 1); W.node_tree.nodes['Background'].inputs[1].default_value = .32
     lamp('key', (-4.2, -3.6, 5.2), (0, 0, 1), (1.6, 1.6), 430, (1, .95, .88)); lamp('fill', (5, -4, 2.2), (0, 0, 1), (4, 4), 70, (.88, .94, 1)); lamp('rim', (3.4, 3.2, 4.2), (0, 0, 1.1), (1.5, 3), 260, (1, .97, .92))
-    e = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(e); s.camera = e; e.location = (0, -9, 2.1); e.rotation_euler = (Vector((0, 0, .98)) - e.location).to_track_quat('-Z', 'Y').to_euler(); e.data.sensor_width = 36; e.data.lens = 36 * 9.05 / 2.75
-    s.render.filepath = out; bpy.ops.render.render(write_still=True)
+    e = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(e); s.camera = e; e.location = (0, -9, 2.1); e.rotation_euler = (Vector((0, 0, .98)) - e.location).to_track_quat('-Z', 'Y').to_euler(); e.data.sensor_width = 36; e.data.lens = 36 * 9.05 / wide
+    return s
+
+
+if __name__ == '__main__':
+    s = studio(*maps(), int(sys.argv[2]), int(sys.argv[3])); import bpy
+    s.render.filepath = os.path.abspath(sys.argv[1]); bpy.ops.render.render(write_still=True)
