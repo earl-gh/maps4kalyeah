@@ -1,0 +1,7 @@
+// node chin.js jum|narda : nearest gap between the slingshot and the head, neck or chest cloth in every clip and in reloads during the moves, cm
+const w=process.argv[2],S='__WORK__/',d=w=='jum'?S+'jum/site/':S+'nrd/site/';require(d+'core.js');require(d+'narda.js');if(w=='jum')require(d+'jumong.js');
+const N=JSON.parse(require('fs').readFileSync(d+(w=='jum'?'jumong':'narda')+'.json')),HC=w=='jum'?JumongHero:NardaHero;if(process.env.BW)N.K.sl.num.bw=+process.env.BW;
+const J={idle:t=>({}),jog:t=>({my:.75}),run:t=>({my:1}),back:t=>({my:-.75}),crouch:t=>({act:t<.05?1:0}),jump:t=>({jump:t>1.6&&t<1.65?1:0}),slide:t=>({my:1,act:t>1.7&&t<1.75?1:0})};
+const only=process.argv[3];for(const k in J){if(only&&!only.split(',').includes(k))continue;const P=new KidPlayer(N.K,[]),H=new HC(N);const sl=[],hd=[];for(let i=N.sl.o;i<N.sl.o+N.sl.w.length;i+=3)sl.push(i);for(let i=0;i<N.n;i++)if(N.part[i]=='head'&&!(i%2))hd.push(i);
+let b=99,at=0,n=0;for(let f=0;f<320;f++){P.update(Object.assign({mx:0,my:0,yaw:0,pitch:-7},J[k](f/60),{reload:f>=90&&f<93}),1/60);H.run(P.B,1/60,(x,y,z)=>P.gz(x,y,z));if(f<80||f%4)continue;const p=H.pos;let m=99;for(const i of sl)for(const j of hd){const q=(p[i*3]-p[j*3])**2+(p[i*3+1]-p[j*3+1])**2+(p[i*3+2]-p[j*3+2])**2;if(q<m*m)m=Math.sqrt(q)}if(m<b){b=m;at=f}if(m<1.5)n++}
+console.log(w,k.padEnd(7),'nearest slingshot to head',b.toFixed(1),'cm at frame',at,'| frames under 1.5 cm',n)}

@@ -79,4 +79,7 @@ rep("to('lo',rl?1:on?0:S.lo,.40,.16)","S.lo=0")
 i=s.index("S.gd=nz(add(add(mul(");j=s.index("S.gw=Math.max(hk,re,rs);",i);s=s[:i]+"S.gd=a;S.gw=hk;"+s[j+len("S.gw=Math.max(hk,re,rs);"):]
 a=s.index(",tug=6.5*w1(");b=s.index("S.open=w1(",a);s=s[:a]+";const base=pou;"+s[b:]
 rep("(1-w1(1.35,1.62));S.dig",f"(1-w1({SE+.08:.2f},{SE+.36:.2f}));S.dig")
+# the resting left arm: a number per hero (lift, side, bend, tilt of the hand). A big head comes down close to the slingshot
+_a="m.R=mm(rot([1,0,0],(26*ce+3.6*g*idl)),m.R);return m})()";assert s.count(_a)==1
+s=s.replace(_a,"const il=q=='l'&&this.K.sl&&this.K.sl.num&&this.K.sl.num.il||[0,0,0,0];m.s=m.s.map((v,i)=>v+(il[i]||0));m.R=mm(rot([1,0,0],(26*ce+3.6*g*idl)+il[3]),m.R);return m})()")
 open('__WORK__/nrd/core.js','w').write(s)
