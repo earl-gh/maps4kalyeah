@@ -15,10 +15,10 @@ from render import picture, lamp, mesh, strip, paint, wood_material, berry_mater
 U, FINE = 100., 1.2 if os.environ.get('DRAFT') else 3.
 DEEP, BEVEL = 175., 12.                                                         # depth and round edge of the blocks
 THICK, PAPER, PITCH = 74., 6.5, 70.                                              # one sheet, one paper, one wave
-VIEW, AIM, DIST, WIDE = (19., -22.), (262., 306., 20.), 2700., 1340.             # camera to the right and below, the point it looks at, how far, width of the picture there
+VIEW, AIM, DIST, WIDE = (19., -22.), (300., 288., 20.), 2700., 1340.             # camera to the right and below, the point it looks at, how far, width of the picture there
 FOLD = ((598., 17.), (-92., 13.))                                                # the front sheet is folded forward here: place, degrees
 FRONT = [(-240, -40), (-160, -112), (330, -118), (338, -80), (384, -78), (392, -120), (752, -108), (760, 260), (746, 640), (754, 760), (690, 826), (300, 838), (292, 812), (40, 828), (-232, 834), (-226, 420), (-238, 300)]
-REAR = [(-216, -30), (-90, -196), (340, -226), (690, -252), (700, 60), (680, 500), (560, 900), (330, 924), (-60, 944), (-290, 962), (-284, 600), (-262, 300)]
+REAR = [(-180, -30), (-90, -196), (340, -226), (690, -252), (682, 60), (640, 500), (560, 900), (330, 924), (-60, 944), (-290, 962), (-240, 860), (-195, 560), (-190, 300)]
 TEAR = [(-500, 118), (-228, 126), (-188, 96), (-162, 104), (-128, 50), (-98, 32), (-86, -18), (-44, -40), (-32, -86), (6, -102), (12, -300), (-500, -300)]      # here the upper paper is ripped off
 CARD, PALE = np.array((186, 129, 78)) / 255, np.array((222, 172, 116)) / 255
 mix = lambda a, b, t: a + (np.asarray(b) - a) * t[:, None]
@@ -78,12 +78,13 @@ def flat_paper(name, p, top, face, side, page, folded):
 
 def wave(name, p, top, across, mat, folded, seed):
     """The wave between the papers, cut off at the outline. Its ends are a little uneven, as cut with a knife by hand."""
-    a, b, c, d = p.bounds; lo, hi = (b, d) if across else (a, c); s = np.arange(lo + 2, hi - 2, PITCH / 28); amp = (THICK - 3 * PAPER) / 2; ph = 2 * np.pi * s / PITCH + .35 * noise(np.c_[s * .008, 0 * s, 0 * s], seed); z = top - THICK / 2 + amp * np.sin(ph); t = np.c_[np.gradient(s), np.gradient(z)]; t /= np.linalg.norm(t, axis=1)[:, None]; n = np.c_[-t[:, 1], t[:, 0]] * PAPER / 2
+    a, b, c, d = p.bounds; lo, hi = (b, d) if across else (a, c); s = np.arange(lo + 2, hi - 2, PITCH / 48); amp = (THICK - 3 * PAPER) / 2; ph = 2 * np.pi * s / PITCH + .35 * noise(np.c_[s * .008, 0 * s, 0 * s], seed); z = top - THICK / 2 + amp * np.sin(ph); t = np.c_[np.gradient(s), np.gradient(z)]; t /= np.linalg.norm(t, axis=1)[:, None]; n = np.c_[-t[:, 1], t[:, 0]] * PAPER / 2
     ends = []
     for v in s: g = p.intersection(LineString([(a - 9, v), (c + 9, v)] if across else [(v, b - 9), (v, d + 9)])).bounds; ends.append((g[0], g[2]) if across else (g[1], g[3]))
     ends = np.array(ends); rough = 2.2 * noise(np.c_[s * .09, 0 * s, 0 * s], seed + 1); rows = []
     for k, e in ((1, ends[:, 0] + 2 + rough), (1, ends[:, 1] - 2 + rough), (-1, ends[:, 1] - 2 + rough), (-1, ends[:, 0] + 2 + rough)): S, Z = s + k * n[:, 0], z + k * n[:, 1]; rows.append(np.c_[e, S, Z] if across else np.c_[S, e, Z])
-    V = np.concatenate(rows); m = len(s); I = np.arange(4 * m).reshape(4, m); F = np.concatenate([np.stack([I[i][:-1], I[i][1:], I[(i + 1) % 4][1:], I[(i + 1) % 4][:-1]], -1) for i in range(4)]).tolist(); return build_mesh(name, bend(V) if folded else V, F, [mat])
+    V = np.concatenate(rows); m = len(s); I = np.arange(4 * m).reshape(4, m); ok = np.abs(np.diff(ends, axis=0)).max(1) < 14      # the wave is cut through at a notch
+    F = np.concatenate([np.stack([I[i][:-1], I[i][1:], I[(i + 1) % 4][1:], I[(i + 1) % 4][:-1]], -1)[ok] for i in range(4)]).tolist(); o = build_mesh(name, bend(V) if folded else V, F, [mat]); o.data.polygons.foreach_set('use_smooth', [True] * len(F)); o.data.set_sharp_from_angle(angle=.7); return o
 
 
 def rough_line(P, seed, a):
