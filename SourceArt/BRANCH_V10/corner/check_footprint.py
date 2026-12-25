@@ -7,9 +7,11 @@ Then it looks at every shop front from just before it: the first thing there mus
 import json
 import math
 import sys
+from collections import Counter
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = json.loads((ROOT / "branch_layout_spec_v3.json").read_text(encoding="utf-8-sig"))
@@ -75,7 +77,7 @@ fronts, buried = json.loads((ROOT / "build/fronts.json").read_text()), []
 view = bpy.context.evaluated_depsgraph_get()
 for zone, kind, x, z, nx, nz, half, y0, y1 in fronts:
     hits = []
-    for s in (-0.7, -0.2, 0.3, 0.8):
+    for s in (-0.71, -0.23, 0.29, 0.83):
         for t in (0.3, 0.5, 0.7):
             eye = (x + nx * 0.135 - nz * s * half, z + nz * 0.135 + nx * s * half, y0 + (y1 - y0) * t)
             hit, _, _, _, ob, _ = bpy.context.scene.ray_cast(view, eye, (-nx, -nz, 0), distance=0.3)
@@ -88,4 +90,28 @@ for zone, kind, x, z, nx, nz, half, y0, y1 in fronts:
 print(f"FRONTS {len(fronts)} shop fronts, {len(buried)} buried in a wall")
 for q in buried:
     print("  OUT", *q)
-sys.exit(1 if bad or buried else 0)
+boards, cropped = json.loads((ROOT / "build/boards.json").read_text()), []
+LOOSE = ("V10_signs", "V10_pole", "V10_tree", "V10_palm", "V10_bunting", "V10_lamp", "V10_cart", "V10_jeepney")   # what stands or hangs in a street is no neighbour
+for zone, text, x, z, nx, nz, half, y0, y1 in boards:
+    seen = Counter()
+    for side in (-1.5, 0, 1.5):   # a passer-by looks from the front and from either side, up to 3 m away
+        for far in ((8.0, 6.0) if y0 > 4 else (3.0, 1.6)):   # a high board is read from down the street
+            eye = Vector((x + nx * far - nz * side, z + nz * far + nx * side, min(1.6, y0)))
+            at = Vector((x + nx * 0.3, z + nz * 0.3, (y0 + y1) / 2))
+            if not bpy.context.scene.ray_cast(view, at, (eye - at).normalized(), distance=(eye - at).length)[0]:
+                break
+        else:
+            continue
+        for s in (-0.95, -0.5, 0, 0.5, 0.95):
+            for h in (0.15, 0.85):
+                at = Vector((x - nz * s * half + nx * 0.03, z + nx * s * half + nz * 0.03, y0 + (y1 - y0) * h))
+                hit, place, _, _, ob, _ = bpy.context.scene.ray_cast(view, eye, (at - eye).normalized(), distance=(at - eye).length - 0.28)
+                seen["looks"] += 1
+                if hit and not ob.name.startswith(LOOSE) and f"@{zone}__" not in ob.name:   # its own piers and awnings may pass
+                    seen[ob.name.split("__")[0]] += 1
+    if not seen["looks"] or sum(v for k, v in seen.items() if k != "looks") > seen["looks"] * 0.1:
+        cropped.append((zone, text, round(x, 1), round(z, 1), dict(seen)))
+print(f"BOARDS {len(boards)} shop boards, {len(cropped)} cropped by a neighbour")
+for q in cropped:
+    print("  OUT", *q)
+sys.exit(1 if bad or buried or cropped else 0)

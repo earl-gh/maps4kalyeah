@@ -156,8 +156,12 @@ def lamp(w, u, y, d):
     K.turned("ink_cream", c, [(0.012, y + 0.02), (0.045, y + 0.05), (0.04, y + 0.08)], 8)
 
 
+PLACES = []   # every board made: its house, its words, middle, way it looks, half length, heights. check_footprint.py looks at each from the street
+
+
 def board(w, a, b, y0, y1, spec, d=0.02):
     """A sign made the way its shop would order it: painted board, light box, printed trapal, gilt fascia or station panel."""
+    PLACES.append([K.zone, spec["text"], *w.at((a + b) / 2, d), *w.n, (b - a) / 2, y0, y1])
     card, K._card = K._card, "signs"
     make, H = spec["make"], y1 - y0
     line = outline(a, b, y0, y1, make)

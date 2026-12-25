@@ -198,7 +198,8 @@ def prism(m, poly, y0, y1, c=0.0):
 
 def band(m, poly, flags, profile):
     """A moulding (d, y) carried round the exposed edges of a block with true mitred corners, bottom to top."""
-    loops = [[(x, z, y) for x, z in G.offset(poly, [d if f else 0 for f in flags])] for d, y in profile]
+    # On a wall towards a neighbour the moulding ends 6 mm before the wall: in one plane with it, the two would flicker
+    loops = [[(x, z, y) for x, z in G.offset(poly, [d if f else 0.006 for f in flags])] for d, y in profile]
     n = len(poly)
     v = [p for q in loops for p in q]
     f = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i)

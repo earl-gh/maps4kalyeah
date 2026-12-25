@@ -85,6 +85,58 @@ def room(w, u0, u1, d0, d1, own=None):
     return not any(G.inside(p, q) for i, q in taken if i != own for p in spots)
 
 
+_taken = []
+
+
+def taken(p, y, own=None):
+    """True when another building, raised floor or stair fills this place at this height."""
+    if not _taken:
+        _taken.extend((i, q, base, high) for i, q, base, high in G.BLOCKS)
+        _taken.extend((q["id"], G.ccw(q["poly"]), 0, q["y"]) for q in G.SPEC["platforms"])
+        _taken.extend((q["id"], G.ccw(q["poly"]), q["y"] - q["thick"], q["y"]) for q in G.SPEC["decks"])
+        for q in G.SPEC["stairs"]:
+            if q["y1"] > 0:
+                f, h = Wall(q["from"], q["to"]), q["width"] / 2
+                _taken.append((q["id"], [f.at(0, -h), f.at(f.len, -h), f.at(f.len, h), f.at(0, h)], 0, q["y1"]))
+    return any(i != own and base < y < high and G.inside(p, q) for i, q, base, high in _taken)
+
+
+def parts(w, own, y, least=1.0):
+    """A wall cut where neighbours stand against it at height y: (wall, free) in order. Doors, shops, windows and boards belong on the free
+    parts only, laid out anew on each, so no neighbour ever cuts one in two."""
+    n = max(2, round(w.len / 0.05))
+    free = [not taken(w.at(min(max(w.len * k / n, 0.02), w.len - 0.02), 0.2), y, own) for k in range(n + 1)]
+    cuts, start = [], 0
+    for k in range(1, n + 2):
+        if k > n or free[k] != free[start]:
+            cuts.append([w.len * max(start - 0.5, 0) / n, w.len * min(k - 0.5, n) / n, free[start]])
+            start = k
+    cuts = [c for c in cuts if c[2] or c[1] - c[0] > 0.12] or cuts   # two walls that only touch at a corner
+    for c in cuts:
+        c[2] = c[2] and c[1] - c[0] >= min(least, w.len * 0.9)
+    joined = []
+    for c in cuts:
+        if joined and joined[-1][2] == c[2]:
+            joined[-1][1] = c[1]
+        else:
+            joined.append(c)
+    joined[0][0], joined[-1][1] = 0, w.len
+    for c, e in zip(joined, joined[1:]):
+        e[0] = c[1]
+    return [(w, joined[0][2])] if len(joined) == 1 else [(Wall(w.at(a, 0), w.at(b, 0), outward=w.n), ok) for a, b, ok in joined]
+
+
+def nook(w, a, b):
+    """True when a wall comes forward beside this bay: an awning there would hang before the neighbour's board."""
+    return any(taken(w.at(u, d), 3.2) for u in (a - 0.6, b + 0.6) for d in (0.3, 0.8))
+
+
+def screened(w, a, b):
+    """True when a tall thing stands in the street right before this bay: a parked jeepney, a pier of the railway. A board there is money lost."""
+    big = [outline(c) for c in G.COVERS if c["kind"] not in ("pole", "trunk") and c.get("base", 0) < 1.5 and c.get("top", 0) > 2.2]
+    return any(G.inside(w.at(a + (b - a) * t, d), q) for q in big for t in (0.25, 0.5, 0.75) for d in (0.6, 1.2, 1.8, 2.4))
+
+
 def outline(c):
     if "poly" in c:
         return c["poly"]
@@ -229,65 +281,82 @@ def shop(bid, spec):
     for i in range(n):
         if not flags[i]:
             continue
-        w = Wall(poly[i], poly[(i + 1) % n])
-        k = max(1, round(w.len / 3.3))
-        for q in range(k + 1):
-            u = min(max(w.len * q / k, 0.17), max(w.len - 0.17, 0.17))
-            w.block("paint", u - 0.17, u + 0.17, max(base, 1.0) if base < 0.1 else base, first - 0.3, -core, 0.07, 0.025)
-            if base < 0.1:   # two-tone walls, the way Manila paints: a dark base takes the dirt, a thin line ends it
-                w.block("dado", u - 0.17, u + 0.17, 0, 1.0, -core, 0.075, 0.025)
-                w.block("concrete", u - 0.2, u + 0.2, 0, 0.16, -0.02, 0.1, 0.02)
-                w.block("white", u - 0.175, u + 0.175, 0.99, 1.04, -0.02, 0.082, 0)
-        for q in range(k):
-            a, b = w.len * q / k + 0.17, w.len * (q + 1) / k - 0.17
-            h1 = min(2.55, first - 0.55)
-            if b - a < 0.9 or base > 0.1:
-                w.panel("paint", [(a, base), (b, base), (b, first - 0.3), (a, first - 0.3)], [], 0)
+        for w, ok in parts(Wall(poly[i], poly[(i + 1) % n]), bid, 1.2):
+            if not ok:
+                w.panel("paint", [(0, base), (w.len, base), (w.len, first - 0.3), (0, first - 0.3)], [], 0)
                 continue
-            w.panel("paint", [(a, h1), (b, h1), (b, first - 0.3), (a, first - 0.3)], [], 0)
-            sheet, spec = first >= 3.4 and rng.random() < 0.5, None   # an awning or a board: both do not fit
-            if first >= 3.4 and b - a > 1.6:
-                spec, sheet = trade(sheet)
-            kind = row.next(spec, b - a > 1.9)
-            stock = kind in ("rolap", "band", "boards") and core == 0.34 and rng.random() < 0.6
-            w.block("concrete", a, b, 0, 0.09, -core, 0.10 if stock else 0.04, 0.02)
-            F.build(kind, w, a, b, 0.09, h1, 0.07 - core, rng)
-            if stock:  # goods left against the shutter
-                piece("blockers")
-                sacks = kind == "boards"
-                u = max(a, 0.37) + 0.40   # clear of the shutter rail and the corner pier
-                while u < min(b, w.len - 0.37) - 0.38:
-                    if not room(w, u - 0.28, u + 0.28, 0.02, 0.2, bid):
+            k = max(1, round(w.len / 3.3))
+            high, u = [], 0
+            for v, open_ in parts(w, bid, 3.3, 0.3):
+                high += [(u + (0.25 if taken(w.at(u - 0.2, 0.3), 3.3) else 0), u + v.len - (0.25 if taken(w.at(u + v.len + 0.2, 0.3), 3.3) else 0))] if open_ else []
+                u += v.len
+            for q in range(k + 1):
+                u = min(max(w.len * q / k, 0.17), max(w.len - 0.17, 0.17))
+                w.block("paint", u - 0.17, u + 0.17, max(base, 1.0) if base < 0.1 else base, first - 0.3, -core, 0.07, 0.025)
+                if base < 0.1:   # two-tone walls, the way Manila paints: a dark base takes the dirt, a thin line ends it
+                    w.block("dado", u - 0.17, u + 0.17, 0, 1.0, -core, 0.075, 0.025)
+                    w.block("concrete", u - 0.2, u + 0.2, 0, 0.16, -0.02, 0.1, 0.02)
+                    w.block("white", u - 0.175, u + 0.175, 0.99, 1.04, -0.02, 0.082, 0)
+            for q in range(k):
+                a, b = w.len * q / k + 0.17, w.len * (q + 1) / k - 0.17
+                h1 = min(2.55, first - 0.55)
+                if b - a < 0.9 or base > 0.1:
+                    w.panel("paint", [(a, base), (b, base), (b, first - 0.3), (a, first - 0.3)], [], 0)
+                    continue
+                w.panel("paint", [(a, h1), (b, h1), (b, first - 0.3), (a, first - 0.3)], [], 0)
+                sheet, spec = first >= 3.4 and rng.random() < 0.5 and not nook(w, a, b), None   # an awning or a board: both do not fit
+                clear = max((c for c in high if c[1] > a and c[0] < b), key=lambda c: min(c[1], b) - max(c[0], a), default=(a, a))
+                a1, b1 = max(a, clear[0]), min(b, clear[1])   # a beam over the street may cross the place of the board
+                if screened(w, a, b):
+                    a1 = b1
+                if first >= 3.4 and b1 - a1 > 1.6:
+                    spec, sheet = trade(sheet)
+                kind = row.next(spec, b - a > 1.9)
+                stock = kind in ("rolap", "band", "boards") and core == 0.34 and rng.random() < 0.6
+                w.block("concrete", a, b, 0, 0.09, -core, 0.10 if stock else 0.04, 0.02)
+                F.build(kind, w, a, b, 0.09, h1, 0.07 - core, rng)
+                if stock:  # goods left against the shutter
+                    piece("blockers")
+                    sacks = kind == "boards"
+                    u = max(a, 0.37) + 0.40   # clear of the shutter rail and the corner pier
+                    while u < min(b, w.len - 0.37) - 0.38:
+                        if not room(w, u - 0.28, u + 0.28, 0.02, 0.2, bid):
+                            u += 0.6
+                            continue
+                        if sacks:
+                            for r in range(rng.randint(2, 3)):
+                                sack(w, u, 0.09 + 0.2 * r, -0.13, 0.28, deep=0.245)
+                        else:
+                            for r in range(rng.randint(1, 4)):
+                                w.block("plastic", u - 0.26, u + 0.26, 0.09 + 0.3 * r, 0.385 + 0.3 * r, -0.13, 0.12 - rng.uniform(0, 0.03), 0.03)
                         u += 0.6
-                        continue
-                    if sacks:
-                        for r in range(rng.randint(2, 3)):
-                            sack(w, u, 0.09 + 0.2 * r, -0.13, 0.28, deep=0.245)
-                    else:
-                        for r in range(rng.randint(1, 4)):
-                            w.block("plastic", u - 0.26, u + 0.26, 0.09 + 0.3 * r, 0.385 + 0.3 * r, -0.13, 0.12 - rng.uniform(0, 0.03), 0.03)
-                    u += 0.6
-                piece("shop_2026")
-            if sheet:
-                awning(w, a, b, 3.42, rng.uniform(0.7, 1.0), rng)
-            elif first >= 3.4 and b - a > 1.6:
-                if (q + i) % 2 == 0:
-                    tubelight(w, (a + b) / 2, 2.60)
-                board(w, a + 0.15, b - 0.15, 2.68, 3.4, spec)
+                    piece("shop_2026")
+                if sheet:
+                    awning(w, a, b, 3.42, rng.uniform(0.7, 1.0), rng)
+                elif first >= 3.4 and b1 - a1 > 1.6:
+                    if (q + i) % 2 == 0:
+                        tubelight(w, (a + b) / 2, 2.60)
+                    board(w, a1 + 0.15, b1 - 0.15, 2.68, 3.4, spec)
         if not floors:
             continue
         v = Wall(body[i], body[(i + 1) % n])
-        k = max(1, round(v.len / 2.8))
+        holes, pipes = [], []
         for y in floors:
-            for q in range(k):
-                a, b = v.len * q / k, v.len * (q + 1) / k
-                if b - a < 1.3:
-                    continue
-                window(v, a + 0.42, b - 0.42, y + 0.85, y + 2.2, rng)
+            u0 = 0
+            for x, ok in parts(v, bid, y + 1.5):
+                k = max(1, round(x.len / 2.8))
+                for q in range(k if ok else 0):
+                    a, b = x.len * q / k, x.len * (q + 1) / k
+                    if b - a >= 1.3:
+                        window(x, a + 0.42, b - 0.42, y + 0.85, y + 2.2, rng)
+                        holes.append((u0 + a + 0.25, u0 + b - 0.25))
+                    pipes.append(u0 + b + 0.02 if q + 1 < k else u0 + b - 0.35)
+                u0 += x.len
         for u in (0.12, v.len - 0.12):
             v.block("concrete", u - 0.12, u + 0.12, first, top - 0.1, -0.02, 0.06, 0.02)
-        u = v.len * 0.5 / k if k > 1 else v.len - 0.35
-        v.bar("steel", (v.len / k + 0.02 if k > 1 else u, first, 0.07), (v.len / k + 0.02 if k > 1 else u, top, 0.07), 0.045, 6)  # rain pipe
+        u = next((u for u in pipes if not any(a < u < b for a, b in holes)), None)
+        if u:
+            v.bar("steel", (u, first, 0.07), (u, top, 0.07), 0.045, 6)  # rain pipe
     cx, cz = sum(p[0] for p in poly) / n, sum(p[1] for p in poly) / n
     if top > 6 and any(flags):
         K.turned("steel", (cx + 1, cz), [(0.8, top + 0.5), (0.84, top + 1.1), (0.8, top + 1.2), (0.84, top + 1.8), (0.8, top + 2.2), (0.25, top + 2.5)], 14)
@@ -324,6 +393,46 @@ def window(v, a, b, y0, y1, rng):
 
 
 # The seam between eras ---------------------------------------------------------
+def civic_wall(w, top, up, prow, rng):
+    """One free stretch of a civic front: shut doors on the street, or the tall windows above."""
+    k = 1 if prow else max(1, round(w.len / 3.1))
+    for q in range(k + 1):
+        u = min(max(w.len * q / k, 0.26), max(w.len - 0.26, 0.26))
+        if not up:
+            w.block("stone", u - 0.26, u + 0.26, 0, 0.62, -0.05, 0.12, 0.03)
+            w.block("stone", u - 0.24, u + 0.24, 0.62, 3.55, -0.05, 0.07, 0.025)
+            continue
+        w.block("stone", u - 0.24, u + 0.24, 3.98, top - 0.75, -0.05, 0.07, 0.025)
+        for e in (-0.12, 0.0, 0.12):  # flutes stop at a stepped head
+            w.block("stone", u + e - 0.04, u + e + 0.04, 4.15, top - 0.85, 0.06, 0.12, 0.018)
+        w.block("stone", u - 0.17, u + 0.17, top + 0.06, top + 0.55, -0.3, 0.1, 0.04)
+    for q in range(k):
+        a, b = w.len * q / k + 0.26, w.len * (q + 1) / k - 0.26
+        m, r = (a + b) / 2, min((b - a) * 0.38, 1.05)
+        if not up:
+            if b - a < 1.2:
+                w.panel("plaster", [(a, 0), (b, 0), (b, 3.52), (a, 3.52)], [], 0)
+                continue
+            line = K.arch_line(m - r, m + r, 0, 3.0, rise=r * 0.8)
+            arch = line[1:] + line[:1]
+            w.panel("plaster", [(a, 0)] + arch[::-1] + [(b, 0), (b, 3.52), (a, 3.52)], [], 0)
+            w.reveal("stone", arch, 0, -0.32, closed=False)
+            K.surround(w, m - r, m + r, 0, 3.0, r * 0.8, rng, width=0.18)
+            blocked(w, line, -0.32, "door" if prow else rng.choice(("door", "door", "boards", "sacks", "cargo")), rng)
+            continue
+        y0, y1 = 4.45, top - 1.05
+        if b - a < 1.2 or y1 - y0 < 0.9:
+            continue
+        tall = [(m - r, y0), (m + r, y0), (m + r, y1), (m - r, y1)]
+        shutters(w, tall, 0.02, rng)
+        for x0, x1, h0, h1 in ((m - r - 0.12, m - r, y0 - 0.1, y1 + 0.12), (m + r, m + r + 0.12, y0 - 0.1, y1 + 0.12), (m - r, m + r, y1, y1 + 0.12)):
+            w.block("stone", x0, x1, h0, h1, 0, 0.12, 0.02)
+        w.run("stone", m - r - 0.2, m + r + 0.2, [(0, y0 - 0.16), (0.12, y0 - 0.16), (0.2, y0 - 0.06), (0.2, y0), (0, y0)])
+        for t in range(3):  # sunburst panel over the window
+            h = 0.34 - 0.09 * t
+            w.block("stone", m - r * (0.7 - 0.2 * t), m + r * (0.7 - 0.2 * t), y1 + 0.16, y1 + 0.2 + h * 0.4, 0, 0.05 + 0.03 * t, 0.012)
+
+
 def civic(bid, spec):
     """Escolta art deco: stepped piers, tall windows with closed louvres, shut bronze-studded doors."""
     K.zone = bid
@@ -341,41 +450,13 @@ def civic(bid, spec):
         if not flags[i]:
             continue
         w = Wall(poly[i], poly[(i + 1) % n])
-        k = max(1, round(w.len / 3.1))
         prow = bid == "S_Teatro" and 4.1 < w.len < 4.3 and poly[i][1] < -29
-        if prow:
-            k = 1
-        for q in range(k + 1):
-            u = min(max(w.len * q / k, 0.26), max(w.len - 0.26, 0.26))
-            w.block("stone", u - 0.26, u + 0.26, 0, 0.62, -0.05, 0.12, 0.03)
-            w.block("stone", u - 0.24, u + 0.24, 0.62, top - 0.75, -0.05, 0.07, 0.025)
-            for e in (-0.12, 0.0, 0.12):  # flutes stop at a stepped head
-                w.block("stone", u + e - 0.04, u + e + 0.04, 4.15, top - 0.85, 0.06, 0.12, 0.018)
-            w.block("stone", u - 0.17, u + 0.17, top + 0.06, top + 0.55, -0.3, 0.1, 0.04)
-        for q in range(k):
-            a, b = w.len * q / k + 0.26, w.len * (q + 1) / k - 0.26
-            box_ = [(a, 0), (b, 0), (b, 3.52), (a, 3.52)]
-            if b - a < 1.2:
-                w.panel("plaster", box_, [], 0)
-                continue
-            m, r = (a + b) / 2, min((b - a) * 0.38, 1.05)
-            line = K.arch_line(m - r, m + r, 0, 3.0, rise=r * 0.8)
-            arch = line[1:] + line[:1]
-            w.panel("plaster", [(a, 0)] + arch[::-1] + [(b, 0), (b, 3.52), (a, 3.52)], [], 0)
-            w.reveal("stone", arch, 0, -0.32, closed=False)
-            K.surround(w, m - r, m + r, 0, 3.0, r * 0.8, rng, width=0.18)
-            blocked(w, line, -0.32, "door" if prow else rng.choice(("door", "door", "boards", "sacks", "cargo")), rng)
-            y0, y1 = 4.45, top - 1.05
-            if y1 - y0 < 0.9:
-                continue
-            tall = [(m - r, y0), (m + r, y0), (m + r, y1), (m - r, y1)]
-            shutters(w, tall, 0.02, rng)
-            for x0, x1, h0, h1 in ((m - r - 0.12, m - r, y0 - 0.1, y1 + 0.12), (m + r, m + r + 0.12, y0 - 0.1, y1 + 0.12), (m - r, m + r, y1, y1 + 0.12)):
-                w.block("stone", x0, x1, h0, h1, 0, 0.12, 0.02)
-            w.run("stone", m - r - 0.2, m + r + 0.2, [(0, y0 - 0.16), (0.12, y0 - 0.16), (0.2, y0 - 0.06), (0.2, y0), (0, y0)])
-            for t in range(3):  # sunburst panel over the window
-                h = 0.34 - 0.09 * t
-                w.block("stone", m - r * (0.7 - 0.2 * t), m + r * (0.7 - 0.2 * t), y1 + 0.16, y1 + 0.2 + h * 0.4, 0, 0.05 + 0.03 * t, 0.012)
+        for up in (False, True):   # the street and the floors above it: a lower neighbour hides only the first
+            for x, ok in parts(w, bid, 5.0 if up else 1.2):
+                if ok:
+                    civic_wall(x, top, up, prow, rng)
+                elif not up:
+                    x.panel("plaster", [(0, 0), (x.len, 0), (x.len, 3.52), (0, 3.52)], [], 0)
         if prow:  # the theatre fin, seen first from the attackers' spawn
             c = w.len / 2
             w.block("signboard", -0.3, w.len + 0.3, 3.5, 4.35, 0.1, 1.35, 0.05, back=True)
@@ -773,7 +854,8 @@ def undercroft():
         p = G.ccw(q["poly"])
         for a, b in zip(p, p[1:] + p[:1]):
             w = Wall(a, b)
-            if w.len < 1 or (old and max(a[0], b[0]) < -11.4) or any(G.inside(w.at(w.len * t, 0.3), s) for t in (0.3, 0.7) for s in solid):
+            cut = parts(w, q["id"], 1.2)
+            if w.len < 1 or not any(ok for _, ok in cut) or (old and (max(a[0], b[0]) < -11.4 or any(G.inside(w.at(w.len * t, 0.3), s) for t in (0.3, 0.7) for s in solid))):
                 continue
             under = any(G.inside(w.at(w.len * t, 0.3), s) for t in (0.3, 0.7) for s in bridges_)
             if old:
@@ -786,33 +868,35 @@ def undercroft():
                             w.block("adobe", max(u, 0) + 0.005, min(e, w.len) - 0.005, 0.33 * r + 0.005, 0.33 * (r + 1) - 0.005, -0.02, 0.035 + rng.uniform(-0.01, 0.012), 0.022)
                         u = e
                 w.run("stone", 0, w.len, [(-0.02, 1.32), (0.07, 1.32), (0.07, 1.39), (0.0, 1.46), (-0.02, 1.46)])
-                n = max(1, round(w.len / 2.6))
-                for k in range(n):
-                    m = w.len * (k + 0.5) / n
-                    line = K.arch_line(m - 0.7, m + 0.7, 1.5, 3.0, rise=0.7)
-                    w.panel("adobe", line, [], 0.01)
-                    K.surround(w, m - 0.7, m + 0.7, 1.5, 3.0, 0.7, rng, width=0.17, d=0.075)
+                for x in (x for x, ok in cut if ok):
+                    n = max(1, round(x.len / 2.6))
+                    for k in range(n):
+                        m = x.len * (k + 0.5) / n
+                        line = K.arch_line(m - 0.7, m + 0.7, 1.5, 3.0, rise=0.7)
+                        x.panel("adobe", line, [], 0.01)
+                        K.surround(x, m - 0.7, m + 0.7, 1.5, 3.0, 0.7, rng, width=0.17, d=0.075)
                 if not under:
                     w.run("stone", 0, w.len, [(-0.05, 3.4), (0.06, 3.4), (0.1, 3.5), (0.2, 3.58), (0.2, 3.7), (0.12, 3.78), (-0.05, 3.78)])
                 continue
             piece("shop_2026")
             w.panel("paint", [(0, 0), (w.len, 0), (w.len, 3.79 if under else 3.42), (0, 3.79 if under else 3.42)], [], 0.008)   # the raised floor behind is a bare block
-            n = max(1, round(w.len / 3.0))
-            for k in range(n + 1):
-                u = min(max(w.len * k / n, 0.16), w.len - 0.16)
-                w.block("paint", u - 0.16, u + 0.16, 1.0, 3.4, -0.02, 0.1, 0.025)
-                w.block("dado", u - 0.16, u + 0.16, 0, 1.0, -0.02, 0.105, 0.025)
-                w.block("white", u - 0.165, u + 0.165, 0.99, 1.04, -0.02, 0.112, 0)
-            for k in range(n):
-                u0, u1 = w.len * k / n + 0.18, w.len * (k + 1) / n - 0.18
-                if u1 - u0 < 0.8:
-                    continue
-                spec = trade()[0] if u1 - u0 > 1.5 else None
-                F.build(row.next(spec, u1 - u0 > 1.9), w, u0, u1, 0.06, 2.4, 0.015, rng)   # in front of the block, never inside it
-                if u1 - u0 > 1.5:
-                    board(w, u0 + 0.05, u1 - 0.05, 2.76, 3.34, spec, 0.02)
-                    if k % 2 == 0:
-                        tubelight(w, (u0 + u1) / 2, 2.62)
+            for x in (x for x, ok in cut if ok):
+                n = max(1, round(x.len / 3.0))
+                for k in range(n + 1):
+                    u = min(max(x.len * k / n, 0.16), x.len - 0.16)
+                    x.block("paint", u - 0.16, u + 0.16, 1.0, 3.4, -0.02, 0.1, 0.025)
+                    x.block("dado", u - 0.16, u + 0.16, 0, 1.0, -0.02, 0.105, 0.025)
+                    x.block("white", u - 0.165, u + 0.165, 0.99, 1.04, -0.02, 0.112, 0)
+                for k in range(n):
+                    u0, u1 = x.len * k / n + 0.18, x.len * (k + 1) / n - 0.18
+                    if u1 - u0 < 0.8:
+                        continue
+                    spec = trade()[0] if u1 - u0 > 1.5 else None
+                    F.build(row.next(spec, u1 - u0 > 1.9), x, u0, u1, 0.06, 2.4, 0.015, rng)   # in front of the block, never inside it
+                    if u1 - u0 > 1.5:
+                        board(x, u0 + 0.05, u1 - 0.05, 2.76, 3.34, spec, 0.02)
+                        if k % 2 == 0:
+                            tubelight(x, (u0 + u1) / 2, 2.62)
             if not under:
                 w.run("concrete", 0, w.len, [(-0.05, 3.4), (0.12, 3.4), (0.12, 3.7), (0.05, 3.78), (-0.05, 3.78)])
     K.zone = ""

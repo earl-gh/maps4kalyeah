@@ -75,6 +75,9 @@ Repeat phase 3 lane by lane, then phase 4 for the whole map. Test on the user's 
 | The dark foot of a wall fades from a few steps away | The simplifier saw the shape alone and dropped the points that hold the painted shade | It must weigh vertex colour too (`Dim` in `LighterLevels.cs`) |
 | Grey stripes in a shutter, a gate that looks like bare concrete | The front was set behind the wall that carries it | Fronts stand before the wall (`corner/fronts.py`). `check_footprint` looks at each one and stops the gate if it is buried |
 | Shops all look the same | One random kit for every bay | The trade on the board picks the front (`TRADE` in `fronts.py`), and a front may not return before two others |
+| A shop, door or window cut off by the house next door | Bays were laid along the whole wall, also where a neighbour stands against it | `parts()` in `corner/surroundings.py` gives the free stretches, lay out on those only. `check_footprint` looks at each board and stops the gate if a neighbour crops it |
+| One strip of a surface is missing | The clean-up of buried faces looked in too few directions | `buried()` in `corner/smart.py` looks again before it deletes |
+| Large faces are black in a picture of `build/export.blend` | That file also holds the unsplit originals | Keep only the names in `V10_Visibility.json` before a render |
 | Dark patches on simplified ground | A lighter level took its baked light from another stone | Name parts without baked light in `Scenery` or `Carved`; the rest must follow the light map |
 | Flicker | Two faces in one place | `check_double` |
 | Props sunk in walls or steps | Placed by number, never looked at | `check_clip`, `check_footprint` |

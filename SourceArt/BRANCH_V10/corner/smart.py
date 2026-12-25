@@ -219,6 +219,8 @@ def buried(a, near, n, mid):
     r = np.random.default_rng(1)
     rays = r.standard_normal((14, 3))
     rays /= np.linalg.norm(rays, axis=1, keepdims=True)
+    many = r.standard_normal((48, 3))
+    many /= np.linalg.norm(many, axis=1, keepdims=True)
     gone = np.zeros(len(n), bool)
     for i in np.flatnonzero(dark):
         nn, c = n[i], mid[i]
@@ -228,6 +230,9 @@ def buried(a, near, n, mid):
         spots = [c, c * 0.55 + a["co"][polys[i][0]] * 0.45, c * 0.55 + a["co"][polys[i][len(polys[i]) // 2]] * 0.45]
         dirs = [d if d @ nn > 0 else -d for d in rays]
         gone[i] = all(tree.ray_cast(Vector(p + nn * 0.002), Vector(d), 0.35)[0] is not None for p in spots for d in dirs)
+        if gone[i]:   # a few looks can all miss a narrow opening: before a face is thrown away, look again from its middle and near every corner
+            sure = many * np.sign(many @ nn)[:, None]
+            gone[i] = all(tree.ray_cast(Vector(p + nn * 0.002), Vector(d), 0.35)[0] is not None for p in (c, *(q * 0.85 + c * 0.15)) for d in sure)
     return gone
 
 

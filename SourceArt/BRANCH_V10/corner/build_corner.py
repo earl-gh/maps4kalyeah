@@ -49,11 +49,17 @@ def spread(length, weights, margin):
 
 def lower_floor(poly, flags, sill, bays, rng):
     n = len(poly)
+    walls = []
     for i in range(n):
-        if not flags[i]:
-            continue
-        w = Wall(poly[i], poly[(i + 1) % n])
-        kinds = bays.get(i) or (["G", "D", "G", "D"][: max(1, round(w.len / 3.2))])
+        cut = S.parts(Wall(poly[i], poly[(i + 1) % n]), K.zone, 1.2) if flags[i] else []
+        for k, (w, ok) in enumerate(cut):
+            if ok:
+                walls.append((w, bays.get(i) if len(cut) == 1 else None, flags[i - 1] if k == 0 else False, flags[(i + 1) % n] if k == len(cut) - 1 else False))
+            else:
+                piece("house_lower")
+                w.panel("plaster", [(0, 0), (w.len, 0), (w.len, sill), (0, sill)], [], 0)
+    for w, own, left, right in walls:
+        kinds = own or (["G", "D", "G", "D"][: max(1, round(w.len / 3.2))])
         margin = min(0.35, w.len * 0.12)
         cells = spread(w.len, [{"D": 1.0, "S": 1.35, "G": 0.95, "B": 0.6, "C": 1.7}[k] for k in kinds], margin)
         piece("house_lower")
@@ -122,7 +128,7 @@ def lower_floor(poly, flags, sill, bays, rng):
                     u = e
             if b - a > 0.1:
                 w.run("stone", a, b, [(-0.02, 0.57), (0.1, 0.57), (0.1, 0.62), (0.04, 0.68), (-0.02, 0.68)])
-        for u, free in ((0.0, flags[i - 1]), (w.len, flags[(i + 1) % n])):   # where two houses meet, a flat stone pier marks the party wall
+        for u, free in ((0.0, left), (w.len, right)):   # where two houses meet, a flat stone pier marks the party wall
             if not free and w.len > 1.2:
                 a, b = (u, u + 0.17) if u == 0 else (u - 0.17, u)
                 w.block("stone", a, b, 0.0, 0.70, -0.02, 0.11, 0.02)
@@ -131,7 +137,7 @@ def lower_floor(poly, flags, sill, bays, rng):
         k, y = 0, 0.68  # quoins climb the free corners
         while y < sill - 0.45:
             for u, s in ((0, 1), (w.len, -1)):
-                if flags[i - 1] if u == 0 else flags[(i + 1) % n]:
+                if left if u == 0 else right:
                     q = 0.42 if (k + (u > 0)) % 2 else 0.27
                     w.block("stone", min(u, u + s * q), max(u, u + s * q), y + 0.006, y + 0.324, -0.02, 0.05, 0.022)
             y += 0.33
@@ -176,10 +182,11 @@ def upper_floor(poly, flags, y0, y1, rng, want=2.35, open_share=0.45, base=True)
     K.band("hardwood", poly, flags, [(-0.24, s0 - 0.13), (0.03, s0 - 0.13), (0.12, s0 - 0.07), (0.12, s0), (-0.24, s0)])
     K.band("hardwood", poly, flags, [(-0.24, s1), (0.05, s1), (0.05, s1 + 0.07), (0.02, s1 + 0.1), (-0.24, s1 + 0.1)])
     K.band("hardwood", poly, flags, [(-0.24, t1), (0.03, t1), (0.07, t1 + 0.05), (0.07, y1 - 0.09), (0.15, y1 - 0.03), (0.15, y1), (-0.24, y1)])
-    for i in range(n):
-        if not flags[i]:
-            continue
-        w = Wall(poly[i], poly[(i + 1) % n])
+
+    def gallery(w, ok):
+        if not ok:
+            w.panel("joinery", [(0, y0), (w.len, y0), (w.len, y1), (0, y1)], [], -0.02)
+            return
         k = max(1, round(w.len / want))
         cells = spread(w.len, [rng.uniform(0.92, 1.08) for _ in range(k)], 0.09)
         for u in [c[0] for c in cells] + [cells[-1][1]]:
@@ -194,6 +201,12 @@ def upper_floor(poly, flags, y0, y1, rng, want=2.35, open_share=0.45, base=True)
             ventanilla(w, a, b, y0 + 0.17, s0 - 0.13, rng)
             capiz_window(w, a, b, s0, s1, rng, open_share)
             calado(w, a, b, s1 + 0.1, t1)
+
+    for i in range(n):
+        if not flags[i]:
+            continue
+        for w, ok in S.parts(Wall(poly[i], poly[(i + 1) % n]), K.zone, (y0 + y1) / 2):
+            gallery(w, ok)
 
 
 FAR = False  # houses players never stand beside keep the outline and drop the hidden edges
@@ -1003,6 +1016,7 @@ def main():
     (G.HERE / "corner/lamps.json").write_text('{"lamps": [\n' + ",\n".join("  " + json.dumps({"at": [round(v, 2) for v in p], "tint": c, "range": r, "power": q}) for p, c, r, q in K.LAMPS) + "\n]}\n", encoding="utf-8", newline="\n")
     (G.HERE / "build/pairs.json").write_text(json.dumps(sorted({(m, name.split("@")[1]) for name, m in K.parts if "@" in name})))
     (G.HERE / "build/fronts.json").write_text(json.dumps(S.F.BAYS))
+    (G.HERE / "build/boards.json").write_text(json.dumps(S.N.PLACES))
     tris = K.triangles()
     by = {}
     for (name, _), n in tris.items():
