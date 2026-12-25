@@ -4,13 +4,12 @@ An uppercase K made of three pieces. The middle piece is half of a slingshot: it
 
 The scripts build all of it from nothing. No picture, model or vector file of the logo lives in this public repo.
 
-## New concept: the tsinelas mark
+## Variants of the K + Y
 
-`mark.py` draws one compact symbol: a tsinelas (slipper) seen from above, toe down. Its strap is a Y, the letter that kalye and yeah share. The same strap is the fork of a slingshot, and a person with both arms up. It replaces the K below if the user approves it. **Not approved yet, and not in the game.** Run `python mark.py FOLDER`.
+`variants.py` draws eight variants of the K below, white on black, for the user to choose from: sharp, sharp slanted, sharp wide, sharp tall, friendly, friendly slanted, round, round wide. Run `python variants.py FOLDER`. **None is approved yet, and none is in the game.**
 
-- 690 tall, 364 wide, mirrored on the middle line. Straight lines and circle arcs only, each arc touches the next.
-- The strap is 66 wide everywhere. The sole beside its arms is 22 wide.
-- Flat colors only: the sole in ink, the strap open or in the cyan of the rift berry.
+- Three strokes only, no added symbols. Each variant has one stroke width and one gap.
+- Each stroke comes from its middle line, so slant and size do not change its width.
 
 ## Run
 
