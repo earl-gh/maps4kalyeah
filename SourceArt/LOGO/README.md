@@ -4,12 +4,13 @@ An uppercase K made of three pieces. The middle piece is half of a slingshot: it
 
 The scripts build all of it from nothing. No picture, model or vector file of the logo lives in this public repo.
 
-## New concept: the piko court
+## New concept: the tsinelas mark
 
-`piko.py` draws the name as a piko court (hopscotch), a Filipino street game. A court goes one square, two, one, two, one, and the seven letters fill it: K, AL, Y, EA, H. The last four squares spell YEAH and take the second color. It replaces the K below if the user approves it. **Not approved yet, and not in the game.** Run `python piko.py FOLDER`.
+`mark.py` draws one compact symbol: a tsinelas (slipper) seen from above, toe down. Its strap is a Y, the letter that kalye and yeah share. The same strap is the fork of a slingshot, and a person with both arms up. It replaces the K below if the user approves it. **Not approved yet, and not in the game.** Run `python mark.py FOLDER`.
 
-- Square 200, gap 16, border 30, every upright stroke 32, slanted strokes 3 percent thinner.
-- Flat colors only. For wide places the same squares stand in one line.
+- 690 tall, 364 wide, mirrored on the middle line. Straight lines and circle arcs only, each arc touches the next.
+- The strap is 66 wide everywhere. The sole beside its arms is 22 wide.
+- Flat colors only: the sole in ink, the strap open or in the cyan of the rift berry.
 
 ## Run
 
