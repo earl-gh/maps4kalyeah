@@ -57,7 +57,7 @@ def texture(f):
 if __name__ == '__main__':
     d, out, size, samples = sys.argv[1:5]; d = os.path.abspath(d); f = d + '/wood_broken.exr'
     if not os.path.exists(f): texture(f)
-    import render as R; from solid import solid, normals
+    import render as R; from solid import solid, normals, SOFT
     s = R.stage(int(size), int(samples)); s.camera.data.ortho_scale = 10.; R.paint(d, {}, ('berry',)); hole = opening()
     # the wood: flat bark, a broken lip, a steep wall
     n = int(AREA[2] / MESH); a = np.linspace(0, AREA[2], n); x, y = np.meshgrid(AREA[0] + a, AREA[1] + a); P = np.c_[x.ravel(), y.ravel()]; e = edge_distance(P, hole); q = np.c_[P / CM, 0 * e]; rough = noise(q * [7, 1.6, 1], 61)
@@ -66,7 +66,7 @@ if __name__ == '__main__':
     me.uv_layers.new(name='UVMap').data.foreach_set('uv', ((P - AREA[:2]) / AREA[2])[F].astype(np.float32).ravel()); me.materials.append(R.wood_material('wood', f, False)); s.collection.objects.link(bpy.data.objects.new('wood', me))
     # the berry behind it. Its light reaches the walls of the break and nothing on the bark
     for k, p in pieces().items():
-        r, g, D = solid(p.buffer(-8)); Nr, Nf, quad = normals(r, g, D); h, ax, sh, ed = R.HEARTS[k]; m = R.berry_material('berry_' + k, d, (h[0], h[1], h[2] - DEEP), ax, sh, ed, R.L, False); j = [0, 0, -DEEP]; c = r.shape[1]
+        r, g, D = solid(p.buffer(-26).buffer(18, quad_segs=64), IN=SOFT); Nr, Nf, quad = normals(r, g, D); h, ax, sh, ed = R.HEARTS[k]; m = R.berry_material('berry_' + k, d, (h[0], h[1], h[2] - DEEP), ax, sh, ed, R.L, False); j = [0, 0, -DEEP]; c = r.shape[1]
         R.mesh(k + '_rim', (r + j).reshape(-1, 3), Nr.reshape(-1, 3), quad, np.zeros((len(quad), 4, 2)), m, False); R.mesh(k + '_front', g + j, Nf, D, np.zeros((len(D), 3, 2)), m, False)
     x0, y0, w = AREA; R.mesh('floor', np.array([[x0, y0, -DEEP - 2], [x0 + w, y0, -DEEP - 2], [x0 + w, y0 + w, -DEEP - 2], [x0, y0 + w, -DEEP - 2.]]), np.tile([0, 0, 1.], (4, 1)), np.array([[0, 1, 2, 3]]), np.zeros((1, 4, 2)), m, False)
     s.render.filepath = os.path.abspath(out); bpy.ops.render.render(write_still=True)

@@ -11,7 +11,10 @@ HALF = 70.                                       # half the stroke
 IN = np.array([0, .12, .45, 1., 1.8, 2.9, 4.2, 5.8, 7.6, 9.6, 11.8, 14.])      # rings from the edge to the inside
 
 
-def solid(p, step=1.6):
+SOFT = IN[:-4]                                   # fewer rings for the glass, so they stay clear of the corner centers
+
+
+def solid(p, step=1.6, IN=IN):
     """Returns the rim strip (a grid: rings by points) and the front (points and triangles), with the height solved as a soap film over the outline."""
     E = even(p, 1.2); n = len(E); T = np.roll(E, -1, 0) - np.roll(E, 1, 0); T /= np.linalg.norm(T, axis=1)[:, None]; N = np.stack([T[:, 1], -T[:, 0]], 1)
     R = np.stack([E - N * d for d in IN]); q = p.buffer(-IN[-1] - .9); x0, y0, x1, y1 = q.bounds; gx, gy = np.meshgrid(np.arange(x0, x1, step), np.arange(y0, y1, step * .866)); gx = gx + (np.arange(len(gx)) % 2)[:, None] * step / 2; G = np.stack([gx.ravel(), gy.ravel()], 1); G = G[contains_xy(q, G[:, 0], G[:, 1])]

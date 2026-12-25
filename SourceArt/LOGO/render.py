@@ -2,7 +2,7 @@
 # Writes a transparent picture. Paint is made once and kept in FOLDER.
 import sys, os, re, math, tempfile, bpy, numpy as np
 from outline import pieces, HEIGHT
-from solid import solid, normals
+from solid import solid, normals, IN, SOFT
 HERE = os.path.dirname(os.path.abspath(__file__)); U = 100.                          # logo units for one Blender unit
 FRONT, RIM = (2.5, 2.) if os.environ.get('DRAFT') else (5., 3.5)                                                            # paint pixels for each unit
 PAGE = (-40., 600., 800.)                                                          # start, width, height of the page the front paint covers
@@ -88,7 +88,7 @@ if __name__ == '__main__':
     d, out, size, samples, view = sys.argv[1:6]; d = os.path.abspath(d); v = view.split(','); yaw, pitch = math.radians(float(v[0])), math.radians(float(v[1])); clay, woody = 'clay' in v, 'wood' in v
     s = stage(int(size), int(samples), yaw, pitch, not clay)
     S = {}
-    for k, p in pieces().items(): r, f, D = solid(p); S[k] = (r, f, D, *normals(r, f, D))
+    for k, p in pieces().items(): r, f, D = solid(p, IN=IN if k == 'A' or woody else SOFT); S[k] = (r, f, D, *normals(r, f, D))
     if not clay: paint(d, S, 'ABC' if woody else ('A', 'berry'))
     for k, (r, f, D, Nr, Nf, q) in S.items():
         m, n = r.shape[:2]
