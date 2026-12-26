@@ -107,4 +107,8 @@ The bpy package has no `oslquery`, so `render.py` writes the values into the sha
 
 ## The heavy block
 
-`block.py` is the current logo. The word is one heavy mass, and the cut of the K + Y draws every letter. L, Y and E lock together: one cut runs round both arms of the slingshot. Files: word, stacked, small with wider cuts, mark. Run `python block.py FOLDER`. **Not chosen or approved yet, and not in the game.**
+`block.py` is the version before `street.py`. The word is one heavy mass, and the cut of the K + Y draws every letter. L, Y and E lock together: one cut runs round both arms of the slingshot. Files: word, stacked, small with wider cuts, mark. Run `python block.py FOLDER`. **Not chosen or approved yet, and not in the game.**
+
+## Slingshot and street
+
+`street.py` is the current logo. K keeps a straight back, and a thin cut runs round a whole slingshot inside it, so the mark has three pieces: slingshot, back, leg. Y is the slingshot again, and H has the same round fork. The two openings of A are the lane marks of a street: near one wide, far one thin. L and E follow the arms of the Y. Files: word, stacked, small with wider cuts, mark. Run `python street.py FOLDER`. **Not chosen or approved yet, and not in the game.**
