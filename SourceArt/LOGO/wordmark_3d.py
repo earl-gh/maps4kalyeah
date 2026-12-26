@@ -18,6 +18,7 @@ LOOK = dict(
     split=dict(bend=6.5, deep=.32, ink=['white', 'yellow'], hard=True, side=None, board=['pink', 'purple'], art=('rays', ['pink']), plate='night'),
     arch=dict(bend=0, arc=(0, 0), grow=.46, even=.40, camera=(4.2, 6.6), round=.040, deep=.38, inks=['stone'] * 3 + ['sun'] * 5, ink=['stone'], side='berry', card=True))
 LOOK['arch_up'] = {**LOOK['arch'], 'arc': (.088, .055), 'grow': .30, 'rise': 0}      # the same word on one arc that rises in the middle, both edges curve the same way
+LOOK['locked'] = {**LOOK['arch_up'], 'locked': True, 'dark': .42}      # the same arc with the letters locked into one block
 
 
 # camera: how far it is under the middle of the word, and in front of the board
@@ -45,9 +46,29 @@ def even(T):
     return [K, A(1.07, .155, .195), L, Y, E, A(1.07, .155, .195), H, mark]
 
 
+def locked(g=.050, T=.40):
+    """KALYEAH! as one locked block. Neighbors share one slanted edge, so the same narrow gap runs between all of them. Only straight cuts, no flares: one idea, few shapes."""
+    P = lambda *p: Polygon(p); foot = .93; x = foot + g / 2
+    # K of the coin with clean cuts: the half slingshot is one curve, the stem and the leg keep one gap from it
+    t = np.linspace(0, 1, 90)[:, None]; a, b, c, d = (np.array(v) for v in ((0., .37), (.38, .45), (.53, .60), (.75, 1.))); m = (1 - t) ** 3 * a + 3 * t * (1 - t) ** 2 * b + 3 * t ** 2 * (1 - t) * c + t ** 3 * d; n = np.gradient(m, axis=0); n = np.r_[[n[0]], n, [n[-1]]]; m = np.r_[[m[0] - n[0] / np.hypot(*n[0]) * .5], m, [m[-1] + n[-1] / np.hypot(*n[-1]) * .5]]
+    v = np.c_[-n[:, 1], n[:, 0]] / np.hypot(*n.T)[:, None] * np.linspace(.125, .185, len(m))[:, None]; hi, lo = m + v, m - v; under = Polygon(np.r_[hi, [(4, hi[-1, 1]), (4, -2), (-2, -2), (-2, hi[0, 1])]]).buffer(0); page = box(0, 0, 4, 1); body = unary_union([Polygon(np.r_[hi, lo[::-1]]).buffer(0), box(0, 0, T, .5)]).intersection(under).intersection(page)
+    leg = P((T, 0), (foot, 0), (.70, .66), (T, .8)).difference(body.buffer(g, join_style='mitre')); K = MultiPolygon([max(polys(q), key=lambda p: p.area) for q in (box(0, 0, T, 1).difference(under.buffer(g, join_style='mitre')), body, max(polys(leg), key=lambda p: -p.centroid.y))])
+    A = lambda: P((.20, 1), (.80, 1), (1.02, 0), (0, 0)).difference(unary_union([P((.41, 0), (.445, .15), (.575, .15), (.61, 0)), P((.455, .36), (.565, .36), (.51, .60))]))
+    a = affinity.translate(A(), x); q = x + .80; b = x + 1.02                                                     # the right edge of A is the left edge of L
+    L = P((q, 1), (q + .41, 1), (b + .335, .275), (b + .72, .275), (b + .72, 0), (b, 0)); y = b + .72; c = y + T / 2 + .005
+    Y = P((c - .56, 1), (c - .13, 1), (c, .655), (c + .13, 1), (c + .56, 1), (c + T / 2, .40), (c + T / 2, 0), (c - T / 2, 0), (c - T / 2, .40)); e = c + .56; w = .82
+    edge = lambda v, h: (e + v + (w - v) * .0 + (-.17 + (.17) * h), h)
+    E = P((e, 1), (e + w, 1), (e + w - .22, 0), (e - .17, 0)).difference(unary_union([P((e + .41 - .17 * (1 - v), v), (e + 2, v), (e + 2, u), (e + .41 - .17 * (1 - u), u)) for v, u in ((.245, .385), (.615, .755))])); z = e + w - .22 + 0
+    a2 = affinity.translate(A(), e + w - .20 - .02); z = e + w - .22; r_ = z + .80; v = z + 1.02
+    H = P((r_, 1), (r_ + 1.10, 1), (r_ + 1.10, 0), (v, 0)).difference(unary_union([P((r_ + .41, 2), (r_ + .70, 2), (r_ + .70, .61), (r_ + .41 + .22 * .39, .61), (r_ + .41, 1)), P((v + .37, -1), (r_ + .70, -1), (r_ + .70, .39), (r_ + .41 + .22 * .61, .39), (v + .37, 0))])); m = r_ + 1.10
+    mark = MultiPolygon([P((m, 1), (m + .50, 1), (m + .43, .315), (m, .315)), P((m, .265), (m + .425, .265), (m + .40, 0), (m, 0))])
+    out = [K] + [p.buffer(-g / 2, join_style='mitre') for p in (a, L, Y, E, a2, H)] + [MultiPolygon([p.buffer(-g / 2 * .5, join_style='mitre') for p in mark.geoms])]
+    out[-1] = affinity.translate(out[-1], g / 4); x0, _, x1, _ = unary_union(out).bounds; return [affinity.translate(p, -(x0 + x1) / 2, -.5) for p in out]
+
+
 def render(name, out, width, samples, threads=0):
     import bpy; from mathutils import Vector
-    L = LOOK[name]; R = L['bend']; flat = S.setting(even(L['even']), .038) if 'even' in L else S.STYLES[name]['g'](); DROP, DIST = L.get('camera', (2.75, 4.35)); r = np.random.default_rng(3)
+    L = LOOK[name]; R = L['bend']; flat = locked() if L.get('locked') else S.setting(even(L['even']), .038) if 'even' in L else S.STYLES[name]['g'](); DROP, DIST = L.get('camera', (2.75, 4.35)); r = np.random.default_rng(3)
     low, half, high = [unary_union(flat).bounds[i] for i in (1, 2, 3)]; drop, inward = L.get('arc', (0, 0)); grow = L.get('grow', 0)
     k_ = half / 2.75 if L.get('card') else 1.; DROP, DIST = DROP * k_, DIST * k_; mid = flat[3].centroid.x                      # Y is the smallest letter, the size grows from there to both ends
     def top(x): return high - drop * half * (x / half) ** 2 + (tall(x) - 1) * (high - low) * L.get('rise', .5) + .30      # the letters share one middle line and grow up and down from it
@@ -109,6 +130,7 @@ def render(name, out, width, samples, threads=0):
         def soft(v, a, c): n = new('ShaderNodeMapRange'); n.interpolation_type = 'SMOOTHSTEP'; link(v, n.inputs[0]); n.inputs[1].default_value = a; n.inputs[2].default_value = c; return n.outputs[0]
         base, dark, light = (lin(v) for v in ((196, 126, 66), (172, 104, 50), (232, 176, 112)))
         if pale: base, dark = light, lin((206, 150, 94))
+        if L.get('dark'): base, dark, light = ((*(v * L['dark'] for v in c[:3]), 1) for c in (base, dark, light))
         if inside: base, dark = lin((178, 116, 66)), lin((150, 90, 48))
         col = tint(soft(noise(1.1, (1, 1.3, 1)), .40, .62), dark, base)
         if not inside and not pale:
