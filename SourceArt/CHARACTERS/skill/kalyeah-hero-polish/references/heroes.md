@@ -28,6 +28,16 @@ Numbers come from measuring the files in characters4kalyeah, commit 6d77c2c, and
 | **Manoy** | None | Shirt, hands | Shirt close to the toy brand Coldwheels: **ask the user**. Outline like Paeng. Shorts are open tubes in a squat |
 | **Narda** | Skirt, hair, pouch | | Finished in the browser. Unity files, phone cloth and lower detail levels wait for approval |
 
+## Jopay, first look on 2026-12-26
+
+- **Two bags [M].** The 3D file holds two creatures, one at the front left hip and one behind it, each with its own face. The sheet shows one bag at the left hip. Keep one of each item.
+- The collar of the 3D file hangs off the left shoulder, like the portrait on the sheet. The full figure on the sheet, front and back, shows a normal round collar.
+- The motion code draws the hero 185 cm tall, `K.size` 1.239. The check reports a joint step of 22.4 cm, which is 18.1 cm at the size of Narda. The other fault is the toe in the knee slide, 8 cm, as on all old feet.
+- In idle, jog and run the left forearm lies on the bag. The bag needs its own swing and room for the arm.
+- 27 percent of the triangles are never seen, most of them in the head under the hair.
+- The hair ends at the shoulders in loose points. The sheet shows a parting on the left side of the head and a fringe over the right brow.
+- Bracelets on the right wrist only: white above, red below. Slippers purple with yellow straps. Denim shorts with a rolled hem and two back pockets.
+
 ## Ask the user, do not decide
 - Manoy's Coldwheels shirt.
 - Jopay's fluffy horned bag looks close to a creature from League of Legends [seen in a picture, not confirmed].

@@ -13,7 +13,7 @@ H=np.array([(A@np.r_[np.array(b.head_local),1])[:3] for b in a.data.bones]);pa=n
 P=[]
 for o in body+[o for o in ms if o.name.startswith('SM_WaistRope')]:
     me=o.data;me.calc_loop_triangles();W=np.array(o.matrix_world);n=len(me.vertices);v=np.empty(n*3);me.vertices.foreach_get('co',v);v=v.reshape(-1,3)@W[:3,:3].T+W[:3,3]
-    L=len(me.loops);u=np.empty(L*2);me.uv_layers[0].data.foreach_get('uv',u);cn=np.empty(L*3);me.corner_normals.foreach_get('vector',cn);cn=cn.reshape(-1,3)@np.linalg.inv(W[:3,:3]);cn/=np.linalg.norm(cn,axis=1,keepdims=True)
+    L=len(me.loops);u=np.empty(L*2);me.uv_layers[0].data.foreach_get('uv',u);cn=np.empty(L*3);(me.corner_normals.foreach_get('vector',cn) if len(me.corner_normals) else (me.calc_normals_split(),me.loops.foreach_get('normal',cn)));cn=cn.reshape(-1,3)@np.linalg.inv(W[:3,:3]);cn/=np.linalg.norm(cn,axis=1,keepdims=True)
     lv=np.empty(L,int);me.loops.foreach_get('vertex_index',lv);T=np.array([t.loops for t in me.loop_triangles]);wi=np.zeros((n,4),int);ww=np.zeros((n,4));g={q.index:q.name for q in o.vertex_groups};lost=0
     if o in body or o.vertex_groups:
         for q in me.vertices:

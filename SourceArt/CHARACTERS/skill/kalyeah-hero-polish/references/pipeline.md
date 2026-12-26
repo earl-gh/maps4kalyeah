@@ -72,6 +72,7 @@ In `nrd/`: `mkdir sh; for p in 0 1 2 3; do SEG=4 CL=./clips_shot.js node film.js
 For a hero of section 1 use `look_hero.js` until the hero has a page of their own.
 
 ## 7. Traps that cost time
+- Fresh container: `apt-get install blender ffmpeg python3-numpy python3-scipy`, and `pip install scipy opencv-python-headless`. Blender uses the Python of the system, so numpy from pip alone is not enough. Blender 4.0 keeps corner normals empty until they are asked for, the scripts do that now.
 - Hand and elbow that each follow the other run away. Search the elbow circle in every frame.
 - A joint that moves needs its hinge, rest bend and forearm turn computed again.
 - Two files may count an axis the other way. Test with an arrow first.

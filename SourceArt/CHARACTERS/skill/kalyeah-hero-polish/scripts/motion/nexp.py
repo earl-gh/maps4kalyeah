@@ -4,7 +4,7 @@ RD=sys.argv[-1]=='ready';HERE='__WORK__/nrd/'
 bpy.ops.wm.open_mainfile(filepath=HERE+'ready.blend' if RD else '__CHARS__/narda/work/m0.blend',load_ui=False,use_scripts=False)
 D={};a=bpy.data.objects['C01_Narda_Armature']
 def grab(k,o,M=None):
-    me=o.data;n=len(me.vertices);v=np.empty(n*3);me.vertices.foreach_get('co',v);v=v.reshape(-1,3);L=len(me.loops);u=np.empty(L*2);me.uv_layers[0].data.foreach_get('uv',u);cn=np.empty(L*3);me.corner_normals.foreach_get('vector',cn);lv=np.empty(L,int);me.loops.foreach_get('vertex_index',lv)
+    me=o.data;n=len(me.vertices);v=np.empty(n*3);me.vertices.foreach_get('co',v);v=v.reshape(-1,3);L=len(me.loops);u=np.empty(L*2);me.uv_layers[0].data.foreach_get('uv',u);cn=np.empty(L*3);(me.corner_normals.foreach_get('vector',cn) if len(me.corner_normals) else (me.calc_normals_split(),me.loops.foreach_get('normal',cn)));lv=np.empty(L,int);me.loops.foreach_get('vertex_index',lv)
     ps=np.array([p.loop_start for p in me.polygons]);pt=np.array([p.loop_total for p in me.polygons]);mi=np.array([p.material_index for p in me.polygons]);cn=cn.reshape(-1,3)
     if M is not None:
         M=np.array(M);v=v@M[:3,:3].T+M[:3,3];cn=cn@np.linalg.inv(M[:3,:3]);cn/=np.linalg.norm(cn,axis=1,keepdims=True)

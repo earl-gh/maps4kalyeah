@@ -16,7 +16,7 @@ W=np.array(A.matrix_world); B={k.name:((W@np.append(np.array(k.head_local),1))[:
 f=-1 if B['ball_l'][1]<B['foot_l'][1] else 1; r['front']=f
 # G splits by normal and uv
 me=L[0].data; nl=len(me.loops); vi=np.empty(nl,int); me.loops.foreach_get('vertex_index',vi); uv=np.empty(nl*2); me.uv_layers[0].data.foreach_get('uv',uv); uv=uv.reshape(-1,2)
-nn=np.empty(nl*3,np.float32); me.corner_normals.foreach_get('vector',nn); nn=nn.reshape(-1,3)
+nn=np.empty(nl*3,np.float32); (me.corner_normals.foreach_get('vector',nn) if len(me.corner_normals) else (me.calc_normals_split(),me.loops.foreach_get('normal',nn))); nn=nn.reshape(-1,3)
 cu=lambda *a: len(np.unique(np.column_stack(a),axis=0))
 r['pts']=len(P); r['uvsplit']=cu(vi,uv.round(5)); r['nsplit']=cu(vi,nn.round(2)); r['both']=cu(vi,uv.round(5),nn.round(2))
 # K hidden triangles
