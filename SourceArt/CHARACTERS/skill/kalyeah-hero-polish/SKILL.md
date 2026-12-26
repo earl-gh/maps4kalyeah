@@ -17,6 +17,7 @@ Polish means the same child, made well. It is not a redesign.
 |---|---|
 | Always, before any work | `references/user-direction.md`: what the user decided and what they hate |
 | Always | `references/heroes.md`: the section of this hero |
+| Before hair or clothes | `references/hair-cloth-library.md`: how VALORANT builds hair, how hair grows, folds, sewing, colors, what failed |
 | Before head, body, clothes, hair, props | `references/match-original.md`: how to stay 1 to 1 with the original and the sheet |
 | Before mesh, weights, UV, texture | `references/guide.md`: use its contents list, read the sections you need |
 | Before any hand or grip | `references/hand-study.md` |
@@ -66,6 +67,33 @@ Each step ends with a look at pictures and a check with numbers. Go on only when
 
 Unity files, lower detail levels and the phone test come after the user approves the look.
 
+## Hair and cloth
+
+The same way of working as `kalyeah-prop-craft`. It saves time: one check picture in less than a minute.
+
+1. **Library first:** `references/hair-cloth-library.md`. Search only for what is missing there, and write it down. Judge VALORANT hair on official pictures of the in-game models, not on the painted portraits.
+2. **Plan in five lines:** where the hair starts (crown, parting, hairline), the 3 to 7 masses and where each ends, the outline, the color, what moves. For cloth: the fabric, what holds it, what pulls it, the edges, the inside.
+3. **Shape in gray**, then color. Hair: one smooth mass, few uneven grooves, split only near the ends, teeth at the hairline, a few strays. Cloth: a fold only with a cause and as wide as the fabric allows.
+4. **Look and check.** `look.js` makes one picture with all sides, close views, gray, net and back faces. Numbers come with it. The eye decides: the numbers do not see scales or a pumpkin by themselves.
+5. **On the hero, in motion,** from behind and from the side as well. The player sees the back most.
+6. Write what the user says into the library the same day.
+
+```
+cd scripts/wear; export THREE=<site of a hero>/three.min.js
+python3 example_hair.py /tmp/h swept && node look.js /tmp/h /tmp/h.png
+python3 example_cloth.py /tmp/c denim && node look.js /tmp/c /tmp/c.png
+```
+
+```python
+from wearkit import *
+s=Skull.of(scalp_points,middle);p=Wear(seed=5)
+hair(p,s,'swept',part=(28,40),color=(46,42,42),parts=[(front_points,1.6)])   # parts: masses traced from the sheet
+B=form(cuts_through_the_body);G=drape(B,40,6,'jersey',ease=1.16);G=clear(pull(G,at,to),B);p.cloth('shirt',G,'jersey',B)
+p.save(OUT)
+```
+
+Hair that the user accepted is not rebuilt unless the user asks.
+
 ## How to work with this user
 
 - They read on a phone, in English, sometimes writing Tagalog. Answer in short, plain English. Lead with the result.
@@ -92,6 +120,7 @@ Unity files, lower detail levels and the phone test come after the user approves
 
 - `scripts/connect`: any hero onto the motion. General, tested on all 12.
 - `scripts/measure`: measuring scripts for all heroes.
+- `scripts/wear`: the kit for hair and cloth. `wearkit.py` (streams, masses, folds, stitches, paint, checks), two examples, `look.js`, `test_checks.py` (planted faults that the checks must find).
 - `scripts/match`: staying 1 to 1 with the original and the sheet. Also Jumong's cloth, bandana, towel and paint code as the second worked example.
 - **Plan, research, references, then apply [U].** Before each new kind of work look in the guide, `references/` and the skill `kalyeah-prop-craft` first. Search again only for what is missing, and write the result back at once.
 - **Change only the named part [U].** An accepted face stays a file of its own. A request about eyes or brows never moves nose, jaw or skin. After two rejected tries go back to the accepted version. Read "A liked face stays" in guide 18.2.

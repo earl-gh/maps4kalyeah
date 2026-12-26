@@ -73,6 +73,7 @@ MAT=dict(wood=wood,rubber=rubber,leather=leather,cloth=cloth,cord=cord)
 # ---------------------------------------------------------------- the prop
 class Tile:pass
 class Prop:
+    least=30      # dots per cm
     def __init__(s,seed=1,size=1024,over=2,angle=34):s.G=[];s.seed=seed;s.size=size;s.over=over;s.cos=np.cos(np.radians(angle));s.t0=time.time()
     def add(s,name,grid,mat='wood',mirror=False,density=1.,paint=None,tint=None,**kw):
         """mirror: a twin on the other side shares the paint. density: more dots for what the player sees from near. paint: own function(tile,c,h,r)"""
@@ -142,7 +143,7 @@ class Prop:
         s.p,s.n,s.u,s.i,s.own=np.array(p),np.array(n),np.array(u),np.array(I).reshape(-1,3),np.array(own);return s
     def cloud(s,n=60000):
         a=s.p[s.i];c=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]);A=np.linalg.norm(c,axis=1);r=np.random.default_rng(0);k=r.choice(len(a),n,p=A/A.sum());b=r.dirichlet((1,1,1),n);return np.einsum('ij,ijk->ik',b,a[k]),nz(c[k]),A.sum()/2/n
-    def paint(s,ao=1.,reach=.9):
+    def paint(s,ao=1.,reach=.9,soft=.8):
         PX=s.size*s.over;pic=np.zeros((PX,PX,3))+[60,48,36];hei=np.zeros((PX,PX));rou=np.full((PX,PX),180.);s.id=np.full((PX,PX),-1);Q,QN,qa=s.cloud();K=cKDTree(Q)
         for gi,q in enumerate(s.G):
             g=q['g'];R,C=g.shape[:2];E=3*s.over;w,h=q['W'],q['H'];cc,rr=np.meshgrid(((np.arange(-E,w+E)+.5)/w).clip(0,1),((np.arange(-E,h+E)+.5)/h).clip(0,1));ri=np.interp(rr,q['v'],np.arange(R));co=cc*(C-1);t=Tile()
@@ -156,7 +157,7 @@ class Prop:
             st=3*s.over;x=t.X[::st,::st];nr=nz(np.stack([nd.map_coordinates(nz(np.cross(np.gradient(g,axis=0),np.gradient(g,axis=1)))[...,k],[ri[::st,::st],co[::st,::st]],order=1) for k in range(3)],-1));m=s.own==gi
             if m.any():nr*=np.sign((nr*s.n[m][cKDTree(s.p[m]).query(x)[1]]).sum(-1).mean()) or 1
             xf=(x+nr*.03).reshape(-1,3);nf=nr.reshape(-1,3);d,i=K.query(xf,96,distance_upper_bound=reach);ok=np.isfinite(d);i=np.where(ok,i,0);dv=Q[i]-xf[:,None];cs=(dv*nf[:,None]).sum(-1)/np.maximum(d,.04);cs=np.where(ok&(cs>.12),cs,0)
-            frac=(cs*np.where(ok,(1-(np.where(ok,d,reach)/reach))**1.5,0)*qa/np.maximum(np.where(ok,d,9)**2,.012)).sum(1)/np.pi;o=nd.gaussian_filter(np.clip(1-ao*1.15*frac,.22,1).reshape(x.shape[:2]),.8)
+            frac=(cs*np.where(ok,(1-(np.where(ok,d,reach)/reach))**1.5,0)*qa/np.maximum(np.where(ok,d,9)**2,.012)).sum(1)/np.pi;o=nd.gaussian_filter(np.clip(1-ao*q.get('ao',1.)*1.15*frac,.22,1).reshape(x.shape[:2]),soft)
             o=nd.zoom(o,(cc.shape[0]/o.shape[0],cc.shape[1]/o.shape[1]),order=1)[:cc.shape[0],:cc.shape[1]];o=np.pad(o,((0,cc.shape[0]-o.shape[0]),(0,cc.shape[1]-o.shape[1])),mode='edge');c=c*o[...,None]**np.array([.88,1.,1.1])
             if q['tint'] is not None:c=c*np.array(q['tint'],float)
             if q['paint']:c,H,ro=q['paint'](t,c,H,ro)
@@ -176,7 +177,7 @@ class Prop:
         """numbers that must hold before anyone looks"""
         a=s.p[s.i];e=np.linalg.norm(a-np.roll(a,1,1),axis=2);from collections import Counter;w=np.unique(s.p.round(3),axis=0,return_inverse=True)[1].ravel();E=Counter(tuple(sorted((w[t[k]],w[t[(k+1)%3]]))) for t in s.i for k in range(3));op=[k for k,c in E.items() if c==1];lo,hi=s.p.min(0),s.p.max(0);f=[]
         if op:f.append(f'{len(op)} open edges')
-        if s.dens<30:f.append('under 30 dots per cm')
+        if s.dens<s.least:f.append(f'under {s.least} dots per cm')
         if e.min()<.004:f.append('faces thinner than a hair')
         if op:print('open near',[np.round(s.p[np.where(w==k[0])[0][0]],2).tolist() for k in op[:3]],[s.G[s.own[np.where(w==k[0])[0][0]]]['name'] for k in op[:3]])
         print(f'size {(hi-lo).round(2).tolist()} cm | {len(s.i)} triangles, {len(s.p)} points | sheet {s.size}, {s.dens:.0f} dots per cm, {s.use*100:.0f}% used | {time.time()-s.t0:.1f} s |','OK' if not f else 'LOOK AT: '+', '.join(f));return s

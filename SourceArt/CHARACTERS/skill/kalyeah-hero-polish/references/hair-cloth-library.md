@@ -1,0 +1,111 @@
+# Research library for hair and cloth
+
+Look here first. Search the web only when the answer is missing or marked weak. Add what you find.
+
+Marks: **[U]** the user decided it. **[S]** read on the page. **[E]** read only in a search extract. **[V]** seen in a picture. **[M]** measured here. **[G]** a guess.
+
+| Topic | State | Search again when |
+|---|---|---|
+| How VALORANT builds hair | good, from five official in-game models | a style that none of the five has: curls, braids, buns |
+| How hair grows from the head | good for hairline and crown | no page gives angles for the crown and the nape |
+| Thick black straight hair that stands up | weak | the next hero with spikes |
+| Curly and wavy hair | nothing yet | the first hero with it |
+| Folds of jersey and denim | good | plain cotton has no measured stiffness here |
+| Hems, ribs, stitches | good | collars, buttons, zips |
+| Room between body and cloth | from our own heroes only | a new kind of clothes |
+
+## 1. How VALORANT builds hair
+
+**The user, 2026-12-26 [U]:** hair failed because it looked like big scales and did not follow where hair sprouts from the head. Portraits are not enough: study how they do it.
+
+**Portraits mislead.** The painted agent portraits show flat angular strokes. The in-game models are much smoother. Judge hair on the models.
+
+**Sources with all sides of the in-game model:** Riot cosplay guides for [Hush](https://playvalorant.com/en-us/news/community/agent-cosplay-guide-hush/), [Miks](https://playvalorant.com/en-us/news/community/agent-cosplay-guide-miks/) and [Harbor](https://playvalorant.com/en-us/news/community/agent-cosplay-guide-harbor/). Fade, Chamber and Astra by the Riot artist who made them: [80.lv](https://80.lv/articles/a-closer-look-at-valorant-fade-chamber-and-astra). Study only: never copy a style, never put a picture in the repo.
+
+**What the five models share [V]:**
+
+1. **Three to seven big masses make the head.** Each runs without a break from the hairline or the parting to its end. One mass can cover half the head.
+2. **The top is smooth.** A mass has two to five long shallow grooves along the flow, at uneven distances. Many cannot be seen at all. There is no ring of equal pieces.
+3. **It splits only near the ends,** in the last fifth to third. The split pieces are S curves with different lengths, some touch and some leave a gap. Straight cut hair ends blunt with slits.
+4. **The hairline has real thickness.** The mass rises from the skin like a low wall with small uneven teeth. Short sides are painted on the skin and fade out.
+5. **Three to six thin hooks** leave the mass and break the outline.
+6. **Color is calm.** One slow change from root to end, or into a second color. One wide soft shine with a ragged edge runs across the mass. No stripe for each piece, no fine strands.
+7. **Spikes** (Astra) are many solid points on one ridge, and the sides stay tight to the head.
+
+**Words of the makers.** Riot on Hush: a soft sheen, with a gradient that responds to the light [S, cosplay guide]. The Riot shader page names albedo, metal, AO, roughness, normal and gradient maps for characters, one styled light and painted highlights in the reflection picture; it does not mention hair [S] ([Riot](https://www.riotgames.com/en/news/valorant-shaders-and-gameplay-clarity)). Jett and Viper credit a separate hair artist [E] ([Jett](https://www.artstation.com/artwork/VggDnX), [Viper](https://www.artstation.com/artwork/5Xer48)). **No page of Riot explains how the hair is made.** Points 1 to 7 come from looking.
+
+**How other artists make it.**
+- Chunks first, then strands on top. Too few looks like clay, too many looks messy. Faults: clipping, copied strands, wobbly lines, too much symmetry [S] ([Dan Eder](https://80.lv/articles/guide-sculpting-stylized-hair-in-zbrush)).
+- Big shapes and good flow only, waves from every side, no small detail. A gradient plus a few painted strands [S] ([Leti M. Vila](https://80.lv/articles/stylized-character-breakdown-sculpting-in-zbrush-anisotropic-hair)).
+- "The stylization is more about the hairstyle and volumes rather than texture." Find the volumes first [S] ([Georgian Avasilcutei](https://80.lv/articles/001agt-002mrs-004adk-character-production-aspects)).
+- Ask of the reference: where are the roots, which way does it grow, how does the hairline leave the skin [S] ([Calvin Verhoolen](https://80.lv/articles/techniques-for-game-character-hair-creation)).
+- Fan model of Sova: all strands in the UV the same way, root to end [S] ([80.lv](https://80.lv/articles/creating-sova-from-valorant-with-blender-zbrush-marvelous-designer)).
+
+## 2. How hair grows from the head
+
+- It leaves the skin at a low angle: 10 to 20 degrees at the front hairline, less than 10 at the temples, about 6 to 35 at the back of the head [S] ([Ahmad 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5939005/)). `flow` uses 15 degrees.
+- The direction turns round the crown, and gravity bends the front hair down in a curve [S] ([Park 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5968325/)).
+- The crown is one swirl, clockwise in most children, often right of the middle [E] ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5848856)).
+- So **nothing starts in the middle of the head**. Streams start at the crown, at the parting or at the hairline.
+- On the head, hair follows the skull. It hangs only where it leaves the skull, a little above the ears. Gravity too early opens a bare place at the temple [M].
+- East Asian hair is thicker, rounder and straighter [E] ([table](https://pmc.ncbi.nlm.nih.gov/articles/PMC7187942/table/T0001)).
+
+## 3. Our own numbers for hair [M]
+
+| Hero | Tones dark, middle, light |
+|---|---|
+| Narda | 57,41,31 / 71,51,37 / 90,64,46 |
+| Inggo | 47,28,19 / 61,35,24 / 76,45,30 |
+| Jumong | 34,35,40 / 43,44,50 / 45,47,52 |
+
+- Tones stay within 25 percent of the middle.
+- Good test heads: 18 to 27 streams in 3 to 6 masses, up to 75 pieces with points and strays, 5 times as long as wide or more, cover 98 percent or more, roots 0.3 cm inside, 10,000 to 15,000 triangles.
+- The user: hair hangs and moves, never a bare nape, no two moments float the same, short hair does not move. A hero whose hair is accepted keeps it until the user asks.
+
+## 4. Ways that failed
+
+| Try | How it looked | Why |
+|---|---|---|
+| Short pieces placed all over the head | scales, leaves | roots in the middle of the head, pieces 2 to 3 times as long as wide |
+| 30 to 60 round tubes from the crown | pumpkin | equal width, a deep groove at each border, all meet in one point |
+| Shade from the shape at full strength on every piece | black stripes | grooves inside a mass need less than half of it |
+| Rows of spikes behind the hairline | hedgehog | one long row that goes back over the top reads better |
+| Pull of gravity on the skull | bare temples | see part 2 |
+
+## 5. Cloth: how it folds
+
+- **A fold has a cause.** Pull: a fan of ridges that dies out away from the point. Press: rings that lock like chain links at elbow, knee and waist [S] ([80.lv](https://80.lv/articles/tips-on-how-to-sculpt-clothes-folds-in-zbrush)). Hang: tubes from a held edge. The seven names: pipe, zigzag, spiral, half-lock, diaper, drop, inert [E] ([Proko](https://www.proko.com/lesson/a-review-of-the-7-folds)).
+- Few folds, never parallel, not too deep [E] ([Creative Bloq](https://www.creativebloq.com/zbrush/how-create-stylised-characters-10134739)).
+- Shape low, creases later, quads follow the biggest folds [S] ([80.lv](https://80.lv/articles/001agt-eureka-sculpting-stylized-cloth-pbr-texturing)).
+- **Jersey [U]:** ridges 4 to 7 cm wide, 5 to 9 round the body. Narrow ones read as silk or foil.
+- **Denim** is stiff: it falls straight for about 3 cm before it bends [E] ([PMC8646987](https://pmc.ncbi.nlm.nih.gov/articles/PMC8646987/)). Ridges 7 to 11 cm [G].
+- **Plain cotton:** ridges 5 to 8 cm [G]. No measured source found.
+- A fold under 1 cm wide is no fold. It only looks dirty [M].
+- Measure a pull along the cloth, never straight through the body. Else the same folds also appear on the back [M].
+
+## 6. Cloth: how it is sewn
+
+- T-shirt: neck rib 1.6 to 2.2 cm, two rows of thread at sleeve and body hem [E] ([Gildan sheet](https://www.blankstyle.com/files/specs/500/SpecSheetMeasurements_64000.pdf)).
+- Jeans: two rows 0.6 cm apart, the first 0.3 cm from the seam, hem 1.3 cm [E] ([Threads](https://www.threadsmagazine.com/project-guides/sew-your-own-jeans/why-make-your-own-jeans)). The hem twists a little, so high places fade in slanted marks [E] ([roping](https://vctnson.substack.com/p/roping)).
+- Openings are real, with an edge and an inside [U]. No seam between shoulder and sleeve [U]. Pockets are modeled [U]. Terry cloth has soft loops, no shine [U].
+
+| Cloth | Tones dark, middle, light [M] |
+|---|---|
+| White shirt | 207,203,197 / 223,220,212 / 228,225,216 |
+| Green skirt | 54,69,48 / 77,94,61 / 104,122,77 |
+| Gray tank | 63,63,65 / 74,75,77 / 75,76,78 |
+| Gray shorts | 88,88,92 / 111,117,126 / 125,131,141 |
+| Denim | 35,48,68 / 50,67,91 / 76,91,111 |
+| Towel | 115,100,120 / 184,174,157 / 198,189,173 |
+
+## 7. Worked examples
+
+- `scripts/wear/example_hair.py` (crop, swept, spiky, bob, long) and `example_cloth.py` (jersey, plain, denim, ribbed).
+- On heroes, older ways: `inggo/work/clothi.py`, `jumong/work/cloth.py`, `towelp.py`, `drape.js`, `scripts/mesh/pocket.py`. For hair, `inggo/work/hairlocks.py` keeps the outline of the original but reads as scales from behind: do not start from it.
+
+## 8. What is weak in the kit
+
+- `long` narrows to a tail, because the test has no shoulders. On a hero, spread the ends over his shoulders by hand or with `comb`.
+- `spiky` is the least finished style. Trace the front spikes of the sheet and give them as `parts`.
+- No curls, braids or buns.
+- The kit is tested on a plain egg and on the shape of one real head. No hero wears it yet.
