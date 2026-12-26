@@ -4,6 +4,7 @@ import sys,json,base64,collections,numpy as np,scipy.sparse as sp
 from scipy.interpolate import PchipInterpolator,RBFInterpolator
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
+from scipy import ndimage as nd
 import lines
 W='__WORK__/w/';D0=700.
 sm=lambda x:(lambda t:t*t*(3-2*t))(np.clip(x,0,1));nz=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-12)
@@ -48,6 +49,7 @@ class Hero:
                 i=np.where((tg=='eye'+q)&(R==r))[0]
                 for k in('up','lo'):
                     j,t=h.halves(V,i,s,k=='up');C=curve(h.EYE[q][k],200);u=np.linspace(0,1,200);G=np.c_[np.interp(t,u,C[:,0]),np.interp(t,u,C[:,1])]
+                    if k=='lo' and L.get('LOW'):G=G-np.c_[0*u[:len(G)] if len(G)<=200 else 0,L['LOW']*np.sin(np.pi*t.clip(0,1))**.6]      # the rim of the lid is thick: its lower edge shows lower than the line
                     if r==4:G=G+[0,-3 if k=='up' else 3]
                     y=V[j,1].copy();gap=np.maximum(np.linalg.norm(V[j]-h.c*[s,1,1],axis=1)-h.R0,.05)
                     for _ in range(6):g=cam.un(G,y);w=(RJ+gap)**2-((g-cc)[:,[0,2]]**2).sum(1);y=np.where(w>.3,cc[1]-np.sqrt(np.maximum(w,.3)),y)
@@ -72,6 +74,10 @@ class Hero:
             for _ in range(n):o=np.where(fx[:,None],o,.4*o+.6*(h.A@o))
             return o
         P=V+soft(P-V,12);hold=sm(cKDTree(V[hi]).query(V)[0]/2.)*sm(cKDTree(V[far]).query(V)[0]/1.6);hold[ball]=0;ear=(np.abs(V[:,0])>np.abs(V[~ball,0]).max()*.80)&(V[:,1]>-6)&(p[:,1]>150)&(p[:,1]<760)
+        if L.get('BIAS'):      # the net has few points: aim a little outside the line where the last score still showed a gap
+            for nm,(cx,cy) in dict(JAW=(720,600)).items():
+                c=np.array(h.JAW,float);g=np.interp(c[:,0],*np.array(L['BIAS'],float).T);d_=c-[cx,cy];c+=d_/np.linalg.norm(d_,axis=1)[:,None]*g[:,None];h.JAW=c
+            for q in'lr':c=np.array(h.EAR[q],float);c[:,0]+=(1 if q=='l' else -1)*(7*sm((620-c[:,1])/170)+(.5 if q=='l' else -3.5*sm((c[:,1]-520)/80)));h.EAR[q]=c
         for it in range(34):
             p=cam.pj(P);mx=[];Bk=[];S_=[]
             for C0,m_ in((h.JAW,(~ear)&(V[:,1]<3)&(p[:,1]<1080)&~ball),(h.EAR['r'],ear&(V[:,0]<0)),(h.EAR['l'],ear&(V[:,0]>0))):
@@ -86,6 +92,30 @@ class Hero:
             if it in(8,16,24):P=V+soft(P-V,3)
             if it%11==0 or it==33:print('outline',it,'mean',round(np.mean(mx),1),'largest',round(max(mx),1),'dots')
         if not L['EARS']:w=(sm((np.abs(V[:,0])-10.2)/1.6)*sm((V[:,1]+6.5)/2)*~ball)[:,None];P=V+(P-V)*(1-w)      # these ears are right already
+        if L.get('WARP'):      # each ear moves, tilts and grows as one piece until its outline lies on the sheet
+            for q,s in(('l',1),('r',-1)):
+                C=curve(h.EAR[q],80);tn=nz(np.gradient(C,axis=0));nn=np.c_[-tn[:,1],tn[:,0]];nn*=np.sign(((C-C.mean(0))*nn).sum(1).mean());X0=9.6;ot=np.maximum(V[:,0]*s-X0,0);z0=V[(V[:,0]*s>11.5)&~ball][:,2].mean();up=sm(ot/3.2);bs=np.stack([ot,up*(V[:,2]-z0),up,up*(V[:,2]-z0)],1)*(~ball[:,None]);J_=np.where((V[:,0]*s>11)&~ball)[0];z=np.zeros(4);P0=P.copy()
+                for it in range(12):
+                    q_=cam.pj(P[J_]);k_=cam.K*D0/(D0+P[J_,1]+10);A_=[];B_=[]
+                    for a,n_,t_ in list(zip(C,nn,tn))[6:-10]:
+                        wn=np.where(np.abs((q_-a)@t_)<12)[0]
+                        if not len(wn):continue
+                        g=(q_[wn]-a)@n_;u=wn[np.argmax(g)]
+                        if abs(g.max())<30:A_.append([s*bs[J_[u],0]*n_[0]*k_[u],-bs[J_[u],1]*n_[1]*k_[u],-bs[J_[u],2]*n_[1]*k_[u],s*bs[J_[u],3]*n_[0]*k_[u]]);B_.append(-g.max())
+                    A_=np.array(A_);B_=np.array(B_);z=np.clip(z+.6*np.linalg.solve(A_.T@A_+np.diag([200,200,40.,200]),A_.T@B_),[-.25,-.25,-.7,-.25],[.35,.30,.7,.25]);P=P0.copy();P[:,0]+=s*(bs[:,0]*z[0]+bs[:,3]*z[3]);P[:,2]+=bs[:,1]*z[1]+bs[:,2]*z[2]
+                for it in range(5):      # what is left: the rim follows the line softly
+                    q_=cam.pj(P[J_]);G=np.zeros(len(C));ok=np.zeros(len(C))
+                    for i_,(a,n_,t_) in enumerate(zip(C,nn,tn)):
+                        wn=np.where(np.abs((q_-a)@t_)<12)[0]
+                        if len(wn) and 5<i_<len(C)-9 and abs(((q_[wn]-a)@n_).max())<30:G[i_]=-((q_[wn]-a)@n_).max();ok[i_]=1
+                    G=nd.gaussian_filter1d(G,3)/np.maximum(nd.gaussian_filter1d(ok,3),.15);dd,ii=cKDTree(C).query(q_);wt=sm((45-dd)/40)*sm(ot[J_]/2.5);k_=cam.K*D0/(D0+P[J_,1]+10);P[J_,0]+=.6*wt*G[ii]*nn[ii,0]/k_;P[J_,2]-=.6*wt*G[ii]*nn[ii,1]/k_
+                    B_=G[6:-10]
+                print('ear',q,'wider',z.round(2),'gap',np.abs(B_).mean().round(1),'largest',np.abs(B_).max().round(1))
+        if L.get('CHIN'):      # the neck never moves with the face, or it opens gaps beside hair and towel
+            lk=sm((126.8-V[:,2])/2.2)*sm((V[:,1]+8)/2);print('neck moved cm',np.linalg.norm((P-V)*lk[:,None],axis=1).max().round(2));P=V+(P-V)*(1-lk[:,None])
+            for s,g in((-1,.2),(1,.08)):P[:,0]+=s*g*sm((V[:,0]*s-7.6)/1.6)*sm((3-np.abs(V[:,2]-135.6))/2)*sm((V[:,1]+10)/2.5)*~ball
+        if L.get('CHIN'):      # the tip of the chin goes down to the line and stays round
+            P[:,2]-=L['CHIN']*sm((2.7-np.abs(V[:,0]+.1))/1.7)*sm((130.2-V[:,2])/2.6)*sm((-4.5-V[:,1])/4)*sm((V[:,2]-121)/3)*~ball
         # the eyeball grows behind the same front
         for q,s in(('l',1),('r',-1)):m=tg=='ball'+q;P[m]=(V[m]-h.c*[s,1,1])*RJ/h.R0+cN*[s,1,1]
         if L.get('TIP'):      # the nose seen from the side: a short tip that points a little up, the lips come out to the line of a child
@@ -108,8 +138,11 @@ class Hero:
             for r in(3,4):
                 i=np.where((h.tag=='eye'+q)&(h.row==r))[0];lo,_=h.halves(V,i,s,False);up,_=h.halves(V,i,s,True);fix[i]=1;o=np.argsort(P[lo,0]);L=P[lo[o]]
                 p=P[up];g=np.stack([np.interp(p[:,0],L[:,0],L[:,k]) for k in range(3)],1)+([0,-.03,-.03] if r==3 else [0,.0,-.03]);g[[0,-1]]=p[[0,-1]];val[up]=g-p
+            if h.n=='jum':      # the brow stays: skin at and above its lower edge does not go down with the lid
+                pj=h.cam.pj(P);b_=curve(h.BROW[q][1],200);b_=b_[np.argsort(b_[:,0])];fix[(V[:,0]*s>0)&~h.ball&(pj[:,1]<np.interp(pj[:,0],b_[:,0],b_[:,1])+3)]=1;fade=sm((pj[:,1]-np.interp(pj[:,0],b_[:,0],b_[:,1])-3)/26);fade[np.isin(h.tag,['eyel','eyer'])]=1
             fr=np.where(~fix)[0];A=h.A;d1=val.copy()
             for _ in range(400):d1[fr]=(A[fr]@d1)
+            if h.n=='jum':d1*=fade[:,None]
             for _ in range(3):
                 e=P+d1-c;r_=np.linalg.norm(e,axis=1);mv=(np.linalg.norm(d1,axis=1)>.02)&(e[:,1]<0);k=np.where(mv&(r_<h.RJ+.07),(h.RJ+.07)/r_,1);d1+=e*(k-1)[:,None]
             d+=d1

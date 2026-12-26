@@ -1579,6 +1579,17 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 - **What may differ between heroes [M].** The fit of the arms to the body, about 10 to 14 degrees. The knee and heel limit of Narda's skirt. The guard arm of Inggo: without his own offset the slingshot is 0.1 cm from the face, with it 3.0 cm. Jumong has the same offset, half as large (`num.il`), because his slingshot was 0.3 cm from his face in the guard. In a reload on the run Inggo opens the left elbow 16 degrees more (`num.fl`), and the slingshot stays 2.4 cm or more away in every move. Hair, towel, ribbons, cloth and face.
 - **The hold of the slingshot is measured for each hero [M].** The eyes of Inggo are 3 cm lower than those of Jumong, and the same hold touches the face. The nearest distance in all clips is the number to look at, over 1.5 cm. The pull point sits at the nose, given by `num.nose` and `num.an` in absolute height. Left at the height of the hero before, it lifts the left arm behind the chest. The resting guard arm counts too: standing up from the crouch, the slingshot of Jumong came to 0.07 cm of the chin. With `num.il` at -10, 0, 0, -12 it stays 2.4 cm or more away in all 14 clips.
 
+**Silhouette matching: how to prove that a face is the face of the sheet** (the user asks for it by this name)
+- Cut every part of the face into its own silhouette with the same cutter on the sheet and on the render: brows, eye shapes, irises, glints, shade of the lids, lines under the eyes, wings of the nose, nose shadow, nostrils, upper lip, mouth line, mouth corners, shade under the lip, jaw, ears. Lay them on top of each other: green is the same, red is only the sheet, blue is only the model. The score is the shared area divided by the whole area of both. `scripts/match/score.py` does it, `facematch.sh N 0.8` runs one full round in about 50 seconds.
+- Jumong went from 54 to 96 of 100 with it. 100 is not possible: the sheet is a soft painting, a line of a few dots loses 10 points for one dot, and an ear has few points.
+- Look for the cause of a gap before you move a line. Three causes were not in the lines: the build step put an older head back over the new one, chin and mouth hung partly on the neck bone (`headbone.py`), and the cutter itself was wrong at the chin.
+- Suspect the cutter too. When a red strip does not react to a change, look at the render at double size. The jaw is cut from a depth picture: it ends where the surface jumps back to the neck.
+- Paint corrects itself: the ratio of both pictures goes into `corr.npy` and into the next paint. Limit the lightening near the brows, or a pale rim shows around them. Feather the edges of the corrected area. Start again without `corr.npy` after a change of the cutter or a failed round, or the same correction counts twice.
+- A higher score is not always the better face. Stop when the next round only adds noise, and take the clean skin over the last point.
+- The front view hides faults. After the last round look at blink, half blink, wink while aiming, 45 and 90 degrees on both sides, and the light of the game. Found this way: a brow that dents with the lid, a pale spot at the root of the ear, a neck that moved with the jaw.
+- The brow stays when the lid shuts: the movement of the lid fades out over 26 dots under the brow.
+- The iris of the sheet is brown, lighter below, with a small soft pupil. A hard gold ring, a big black pupil or a wide white shine from the light are not on it. Paint one small oval glint and keep the eyeball rough, so the light adds no second one.
+
 ## 19. Open questions and tests to run
 
 | Question | Test |
@@ -1643,6 +1654,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 21 | 2026-12-26 | 8.6: hair and items on the moving heroes, touch check over the whole take, lighter items |
 | 22 | 2026-12-26 | 8.6: Jumong's bandana, towel, wristband and bracelets rebuilt; fine cloth hangs on the simulated net |
 | 23 | 2026-12-26 | 18.2: Jumong's face traced again from the sheet on both sides, painted from the sheet, nose from the side, iris, hair roots after a new skin |
+| 24 | 2026-12-26 | 18.2: silhouette matching of every face part with a score, `score.py` and `facematch.sh`; face on the head bone only; brow stays when the lid shuts |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 

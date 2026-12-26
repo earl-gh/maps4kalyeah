@@ -7,7 +7,10 @@ k,A,B,HS=sys.argv[1:5];IT=sys.argv[5] if len(sys.argv)>5 else None;f=dict(nar='n
 d=lambda s,t:np.frombuffer(base64.b64decode(s),t).copy();e=lambda a:base64.b64encode(a.tobytes()).decode();f4,u4=np.float32,np.uint32
 shutil.copytree(A,B,dirs_exist_ok=True);N=json.load(open(f'{A}/{f}.json'));q=json.load(open(HS+'.json'))
 NAPE=float(os.environ.get('NAPE','.75'))
-V=d(q['hp'],f4).reshape(-1,3);V0=d(N['v'],f4).reshape(-1,3);nn=d(N['nn'],f4).reshape(-1,3);uv=d(N['uv'],f4).reshape(-1,2);T=d(N['T'],np.uint16).reshape(-1,3).astype(int);src=d(N['src'],np.int32);wi=d(N['wi'],np.uint8).reshape(-1,4);ww=d(N['ww'],f4).reshape(-1,4);pt=np.array(N['part'],object)
+V=d(q['hp'],f4).reshape(-1,3);V0=d(N['v'],f4).reshape(-1,3);
+HD=np.array(N['part'],object)=='head';V[HD]=V0[HD]      # the hair file holds an older face: the head always comes from the hero as he is now
+if k=='jum':V[np.isin(np.array(N['part'],object),['chest','tank'])]=V0[np.isin(np.array(N['part'],object),['chest','tank'])]
+nn=d(N['nn'],f4).reshape(-1,3);uv=d(N['uv'],f4).reshape(-1,2);T=d(N['T'],np.uint16).reshape(-1,3).astype(int);src=d(N['src'],np.int32);wi=d(N['wi'],np.uint8).reshape(-1,4);ww=d(N['ww'],f4).reshape(-1,4);pt=np.array(N['part'],object)
 GR={g[2]:T[g[0]//3:(g[0]+g[1])//3] for g in N['grp']};names=[g[2] for g in N['grp']];old={'hair','band','cord','stone','wrap','glasses'} if k=='nar' else {'hair','band','wrist','bracelets','fringe'} if k=='jum' else {'hair'};dead={'hair'}|({'glass','lens','tips','pads'} if k=='nar' else set())
 gone=np.isin(pt,list(old));kt={n:t for n,t in GR.items() if n not in dead};
 if k=='jum':kt['towel']=kt['towel'][~gone[kt['towel']].any(1)]
