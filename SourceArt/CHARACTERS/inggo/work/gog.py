@@ -62,7 +62,7 @@ def flipout(V,F,C):p=V[F];n=np.cross(p[:,2]-p[:,0],p[:,3]-p[:,1]);c=p.mean(1);k=
 def mirror(V,F):return V*[-1,1,1],F[:,::-1]
 def ribbon():
     """soft ribbon that hangs from under the strap; one net, cut in two points at the end"""
-    p=OV[np.unique(RB)];p=p[p[:,0]>0];zz=np.linspace(144.6,121.5,17);c=np.array([p[np.abs(p[:,2]-a)<1.6][:,:2].mean(0) for a in zz]);k=np.exp(-((zz[:,None]-zz[None])/2.5)**2/2);k/=k.sum(1,keepdims=True);c=k@c;C=np.c_[c,zz];B=nz(np.array([.72,.69,0]));B=np.tile(B,(len(zz),1));Nn=np.tile(nz(np.array([.69,-.72,0])),(len(zz),1));w=np.interp(zz,[121,126,138,145],[1.75,1.6,1.32,1.2]);cols=6;t=np.full(len(zz),.17)
+    p=OV[np.unique(RB)];p=p[p[:,0]>0];zz=np.linspace(144.6,121.5,17);c=np.array([p[np.abs(p[:,2]-a)<1.6][:,:2].mean(0) for a in zz]);k=np.exp(-((zz[:,None]-zz[None])/2.5)**2/2);k/=k.sum(1,keepdims=True);c=k@c;C=np.c_[c,zz];B=nz(np.array([.72,.69,0]));B=np.tile(B,(len(zz),1));Nn=np.tile(nz(np.array([.69,-.72,0])),(len(zz),1));w=np.interp(zz,[121,126,138,145],[1.75,1.6,1.32,1.2]);cols=6;t=np.interp(zz,[121,142,145],[.31,.31,.20])
     C[:,0]+=.10*np.sin(zz*.55);C[:,1]+=.14*np.sin(zz*.42+1)
     V,F,m=box(C,B,Nn,w,t,cols);V=list(V);F=[list(f) for f in F];last=(len(zz)-1)*m
     # two points: inner one long, outer one short
@@ -72,8 +72,8 @@ def ribbon():
         mid=(pr[a0]+pr[a1])/2;hw=(pr[a1]-pr[a0])/2;end=mid+(-.8 if side==0 else .5)*hw
         for r in range(1,rr+1):
             q=r/rr;ww=max(hw*(1-q**1.25),.07);cc=mid+(end-mid)*q;zp=-L*q-(0 if side else .0);n0=len(V);u=np.linspace(-1,1,a1-a0+1)
-            for x in u:V.append(c0+b*(cc+x*ww)+nn*.17*(1-.55*q)+[0,0,zp+.0*x])
-            for x in u:V.append(c0+b*(cc+x*ww)-nn*.17*(1-.55*q)+[0,0,zp])
+            for x in u:V.append(c0+b*(cc+x*ww)+nn*.31*(1-.45*q)+[0,0,zp+.0*x])
+            for x in u:V.append(c0+b*(cc+x*ww)-nn*.31*(1-.45*q)+[0,0,zp])
             V.append(c0+b*(cc+(-1 if side==0 else 1)*(ww*1.08))+[0,0,zp]);V.append(c0+b*(cc+(1 if side==0 else -1)*(ww*1.03))+[0,0,zp]);h=a1-a0+1;T=list(range(n0,n0+h));Bt=list(range(n0+h,n0+2*h));e=n0+2*h;i_=e+1
             for x in range(h-1):F.append([prev[0][x],prev[0][x+1],T[x+1],T[x]]);F.append([prev[1][x+1],prev[1][x],Bt[x],Bt[x+1]])
             oi,ii=(0,h-1) if side==0 else (h-1,0);F.append([prev[0][oi],pe,e,T[oi]][::1 if side else -1][::-1]);F.append([pe,prev[1][oi],Bt[oi],e][::1 if side else -1][::-1])

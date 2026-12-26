@@ -85,6 +85,8 @@ Unity files, lower detail levels and the phone test come after the user approves
 - `scripts/motion/drape.js`: real cloth for hems and openings. Call `.fine('jum')` or `.fine('nar')` on the hero before the first step and give a new hero its own entry in `SET`. `berry.js` is the ammo of every hero.
 - `scripts/measure/shoulder_check.js` (summary) with `shoulder_measure.js` (frame by frame): both arms against human limits. `reload_start.js`: does the reload begin at the real hand, out of eleven moves. Run all three on every new hero, his arms are longer or shorter. `towel_check.js`: free cloth against the shirt, stretch and jerk.
 - `scripts/measure/slingshot_gap.js`: the slingshot against the head in idle, moves and reload. About 3 cm or more on every hero, a big head needs `K.sl.num.il`.
+- `scripts/match/trace.py` with `hcam.js` and `hcmp.sh`: the sheet traced in dots, the face moved and painted onto the lines, and the picture of both on top of each other. Do this for every hero before the user sees the face.
+- `scripts/measure/rib.js`: how far a ribbon goes into the head, and how much it swings. `facesl.js`: slingshot against the face.
 - `scripts/mesh/hips.py` and `scripts/mesh/pocket.py`: the closed body inside the clothes, and pockets as their own cloth.
 - `scripts/measure/shoulder.js` and `scripts/measure/open.js`: the shoulder line in motion, and open edges of the body. Known on 2026-12-26: Inggo is closed. Jumong is open between chest and arms, at the thighs and the soles. Narda is open between chest and arms, at the waist, the neck and the soles.
 - `scripts/mesh/face_dump.js`, `crunch.py`, `frown_wide.py`: the crunch between the eyes while aiming, for every hero. A texture bake empties it, so run it last and use `check`.

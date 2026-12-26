@@ -10,3 +10,6 @@
 - Long clip: `python3 pagej.py; python3 pov_page.py`, then `SEG=4 CL=./clips_pov.js node film.js out 1280 720 60 part 4` for the parts 0 to 3 at the same time. Big picture: the game camera. Small picture: his face and upper body from the front, on his right side in aim and reload, so the arm never covers the mouth.
 - `hips.py` closes the body inside the clothes, `open.js` proves it. `shoulder.js` measures the shoulder in every move. `ab2.sh` runs the checks for body and cloth.
 - `pocket.py` builds the two back pockets, `cover.js` looks for places where the hips lie open under the cloth.
+- `trace.py` lays his face on the traced sheet and holds the smile (`SMILE`). `bash hcmp.sh out.png` shows sheet and model, `hb.png` both on top of each other.
+- Close clip of face and ribbons: `python3 close_page.py`, then `SITE=site_close CL=./clips_close.js node film_close.js`.
+- Not here: the sheet, its crops, textures and meshes.

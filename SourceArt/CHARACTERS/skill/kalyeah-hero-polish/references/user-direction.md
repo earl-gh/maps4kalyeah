@@ -97,3 +97,6 @@ All of this was said by the user while Narda was made. The newest decision stand
 - The top of the shoulder must not look pressed down, and no extra skin bulges below the armpit in any move.
 - The film of a hero: the game camera as the big picture, and at the bottom right a camera on face and upper body.
 - Pockets and other sewn parts that a player sees are modeled with thickness and a real opening, not only painted.
+- Ribbons never clip into face or ear. They flap little, look slightly thick, and never stiff.
+- Inggo looks proud and sure of himself, a little boastful, cool.
+- The face matches the character sheet. Lay sheet and model on top of each other, trace, mark and repeat. Pictures next to each other are not enough.

@@ -43,26 +43,35 @@ blush=np.exp(-(((ax-6.7)/2.9)**2+((V[:,2]-133.4)/1.9)**2))*fr*.7+np.exp(-((ax/2.
 red+=blush;C[sk]*=1-np.clip(red[sk],0,1)[:,None]*np.array([0,.09,.10])
 # scalp: skin at the forehead and the temples, then the dark of the hair roots
 m=is_('scalp');nn_=T[m]-of['scalp'];RN=37;lv=((nn_//RN)*w[m]).sum(1);az_=np.degrees(np.abs(np.arctan2(V[m,0],-(V[m,1]-2.5))));k=sm((lv-np.interp(az_,[0,60,125,150,180],[2.4,2.4,2.4,.4,.2]))/.8)[:,None];C[m]=SK*(1-k)+np.array([58,34,24.])*k;RO[m]=.8;hs_=np.where(hm&(V[:,2]>130))[0][::9];d_,i_=cKDTree(V[hs_]).query(V[m],k=30);g_=1/(d_+.4);ao[m]=(np.clip(ao[hs_],0,1)[i_]*g_).sum(1)/g_.sum(1)
+import trace as TR
+MV=V+np.stack([pv(B['PF'][:,k]) for k in range(3)],1);PX=TR.pj(MV)
 import refface as RFF
-xz=np.where(hm&(V[:,1]<-3)&(V[:,2]>122)&(V[:,2]<147))[0];mid=sm((6.6-np.abs(V[xz,0]))/1.5);w_=np.maximum(sm((-nr[xz,1]+.05)/.42),mid)*sm((RFF.outline(V[xz,2])-.3-np.abs(V[xz,0]))/3.2)*sm((V[xz,2]-124.2)/2.6)*sm((142.5-V[xz,2])/2.5);cs=RFF.sample(V[xz,0],V[xz,2]);lum=cs.mean(1);sat=cs[:,0]-cs[:,2];g_=np.maximum(sm((lum-128)/40),sm((78-sat)/26)*sm((lum-95)/20))[:,None];cs=cs*(1-g_)+np.array([190,128,80.])*g_
+xz=np.where(hm&(V[:,1]<-3)&(V[:,2]>122)&(V[:,2]<147))[0];mid=sm((6.6-np.abs(V[xz,0]))/1.5);w_=np.maximum(sm((-nr[xz,1]+.05)/.42),mid)*sm((RFF.outline(MV[xz,2])-.3-np.abs(MV[xz,0]))/3.2)*sm((V[xz,2]-124.2)/2.6)*sm((142.5-V[xz,2])/2.5);cs=RFF.sample(MV[xz,0],MV[xz,2]);lum=cs.mean(1);sat=cs[:,0]-cs[:,2];g_=np.maximum(sm((lum-128)/40),sm((78-sat)/26)*sm((lum-95)/20))[:,None];cs=cs*(1-g_)+np.array([190,128,80.])*g_
 w_=w_*.86;C[xz]=C[xz]*(1-w_[:,None])+cs*w_[:,None];RFW=np.zeros(n);RFW[xz]=w_
-# lips: calm and closed. The line between them is level
-mr=at(((tag=='mouth')*1.));rows=sorted(set(row[tag=='mouth']));zl=np.median(W[(tag=='mouth')&(row==max(rows)),2]);wd=np.abs(W[tag=='mouth',0]).max();x=ax/wd;up=V[:,2]-zl
-top=.72*(1-np.clip(x/.95,0,1)**2.0)*(1-.18*np.exp(-(V[:,0]/.45)**2));bot=.95*(1-np.clip(x/.92,0,1)**2.0)
-k=np.where(up>0,sm((top-up)/.34),sm((bot+up)/.40))*fr*(V[:,1]<-9)*sm((1.0-x)/.10);LP=np.where((up>0)[:,None],np.array([146,82,54.]),np.array([172,100,68.]));C=C*(1-.72*k[:,None])+LP*.72*k[:,None];RO=np.where(k>.3,.45,RO)
-inn=at(((tag=='mouth')&(row>=max(rows)-0))*1.);k=(sm((inn-.55)/.4)*fr*sm((1.0-x)/.12))[:,None];C=C*(1-.85*k)+np.array([92,50,32.])*.85*k
-k=(np.exp(-((ax-wd*.98)/.40)**2-((V[:,2]-zl)/.28)**2)*fr*(V[:,1]<-7)*.30)[:,None];C=C*(1-k)+np.array([112,62,40.])*k
+# lips, brows and lashes: painted from the traced lines of the sheet, in the place where the face is in the end
+def shape(o,i_):return TR.field(np.r_[TR.curve(o),TR.curve(i_)[::-1]])
+fc=np.where(fr&(V[:,1]<-6.5)&(np.abs(PX[:,0]-720)<520)&(PX[:,1]>90)&(PX[:,1]<900))[0];p_=PX[fc]
+lx,lu,ll=TR.lips();UE=np.c_[lx,lu];LE=np.c_[lx,ll]
+def lay(d,soft,col,am,off=0.):
+    k=(sm((d+off)/soft+.5)*am)[:,None];C[fc]=C[fc]*(1-k)+np.array(col,float)*k;return k[:,0]
+nf_=nr[fc,1]<.25
+q=lay(shape(TR.LIPT,UE)(p_),7,(136,76,46),.85);q2=lay(shape(LE,TR.LIPB)(p_),8,(140,76,44),.80);RO[fc[(q>.3)|(q2>.3)]]=.5
+du=np.abs(p_[:,1]-np.interp(p_[:,0],lx,lu));q=lay(shape(UE,LE)(p_),4,(84,42,28),.9)      # the rim behind the lips
+rim=sm((at(((tag=='mouth')&(row==4))*1.)[fc]-.30)/.3)[:,None]*.92;C[fc]=C[fc]*(1-rim)+np.array([80,40,28.])*rim
+for (x_,y_,a_,b_,g_) in((500,714,26,20,.36),(968,664,24,24,.40),(514,719,16,8,.75),(958,687,16,8,.80)):k=(np.exp(-((p_[:,0]-x_)/a_)**2-((p_[:,1]-y_)/b_)**2)*g_)[:,None];C[fc]=C[fc]*(1-k)+np.array([112,58,36.])*k
 no=np.sqrt(((ax-.95)/.55)**2+((V[:,2]-132.25)/.32)**2);k=((1-sm((no-.4)/.8))*sm((-nr[:,2]+.10)/.3)*fr*(V[:,1]<-12))[:,None];C=C*(1-.7*k)+np.array([104,56,34.])*.7*k
 # brows: thick and level, a soft arch, thin at the end. Hairs along the brow
-bx=(ax-2.05)/(9.2-2.05);zb=np.interp(ax,[2.0,3.3,4.7,6.2,7.6,8.6,9.4],[140.5,140.75,141.1,141.4,141.35,140.95,140.4]);zb=zb;th=np.interp(bx,[0,.12,.40,.72,1],[.52,.74,.72,.46,.07]);d=V[:,2]-zb;k=sm((th-np.abs(d))/.28+.45)*sm((bx+.05-.16*np.abs(d+.15)**1.5)/.14)*sm((1.02-bx)/.06)*fr
-hair=.5+.5*np.sin(d*9+ax*5+1.2*np.sin(ax*3));C=C*(1-.95*k[:,None])+(np.array([66,40,27.])*(.93+.14*hair)[:,None])*.95*k[:,None];RO=np.where(k>.4,.8,RO)
+for q_ in 'lr':
+    f_=TR.field(np.r_[TR.curve(TR.BROW[q_][0]),TR.curve(TR.BROW[q_][1])[::-1]]);s_=1 if q_=='l' else -1;u_=(p_[:,0]-720)*s_;hair=.5+.5*np.sin(p_[:,1]*.17-u_*.10+1.1*np.sin(u_*.045));dt=f_(p_);lay(dt,10+8*sm((135-u_)/40),(74,43,28),.92,off=(hair-.5)*1.2);k=fc[dt>0];C[k]*=(.97+.06*hair[dt>0])[:,None];RO[k]=.8
 for sx,q in((1,'l'),(-1,'r')):
     m=np.where(tag=='eye'+q)[0];ed=m[row[m]==3];c0=CJ*[sx,1,1];an=np.arctan2(W[ed,2]-c0[2],(W[ed,0]-c0[0])*sx);o=np.argsort(an);E=W[ed][o];E=np.r_[E,E[:1]];S=np.concatenate([E[i]+(E[i+1]-E[i])*np.linspace(0,1,12,False)[:,None] for i in range(len(E)-1)]);j=np.where(fr&(V[:,0]*sx>1.5)&(ax<10.)&(np.abs(V[:,2]-c0[2])<3.4))[0];dd,ii=cKDTree(S).query(V[j]);s=S[ii];lnz=136.34+(s[:,0]*sx-2.86)*.22;upp=sm((s[:,2]-lnz-.10)/.35);xo=np.clip((s[:,0]*sx-5.7)/2.85,-1,1)
-    ball=at(((tag=='ball'+q)*1.))[j]>.5;wl=.27+.13*np.clip(xo,-.6,1);k=(sm((wl-dd)/.26+.5)*upp*(~ball)*sm((1.16-xo)/.2))[:,None];C[j]=C[j]*(1-k)+np.array([50,28,18.])*k;k=(sm((.13-dd)/.12+.3)*(1-upp)*(~ball)*.5)[:,None];C[j]=C[j]*(1-k)+np.array([118,68,44.])*k
-    k=(np.exp(-((dd-.95)/.17)**2)*upp*(~ball)*(V[j,2]>s[:,2])*sm((1.02-np.abs(xo))/.25)*.16)[:,None];C[j]*=1-k*np.array([.9,1,1.])
-    e=j[ball];r=nz(V[e]-c0);RR=float(HD['RJ']);x_,zz=r[:,0]*RR,r[:,2]*RR-(137.46-c0[2]);ro=np.where(r[:,1]<0,np.hypot(x_,zz),3);an=np.arctan2(zz,x_);ec=np.array([196,184,176.])*np.ones((len(e),1));ec*=(1-.50*sm((zz-.10)/1.05)-.30*sm((ro-1.65)/1.3))[:,None]*np.array([1,.985,.97]);IR=1.54;fib=.5+.5*np.sin(an*25+2.1*np.sin(an*7));g=np.clip((zz+IR)/(2*IR),0,1)[:,None];ic=np.array([150,88,24.])*(1-g)+np.array([74,42,17.])*g;ic*=(.92+.14*fib*np.clip(ro/IR,0,1))[:,None];ic*=1-.42*sm((ro-1.28)/.30)[:,None];ic*=1-.68*sm((.92-ro)/.40)[:,None];ec=ec+(np.array([160,96,70.])-ec)*(.75*sm((-x_*np.sign(c0[0])-2.05)/.45))[:,None];k=sm((IR-ro)/.16)[:,None];ec=ec*(1-k)+ic*k
+    ball=at(((tag=='ball'+q)*1.))[j]>.5;jj=j[~ball];p2=PX[jj];up_=TR.curve(TR.EYE[q]['up']);lo_e=TR.curve(TR.EYE[q]['lo']);da=TR.field(np.r_[TR.curve(TR.LASH[q]),up_[::-1]])(p2);op=TR.field(np.r_[up_,lo_e[::-1]])(p2);mid_=np.interp(p2[:,0],*(up_[np.argsort(up_[:,0])].T))
+    lw_=np.interp(p2[:,0],*(lo_e[np.argsort(lo_e[:,0])].T));tp=sm(((mid_+lw_)/2-p2[:,1])/8+.5);k=np.maximum(sm(da/5+.5),sm(op/4+.8)*tp)[:,None]*.95;C[jj]=C[jj]*(1-k)+np.array([62,32,20.])*k;RO[jj[k[:,0]>.4]]=.7;ri=at(((tag=='eye'+q)&(row==4))*1.)[jj];k=np.maximum(np.exp(-(np.clip(-op,0,99)/7)**2)*(1-tp)*(1-k[:,0])*.42,sm((ri-.15)/.3)*.85)[:,None];C[jj]=C[jj]*(1-k)+np.array([112,62,40.])*k
+    e=j[ball];r=nz(V[e]-c0);RR=float(HD['RJ']);x_,zz=r[:,0]*RR,r[:,2]*RR-(137.58-c0[2]);ro=np.where(r[:,1]<0,np.hypot(x_,zz),3);an=np.arctan2(zz,x_);ec=np.array([176,160,148.])*np.ones((len(e),1));ec*=(1-.50*sm((zz-.10)/1.05)-.30*sm((ro-1.65)/1.3))[:,None]*np.array([1,.985,.97]);IR=1.54;fib=.5+.5*np.sin(an*25+2.1*np.sin(an*7));g=np.clip((zz+IR)/(2*IR),0,1)[:,None];ic=np.array([126,72,24.])*(1-g)+np.array([60,33,17.])*g;ic*=(.92+.14*fib*np.clip(ro/IR,0,1))[:,None];ic*=1-.42*sm((ro-1.28)/.30)[:,None];ic=ic+(np.array([46,25,14.])-ic)*(.90*sm((.95-ro)/.22))[:,None];ec=ec+(np.array([160,96,70.])-ec)*(.75*sm((-x_*np.sign(c0[0])-2.05)/.45))[:,None];k=sm((IR-ro)/.16)[:,None];ec=ec*(1-k)+ic*k
     for hx,hz,hr,am in((-.62,.40,.21,.94),(.55,-.60,.10,.10)):k=sm((hr-np.hypot(x_-hx,zz-hz))/.07)[:,None]*am;ec=ec*(1-k)+np.array([246,238,226.])*k
     C[e]=ec;RO[e]=.25;ao[e]=1
+for (x_,y_,a_,b_,g_,c_) in((516,720,9,6,.95,(70,36,25)),(956,688,9,6,.95,(70,36,25)),(866,405,13,6,.9,(112,62,44)),(570,405,13,6,.9,(112,62,44)),(1122,352,8,7,.8,(84,46,32)),(317,352,8,7,.8,(84,46,32))):k=(sm(1.5-np.sqrt(((p_[:,0]-x_)/a_)**2+((p_[:,1]-y_)/b_)**2))*g_*(at(np.char.startswith(tag,'ball')*1.)[fc]<.5))[:,None];C[fc]=C[fc]*(1-k)+np.array(c_,float)*k
+te=np.where(is_('teeth'))[0];p3=PX[te];xx=(p3[:,0]-725)/205;u3,l3=np.interp(p3[:,0],lx,lu),np.interp(p3[:,0],lx,ll);k=np.clip(1-np.abs(xx*1.08)**1.8,0,1)*sm((p3[:,1]-u3+2)/26);C[te]=np.array([104,58,46.])+(np.array([190,160,144.])-np.array([104,58,46.]))*k[:,None];RO[te]=.35;ao[te]=1
 # ---- cloth
 A=np.arctan2(V[:,0],-(V[:,1]-.4));TRIM=np.array([222,196,200.])
 def SUPER():

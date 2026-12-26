@@ -8,6 +8,8 @@ Q=pickle.load(open('parts.pkl','rb'));P=Q['P'];FIx=Q['FI'];LMAP=Q['LMAP'];HZ=np.
 b2=np.array([IX.get(b,-1) for b in bn])
 for k in('leg','head'):
     a=list(P[k]);w=a[3];wi=b2[a[2]];assert (wi[w>1e-4]>=0).all(),k;wi[wi<0]=0;P[k]=(a[0],a[1],wi,w)
+# the face moves with the head only. With the neck in it the mouth and the chin slide against the eyes
+v_,f_,i_,w_=P['head'];k_=sm((-v_[:,1]-4.5)/3)*sm((v_[:,2]-121.6)/1.8);h_=i_==IX['head'];s_=(w_*h_).sum(1);t_=s_+(1-s_)*k_;w_=np.where(h_,w_*(t_/np.maximum(s_,1e-6))[:,None],w_*((1-t_)/np.maximum(1-s_,1e-6))[:,None]);w_/=w_.sum(1)[:,None];P['head']=(v_,f_,i_,w_)
 FIx.update({k:np.where(BS['FP']==pn.index(k))[0] for k in('head',)});
 for q in 'lr':k='arm_'+q;i=np.where(BS['FP']==pn.index(k))[0];FIx[k]=np.r_[i,np.full(len(P[k][1])-len(i),-1)]
 one=lambda n:(np.tile([IX['head'],0,0,0],(n,1)),np.tile([1.,0,0,0],(n,1)))
@@ -16,6 +18,7 @@ for k_ in('upper','tank'):
     v_,f_,i_,w_=P[k_];w_=w_.copy();ar_=np.isin(i_,[names.index('upperarm_l'),names.index('upperarm_r')]);fa=(.14+.86*sm((v_[:,2]-94)/11))[:,None];w_=np.where(ar_,w_*fa,w_);sb=np.isin(i_,[j for j,n_ in enumerate(names) if n_.startswith('spine')]);has=(w_*sb).sum(1)[:,None];rest_=1-w_.sum(1)[:,None];w_=np.where(sb&(has>0),w_*(1+rest_/np.maximum(has,1e-9)),w_);w_/=w_.sum(1)[:,None];P[k_]=(v_,f_,i_,w_)
 for k_ in('gasket','frame','lens','bridge','strap_g','ribbon'):v_,f_=GR[k_];P[k_]=(v_,f_,*one(len(v_)))
 import hips;P['hips']=hips.hips(P,SHN);P['leg_cap']=hips.caps(P);P['chest']=P.pop('upper')      # the body is closed inside the clothes
+import trace as TR;PFA=TR.face(HD);tv_,tf_,tu_=TR.teeth(HD,PFA);P['teeth']=(tv_,tf_,*one(len(tv_)))      # his face laid on the traced sheet
 import pocket;pv_,pf_,pu_=pocket.pockets(P,SHN);P['pocket']=(pv_,pf_,np.tile([names.index('pelvis'),0,0,0],(len(pv_),1)),np.tile([1.,0,0,0],(len(pv_),1)))
 import slip;SL_=slip.build(P)
 for k_ in SL_:P[k_]=SL_[k_][:4]
@@ -71,8 +74,8 @@ else:
     for k in('chest','gasket','frame','lens','bridge','strap_g','ribbon','hips','leg_cap'):
         U,nc,d_,_=huv.unwrap(P[k][0],P[k][1]);ne_[k]=U*1024/d_ if d_ else U;V_,F_=P[k][:2];q4=F_[:,3]>=0;ar_=lambda a,b_,c:np.abs((b_[:,0]-a[:,0])*(c[:,1]-a[:,1])-(c[:,0]-a[:,0])*(b_[:,1]-a[:,1])).sum()/2;u=U;ta=ar_(u[:,0],u[:,1],u[:,2])+ar_(u[q4,0],u[q4,2],u[q4,3]);ne_[k]=U*np.sqrt(A3(V_,F_)/ta);print(k,'charts',nc)
     UV.update(ne_);pickle.dump((kc,ne_),open('uvc.pkl','wb'))
-UV['scalp']=SCU;UV['pocket']=pu_;UV.update({k_:SL_[k_][4] for k_ in SL_});BODY=['head','scalp','arm_l','arm_r','leg','chest','hips','leg_cap','tank','shorts','pocket','gasket','frame','lens','bridge','strap_g','ribbon','sole_l','sole_r','strap']
-DENS=dict(head=2.0,scalp=.8,arm_l=1.15,arm_r=1.15,leg=1.0,tank=1.05,shorts=.92,pocket=1.15,chest=.85,strap=1.3,frame=1.2,lens=1.2,gasket=.9,bridge=.9,strap_g=.9,ribbon=.9,hips=.45,leg_cap=.4)
+UV['scalp']=SCU;UV['pocket']=pu_;UV['teeth']=tu_;UV.update({k_:SL_[k_][4] for k_ in SL_});BODY=['head','scalp','arm_l','arm_r','leg','chest','hips','leg_cap','tank','shorts','pocket','teeth','gasket','frame','lens','bridge','strap_g','ribbon','sole_l','sole_r','strap']
+DENS=dict(teeth=2.0,head=2.0,scalp=.8,arm_l=1.15,arm_r=1.15,leg=1.0,tank=1.05,shorts=.92,pocket=1.15,chest=.85,strap=1.3,frame=1.2,lens=1.2,gasket=.9,bridge=.9,strap_g=.9,ribbon=.9,hips=.45,leg_cap=.4)
 # ---- packing: boxes on shelves, tallest first
 boxes=[]
 for k in BODY:
@@ -120,7 +123,7 @@ for k_,f_ in enumerate(fs_):
     g_=VB[FB[fs_[j_]]]*[-1,1,1];h_=VB[FB[f_]];same=min(np.abs(h_[0]-g_[0]).sum()+np.abs(h_[2]-g_[2]).sum(),np.abs(h_[0]-g_[2]).sum()+np.abs(h_[2]-g_[0]).sum());other=min(np.abs(h_[1]-g_[0]).sum()+np.abs(h_[3]-g_[2]).sum(),np.abs(h_[1]-g_[2]).sum()+np.abs(h_[3]-g_[0]).sum())
     if other<same:FB[f_]=np.roll(FB[f_],1);UB[f_]=np.roll(UB[f_],1,0);nr_+=1
 print('pants: quads turned',nr_)
-np.savez('body.npz',V=VB,F=FB,UV=UB,FP=PB,VP=VPb,parts=np.array(BODY),of=np.array([of[k] for k in BODY]))
+np.savez('body.npz',PF=np.r_[np.zeros((of['head'],3)),PFA,np.zeros((NB-of['head']-len(PFA),3))],V=VB,F=FB,UV=UB,FP=PB,VP=VPb,parts=np.array(BODY),of=np.array([of[k] for k in BODY]))
 # ---- data
 v_=GR['ribbon'][0];v_=v_[:len(v_)//2];zz_=np.linspace(v_[:,2].max()-.01,v_[:,2].min()+.01,10);rib_mid=np.array([v_[np.abs(v_[:,2]-a)<=max(1.0,np.sort(np.abs(v_[:,2]-a))[5])].mean(0) for a in zz_]);rib_mid[:,2]=zz_
 N=json.load(open('../nrd/narda.json'));K=json.load(open('old/site/hero.json'));D={k:K[k] for k in('names','pa','al','S')}
@@ -132,7 +135,8 @@ def pk(V,F,U,wi,ww,src,weld=True,nn=None):
     n=nz(n)[key]
     if nn is not None:n=nn
     c=T.ravel();kk=np.c_[c,np.round(u.reshape(-1,2)*16384)].astype(int);_,f,inv=np.unique(kk,axis=0,return_index=True,return_inverse=True);v=c[f];return dict(v=V[v],uv=u.reshape(-1,2)[f],n=n[v],src=src[v],T=inv.reshape(-1,3),wi=wi[v],ww=ww[v],id=v)
-G=[('body',pk(VB,FB,UB,WIb,WWb,np.arange(NB)))]
+ids=HD['ids'];iv=-np.ones(len(BS['V']),int);iv[ids]=np.arange(len(ids));fr_=json.load(open('../n43/frown.json'));fi=np.array(fr_['i']);fd=np.array(fr_['d']).reshape(-1,3)*[1.35,1.2,1.25];ok=iv[fi]>=0;PF=PFA;VX=VB.copy();VX[of['head']:of['head']+len(PF)]+=PF
+G=[('body',pk(VX,FB,UB,WIb,WWb,np.arange(NB)))]
 rv,rf,rw,rww=P['rope'][:4];ru=Q['ROPEUV'];U=ru[rf].copy();
 for i,f in enumerate(rf):
     for a,per in((0,None),(1,1.)):
@@ -180,8 +184,8 @@ D['K']=dict(names=kk['names'],pa=kk['pa'],H=KH_.tolist(),spine=kk['spine'],neck=
 sl0=N['sl'];D['sl']=dict(o=int(off[gi['sling']]),co=sc(sl0['co']),pu=sc(sl0['pu']),w=sl0['w'],n0=sl0['n0'],n1=sl0['n1']);D['pg']=[int(off[gi['pouch']]),int(off[gi['pouch']+1])]
 D['rad']=N['rad'];D['skrest']=N['skrest']
 # shapes: blink, brows, knees and elbows
-ids=HD['ids'];iv=-np.ones(len(BS['V']),int);iv[ids]=np.arange(len(ids))+of['head'];d=HD['bl'].sum(0);i=np.where(np.abs(d).max(1)>.01)[0];D['blink']=dict(i=(i+of['head']).tolist(),d=np.round(d[i],3).ravel().tolist())
-fr_=json.load(open('../n43/frown.json'));fi=np.array(fr_['i']);fd=np.array(fr_['d']).reshape(-1,3)*[1.35,1.2,1.25];ok=iv[fi]>=0;D['frown']=dict(i=iv[fi][ok].tolist(),d=np.round(fd[ok],3).ravel().tolist())
+ids=HD['ids'];iv=-np.ones(len(BS['V']),int);iv[ids]=np.arange(len(ids))+of['head'];d=TR.blink(HD,PFA);i=np.where(np.abs(d).max(1)>.01)[0];D['blink']=dict(i=(i+of['head']).tolist(),d=np.round(d[i],3).ravel().tolist())
+fr_=json.load(open('../n43/frown.json'));fi=np.array(fr_['i']);fd=np.array(fr_['d']).reshape(-1,3)*[1.35,1.2,1.25];ok=iv[fi]>=0;fh_=iv[fi][ok]-of['head'];fd[ok]*=.62;D['frown']=dict(i=iv[fi][ok].tolist(),d=np.round(fd[ok],3).ravel().tolist())
 tg=np.array([str(t) for t in HD['tag']]);D['eyes']={q:dict(i=(np.where(tg=='ball'+q)[0]+of['head']).tolist(),c=(HD['CJ']*[1 if q=='l' else -1,1,1]).tolist()) for q in 'lr'};D['shape']={}
 im_={'leg':(LMAP['leg'][0],LMAP['leg'][1])}
 for q in 'lr':x=np.where(BS['VP']==pn.index('arm_'+q))[0];im_['arm_'+q]=(x,np.arange(len(x)))
