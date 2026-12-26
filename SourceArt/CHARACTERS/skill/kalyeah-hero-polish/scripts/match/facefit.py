@@ -5,7 +5,7 @@ from scipy.interpolate import PchipInterpolator,RBFInterpolator
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
 import lines
-W='__WORK__/';D0=700.
+W='__WORK__/w/';D0=700.
 sm=lambda x:(lambda t:t*t*(3-2*t))(np.clip(x,0,1));nz=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-12)
 dec=lambda s,t:np.frombuffer(base64.b64decode(s),t).copy();enc=lambda a:base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
 def curve(P,n=120):

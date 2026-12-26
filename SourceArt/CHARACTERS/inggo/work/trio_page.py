@@ -7,7 +7,7 @@ for k,d,js,own in H:
     os.makedirs(f'{O}/{k}')
     for f in os.listdir(d):
         if f.endswith('.png') and not f.startswith('berry') or f==js+'.json':shutil.copy(f'{d}/{f}',f'{O}/{k}/{f}')
-    s=open(d+'/film.html').read();src=['core.js','drape.js','narda.js','tone.js']+([own] if own else [])+(['glass.js','goggles.js'] if k=='ing' else [])
+    s=open(d+'/film.html').read();src=['core.js','drape.js','narda.js','tone.js']+(['armpit.js'] if own else [])+([own] if own else [])+(['glass.js','goggles.js'] if k=='ing' else [])
     lib=[open(f'{d}/{f}').read() for f in src]
     body=cut(s,'const studioEnv=',f"fetch('{js}.json')")+cut(s,f"P=window.P=new KidPlayer(N.K,WORLD)",'mesh.customDepthMaterial=m}',1)
     body=body.replace('TL.loadAsync(u)','TL.loadAsync(BASE+u)');assert 'BASE+u' in body

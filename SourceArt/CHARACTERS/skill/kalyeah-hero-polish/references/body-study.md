@@ -81,6 +81,36 @@ The foot is the largest real fault found, and nobody had seen it. The test count
 - S13 Wrist and forearm range, 30 healthy adults: https://pmc.ncbi.nlm.nih.gov/articles/PMC6692155/
 - S14 Weighted ankle bend, search summary: https://link.springer.com/10.1186/s13047-018-0306-x
 
+## Where parts join, armpit, neck, child
+
+Marks: [S] read on the page, [E] read only in a search extract, [M] measured on our heroes. Look here first, search again only for what is missing.
+
+**Armpit**
+- A hollow with a front wall, a back wall and a floor. Front: lower edge of the chest muscle. Back: broad back muscle and the round muscle beside it [S] ([Wayne State](https://learning.medicine.wsu.edu/gross-anatomy/textbook/9-axilla-and-brachial-plexus), [Radiopaedia](https://radiopaedia.org/articles/axilla)).
+- The front fold is rounded and sits higher than the back fold [E] ([Creative Bloq](https://creativebloq.com/how-to/how-to-draw-a-torso)). It reaches farther down the arm, so the front wall is longer [E] ([Bridgman](http://www.artgraphica.net/free-art-lessons/constructive-anatomy-george-bridgman/shoulder-anatomy-and-art.html)).
+- Connective tissue pulls the floor inward, so the hollow stays when the arm is up [E] ([pectoral fascia](https://en.wikipedia.org/wiki/Pectoral_fascia)).
+- Arm fully up: the chest muscle becomes flat and runs into the shoulder, and the floor may bulge a little [E] ([Lovelife Drawing](https://www.lovelifedrawing.com/if-you-can-draw-armpits-you-can-draw-figures/)).
+- No number for the stretch of armpit skin found. Ours: soft spring, no dark lines [M].
+
+**Shoulder into arm, for the net**
+- Loops of the arm flow into loops of the body. Points with more or fewer than four edges stay off the top of the shoulder and out of the armpit [E] ([Blender Artists](https://blenderartists.org/t/how-to-join-hands-to-body/1366408)).
+- Upper arm weight too far onto the shoulder gives an ugly shape. A helper bone at half the turn helps [E].
+
+**Why a join shows**
+- The light differs because the normals on both sides differ, or the shine, or the paint [E] ([Polycount](https://polycount.com/discussion/221604/minimising-modular-character-seams)). A line that stays without light is paint [E].
+- Order of the check: points, weights, normals, then paint [M].
+
+**Neck**
+- The pit of the neck lies between the inner ends of the collar bones, the border of neck and chest [S] ([Yale](https://guidedanatomy.yale.edu/physical-exam/)).
+
+**A child of 8 to 12 years**
+- 6 to 7 heads tall. The neck rises from an almost level shoulder line because the neck muscle is small. Soft outlines, no sharp muscles [E] ([Tuts+](https://design.tutsplus.com/tutorials/human-anatomy-fundamentals-drawing-different-ages--cms-21905)).
+
+**Mouth and nose**
+- The mouth lies on a round wall like a can, not on a flat plate. The corners lie farther back and are small tucked folds, not holes [E] ([Proko](https://www.proko.com/course-lesson/how-to-draw-lips-anatomy-and-structure)).
+- The upper lip overhangs the lower one a little in the middle. Neither lip has the same thickness from corner to corner [E] ([Novedge](https://novedge.com/blogs/design-news/zbrush-tip-zbrush-lip-sculpting-with-interlocking-volumes-and-editable-layers)).
+- In a relaxed look the upper lid covers a part of the iris. A fully visible iris looks startled [E] ([Dummies](https://dummies.com/article/academics-the-arts/art-architecture/drawing/fashion-drawing/how-to-draw-eyes-on-your-fashion-figures-205073)).
+
 ## Harsh review of the round 3 arm
 
 Scores are one opinion, from the maker of the arm. Ten means ready for a game like VALORANT.

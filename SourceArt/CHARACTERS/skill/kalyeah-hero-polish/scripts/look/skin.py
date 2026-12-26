@@ -1,7 +1,7 @@
 """one clean skin for a finished hero, painted the way the guide asks (13.4, 13.9): one base tone, wide soft zones, no old light or patches.
 python3 skin.py nar|jum|ing HERO.json A_IN.png A_OUT.png . Brows, lashes, lips, lines and creases stay"""
 import sys,json,base64,numpy as np
-sys.path.insert(0,'__WORK__/face')
+sys.path.insert(0,'__WORK__/w/face')
 from PIL import Image
 from scipy.spatial import cKDTree
 from scipy import ndimage as nd

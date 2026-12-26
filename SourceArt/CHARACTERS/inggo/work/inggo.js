@@ -127,7 +127,7 @@ class Inggo extends PH{
     for(const[i,k,w]of C.rope)for(let c=0;c<3;c++)pos[i*3+c]+=(T.x[k*3+c]-t0[k*3+c])*w;
     // soft floor: feet and sandals press flat, they never sink in
     if(!this.ft){this.ft=[];this.D.part.forEach((p,i)=>{if(/^(leg|sole_|strap)/.test(p))this.ft.push(i*3+2)})}for(const k of this.ft){const h=pos[k]-this.fl-.4;if(h<0)pos[k]=this.fl+.4*Math.exp(h/.4)}
-    this.delt();this.swing(dt)}
+    this.delt();this.pit&&this.pit(dt);this.joint&&this.joint();this.swing(dt)}
   // the ribbons: two chains of nine links from under the strap. They hang by their own weight, come late, feel the air, and lie on shoulder and chest
   // he carries his chin a little high. In aim and reload the head goes where the shared motion puts it
   chin(dt){const S=this.sh,w=S&&(S.wl>.02||S.sq>.02||S.open>.02||S.gw>.02&&S.s)?0:1,h=this.ix.head;this.cu=(this.cu===undefined?w:this.cu+(w-this.cu)*(1-Math.exp(-dt*9)));if(this.cu>.002)this.R[h]=mm(this.R[h],rod([1,0,0],-JT.chin*D2*this.cu))}
