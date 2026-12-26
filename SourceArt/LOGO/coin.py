@@ -1,9 +1,9 @@
 # The K + Y struck on an old coin, with sharp corners. python coin.py error|round|cut OUT.png SIZE SAMPLES     or: python coin.py flat FOLDER   for pure black and white
-# error: a coin with six corners and the mistakes of a mint machine. It is struck off center, so the rim is thick on one side and thin on the other, and a bite is missing from its edge. Nothing is added to it.
+# error: a coin with six corners and the mistakes of a mint machine. It is struck off center, so the rim is thick on one side and thin on the other, and long use has worn its edge down a little. Nothing is added to it.
 # round: an old round medallion. cut: an uneven coin that is cut by hand with straight edges.
 import sys, os, tempfile, numpy as np
 import outline
-from shapely import Polygon, Point, contains_xy, affinity, unary_union
+from shapely import Polygon, Point, LineString, contains_xy, affinity, unary_union
 SHARP = {**outline.EXACT, 'round': .03, 'inner': .03, 'top': 25, 'foot': 25}
 CUT = np.array([(-.66, .88), (.46, 1.02), (1.0, .34), (.74, -.84), (-.24, -1.03), (-1.0, -.46)])      # corners of the cut coin. Six uneven sides, so that it is no road sign
 TALL = 1.36                                                                      # height of the logo on a coin of radius 1
@@ -15,7 +15,8 @@ def logo():
 
 
 SIX = np.array([(np.cos(np.radians(a)) * q, np.sin(np.radians(a)) * q) for a, q in ((-4, 1.03), (57, 1.0), (118, 1.02), (177, 1.0), (236, 1.03), (299, .9765))])      # six corners, not quite even
-OFF, SMALL, SKEW, BITE = (-.040, .030), .87, 1.5, ((.823, -.512), .20)                      # how far the stamp is off, the size of the field inside the rim, its turn in degrees, middle and radius of the bite
+OFF, SMALL, SKEW = (-.040, .030), .87, 1.5                                       # how far the stamp is off, the size of the field inside the rim, its turn in degrees
+DENTS = (22, .005, .040), (81, .004, .034), (151, .005, .045), (203, .004, .034), (-31, .013, .130)      # soft wear of the edge: where in degrees, how deep, how wide. Shallow, because old coins wear down slowly and do not lose chunks
 
 
 def stamp(g): return affinity.translate(g, *OFF)
@@ -28,7 +29,7 @@ def mark(kind): return stamp(affinity.scale(logo(), .84, .84, origin=(0, 0))) if
 
 
 def shape(kind):
-    if kind == 'error': return Polygon(SIX).difference(Point(*BITE[0]).buffer(BITE[1], 128))
+    if kind == 'error': return Polygon(SIX)
     return Point(0, 0).buffer(1, 256) if kind == 'round' else Polygon(CUT)
 
 
@@ -44,11 +45,13 @@ def relief(kind, n):
         d = np.minimum(cKDTree(np.concatenate(q)).query(xy, distance_upper_bound=.2, workers=-1)[0], .2); return np.where(contains_xy(p, xy[:, 0], xy[:, 1]), d, -d).reshape(n, n)
     def walk(l): c = np.array(l.coords); a = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; t = np.arange(0, a[-1], .0008); return np.c_[np.interp(t, a, c[:, 0]), np.interp(t, a, c[:, 1])]
     st = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-    big, mid = cloud(6, 1), cloud(20, 2); D = dist(shape(kind)) + .003 * big; m = mark(kind); L = dist(m) + .0006 * mid
+    big, mid = cloud(6, 1), cloud(20, 2); D = dist(shape(kind)) + .003 * big; m = mark(kind)
+    for a, deep, wide in DENTS: t = np.radians(a); c = np.array([np.cos(t), np.sin(t)]); q = np.array(shape(kind).exterior.intersection(LineString([(0, 0), 2 * c])).coords[0]); D = D - deep * np.exp(-((X - q[0]) ** 2 + (Y - q[1]) ** 2) / wide ** 2)      # small soft dents in the edge
+    L = dist(m) + .0006 * mid
     lift = lambda q, a: a * (.86 * st(-.010, .008, q) + .14 * st(.0, .030, q))                                 # a steep wall, and a shoulder that wear has made round
     top = lift(L, .050); rim = 0 * X
     if kind == 'error':
-        b = np.array(BITE[0]) / np.linalg.norm(BITE[0]); weak = 1 - .35 * st(.55, .95, -(X * b[0] + Y * b[1]) / np.maximum(np.hypot(X, Y), .2))      # opposite the bite the rim is a little weak, as on real coins with a bite
+        b = np.array([.84, -.54]); weak = 1 - .35 * st(.55, .95, -(X * b[0] + Y * b[1]) / np.maximum(np.hypot(X, Y), .2))      # on the upper left the rim is a little weak, because the stamp stood a little askew
         rim = .046 * st(.012, -.012, dist(field())) * weak
     elif kind == 'round': rim = .042 * st(.112, .090, D)
     h = np.maximum(top, rim) + .0030 * big
@@ -65,7 +68,7 @@ def render(kind, out, size, samples):
     n = 900 if size < 1200 else 1900; X, Y, h, D, dirt, shine, high, age = relief(kind, n)
     import bpy; from mathutils import Vector, Matrix; from render import lamp
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; k = s.cycles; k.samples = samples; k.use_denoising = True; k.denoiser = 'OPENIMAGEDENOISE'; k.max_bounces = 5; s.view_settings.view_transform = 'Standard'; s.render.resolution_x = s.render.resolution_y = size
-    keep = D > -.014; I = np.full((n, n), -1); I[keep] = np.arange(keep.sum()); Q = np.stack([I[:-1, :-1], I[:-1, 1:], I[1:, 1:], I[1:, :-1]], -1).reshape(-1, 4); Q = Q[(Q >= 0).all(1)]; V = np.c_[X[keep], Y[keep], h[keep]].astype(np.float32)
+    keep = D > -.014; I = np.full((n, n), -1); I[keep] = np.arange(keep.sum()); Q = np.stack([I[:-1, :-1], I[:-1, 1:], I[1:, 1:], I[1:, :-1]], -1).reshape(-1, 4); Q = Q[(Q >= 0).all(1)]; gy, gx = np.gradient(D); gl = np.maximum(np.hypot(gx, gy), 1e-9); fold = np.clip(-.001 - D, 0, .02) * 2.6; V = np.c_[(X + gx / gl * fold)[keep], (Y + gy / gl * fold)[keep], h[keep]].astype(np.float32)      # the back edge folds inward, so that nothing sticks out behind the coin
     me = bpy.data.meshes.new('coin'); me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel()); me.loops.add(Q.size); me.loops.foreach_set('vertex_index', Q.ravel().astype(np.int32)); me.polygons.add(len(Q)); me.polygons.foreach_set('loop_start', np.arange(0, Q.size, 4, dtype=np.int32)); me.polygons.foreach_set('use_smooth', np.ones(len(Q), bool)); me.update(calc_edges=True)
     o = bpy.data.objects.new('coin', me); s.collection.objects.link(o); m = bpy.data.materials.new('metal'); m.use_nodes = True; T = m.node_tree; b = T.nodes['Principled BSDF']; link = T.links.new
     # tone: brown toned field to bright worn metal. Dirt is a dull layer that is no metal at all, only in the hollows round the letters
