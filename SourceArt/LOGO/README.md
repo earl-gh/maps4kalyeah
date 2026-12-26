@@ -16,6 +16,8 @@ The scripts build all of it from nothing. No picture, model or vector file of th
 
 `logo_ball.py` lays the K + Y round that sphere, with the same guava wood and rift berry. It reaches a third further upright than across, so that the top and bottom ends run over the horizon. The pieces lie low and follow the curve everywhere, as continents on a globe. The camera is in the middle, close and low, so the ball looks huge. `SPIN` turns the globe round X, Y and Z: 6, -6 and -6 degrees. Every crack starts underneath the logo, is widest at its edge and gets thinner. None branches off or starts out of sight. The cracks are few and thin, they stop before they reach another piece, and their glow is deeper than the berry parts, so that the logo reads first. They are real openings, and the liquid of the rift berry glows inside. The logo is pressed a little into the ball. Run `python logo_ball.py FOLDER OUT.png SIZE SAMPLES`. **Not approved yet, and not in the game.**
 
+`globe_flat.py` draws the same globe from the same angle in pure black and white, as SVG and PNG. The pieces of the logo are solid, the globe is drawn with the lines of the cardboard, and the cracks are cut out of those lines. Run `python globe_flat.py FOLDER`. **Not approved yet, and not in the game.**
+
 ## Variants of the K + Y
 
 `variants.py` draws eight variants of the K below, white on black, for the user to choose from: sharp, sharp slanted, sharp wide, sharp tall, friendly, friendly slanted, round, round wide. A second set of eight, `creative`, changes how the strokes move: curve, bowl, round curve, jump, bolt, gem, zig, heavy. A third set, `blade`, cuts every end at the angle of the shoulder. Run `python variants.py FOLDER`. **None is approved yet, and none is in the game.**
