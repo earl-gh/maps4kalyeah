@@ -15,7 +15,7 @@ LOOK = dict(
     playbill=dict(bend=7, deep=.26, ink=['red'], side='blue', board=['cream', 'yellow'], art=('line', ['red', 'blue'])),
     slant=dict(bend=0, deep=.30, ink=['yellow', 'orange'], side='red', board=['sky', 'blue'], art=('speed', ['white', 'yellow']), plate='night'),
     split=dict(bend=6.5, deep=.32, ink=['white', 'yellow'], hard=True, side=None, board=['pink', 'purple'], art=('rays', ['pink']), plate='night'),
-    arch=dict(bend=0, arc=(.135, .062), lean=(0, -2.5, -5.5, 0, 7., 2., 0), camera=(4.2, 6.6), wide=1.36, deep=.34, ink=['white', 'yellow'], side='orange', board=['red'], art=('bands', ['yellow', 'blue']), plate='night'))
+    arch=dict(bend=0, arc=(.135, .062), lean=(0, -2.5, -5.5, 0, 7., 2., 0), camera=(4.2, 6.6), wide=1.36, round=.042, deep=.34, ink=['white', 'yellow'], side='orange', board=['red'], art=('bands', ['yellow', 'blue']), plate='night'))
 
 
 # camera: how far it is under the middle of the word, and in front of the board
@@ -49,14 +49,14 @@ def render(name, out, width, samples, threads=0):
         def math(op, a, c=None, clamp=False): n = new('ShaderNodeMath'); n.operation = op; n.use_clamp = clamp; [link(v, n.inputs[i]) if hasattr(v, 'node') else setattr(n.inputs[i], 'default_value', v) for i, v in enumerate((a, c)) if v is not None]; return n.outputs[0]
         def mix(f, a, c, kind='MIX'): n = new('ShaderNodeMix'); n.data_type = 'RGBA'; n.blend_type = kind; [link(v, n.inputs[i]) if hasattr(v, 'node') else setattr(n.inputs[i], 'default_value', v) for i, v in ((0, f), (6, a), (7, c))]; return n.outputs[2]
         def noise(scale, stretch, detail=2.): n = new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail; p = new('ShaderNodeMapping'); p.inputs['Scale'].default_value = stretch; link(tc.outputs['Object'], p.inputs[0]); link(p.outputs[0], n.inputs['Vector']); return n.outputs['Fac']
-        tc = new('ShaderNodeTexCoord'); at = new('ShaderNodeAttribute'); at.attribute_name = 'up'; stroke = noise(2.2, (1.4, .55, 1.)); t = math('DIVIDE', math('SUBTRACT', at.outputs['Fac'], lo), hi - lo); t = math('ADD', t, math('MULTIPLY', math('SUBTRACT', stroke, .5), .05 if hard else .16)); ramp = new('ShaderNodeValToRGB'); e = ramp.color_ramp.elements; F = [lin(N[c]) for c in front[::-1]]
+        tc = new('ShaderNodeTexCoord'); at = new('ShaderNodeAttribute'); at.attribute_name = 'up'; stroke = noise(2.2, (1.4, .55, 1.)); t = math('DIVIDE', math('SUBTRACT', at.outputs['Fac'], lo), hi - lo); t = math('ADD', t, math('MULTIPLY', math('SUBTRACT', stroke, .5), .05)); ramp = new('ShaderNodeValToRGB'); e = ramp.color_ramp.elements; F = [lin(N[c]) for c in front[::-1]]
         while len(e) < len(F): e.new(.5)
         if len(F) == 1: e[0].color = e[1].color = F[0]
         else:
             for i, c in enumerate(F): e[i].position = (0, .49)[i] if hard else .08 + .84 * i / (len(F) - 1); e[i].color = c
         ramp.color_ramp.interpolation = 'CONSTANT' if hard else 'EASE'; link(t, ramp.inputs[0]); col = ramp.outputs[0]; geo = new('ShaderNodeNewGeometry'); z = new('ShaderNodeSeparateXYZ'); link(geo.outputs['Normal'], z.inputs[0]); face = math('MULTIPLY', math('SUBTRACT', z.outputs['Z'], .35), 4., True)
         bv = new('ShaderNodeBevel'); bv.samples = 4; bv.inputs['Radius'].default_value = .030; d = new('ShaderNodeVectorMath'); d.operation = 'DOT_PRODUCT'; link(bv.outputs[0], d.inputs[0]); link(geo.outputs['Normal'], d.inputs[1]); turn = math('MULTIPLY', math('MULTIPLY', z.outputs['Z'], math('SUBTRACT', 1.0, z.outputs['Z'])), 3.4, True)
-        step = new('ShaderNodeValToRGB'); step.color_ramp.interpolation = 'LINEAR'; q = step.color_ramp.elements; q[0].position, q[1].position = .40, .60; q[0].color = (.86, .86, .88, 1); q[1].color = (1.05, 1.05, 1.03, 1); link(noise(3.1, (.7, 1.6, 1.)), step.inputs[0])
+        step = new('ShaderNodeValToRGB'); step.color_ramp.interpolation = 'LINEAR'; q = step.color_ramp.elements; q[0].position, q[1].position = .40, .60; q[0].color = (.95, .95, .955, 1); q[1].color = (1.02, 1.02, 1.01, 1); link(noise(3.1, (.7, 1.6, 1.)), step.inputs[0])
         under = mix(1., col, (.62, .42, .30, 1), 'MULTIPLY') if side is None else lin(N[side]) if N[side] else (.62, .66, .72, 1); body = mix(face, under, col); body = mix(1., body, step.outputs[0], 'MULTIPLY'); body = mix(math('MULTIPLY', turn, .42), body, (1, .97, .88, 1))
         if wear: spot = math('MULTIPLY', math('SUBTRACT', math('ADD', noise(5.5, (1, 1, 1), 5.), math('MULTIPLY', turn, .20)), .675), 40., True); body = mix(math('MULTIPLY', spot, wear), body, (.60, .55, .48, 1))
         link(body, b.inputs['Base Color']); b.inputs['Roughness'].default_value = rough
@@ -78,9 +78,9 @@ def render(name, out, width, samples, threads=0):
     for i in range(n):
         p = ring.interpolate((i + .5) / n, normalized=True); p = bend(p.buffer(.017)).centroid; bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=.019, location=(p.x, p.y, .050)); q = bpy.context.object; q.scale.z = .6; q.data.materials.append(metal); bpy.ops.object.shade_smooth()
     lift = .02; deep = L['deep']
-    if L.get('plate'): seen = unary_union([word, *[affinity.translate(word, 0, v) for v in (.07, .14, .20)]]) if name == 'arch' else word; solid = seen.buffer(edge, join_style='mitre', mitre_limit=1.8).buffer(.13, join_style='mitre', mitre_limit=1.5).buffer(-.13, join_style='mitre', mitre_limit=1.5); slab(bend(unary_union([Polygon(p.exterior) for p in polys(solid)]).buffer(-.03).buffer(.03)), .0, .085, .018, coat([L['plate']], wear=.2, rough=.65), 'plate'); lift = .07
+    if L.get('plate'): seen = box(x0 - .01, y0, x1 + .01, y1 + .20) if name == 'arch' else word; solid = seen.buffer(edge, join_style='mitre', mitre_limit=1.8).buffer(.13, join_style='mitre', mitre_limit=1.5).buffer(-.13, join_style='mitre', mitre_limit=1.5); slab(bend(unary_union([Polygon(p.exterior) for p in polys(solid)]).buffer(-.03).buffer(.03)), .0, .085, .018, coat([L['plate']], wear=0, rough=.65), 'plate'); lift = .07
     m = coat(L['ink'], L['side'], L.get('hard', False), y0, y1, rough=.62 if L['ink'] == ['night'] else .42)
-    for g in flat: slab(bend(g.buffer(-.012).buffer(.020).buffer(-.008)), lift, lift + deep, .024, m, 'letter')
+    for g in flat: slab(bend(g.buffer(-.012).buffer(.020).buffer(-.008)), lift, lift + deep, L.get('round', .024), m, 'letter')
 
     W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; T = W.node_tree; bg = T.nodes['Background']; c = T.nodes.new('ShaderNodeTexCoord'); z = T.nodes.new('ShaderNodeSeparateXYZ'); ramp = T.nodes.new('ShaderNodeValToRGB'); T.links.new(c.outputs['Generated'], z.inputs[0]); a = T.nodes.new('ShaderNodeMapRange'); a.inputs[1].default_value = -1; T.links.new(z.outputs['Y'], a.inputs[0]); T.links.new(a.outputs[0], ramp.inputs[0]); T.links.new(ramp.outputs[0], bg.inputs[0]); e = ramp.color_ramp.elements; e[0].color = (.10, .08, .10, 1); e[1].color = (.85, .95, 1, 1); q = e.new(.47); q.color = (.22, .20, .26, 1); q = e.new(.53); q.color = (.80, .72, .62, 1); bg.inputs[1].default_value = .62
     from render import lamp
