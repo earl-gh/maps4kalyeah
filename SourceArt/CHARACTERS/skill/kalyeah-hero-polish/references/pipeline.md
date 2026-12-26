@@ -23,7 +23,8 @@ Numbers in `hero.json` under `K` that fit the motion to a body:
 | `flow` | The waist bends, the chest turns, the wrist follows. Always 1 |
 | `knee`, `heel` | The free foot stays `heel` cm below the hip. Without it knees fold to 160 degrees and snap at the landing. General 70 and 30. Long skirt: 3 and 40 |
 | `low` | cm the hip stays higher in the crouch, so the knee lies on the floor. General 4 |
-| `tempo`, `speed` | Small change of step rate and length. Narda 1.07 and 1.075 |
+| `tempo`, `speed` | Step rate and length: 1.07 and 1.075 for every hero, never different |
+| `size` | Drawn height of this hero divided by Narda's 149.6817. Scales every distance, speed and push, so all heroes move the same at 1.30 m. Narda has none |
 | `hand` | Finger joints and poses from the hand study |
 | `sl` | Turns on real shooting: slingshot place in the hand, pull, pouch |
 

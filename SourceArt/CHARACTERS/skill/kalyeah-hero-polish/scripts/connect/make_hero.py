@@ -2,6 +2,7 @@
 import numpy as np,json,base64,sys,re
 Z=np.load(sys.argv[1]);K=json.load(open(sys.argv[2]));out=sys.argv[3];N=[str(x) for x in Z['names']];ix={n:i for i,n in enumerate(N)};nz=lambda v:np.asarray(v,float)/np.linalg.norm(v)
 floor=Z['v0'][:,2].min();kid=dict(zip(K['names'],K['H']));hip=Z['H'][ix['thigh_l'],2]-floor;S=kid['thigh_l'][2]/hip      # legs as long as those of the gray kid: same steps, same speed
+TALL=float(np.ptp(Z['v0'][:,2]));TALL=1. if abs(TALL-1)<.02 else TALL      # a file is 1 unit tall. Another height goes into the size of the hero
 off=np.array([0,0,floor]);H=(Z['H']-off)*S;H[ix['root']]=0
 def Rz(a):a=np.radians(a);return np.array([[np.cos(a),-np.sin(a),0],[np.sin(a),np.cos(a),0],[0,0,1]])
 V={n:H[ix[n]].copy() for n in N};FC={}
@@ -21,6 +22,6 @@ for k,nm in enumerate(Z['parts']):
 of=np.cumsum([0]+[len(p['v']) for p in P]);cat=lambda k:np.concatenate([p[k] for p in P]);T=np.concatenate([p['T']+o for p,o in zip(P,of)]);assert of[-1]<65536
 # flow: the waist bends and the chest turns. knee and heel: the free foot stays 30 cm below the hip, or the knee folds past 150 degrees and snaps. low: cm the hip stays higher in the crouch, so the knee lies on the floor
 own=sorted({re.split('_',n)[0] for n in N if re.match('(skirt|cape|hair|bag|pig|tail|strap)',n)})
-json.dump(dict(K=dict(names=names,pa=[names.index(kp[n]) if kp[n] else -1 for n in names],H=HH.tolist(),spine=['spine_01','spine_1b','spine_02','spine_2b','spine_03'],neck=['neck_01','neck_1b','head'],A=A,flow=1,knee=70,heel=30,low=4,speed=1.075,tempo=1.07,size=round(S/149.6817,4)),S=S,names=N,pa=Z['pa'].tolist(),H=H.tolist(),al={v:k for k,v in al.items()},FC=FC,loose=own,n=int(of[-1]),v=b(cat('v').astype('f4')),nn=b(cat('n').astype('f4')),uv=b(cat('uv').astype('f4')),src=b(cat('src').astype('i4')),T=b(T.astype('u2')),wi=b(cat('wi').astype('u1')),ww=b(cat('ww').astype('f4')),grp=grp),open(out,'w'))
+json.dump(dict(K=dict(names=names,pa=[names.index(kp[n]) if kp[n] else -1 for n in names],H=HH.tolist(),spine=['spine_01','spine_1b','spine_02','spine_2b','spine_03'],neck=['neck_01','neck_1b','head'],A=A,flow=1,knee=70,heel=30,low=4,speed=1.075,tempo=1.07,size=round(S*TALL/149.6817,4)),S=S,names=N,pa=Z['pa'].tolist(),H=H.tolist(),al={v:k for k,v in al.items()},FC=FC,loose=own,n=int(of[-1]),v=b(cat('v').astype('f4')),nn=b(cat('n').astype('f4')),uv=b(cat('uv').astype('f4')),src=b(cat('src').astype('i4')),T=b(T.astype('u2')),wi=b(cat('wi').astype('u1')),ww=b(cat('ww').astype('f4')),grp=grp),open(out,'w'))
 ex=[n for n in N if n not in al.values() and not re.search('twist|metacarpal|pouch',n)]
 print(out,'scale',round(S,2),'height',round(float(cat('v')[:,2].max()),1),'feet turned out',{q:round(a,1) for q,a in FC.items()},'elbow rest bend',{q:round(A[q]['f0'],1) for q in A},'| moving parts that need their own rule:',own or 'none','| bones that only follow their parent:',ex or 'none')

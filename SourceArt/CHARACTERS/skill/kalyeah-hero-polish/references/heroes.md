@@ -2,7 +2,7 @@
 
 Numbers come from measuring the files in characters4kalyeah, commit 6d77c2c, and from the motion test of this skill. Guide sections 4, 4.1 and 5.5 have the full tables. Look again before you trust a line: a stage may have changed.
 
-**Order:** number order, decided by the user: Narda and Jumong are done, then Inggo, Jopay, Oriang, Paeng, Kikay, Karding, Manoy, Tere, Pamela, Domeng.
+**Order:** number order, decided by the user: Narda, Jumong and Inggo are done and in review, then Jopay, Oriang, Paeng, Kikay, Karding, Manoy, Tere, Pamela, Domeng.
 
 ## True for all of them
 - The same 81 body bones with the same names. Extra bones: see the table.
