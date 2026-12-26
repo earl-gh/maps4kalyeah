@@ -14,7 +14,7 @@ The scripts build all of it from nothing. No picture, model or vector file of th
 
 `cardboard_ball.py` shows the same cardboard on a preview sphere, as in a material library: flat paper with a faint print of the wave, and one torn place that shows the wave. Run `python cardboard_ball.py OUT.png SIZE SAMPLES`.
 
-`logo_ball.py` bends the exact K + Y round that sphere, with the same guava wood and rift berry. Every point keeps its distance and direction from the middle of the logo, measured along the ball. The pieces lie low and follow the curve everywhere, as continents on a globe. The camera is in the middle, close and low, so the ball looks huge. Run `python logo_ball.py FOLDER OUT.png SIZE SAMPLES`. **Not approved yet, and not in the game.**
+`logo_ball.py` lays the K + Y round that sphere, with the same guava wood and rift berry. It reaches a third further upright than across, so that the top and bottom ends run over the horizon. The pieces lie low and follow the curve everywhere, as continents on a globe. The camera is in the middle, close and low, so the ball looks huge. Run `python logo_ball.py FOLDER OUT.png SIZE SAMPLES`. **Not approved yet, and not in the game.**
 
 ## Variants of the K + Y
 
