@@ -83,11 +83,11 @@ def render(kind, out, size, samples):
 
 
 def flat(d):
-    """Solid coin with the logo cut out. The round one has the line of its rim."""
+    """Solid coin with the logo cut out. The round one has the line of its rim. The sides of the error coin run parallel to its stamp here, so that no thin splinters are left."""
     from PIL import Image, ImageDraw
     os.makedirs(d, exist_ok=True); N = 2048
     for kind in ('error', 'round', 'cut'):
-        c = shape(kind); g = c.difference(mark(kind)); g = g.difference(stamp(Polygon(SIX).buffer(-.085, join_style='mitre').difference(Polygon(SIX).buffer(-.125, join_style='mitre')))) if kind == 'error' else g.difference(c.buffer(-.055, join_style='mitre').difference(c.buffer(-.088, join_style='mitre')) if kind == 'round' else Polygon()); g = g.buffer(-.021, join_style='mitre').buffer(.021, join_style='mitre'); K = N * .43; p = lambda q: (N / 2 + q[0] * K, N / 2 - q[1] * K); im = Image.new('L', (N * 3, N * 3)); w = ImageDraw.Draw(im); o = []
+        c = Polygon(SIX).difference(Point(*BITE[0]).buffer(BITE[1], 128)) if kind == 'error' else shape(kind); g = c.difference(mark(kind)); g = g.difference(stamp(Polygon(SIX).buffer(-.085, join_style='mitre').difference(Polygon(SIX).buffer(-.125, join_style='mitre')))) if kind == 'error' else g.difference(c.buffer(-.055, join_style='mitre').difference(c.buffer(-.088, join_style='mitre')) if kind == 'round' else Polygon()); g = g.buffer(-.006, join_style='mitre').buffer(.006, join_style='mitre'); K = N * .43; p = lambda q: (N / 2 + q[0] * K, N / 2 - q[1] * K); im = Image.new('L', (N * 3, N * 3)); w = ImageDraw.Draw(im); o = []
         for G in getattr(g, "geoms", [g]):
             for i, r in enumerate((G.exterior, *G.interiors)): L = [p(q) for q in r.coords]; w.polygon([(x * 3, y * 3) for x, y in L], fill=0 if i else 255); o.append('M' + 'L'.join('%.2f %.2f' % q for q in L[:-1]) + 'Z')
         im = im.resize((N, N), Image.LANCZOS)
