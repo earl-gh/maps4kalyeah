@@ -3,12 +3,17 @@ import pickle,sys,numpy as np
 from fit import *
 from pv import tri
 from scipy.interpolate import CubicSpline,PchipInterpolator
-C0=np.array([25.5,1.5,71.5]);R0=np.array([13.6,10.6,11.4]);YAW=np.radians(66.)      # at the left side of the hip, the face looks out to the side and a little to the front
+SC=.73;LG=2.2;PW=3.1      # size of the whole creature, how far the face and the rump go apart, and how square it is: a soft round cube
+C0=np.array([26.,1.,74.6]);R0=np.array([13.2,10.6,14.2]);YAW=0.      # it stands along the left hip and looks ahead, as the hero does
 
 fw=np.array([np.sin(YAW),-np.cos(YAW),0]);rt=np.array([np.cos(YAW),np.sin(YAW),0]);up=np.array([0,0,1.])      # rt: to the left hand of the hero
-loc=lambda P:np.asarray(P)[...,:1]*rt+np.asarray(P)[...,1:2]*fw+np.asarray(P)[...,2:3]*up+C0      # side, forward, up
+ss=lambda y:np.sin(np.pi/2*np.clip(np.asarray(y)/6.,-1,1));st1=lambda y:1+LG*np.pi/12*np.cos(np.pi/2*np.clip(np.asarray(y)/6.,-1,1))      # the round body pulled long: the ends keep their shape
+def pull(P):P=np.array(P,float);P[...,1]=P[...,1]+LG*ss(P[...,1]);return P
+raw=lambda P:SC*(np.asarray(P)[...,:1]*rt+np.asarray(P)[...,1:2]*fw+np.asarray(P)[...,2:3]*up)+C0      # side, forward, up
+loc=lambda P:raw(np.asarray(P)+[0,LG,0])      # parts of the face end
 VV=[];FF=[];UU=[];PP=[];TF=[];_o=0
-BOX=dict(body=(0,0,.5,.5),tuft=(.5,0,.25,.5),mouth=(.75,0,.25,.25),ear=(.75,.25,.25,.25),horn=(0,.5,.5,.25),foot=(.5,.5,.25,.25),tooth=(.75,.5,.12,.25),eye=(.875,.5,.125,.25),tongue=(0,.75,.25,.25))
+BOX=dict(body=(0,0,1.,.75),mouth=(0,.75,.25,.25),ear=(.25,.75,.2,.25),horn=(.45,.75,.2,.25),tongue=(.65,.75,.15,.25),foot=(.8,.75,.1,.25),tooth=(.9,.75,.05,.25),eye=(.95,.75,.05,.25))
+MOUTH=(7.7,5.9,-.8);EZ=7.6;GM=.03;NL=11;TH=2.7      # half width, half height and middle of the mouth, height of the eyes, border in the picture, layers of wool and their depth
 def add(V,F,U,part,tid=-1):
     """U per point, 0..1 in the box of its part, or per corner"""
     global _o
@@ -25,21 +30,21 @@ def tube(C,W,D,N,M=8,pw=2.2):
     return V,(F if s>0 else F[:,::-1]),(U if s>0 else U[:,::-1])
 def shape(d):
     """radius of the round body for directions in its own frame: side, forward, up. A soft box, a little wider below"""
-    d=nz(d);p=2.35;r=(np.abs(d[...,0]/R0[0])**p+np.abs(d[...,1]/R0[1])**p+np.abs(d[...,2]/R0[2])**p)**(-1/p);return r*(1-.05*d[...,2])
+    d=nz(d);p=PW;r=(np.abs(d[...,0]/R0[0])**p+np.abs(d[...,1]/R0[1])**p+np.abs(d[...,2]/R0[2])**p)**(-1/p);return r*(1-.215*np.maximum(d[...,2],0)**2)      # the chin is full and round
 def body():
     n=14;u=np.tan(np.linspace(-1,1,n+1)*np.pi/4);ids={};V=[];F=[];U=[];hole=[]
-    MW,MH,MZ=7.6,4.7,-.6      # half width and half height of the mouth, its middle
+    MW,MH,MZ=MOUTH      # half width and half height of the mouth, its middle
     def pt(d):
         k=tuple(np.round(nz(np.array(d,float)),5))
         if k not in ids:ids[k]=len(V);V.append(np.array(k)*shape(np.array(k)))
         return ids[k]
     face=[(lambda a,b:(a,1,b)),(lambda a,b:(-a,-1,b)),(lambda a,b:(1,-a,b)),(lambda a,b:(-1,a,b)),(lambda a,b:(a,-b,1)),(lambda a,b:(a,b,-1))]
-    i0,i1,j0,j1=3,11,4,10
+    i0,i1,j0,j1=3,11,3,10
     for fi,g in enumerate(face):
         for i in range(n):
             for j in range(n):
                 if fi==0 and i0<=i<i1 and j0<=j<j1:continue
-                F.append([pt(g(u[i],u[j])),pt(g(u[i+1],u[j])),pt(g(u[i+1],u[j+1])),pt(g(u[i],u[j+1]))]);a=np.array([[i,j],[i+1,j],[i+1,j+1],[i,j+1]])/n;U.append((a+[fi%3,fi//3])/[3,2])
+                F.append([pt(g(u[i],u[j])),pt(g(u[i+1],u[j])),pt(g(u[i+1],u[j+1])),pt(g(u[i],u[j+1]))]);a=GM+(1-2*GM)*np.array([[i,j],[i+1,j],[i+1,j+1],[i,j+1]])/n;U.append((a+[fi%3,fi//3])/[3,2])
     ring=[(i,j0) for i in range(i0,i1)]+[(i1,j) for j in range(j0,j1)]+[(i,j1) for i in range(i1,i0,-1)]+[(i0,j) for j in range(j1,j0,-1)];rid=[pt(face[0](u[i],u[j])) for i,j in ring];V=np.array(V);m=len(rid)
     # the opening: a rounded box, upper edge a little arched, as on the original
     t=np.array([((i-(i0+i1)/2)/((i1-i0)/2),(j-(j0+j1)/2)/((j1-j0)/2)) for i,j in ring]);p=3.4;l=(np.abs(t)**p).sum(1)**(1/p);e=t/l[:,None];edge=np.c_[e[:,0]*MW,0*e[:,0],MZ+e[:,1]*MH+.5*(1-e[:,0]**2)*(e[:,1]>.5)]
@@ -70,44 +75,30 @@ def body():
     F=np.array(F);U=np.array(U);p_=V[F];s=(np.cross(p_[:,2]-p_[:,0],p_[:,3]-p_[:,1])*p_.mean(1)).sum()
     if s<0:F=F[:,::-1];U=U[:,::-1]
     return V,F,U,MV,MF,MU,edge,(MW,MH,MZ)
-def grow(p,d,L,w,lift,tk=.42,n=5,M=8):
-    """a curl of fluff: starts under the fur at p, runs along d and stands off at the tip"""
-    nn=nz(p);d=nz(d-nn*(d@nn));u=np.linspace(0,1,n);C=p+np.outer(u*L,d)+np.outer(-.7+1.3*np.sin(np.minimum(u*1.5,1)*np.pi/2)+(lift-.6)*u**2.2,nn);C=C*(1-.0*u[:,None]);W=np.array([.75,1.,.95,.62,.10])*w;D=np.array([.8,1.,.9,.6,.14])*w*tk;return tube(C,W,D,np.tile(nn,(n,1)),M)
+NB=[];LAY=[]
+def wool(V,F,U,edge):
+    """thin layers over the round body. Every layer keeps only the places where the wool is higher than it"""
+    import bagfur as BF
+    assert edge[:,1].min()>6;q=V;P=pull(V);p_=P[F];fn=np.cross(p_[:,2]-p_[:,0],p_[:,3]-p_[:,1]);n=np.zeros_like(P);[np.add.at(n,F[:,a],fn) for a in range(4)];n=nz(n);n*=np.sign((n*(q-[0,0,0])).sum())
+    fm=BF.facem(q,1.2);P=P-n*(.9*(1-fm))[:,None];t=np.clip((n[:,2]-.45)/.4,0,1)[:,None];d=np.array([0,-.3,-1.])*(1-t)+np.array([0,-1.,-.1])*t;d=nz(d-n*(d*n).sum(1)[:,None])
+    H=BF.make();b=BOX['body'];m=.012;uv=np.array([b[0]+m,b[1]+m])+U*np.array([b[2]-2*m,b[3]-2*m]);lo=np.floor(uv.min(1)*[BF.RW,BF.RH]).astype(int);hi=np.ceil(uv.max(1)*[BF.RW,BF.RH]).astype(int);mx=np.array([H[a[1]:c[1]+1,a[0]:c[0]+1].max() for a,c in zip(lo,hi)]);inner=(q[F].mean(1)[:,0]<-9.5)
+    for k in range(NL+1):
+        h=k/(NL+.6);keep=(mx>h)&~(inner&(k>5)&(k%2==1)) if k else np.ones(len(F),bool);X=P+n*(TH*h)+d*(TH*.62*h**1.7);add(raw(X),F[keep],U[keep],'body',k);NB.extend(n);LAY.extend([h]*len(X))
 def build():
-    rg=np.random.default_rng(7);V,F,U,MV,MF,MU,edge,(MW,MH,MZ)=body();add(loc(V),F,U,'body');add(loc(MV),MF,MU,'mouth')
-    # fluff, in rings from the bottom to the top like tiles on a roof
-    tid=0;rows=[(-60,9,3.6,2.4),(-44,13,5.0,2.5),(-27,16,5.0,2.45),(-10,17,4.9,2.4),(7,17,4.8,2.35),(24,16,4.7,2.3),(41,13,4.4,2.2),(58,9,4.1,2.1),(76,5,3.8,2.0)]
-    ES=np.array([[5.4,0,7.0],[-5.4,0,7.0]])
-    for k,(el,m,L,w) in enumerate(rows):
-        for i in range(m):
-            a=2*np.pi*(i+.5*(k%2)+rg.uniform(-.13,.13))/m;e=np.radians(el+rg.uniform(-3,3));d=np.array([np.sin(a)*np.cos(e),np.cos(a)*np.cos(e),np.sin(e)]);p=d*shape(d)
-            if p[1]>3:      # the face stays free: mouth and eyes
-                x,z=p[0],p[2]
-                if abs(x)<MW+1.6 and MZ-MH-1.0<z<MZ+MH+3.8:continue
-                if z>MZ+MH-1 and np.hypot(x-np.sign(x)*5.4,z-7.0)<2.4+L*.55:continue
-                if abs(x)<4.6 and 5<z<9.5:continue
-            dn=np.array([d[0]*.55,d[1]*.3,-1.]) if el<52 else np.array([d[0]*1.4+.05,d[1]*1.2,-.1])
-            if p[1]>3 and p[2]<MZ-MH-1 and abs(p[0])<MW+1:dn=np.array([d[0]*.5,0,-1.])
-            v,f,u=grow(p,dn,L*rg.uniform(.9,1.1),w*rg.uniform(.92,1.08),rg.uniform(.9,1.5));add(loc(v),f,u,'tuft',tid);tid+=1
-    # short curls frame the mouth and the brow
-    for x,z,dx,dz,L,w in((-9.2,2.6,-1,-.35,3.2,1.5),(9.2,2.6,1,-.35,3.2,1.5),(-9.4,-2.,-1,-.6,3.3,1.6),(9.4,-2.,1,-.6,3.3,1.6),(-7.6,-6.,-.7,-1,3.2,1.6),(7.6,-6.,.7,-1,3.2,1.6),(-4.,-6.7,-.3,-1,3.2,1.7),(4.,-6.7,.3,-1,3.2,1.7),(0,-6.9,0,-1,3.3,1.8),(-1.9,10.4,-.4,1,3.,1.4),(1.9,10.4,.4,1,3.,1.4),(0,9.8,.05,1,3.6,1.5),(-8.8,8.2,-1,.5,3.2,1.5),(8.8,8.2,1,.5,3.2,1.5)):
-        y=9.
-        for _ in range(30):d=np.array([x,y,z]);y+=(shape(d)-np.linalg.norm(d))*.9
-        v,f,u=grow(np.array([x,y,z]),np.array([dx,0,dz]),L,w,.9);add(loc(v),f,u,'tuft',tid);tid+=1
+    rg=np.random.default_rng(7);V,F,U,MV,MF,MU,edge,(MW,MH,MZ)=body();wool(V,F,U,edge);add(loc(MV),MF,MU,'mouth')
     at=lambda x,z:(lambda y:np.array([x,y,z]))(np.interp(0,[0],[0]) if 0 else [y for y in np.linspace(14,-2,161) if np.linalg.norm([x,y,z])<=shape(np.array([x,y,z]))][0])
     for s in(1,-1):
         # eye: a black bead, taller than wide
-        c=at(5.4*s,6.7);nn=nz(c*[1/R0[0]**2,1/R0[1]**2,1/R0[2]**2]);t=np.linspace(-1,1,7);C=c+np.outer(t*1.38,nz(up-nn*nn[2]));k=np.sqrt(np.maximum(1-t**2,.02));v,f,u=tube(C,k*.98,k*.62,np.tile(nn,(7,1)),12);add(loc(v),f,u,'eye')
+        c=at(5.4*s,EZ);nn=nz(c*[1/R0[0]**2,1/R0[1]**2,1/R0[2]**2]);t=np.linspace(-1,1,7);C=c+np.outer(t*1.38,nz(up-nn*nn[2]));k=np.sqrt(np.maximum(1-t**2,.02));v,f,u=tube(C,k*.98,k*.62,np.tile(nn,(7,1)),12);add(loc(v),f,u,'eye')
         # ear: round, with a hollow in front
         b=np.array([9.6*s,-.6,9.6]);ax=nz(np.array([.62*s,0,.8]));t=np.linspace(0,1,7);C=b+np.outer(t*5.4,ax);W=np.array([1.9,2.7,3.1,3.1,2.7,1.8,.55]);D=np.array([1.5,1.5,1.35,1.2,1.,.8,.35]);v,f,u=tube(C,W,D,np.tile([0,1.,0],(7,1)),12);h=np.exp(-(np.linalg.norm((v-(b+ax*2.9))*[1,0,1],axis=1)/1.7)**2);v=v-np.outer(h*1.1*(v[:,1]>b[1]),[0,1.,0]);add(loc(v),f,u,'ear')
-        # carabao horn: out to the side, back and up in one wide curve, thick and flat at the base, with rings
-        P=np.array([[3.6,.6,9.4],[5.9,.3,11.6],[8.4,-.5,13.0],[10.9,-1.4,14.7],[12.4,-1.9,17.2],[12.1,-1.7,19.8]])*[s,1,1];q=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];n=20;t=np.linspace(0,1,n);C=CubicSpline(q,P)(t*q[-1]);r=1.62*(1-t)**.6+.07;r=r*(1+.045*np.cos(t*n*np.pi)*(t<.72));T=nz(np.gradient(C,axis=0));N=nz(np.cross(T,np.tile([0,1.,0],(n,1))));v,f,u=tube(C,r*1.12,r*.80,N,10);add(loc(v),f,u,'horn')
+        # young carabao horn: a short thick stub that just comes out, bends out and up, with a round tip and two soft rings
+        P=np.array([[5.2,.9,9.0],[6.7,.8,11.0],[7.7,.6,13.0],[7.8,.5,15.0]])*[s,1,1];n=14;t=np.sin(np.linspace(0,1,n)*np.pi/2);qh=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];C=CubicSpline(qh,P)(t*qh[-1]);r=1.75*(1-.42*t)*np.sqrt(np.maximum(1-np.clip((t-.80)/.2,0,1)**2,.012));r=r*(1+.05*np.sin(t*4*np.pi)*(t<.6));T=nz(np.gradient(C,axis=0));N=nz(np.cross(T,np.tile([0,1.,0],(n,1))));v,f,u=tube(C,r*1.08,r*.9,N,10);add(loc(v),f,u,'horn')
         # tooth of the lower jaw
-        c=np.array([4.5*s,edge[:,1].max()-.5,MZ-MH+.1]);t=np.linspace(0,1,5);C=c+np.outer(t*2.1,np.array([.05*s,.06,1.]));v,f,u=tube(C,np.array([.95,.92,.8,.55,.12]),np.array([.6,.58,.5,.36,.1]),np.tile([0,1.,0],(5,1)),8);add(loc(v),f,u,'tooth')
-        # feet: four soft stubs of two toes
-        for fy in(4.2,-3.6):
-            for tx in(-1.0,1.0):
-                b=np.array([6.6*s+tx,fy+.25*(tx*s),-R0[2]+1.0]);t=np.linspace(0,1,6);C=b+np.outer(t*-4.4,up)+np.outer(t*.3,np.array([0,1.,0]));v,f,u=tube(C,np.array([1.0,1.12,1.2,1.15,.85,.35]),np.array([1.1,1.25,1.4,1.35,1.0,.4]),np.tile([0,1.,0],(6,1)),8);add(loc(v),f,u,'foot')
+        c=np.array([4.5*s,edge[:,1].max()-.5,MZ-MH+.1]);t=np.linspace(0,1,5);C=c+np.outer(t*2.0,np.array([.05*s,.06,1.]));v,f,u=tube(C,np.array([1.0,1.02,.98,.78,.25]),np.array([.65,.66,.62,.48,.16]),np.tile([0,1.,0],(5,1)),8);add(loc(v),f,u,'tooth')
+        # feet: four short chubby stubs with a split between two toes
+        for fy in(4.6,-4.2):
+            b=np.array([6.0*s,fy,-R0[2]+2.2]);t=np.linspace(0,1,8);C=b+np.outer(t*-5.3,up)+np.outer(t**2*.7,np.array([0,1.,0]));C[:,1]+=LG*np.sign(fy);v,f,u=tube(C,np.array([1.7,1.9,2.1,2.3,2.4,2.2,1.6,.6]),np.array([1.6,1.8,2.0,2.2,2.4,2.2,1.6,.6]),np.tile([0,1.,0],(8,1)),12);x_=v[:,0]-b[0];lo_=np.clip((b[2]-1.8-v[:,2])/2.6,0,1);v[:,1]-=1.0*np.exp(-(x_/.55)**2)*lo_*(v[:,1]>C[:,1].mean());add(raw(v),f,u,'foot')
     # tongue: a soft pillow with a line in the middle
     n=9;t=np.linspace(0,1,n);C=np.c_[0*t,1.0+t*(edge[:,1].min()-2.2),MZ-MH+1.0+1.2*np.sin(np.pi*np.minimum(t*.9+.15,1))];W=np.array([4.2,4.9,5.2,5.3,5.2,4.9,4.3,3.2,1.2]);D=np.array([1.0,1.2,1.3,1.35,1.3,1.2,1.05,.85,.4]);v,f,u=tube(C,W,D,np.tile([0,0,1.],(n,1)),12);v[:,2]-=.35*np.exp(-(v[:,0]/.6)**2)*(v[:,2]>np.interp(v[:,1],C[:,1],C[:,2]));add(loc(v),f,u,'tongue')
 def fit_body(V,part,tid):
@@ -119,4 +110,9 @@ if __name__=='__main__':
     build();V=np.concatenate(VV);F=np.concatenate(FF);U=np.concatenate(UU);part=np.array(PP);tid=np.array(TF)
     dd,ph=fit_body(V,part,tid);y=(V-C0)@ph;lo=y.min();print('deepest in the hero',dd.max().round(1),'cm')
     k=np.clip(dd,0,None);V=V+np.outer(k,ph)
-    print('points',len(V),'quads',len(F),V.min(0).round(1),V.max(0).round(1));pickle.dump(dict(V=V,F=F,UV=U,part=part,tid=tid,BOX=BOX,C0=C0,fw=fw,rt=rt),open('bag.pkl','wb'))
+    # soft light: a lock takes most of its light from the round body under it, so wool reads as one soft mass
+    p_=V[F];fn=np.cross(p_[:,2]-p_[:,0],p_[:,3]-p_[:,1]);NN=np.zeros_like(V);[np.add.at(NN,F[:,a],fn) for a in range(4)];NN=nz(NN);nb=np.array(NB);tm=part=='body';NN[tm]=nz(nb[:,:1]*rt+nb[:,1:2]*fw+nb[:,2:3]*up);lay=np.zeros(len(V));lay[tm]=LAY
+    u_=np.unique(F);mp=np.full(len(V),-1);mp[u_]=np.arange(len(u_));F=mp[F];V,NN,part,tid,lay=V[u_],NN[u_],part[u_],tid[u_],lay[u_];k_=1-lay      # inner layers are in the shade of the wool above them
+    COL=np.c_[1-.30*k_**1.3,1-.31*k_**1.3,1-.20*k_**1.3,np.where(lay>0,.1/np.maximum(lay,1e-3),60.)];COL[part!='body']=1
+    b_=V[(part=='body')&(lay<.8)];e_=np.ptp(b_,0);print('length %.1f height %.1f thick %.1f, length to height %.2f'%(e_[1],e_[2],e_[0],e_[1]/e_[2]))
+    print('points',len(V),'quads',len(F),V.min(0).round(1),V.max(0).round(1));pickle.dump(dict(V=V,F=F,UV=U,N=NN,COL=COL,part=part,tid=tid,BOX=BOX,C0=C0,fw=fw,rt=rt),open('bag.pkl','wb'))

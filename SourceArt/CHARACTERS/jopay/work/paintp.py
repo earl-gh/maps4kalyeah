@@ -151,9 +151,9 @@ line(np.where(side,sg-.24,9),T1,.06,.68);line(np.where(side,sg-.64,9),T1,.06,.68
 hq=np.where((sg>.1)&~inn,pw,9.);line(hq-1.08,pu,.06,.68);c=c*(1-.22*np.exp(-((hq-1.32)/.10)**2))[:,None]
 c=np.where(inn[:,None],DP*np.clip(.62+pw*.10+.4,.28,.8)[:,None]*(1+.04*noi(.4,v))[:,None],c);c=c*(1-.30*sm((-sg-.12)/.25)*side)[:,None]
 C[m]=c;RO[m]=.92
-# wrist bands of terry cloth, the strap of woven cotton
-for k_,q_ in(('band_w',(222,219,222)),('band_r',(176,30,32))):
-    m=is_(k_);v=V[m];C[m]=np.array(q_,float)*(1+.03*noi(.22,v)+.02*noi(1.5,v))[:,None];RO[m]=.96;hh[m]+=.045*noi(.16,v)+.03*noi(.3,v)
+# wrist bands of smooth rubber with a soft shine, the strap of woven cotton
+for k_,q_ in(('band_w',(230,228,231)),('band_r',(186,24,28))):
+    m=is_(k_);v=V[m];C[m]=np.array(q_,float)*(1+.008*noi(1.5,v))[:,None];RO[m]=.34
 m=np.where(is_('strap_b'))[0];ST3=pickle.load(open('parts.pkl','rb'))['STRC'];d_,i_=cKDTree(ST3[0]).query(V[m]);q_=V[m]-ST3[0][i_];a_=(q_*ST3[2][i_]).sum(1);t_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(ST3[0],axis=0),axis=1))][i_]+(q_*nz(np.gradient(ST3[0],axis=0))[i_]).sum(1)
 C[m]=np.array([216,213,220.])*(1+.02*noi(.8,V[m])+.02*np.sin(t_*2*np.pi/.30)*np.sign(np.sin(a_*2*np.pi/.5)))[:,None];hh[m]+=.02*np.sin(t_*2*np.pi/.30);C[m]*=(1-.14*np.exp(-((np.abs(a_)-1.0)/.06)**2)*sm((np.sin(t_*2*np.pi/.55)+.3)/.3))[:,None];RO[m]=.9
 # slippers: purple rubber, yellow straps
@@ -186,7 +186,7 @@ acc[:,0]+=.5*acc[:,8];acc*=(~cu)[:,None];F9[m]=acc;F9=np.clip(F9,-.6,.6)
 # ---- to the sheet
 k=np.zeros((R,R),bool);k[I[:,0],I[:,1]]=1;dt,(IY,IX_)=nd.distance_transform_edt(~k,return_indices=True);MK=dt<9
 def put(v,fill):v=v.reshape(n,-1);o=np.zeros((R,R,v.shape[1]),np.float32);o[I[:,0],I[:,1]]=v;return np.where(MK[...,None],o[IY,IX_],np.array(fill,np.float32))
-er=hm*sm((ax-12.3)/1.6)*(V[:,1]>-4)*sm((V[:,2]-134)/2)*sm((147-V[:,2])/1.8);C*=1-(er*.45*sm((.86-np.clip(ao,0,1))/.45))[:,None]*np.array([.75,1,1.05]);AOs=np.clip(ao,0,1);sd_=hm*sm((V[:,2]-138)/3)*sm((V[:,1]+7)/2)*(1-er);AOs=np.maximum(AOs,.74*sd_);AOs=np.where(is_('scalp'),np.maximum(AOs,.66),AOs);soft=hm*sm((-V[:,1]+1)/8.5);ey=soft*np.exp(-(((ax-6.3)/4.0)**2+((V[:,2]-142.9)/3.0)**2)**2);AOs=AOs+(1-AOs)*.45*soft;AOs=AOs+(1-AOs)*np.maximum(.72*ey,.85*RFW);AOs=np.where(is_('band_w','band_r','strap_b'),.35+.65*AOs,AOs);sh=(.62+.38*np.clip(AOs/.92,0,1))
+er=hm*sm((ax-12.3)/1.6)*(V[:,1]>-4)*sm((V[:,2]-134)/2)*sm((147-V[:,2])/1.8);C*=1-(er*.45*sm((.86-np.clip(ao,0,1))/.45))[:,None]*np.array([.75,1,1.05]);AOs=np.clip(ao,0,1);sd_=hm*sm((V[:,2]-138)/3)*sm((V[:,1]+7)/2)*(1-er);AOs=np.maximum(AOs,.74*sd_);AOs=np.where(is_('scalp'),np.maximum(AOs,.66),AOs);soft=hm*sm((-V[:,1]+1)/8.5);ey=soft*np.exp(-(((ax-6.3)/4.0)**2+((V[:,2]-142.9)/3.0)**2)**2);AOs=AOs+(1-AOs)*.45*soft;AOs=AOs+(1-AOs)*np.maximum(.72*ey,.85*RFW);AOs=np.where(is_('strap_b'),.35+.65*AOs,np.where(is_('band_w','band_r'),1.,AOs));sh=(.62+.38*np.clip(AOs/.92,0,1))
 cav=np.clip(-F9[:,0]/.35,0,1);C*=(sh*(1-.18*cav))[:,None]*np.where(sk[:,None],np.array([1,1,1.])+(1-sh)[:,None]*np.array([.24,.02,-.05]),1)
 im=put(C,(150,120,100));Image.fromarray(im.clip(0,255).astype(np.uint8)).save('site/a.png')
 Wm=nd.gaussian_filter(put(F9[:,1:],0.),(1,1,0));enc=lambda a:np.clip(127.5+a/.6*127.5,0,255).round().astype(np.uint8);half=lambda a:a.reshape(1024,2,1024,2,-1).mean((1,3));e=enc(half(Wm))

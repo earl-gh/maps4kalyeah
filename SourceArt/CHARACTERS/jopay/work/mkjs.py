@@ -10,7 +10,7 @@ r("// Inggo on the motion code. Bones, hands, blink, brows and the slingshot com
 cut("// ribbons: steps","const JT=","""// the parts the body carries. Hair: heights of the levels under the crown (from the head bone), speed of the spring, brake, share of bounce, wind, largest way, way toward the head, gap over the shirt
 const HT={lv:[0,9,18,27],w:[13,10.5,8.8],z:[.42,.36,.32],ac:[.0016,.0034,.0058],wd:[.0016,.0052,.0105],mx:[2.2,5.6,9.6],in:[.25,.7,1.1],gr:[.8,2.6,5.2],gap:1.15,wh:.16,nk:.7};
 // Bag: place where it hangs, length, swing, brake, share of bounce and wind, largest angle, radius of the thigh, how fast it falls back
-const BG={pv:[20.5,1.5,82],w:9.2,z:.30,ac:.0165,wd:.00042,mx:26,tw:.35,rt:9.6,dn:7,gap:.6,hz:3,r:[14.6,11.6,15]};
+const BG={pv:[20.5,1.5,82],w:9.2,z:.30,ac:.0165,wd:.00042,mx:26,tw:.35,rt:9.6,dn:7,gap:.6,hz:1,r:[12.2,12,12.2]};
 """)
 r("class Inggo extends PH","class Jopay extends PH");r("{InggoHero:Inggo,InggoSet:JT,RibbonSet:RT}","{JopayHero:Jopay,JopaySet:JT,HairSet:HT,BagSet:BG}")
 r("this.hair={reset:()=>{this.ho=this.bo=null}}","this.hair={reset:()=>{this.HG=this.bs=null}}")

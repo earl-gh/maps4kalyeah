@@ -117,15 +117,15 @@ def orient2(V,F):
     return F
 def tubeuv(n,m,rep,L0=0):return np.c_[np.tile(np.arange(n),m)*rep/n+L0,np.repeat(np.arange(m),n)/m]
 def bands():
-    """two soft wrist bands on the right wrist: white above, red below it, a little crooked like on the sheet"""
+    """two thick rubber ballers on the right wrist: white above, red below it. Flat outside, round edges, a little loose and crooked"""
     E,Wr=H['lowerarm_r'],H['hand_r'];d=nz(Wr-E);L=np.linalg.norm(Wr-E);x=nz(np.cross(d,[0,1,0]));y=np.cross(d,x);A=B_ARM['r'];t=(A[0]-E)@d;n=24;a=np.arange(n)*2*np.pi/n;out={}
-    for nm,t0,wd,th,tl in(('band_w',L-4.7,3.3,.62,(.10,-.05)),('band_r',L-1.3,3.4,.70,(-.10,.06))):
-        V=[];prof=[(-.42,-.10),(-.5,.45),(-.36,.95),(0,1.12),(.36,.95),(.5,.45),(.42,-.10)]
+    for nm,t0,wd,th,tl in(('band_w',L-4.0,2.25,.66,(.10,-.05)),('band_r',L-1.45,2.25,.70,(-.09,.05))):
+        V=[];prof=[(-.41,-.18),(-.5,.18),(-.5,.62),(-.40,.96),(0,1.02),(.40,.96),(.5,.62),(.5,.18),(.41,-.18)]
         for u,h in prof:
             for b in a:
-                c=E+d*(t0+u*wd+3*(np.cos(b)*tl[0]+np.sin(b)*tl[1]));dr=x*np.cos(b)+y*np.sin(b);R=ray(A[0],tri(A[1]),c[None],dr[None],'far')[0];V.append(c+dr*(np.nan_to_num(R,nan=3.2)+.12+h*th))
-        V=np.array(V);R_=np.linalg.norm(V-E-np.outer((V-E)@d,d),axis=1).reshape(len(prof),n);R_=np.array([lowpass(q,3) for q in R_]);t_=(V-E)@d;V=E+np.outer(t_,d)+(np.outer(np.tile(np.cos(a),len(prof)),x)+np.outer(np.tile(np.sin(a),len(prof)),y))*R_.reshape(-1,1)
-        F=[[i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j] for i in range(len(prof)-1) for j in range(n)];F=orient(V,np.array(F),lambda c_:c_-E-np.outer((c_-E)@d,d));UV=np.c_[np.tile(a/(2*np.pi),len(prof)),np.repeat([0,.14,.32,.5,.68,.86,1],n)]
+                c=E+d*(t0+u*wd+3*(np.cos(b)*tl[0]+np.sin(b)*tl[1]));dr=x*np.cos(b)+y*np.sin(b);R=ray(A[0],tri(A[1]),c[None],dr[None],'far')[0];V.append(c+dr*(np.nan_to_num(R,nan=3.2)+.22+h*th))
+        V=np.array(V);R_=np.linalg.norm(V-E-np.outer((V-E)@d,d),axis=1).reshape(len(prof),n);R_=np.array([lowpass(q,2) for q in R_]);t_=(V-E)@d;V=E+np.outer(t_,d)+(np.outer(np.tile(np.cos(a),len(prof)),x)+np.outer(np.tile(np.sin(a),len(prof)),y))*R_.reshape(-1,1)
+        F=[[i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j] for i in range(len(prof)-1) for j in range(n)];F=np.array(F);p_=V[F];rd=p_.mean(1)-E;rd-=np.outer(rd@d,d);F=F if (np.cross(p_[:,2]-p_[:,0],p_[:,3]-p_[:,1])*rd).sum()>0 else F[:,::-1];UV=np.c_[np.tile(a/(2*np.pi),len(prof)),np.repeat([0,.12,.22,.34,.5,.66,.78,.88,1],n)]
         q=cKDTree(A[0]).query(V,k=6);g=1/(q[0]+.3)**2;D=dense(A[2],A[3]);M=(D[q[1]]*g[...,None]).sum(1);M=M.reshape(len(prof),n,-1);M=np.broadcast_to(M.mean((0,1),keepdims=True),M.shape).reshape(-1,D.shape[1]);out[nm]=(V,F,*top4(M));BUV[nm]=UV
     return out
 BUV={};B_ARM={}

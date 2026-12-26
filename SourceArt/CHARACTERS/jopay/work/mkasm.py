@@ -33,7 +33,7 @@ G.append(('rope',pk(CORD,cf_,cu_,*W({'pelvis':np.ones(len(CORD))},len(CORD)),np.
 r("k_=.45*sm((129.5-hv[:,2])/6);hw=W({'head':1-k_,'neck_02':k_},len(hv))","hw=W({'head':np.ones(len(hv))},len(hv))")
 r("G.append(('hair',HP))","""G.append(('hair',HP))
 # the creature bag: own sheet, one bone. jopay.js lets it swing under the strap
-n_=len(BGC['V']);G.append(('bag',pk(BGC['V'],BGC['F'],BGC['UV'],np.tile([IX['bag_01'],0,0,0],(n_,1)),np.tile([1.,0,0,0],(n_,1)),np.full(n_,-1),weld=False)))
+n_=len(BGC['V']);G.append(('bag',pk(BGC['V'],BGC['F'],BGC['UV'],np.tile([IX['bag_01'],0,0,0],(n_,1)),np.tile([1.,0,0,0],(n_,1)),np.full(n_,-1),weld=False,nn=BGC['N'])))
 np.savez('bagmesh.npz',V=BGC['V'],F=BGC['F'],UV=BGC['UV'],part=BGC['part'],tid=BGC['tid'])""")
 r("eye=[-5.37,float(HD['CJ'][1]-4.2),137.25]","eye=[-float(HD['CJ'][0])*.965,float(HD['CJ'][1]-4.2),float(HD['CJ'][2])-.2]")
 r("d=TR.blink(HD,PFA);","d=HD['bl'].sum(0);")
@@ -41,9 +41,12 @@ r("part[off[gi['rope']]:off[gi['rope']+1]]='rope';","part[off[gi['rope']]:off[gi
 cut("D['nt']=int(NT);","# rope ends lie","""D['nt']=int(NT);nl_=len(SHN['rings'][0]);D['roll']=dict(p='shorts',i=[]);SRG=np.full(len(P['shorts'][0]),-1);m_=SHN['cols'];fo=SHN['first'];nr_=(len(P['shorts'][0])-fo)//(2*m_);SRG[fo:fo+2*nr_*m_]=np.tile(np.repeat(np.arange(nr_),m_),2);D['roll']['i']=(np.where(SRG>=SHN['NL']+2)[0]+of['shorts']).tolist();np.savez('srg.npz',r=SRG,NL=SHN['NL'],cols=m_);print('rings of a leg of the shorts',nr_)
 # hair for the motion: which lock and which row every point has. The strap: its middle line and frame at rest
 D['lk']=dict(M=int(HZ['M']),cv=int(HZ['cv']),nv=HZ['nv'].tolist(),grp=[int(x) if not isinstance(x,str) else x for x in HZ['grp'].tolist()],id=b64(HP['id'].astype('i4')),o=int(off[gi['hair']]))
-C_,u_,w_=STRC;D['stp']=dict(C=np.round(C_,3).tolist(),u=np.round(u_,4).tolist(),w=np.round(w_,4).tolist(),o=int(of['strap_b']),n=len(P['strap_b'][0]),M=10);D['cb']=dict(C=BGC['C0'].tolist(),fw=BGC['fw'].tolist(),rt=BGC['rt'].tolist(),o=int(off[gi['bag']]))
+C_,u_,w_=STRC;D['stp']=dict(C=np.round(C_,3).tolist(),u=np.round(u_,4).tolist(),w=np.round(w_,4).tolist(),o=int(of['strap_b']),n=len(P['strap_b'][0]),M=10);_g=dict(G)['bag'];D['fur']=b64(BGC['COL'][_g['id']].astype('f4'));D['cb']=dict(C=BGC['C0'].tolist(),fw=BGC['fw'].tolist(),rt=BGC['rt'].tolist(),o=int(off[gi['bag']]))
 """)
 r("site/inggo.json","site/jopay.json",2)
 r("off[-1]<65536","off[-1]<65536,off[-1]")
 r("D['FC']=FC;","D['FC']=FC;D['al'].update(bag_root='spine_02',bag_01='spine_02',bag_02='spine_02');")
+r("for k in('leg','head'):","for k in('leg','head','sole_l','sole_r','strap'):")
+r("hand=hd,sl=ns)","hand=dict(hd,stiff=1),sl=ns)")
+r("names_=D['names'];","names_=D['names'];from stiff import stiff;[g_[1].update(stiff(g_[1],names_,H)) for g_ in G if g_[0]=='body'];")
 open('asmp.py','w').write(s)

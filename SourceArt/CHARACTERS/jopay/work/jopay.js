@@ -6,7 +6,7 @@ const rod=(u,a)=>{const c=Math.cos(a),s=Math.sin(a),k=1-c,[x,y,z]=u;return[c+x*x
 // the parts the body carries. Hair: heights of the levels under the crown (from the head bone), speed of the spring, brake, share of bounce, wind, largest way, way toward the head, gap over the shirt
 const HT={lv:[0,9,18,27],w:[13,10.5,8.8],z:[.42,.36,.32],ac:[.0016,.0034,.0058],wd:[.0016,.0052,.0105],mx:[2.2,5.6,9.6],in:[.25,.7,1.1],gr:[.8,2.6,5.2],gap:1.15,wh:.16,nk:.7};
 // Bag: place where it hangs, length, swing, brake, share of bounce and wind, largest angle, radius of the thigh, how fast it falls back
-const BG={pv:[20.5,1.5,82],w:9.2,z:.30,ac:.0165,wd:.00042,mx:26,tw:.35,rt:9.6,dn:7,gap:.6,hz:3,r:[14.6,11.6,15]};
+const BG={pv:[20.5,1.5,82],w:9.2,z:.30,ac:.0165,wd:.00042,mx:26,tw:.35,rt:9.6,dn:7,gap:.6,hz:1,r:[12.2,12,12.2]};
 const JT={chin:0,bpk:.45,hf:25,hg:.9,hx:11,cg:.42,ug:.35,sf:1.3,wz:8,w0:5,w1:7,wa:52,wb:45,wi:14,cdp:5,cc:-.2,f00:.05,fv:520,fz:420,fw:.56,ff:.95,fa:.00022,fo:9.5,fq:.36,fu:.40,fr0:6,tgap:.75,sgap:.95,tac:.55,tgr:900,tdm:.93,tst:.985,tmx:1.8,sac:.30,sgr:300,sdm:.88,smx:1.6,hw:15,hz:.5,hac:.0032,hgr:3.0,hmx:4.5,bw:10,bz:.32,bac:.010,bgr:4.5,bmx:7,it:7,hr:0,hd:0,hs:14,hm:14,rf:11.9,rb:9.6,rw:11.8,pz:78.5,bn:2.6,fm:2.1,f0:96,f1:.65,pk:6,rgap:1.3,d0:3,d1:5,lr:2,lf:9,rl:15.5,prs:.9,ps:3,pl:8.5,rr:10.5,rs:3,up:120,dw:16,ss:4,sk:.8,hb:0};
 class Jopay extends PH{
   constructor(N){super(N);this.V=dec(N.v,Float32Array);this.hair={reset:()=>{this.HG=this.bs=null}};
