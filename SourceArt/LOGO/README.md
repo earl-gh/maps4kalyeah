@@ -72,3 +72,5 @@ Needs Python with numpy, scipy, numba, shapely and bpy 5.3. `FOLDER` is any fold
 - Broken wood: the edge stays straight along the grain and splinters across it. Fresh cream wood shows where the bark jumped off, and short dark splits follow the grain. Shape, stroke and gaps are those of the flat logo.
 
 The bpy package has no `oslquery`, so `render.py` writes the values into the shader text and compiles it. Blender prints an error about `oslquery`; the render is correct.
+
+`coin.py` strikes the K + Y on an old coin, with sharp corners in place of round ones: `round` is an old round medallion, `cut` is an uneven coin that is cut by hand with straight edges. Run `python coin.py round OUT.png SIZE SAMPLES`, or `python coin.py flat FOLDER` for pure black and white. **Not approved yet, and not in the game.**
