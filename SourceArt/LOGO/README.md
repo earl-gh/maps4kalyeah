@@ -79,4 +79,6 @@ The bpy package has no `oslquery`, so `render.py` writes the values into the sha
 
 `wordmark.py` draws KALYEAH in the manner of a hand painted jeepney route board. The letters are drawn in the script, not taken from a font: strokes slim in the middle and flare at the ends, letters fill the board, and the K has the half slingshot of the coin. `python wordmark.py flat FOLDER` writes pure black and white, `python wordmark.py board OUT.png WIDTH SAMPLES` renders a first test in Blender.
 
-`wordmark_styles.py` paints eight manners with their own letters and colors: rekta, cut_in, boxy, squeezed, playbill, slant, split and arch. Run `python wordmark_styles.py FOLDER WIDTH`. **None is chosen or approved yet, and none is in the game.**
+`wordmark_styles.py` paints eight manners with their own letters and colors: rekta, cut_in, boxy, squeezed, playbill, slant, split and arch. Run `python wordmark_styles.py FOLDER WIDTH`.
+
+`wordmark_3d.py` renders the same eight as thick letters in Blender: round edges, a dark side color, light wear, and a board with painted bands or rays and a riveted steel trim. The camera sits far under the word and looks straight at the board, so every letter shows its underside. Style 8 (`arch`) follows a shallow arc, and its letters are wider and each has its own small lean. The background is transparent. Run `python wordmark_3d.py NAME OUT.png WIDTH SAMPLES`. **None is chosen or approved yet, and none is in the game.**
