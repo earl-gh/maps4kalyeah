@@ -19,7 +19,7 @@ def wrap(V):
     return out * (.986 + V[:, 2:] * SCALE) + [0, 0, 1], X, Y, out, out                                    # the ball stands on the floor, its middle is at 1
 
 
-def cracks(seed=4):
+def cracks(seed=6):
     """Every crack starts underneath the logo, runs straight away from it, is widest at its edge and gets thinner. It stays thin next to the strokes of the logo and never bridges two pieces, so the letters read first. The edge of the logo itself stays clean."""
     from scipy.spatial import cKDTree
     from shapely import contains_xy
@@ -27,14 +27,14 @@ def cracks(seed=4):
     inside = sum(contains_xy(p, gx, gy) for p in K.values()) > 0; logo = cKDTree(on(np.c_[gx, gy][inside])); spots, P, W, own = [], [], [], []; eye = np.array(EYE) - [0, 0, 1]
     def seen(p):
         """Can the camera see this place on the ball, or is it round the back or behind a piece of the logo."""
-        v = unit(eye - p); return v @ p > .22 and not any(np.linalg.norm(q) < 1.066 and logo.query(unit(q))[0] < .010 for q in p + v * np.linspace(.004, .4, 60)[:, None])
+        v = unit(eye - p); return v @ p > .40 and not any(np.linalg.norm(q) < 1.066 and logo.query(unit(q))[0] < .010 for q in p + v * np.linspace(.004, .4, 60)[:, None])
     def run(p, h, long):
         """One jagged path. It ends early where it would come close to a piece of the logo or to another crack."""
         path, turn, left, bend, out = [], 0, 0, r.choice([-1, 1]), 0
         for k in range(int(long / .005)):
             if left <= 0: bend = -bend; turn = bend * r.uniform(.15, .65); left = r.integers(6, 18); g = np.cos(turn) * h + np.sin(turn) * np.cross(p, h)      # a new straight stretch, to the other side each time
             p = unit(p + g * .005); h = unit(h - p * (h @ p)); g = unit(g - p * (g @ p)); left -= 1; away = logo.query(p)[0]; out = max(out, away)
-            if away < min(out * .8, CLEAR) or own and np.linalg.norm(np.array(own) - p, axis=1).min() < .06: break
+            if away < min(out * .8, CLEAR) or own and np.linalg.norm(np.array(own) - p, axis=1).min() < .15: break
             path.append(p)
         return path
     for k, p in K.items():
@@ -55,7 +55,7 @@ def core(d):
     import bpy, cardboard; from render import picture; from liquid import pour, st, mix, CYAN, GREEN, CORE
     w = 1024 if cb.DRAFT else 3072; la, lo = np.meshgrid((np.arange(w // 2) + .5) / (w // 2) * np.pi - np.pi / 2, (np.arange(w) + .5) / w * 2 * np.pi - np.pi, indexing='ij'); q = np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], -1) * 5.5
     A, B, low = pour(q, 60, .20, 1.), pour(q + 3, 80, .20, 1.05), pour(q + [-.02, .085, 0], 60, .20, 1.); c = mix(np.array([.002, .34, .46]), CYAN * .95, A); c = mix(c, GREEN * [.5, 1., 1.15], B * .25); c = mix(c, CORE, np.clip((A - low) * 1.6, 0, .8)); c = mix(c, np.array([.62, 1., 1.]), (A * B) ** 2 * .75) * [.5, .74, .86]; picture(np.clip(c, 0, 1), d + '/core.exr')
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=256, ring_count=128, radius=.972, location=(0, 0, 1)); o = bpy.context.object; o.name = 'core'; o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); m = bpy.data.materials.new('core'); m.use_nodes = True; t = m.node_tree; new, link = t.nodes.new, t.links.new; t.nodes.remove(t.nodes['Principled BSDF'])
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=256, ring_count=128, radius=.982, location=(0, 0, 1)); o = bpy.context.object; o.name = 'core'; o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); m = bpy.data.materials.new('core'); m.use_nodes = True; t = m.node_tree; new, link = t.nodes.new, t.links.new; t.nodes.remove(t.nodes['Principled BSDF'])
     x, i, e, p, s = new('ShaderNodeTexCoord'), new('ShaderNodeTexEnvironment'), new('ShaderNodeEmission'), new('ShaderNodeLightPath'), new('ShaderNodeMapRange'); i.image = bpy.data.images.load(d + '/core.exr'); i.image.colorspace_settings.name = 'Non-Color'; link(x.outputs['Object'], i.inputs[0]); link(i.outputs[0], e.inputs[0]); s.inputs['To Min'].default_value, s.inputs['To Max'].default_value = GLOW, 1.12; link(p.outputs['Is Camera Ray'], s.inputs[0]); link(s.outputs[0], e.inputs[1]); link(e.outputs[0], t.nodes['Material Output'].inputs[0]); o.data.materials.append(m)      # the eye sees its true color, the walls of the cracks get more light
 
 
