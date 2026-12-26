@@ -81,14 +81,13 @@ def relief(kind, n):
             t = np.roll(c, 1, 0) - c; u = np.roll(c, -1, 0) - c; t /= np.linalg.norm(t, axis=1)[:, None]; u /= np.linalg.norm(u, axis=1)[:, None]; sharp = ((t * u).sum(1) > -.75) & [G.contains(Point(*(q + .004 * w))) for q, w in zip(c, t + u)]; k = int(np.argmax(np.where(sharp, c @ np.array(way), -9))); p, a, b = c[k], c[k - 1] - c[k], c[(k + 1) % len(c)] - c[k]; out = -(a / np.linalg.norm(a) + b / np.linalg.norm(b)); mine = contains_xy(G.buffer(.01), xy[:, 0], xy[:, 1]).reshape(n, n); top = np.where(mine, np.minimum(top, shave(top, p, out, size, turn, False)), top)
         for a, size, turn in WEAR: t = np.radians(a); o = np.array([np.cos(t), np.sin(t)]); q = np.array(shape(kind).exterior.intersection(LineString([(0, 0), 2 * o])).coords[0]); rim = shave(rim, q, o, size, turn, True)
     elif kind == 'round': rim = TOP * np.clip((.112 - D) / .024, 0, 1)
-    if kind == 'error': star = contains_xy(order(m)[1].buffer(.012), xy[:, 0], xy[:, 1]).reshape(n, n); top = top * np.where(star, 1.40, .80)      # the half slingshot is the hero: it stands higher and is brighter than the two parts of the K
+    if kind == 'error': star = contains_xy(order(m)[1].buffer(.012), xy[:, 0], xy[:, 1]).reshape(n, n); top = top * np.where(star, 1.40, .80)      # the half slingshot is the hero: it stands higher than the two parts of the K, in the same color
     up = np.maximum(top, rim); high = np.clip(up / .024, 0, 1); h = up + planes(4, 46, .0120) * (1 - high) + planes(9, 150, .0062) * high
     h = soft(h, .0016) - .034 * np.clip(1 - D / (.030 * wide), 0, 1)
     edge = np.clip((h - soft(h, .007)) * 210, 0, 1); hollow = np.clip((soft(up, .030) - up) * 34, 0, 1) * (1 - high); hollow = soft(hollow, .004)      # painted light on the edges, painted shade in the hollows
     # three clear values: dark field, warm bronze, bright edge. Every one goes from warm light at the upper left to cooler shade at the lower right
     f = lambda a, b, t: np.array(a) + (np.array(b) - np.array(a)) * np.clip(t, 0, 1)[..., None]; fall = .5 + .5 * np.clip((X * .55 - Y * .83) / .95, -1, 1); stroke = planes(21, 130, .5)
     dark = f((.215, .092, .040), (.070, .030, .036), fall + .55 * stroke); warm = f((.900, .500, .170), (.560, .235, .075), fall + .46 * stroke)
-    if kind == 'error': copper = f((.850, .190, .060), (.480, .070, .035), fall + .46 * stroke); warm = np.where((star | (rim > 0))[..., None], warm, copper)
     c = dark + (warm - dark) * high[..., None]; c = c + (np.array((.034, .016, .030)) - c) * (.80 * hollow)[..., None]; c = c + (np.array((1., .77, .42)) - c) * (.75 * edge * high)[..., None]
     return X, Y, h, D, c, high
 
