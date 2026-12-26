@@ -99,4 +99,8 @@ The bpy package has no `oslquery`, so `render.py` writes the values into the sha
 
 ## Slingshot letters
 
-`tirador.py` is the current logo. Thick strokes are wood with soft carved corners. Thin strokes are rubber: tied around the fork in K and Y, strung between the legs of A and H. K holds half of a slingshot, Y is the whole one. All letters stand on one flat line. The painted version adds the block shade of a jeepney sign. Run `python tirador.py FOLDER` for the one ink files. **Not chosen or approved yet, and not in the game.**
+`tirador.py` is an earlier try. `system.py` replaces it. Thick strokes are wood with soft carved corners. Thin strokes are rubber: tied around the fork in K and Y, strung between the legs of A and H. K holds half of a slingshot, Y is the whole one. All letters stand on one flat line. The painted version adds the block shade of a jeepney sign. Run `python tirador.py FOLDER` for the one ink files. **Not chosen or approved yet, and not in the game.**
+
+## Built from the K + Y
+
+`system.py` is the current logo. The word uses only what the K + Y mark has: one stem, one curve, one cut, and the angles of 10 and 68 degrees. K holds half of a slingshot, Y is the whole one, H and the last mark repeat the cut. No shade, no texture, no extra parts. Files: word, stacked, simple, mark. Run `python system.py FOLDER`. **Not chosen or approved yet, and not in the game.**
