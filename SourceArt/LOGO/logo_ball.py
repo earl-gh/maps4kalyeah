@@ -16,28 +16,28 @@ def wrap(V):
     p = (V[:, :2] - [250., 360.]) * REACH; r = np.linalg.norm(p, axis=1); a = p / np.maximum(r, 1e-9)[:, None]; t = a[:, :1] * RIGHT + a[:, 1:] * UP; s, c = np.sin(r)[:, None], np.cos(r)[:, None]
     out = MIDDLE * c + t * s; go = t * c - MIDDLE * s; side = a[:, 1:] * RIGHT * -1 + a[:, :1] * UP                      # away from the middle, and round it
     X, Y = a[:, :1] * go - a[:, 1:] * side, a[:, 1:] * go + a[:, :1] * side
-    return out * (1.004 + V[:, 2:] * SCALE) + [0, 0, 1], X, Y, out, out                                    # the ball stands on the floor, its middle is at 1
+    return out * (.986 + V[:, 2:] * SCALE) + [0, 0, 1], X, Y, out, out                                    # the ball stands on the floor, its middle is at 1
 
 
 def cracks(seed=5):
-    """Cracks that burst out from under the edges of the logo. They run jagged, branch, get thinner, and stop at the next piece."""
+    """Every crack starts underneath the logo, runs straight away from it, is widest at its edge and gets thinner. The cardboard is also broken along the edge itself, in uneven gaps."""
     from scipy.spatial import cKDTree
     from shapely import contains_xy
-    r = np.random.default_rng(seed); K = outline.pieces(); gx, gy = (a.ravel() for a in np.meshgrid(np.arange(0, 501, 5.), np.arange(0, 721, 5.))); on = lambda V: wrap(np.c_[V, np.zeros(len(V))])[0] - [0, 0, 1]
+    r = np.random.default_rng(seed); K = outline.pieces(); gx, gy = (a.ravel() for a in np.meshgrid(np.arange(0, 501, 5.), np.arange(0, 721, 5.))); on = lambda V: wrap(np.c_[V, np.zeros(len(V))])[3]
     inside = sum(contains_xy(p, gx, gy) for p in K.values()) > 0; logo = cKDTree(on(np.c_[gx, gy][inside])); spots, P, W = [], [], []
     def run(p, h, long, wide, free):
         k = 0; n = int(long / .006); turn = 0; left = 0; bend = 1
         while k < n:
-            if left <= 0: bend = -bend; turn = bend * r.uniform(.25, .85); left = r.integers(7, 20); g = np.cos(turn) * h + np.sin(turn) * np.cross(p, h)      # a new straight stretch, to the other side each time
+            if left <= 0: bend = -bend; turn = bend * r.uniform(.15, .60); left = r.integers(7, 20); g = np.cos(turn) * h + np.sin(turn) * np.cross(p, h)      # a new straight stretch, to the other side each time
             p = unit(p + g * .006); h = unit(h - p * (h @ p)); g = unit(g - p * (g @ p)); left -= 1; k += 1; w = wide * (1 - k / n) ** .75 + .0015
             if k * .006 > free and logo.query(p)[0] < .012: P.append(p); W.append(w); return
             P.append(p); W.append(w)
-            if k > 8 and k < n * .8 and r.random() < .028: s = r.choice([-1, 1]); a = r.uniform(.6, 1.1); run(p, np.cos(a) * h + s * np.sin(a) * np.cross(p, h), long * (1 - k / n) * r.uniform(.4, .8), w * .62, 0)
+            if k > 8 and k < n * .8 and k * .006 > free and r.random() < .022: s = r.choice([-1, 1]); a = r.uniform(.5, .9); run(p, np.cos(a) * h + s * np.sin(a) * np.cross(p, h), long * (1 - k / n) * r.uniform(.4, .8), w * .62, 0)
     for k, p in K.items():
-        E = outline.even(p, 4.); n = len(E); t = np.roll(E, -2, 0) - np.roll(E, 2, 0); t /= np.linalg.norm(t, axis=1)[:, None]; N = np.c_[t[:, 1], -t[:, 0]]; a, b = on(E - N * 9), on(E + N * 9)
+        E = outline.even(p, 4.); n = len(E); t = np.roll(E, -2, 0) - np.roll(E, 2, 0); t /= np.linalg.norm(t, axis=1)[:, None]; N = np.c_[t[:, 1], -t[:, 0]]; a, b, rim = on(E - N * 38), on(E + N * 9), on(E - N * 3); x = np.arange(0, n + 24, 24); v = r.uniform(-.012, .036, len(x) - 1); m = np.interp(np.arange(n), x, np.r_[v, v[0]]) + r.uniform(-.004, .004, n); P += list(rim[m > .002]); W += list(m[m > .002])
         sharp = np.linalg.norm(np.roll(t, -4, 0) - np.roll(t, 4, 0), axis=1)                       # corners crack first
         for i in np.argsort(-sharp - .8 * r.random(n)):
-            if all(np.linalg.norm(a[i] - q) > .36 for q in spots): spots.append(a[i]); h = b[i] - a[i]; run(a[i], unit(h - a[i] * (h @ a[i])), r.uniform(.45, .95), r.uniform(.025, .038), .10)
+            if all(np.linalg.norm(a[i] - q) > .30 for q in spots): spots.append(a[i]); h = b[i] - a[i]; run(a[i], unit(h - a[i] * (h @ a[i])), r.uniform(.50, .95), r.uniform(.030, .044), .22)
     return cKDTree(np.array(P)), np.array(W)
 
 
