@@ -1,6 +1,8 @@
 from fit import *
 from like import gate
 D=body();tr=lambda F:np.r_[F[:,:3],F[F[:,3]>=0][:,[0,2,3]]]
+from stick import stick      # leg_stick
+L=list(D['leg']);L[0]=stick(L[0],L[1],OV,OT[COMP==1],sm((57-L[0][:,2])/3)*sm((L[0][:,2]-9)/2),rounds=6);D['leg']=tuple(L)
 gate('leg',D['leg'][0],tr(D['leg'][1]),OV,OT[np.isin(COMP,[1])],lambda p:(p[:,2]<57)&(p[:,2]>7))
 gate('foot',D['leg'][0],tr(D['leg'][1]),OV,OT[np.isin(COMP,[1,9])],lambda p:(p[:,2]<9)&(p[:,2]>3))
 for q,s in(('l',1),('r',-1)):

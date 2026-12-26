@@ -77,8 +77,10 @@ def tube(q):
 kn=nk_.astype(float)
 for _ in range(2):kn=np.maximum(kn,.6*(G@kn))
 kn*=(~ball)*(~mou)*(V0[:,1]>-9.5)
-for _ in range(6):
-    W=W+(.35*kn*~low_)[:,None]*(G@W-W);W[nk_]=tube(W[nk_])
+rg=np.where(low_)[0];an_=np.abs(np.degrees(np.arctan2(W[rg,0],-(W[rg,1]-AX(W[rg,2])))));W[rg,2]=np.interp(an_,[0,45,90,135,180],[118.6,120.3,122.9,122.3,121.2])
+kn=np.where(nk_&~low_,1,kn)
+for _ in range(14):
+    W=W+(.5*kn*~low_)[:,None]*(G@W-W);W[nk_]=tube(W[nk_])
 tp=sm((V0[:,2]-142.5)/2)*sm((np.abs(V0[:,0])-7.5)/2)*(~eye)*(~ball)*(~isear)
 for _ in range(12):W=W+.5*tp[:,None]*(G@W-W)
 W[g]=(W[g]+W[p[g]]*mir_)/2

@@ -62,6 +62,11 @@ def press(V,F,ja,jb,Ts,t0,t1,it=10,fade=.12,twoside=True):
     for _ in range(it):n=G@(dl*w);m=G@w;w2=np.maximum(w*.999,m);dl=np.where(w>0,.4*dl+.6*np.where(m>0,n/np.maximum(m,1e-9),dl),np.where(m>0,n/np.maximum(m,1e-9),0));w=(w2>1e-6).astype(float)
     g=sm((t-t0)/fade)*sm((t1-t)/fade);return V+nz(d)*(dl*g)[:,None]
 FI={};LMAP={}      # which template face and point every face and point comes from
+def round_arm(V,F,U,E,W,s):
+    """under the sleeve the old file has only scraps: there the arm keeps the radius it shows at the sleeve. Below, the skin lies on the original"""
+    from stick import stick
+    d=nz(E-U);t=(V-U)@d;r=V-U-np.outer(t,d);R=np.linalg.norm(r,axis=1);up=t<12.5;b=np.round(t).astype(int);mr=np.array([np.median(R[np.abs(t-c)<1.3]) if (np.abs(t-c)<1.3).any() else np.nan for c in t]);tg=np.interp(t,[4,8,12.5],[4.3,4.15,4.0]);f=np.where(up,1+(tg/mr-1)*(1-sm((t-11)/1.5)),1);V=U+np.outer(t,d)+r*f[:,None]
+    T=OT[(COMP==0)&(OV[OT].mean(1)[:,0]*s>22)];h=nz(W-E);keep=sm((t-11.5)/3)*(1-sm(((V-W)@h-3.5)/3));V=stick(V,F,OV,T,keep,rounds=6);return V
 def body():
     out={}
     V,F,wi,ww,id_=part('leg');z_=V[:,2];up_=(z_>42)&(z_<43.2);pr=[];nb_=nbr(F,len(V)).tocoo()
@@ -96,7 +101,7 @@ def body():
     # both legs exactly the same: the mean of a point and its partner
     k=cKDTree(V*mir).query(V);p=k[1];ok=k[0]<1.2;V=np.where(ok[:,None],(V+V[p]*mir)/2,V);out['leg']=(V,F,wi,ww)
     for q,s in(('l',1),('r',-1)):
-        V,F,wi,ww,_=part('arm_'+q);V=move(V,wi,ww);T=piece(lambda c:(COMP==0)&(c[:,0]*s>15)&(c[:,2]>88));U,E,W=(H[x+'_'+q] for x in('upperarm','lowerarm','hand'));V=press(V,F,U,E,T,.3,1.1,14,.3);T=piece(lambda c:(COMP==0)&(c[:,0]*s>22)&(c[:,2]>79));V=press(V,F,E,W,T,-.1,.9,14,.4);out['arm_'+q]=(V,F,wi,ww)
+        V,F,wi,ww,_=part('arm_'+q);V=move(V,wi,ww);T=piece(lambda c:(COMP==0)&(c[:,0]*s>15)&(c[:,2]>88));U,E,W=(H[x+'_'+q] for x in('upperarm','lowerarm','hand'));V=press(V,F,U,E,T,.3,1.1,14,.3);T=piece(lambda c:(COMP==0)&(c[:,0]*s>22)&(c[:,2]>79));V=press(V,F,E,W,T,-.1,.9,14,.4);V=round_arm(V,F,U,E,W,s);out['arm_'+q]=(V,F,wi,ww)
         V,F,wi,ww,_=part('sole_'+q);out['sole_'+q]=(move(V,wi,ww),F,wi,ww)
     V,F,wi,ww,_=part('strap');out['strap']=(move(V,wi,ww),F,wi,ww);return out
 if __name__=='__main__':
