@@ -19,8 +19,8 @@ def wrap(V):
     return out * (.986 + V[:, 2:] * SCALE) + [0, 0, 1], X, Y, out, out                                    # the ball stands on the floor, its middle is at 1
 
 
-def cracks(seed=13):
-    """Every crack starts underneath the logo, runs straight away from it, is widest at its edge and gets thinner. No side branches, and none that starts out of sight. The cardboard is also broken along the edge itself, in uneven gaps."""
+def cracks(seed=4):
+    """Every crack starts underneath the logo, runs straight away from it, is widest at its edge and gets thinner. It stays thin next to the strokes of the logo and never bridges two pieces, so the letters read first. The edge of the logo itself stays clean."""
     from scipy.spatial import cKDTree
     from shapely import contains_xy
     r = np.random.default_rng(seed); K = outline.pieces(); gx, gy = (a.ravel() for a in np.meshgrid(np.arange(0, 501, 5.), np.arange(0, 721, 5.))); on = lambda V: wrap(np.c_[V, np.zeros(len(V))])[3]
@@ -28,22 +28,25 @@ def cracks(seed=13):
     def seen(p):
         """Can the camera see this place on the ball, or is it round the back or behind a piece of the logo."""
         v = unit(eye - p); return v @ p > .22 and not any(np.linalg.norm(q) < 1.066 and logo.query(unit(q))[0] < .010 for q in p + v * np.linspace(.004, .4, 60)[:, None])
-    def run(p, h, long, wide, free):
-        k = 0; n = int(long / .006); turn = 0; left = 0; bend = 1
-        while k < n:
-            if left <= 0: bend = -bend; turn = bend * r.uniform(.15, .60); left = r.integers(7, 20); g = np.cos(turn) * h + np.sin(turn) * np.cross(p, h)      # a new straight stretch, to the other side each time
-            p = unit(p + g * .006); h = unit(h - p * (h @ p)); g = unit(g - p * (g @ p)); left -= 1; k += 1; w = wide * (1 - k / n) ** .75 + .0015
-            if k * .006 > free and logo.query(p)[0] < .012: P.append(p); W.append(w); return
-            if k * .006 > free and own and np.linalg.norm(np.array(own) - p, axis=1).min() < .035: return      # never crosses another crack
-            P.append(p); W.append(w)
+    def run(p, h, long):
+        """One jagged path. It ends early where it would come close to a piece of the logo or to another crack."""
+        path, turn, left, bend, out = [], 0, 0, r.choice([-1, 1]), 0
+        for k in range(int(long / .005)):
+            if left <= 0: bend = -bend; turn = bend * r.uniform(.15, .65); left = r.integers(6, 18); g = np.cos(turn) * h + np.sin(turn) * np.cross(p, h)      # a new straight stretch, to the other side each time
+            p = unit(p + g * .005); h = unit(h - p * (h @ p)); g = unit(g - p * (g @ p)); left -= 1; away = logo.query(p)[0]; out = max(out, away)
+            if away < min(out * .8, CLEAR) or own and np.linalg.norm(np.array(own) - p, axis=1).min() < .06: break
+            path.append(p)
+        return path
     for k, p in K.items():
-        E = outline.even(p, 4.); n = len(E); t = np.roll(E, -2, 0) - np.roll(E, 2, 0); t /= np.linalg.norm(t, axis=1)[:, None]; N = np.c_[t[:, 1], -t[:, 0]]; a, b, rim = on(E - N * 38), on(E + N * 9), on(E - N * 3); x = np.arange(0, n + 24, 24); v = r.uniform(-.012, .036, len(x) - 1); m = np.interp(np.arange(n), x, np.r_[v, v[0]]) + r.uniform(-.004, .004, n); P += list(rim[m > .002]); W += list(m[m > .002])
+        E = outline.even(p, 4.); n = len(E); t = np.roll(E, -2, 0) - np.roll(E, 2, 0); t /= np.linalg.norm(t, axis=1)[:, None]; N = np.c_[t[:, 1], -t[:, 0]]; a, b = on(E - N * 6), on(E + N * 9)
         sharp = np.linalg.norm(np.roll(t, -4, 0) - np.roll(t, 4, 0), axis=1)                       # corners crack first
-        for i in np.argsort(-sharp - .8 * r.random(n)):
-            if all(np.linalg.norm(a[i] - q) > .32 for q in spots): h = b[i] - a[i]; go = unit(h - a[i] * (h @ a[i])); far = unit(b[i] + go * .05)
-            else: continue
-            if not seen(far): continue                                          # only cracks that visibly come out of the logo
-            was = len(P); run(a[i], go, r.uniform(.42, .78), r.uniform(.032, .046), .22); own += P[was:]; spots.append(a[i])
+        for i in np.argsort(-sharp - .5 * r.random(n)):
+            if any(np.linalg.norm(a[i] - q) < .33 for q in spots): continue
+            h = b[i] - a[i]; go = unit(h - a[i] * (h @ a[i]))
+            if not seen(unit(b[i] + go * .05)): continue                           # only cracks that visibly come out of the logo
+            path = run(a[i], go, r.choice([.26, .42, .62]) * r.uniform(.9, 1.1)); m = len(path)
+            if m * .005 < .16: continue                                             # no room here: the space between two pieces stays calm
+            P += path; W += list(r.uniform(.0125, .0175) * (1 - np.arange(m) / m) ** .8 + .001); own += path; spots.append(a[i])
     return cKDTree(np.array(P)), np.array(W)
 
 
@@ -51,12 +54,12 @@ def core(d):
     """What glows inside: the liquid of the rift berry, round a smaller ball."""
     import bpy, cardboard; from render import picture; from liquid import pour, st, mix, CYAN, GREEN, CORE
     w = 1024 if cb.DRAFT else 3072; la, lo = np.meshgrid((np.arange(w // 2) + .5) / (w // 2) * np.pi - np.pi / 2, (np.arange(w) + .5) / w * 2 * np.pi - np.pi, indexing='ij'); q = np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], -1) * 5.5
-    A, B, low = pour(q, 60, .20, 1.), pour(q + 3, 80, .20, 1.05), pour(q + [-.02, .085, 0], 60, .20, 1.); c = mix(np.array([.002, .34, .46]), CYAN * .95, A); c = mix(c, GREEN * [.5, 1., 1.15], B * .25); c = mix(c, CORE, np.clip((A - low) * 1.6, 0, .8)); c = mix(c, np.array([.62, 1., 1.]), (A * B) ** 2 * .75); picture(np.clip(c, 0, 1), d + '/core.exr')
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=256, ring_count=128, radius=.957, location=(0, 0, 1)); o = bpy.context.object; o.name = 'core'; o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); m = bpy.data.materials.new('core'); m.use_nodes = True; t = m.node_tree; new, link = t.nodes.new, t.links.new; t.nodes.remove(t.nodes['Principled BSDF'])
+    A, B, low = pour(q, 60, .20, 1.), pour(q + 3, 80, .20, 1.05), pour(q + [-.02, .085, 0], 60, .20, 1.); c = mix(np.array([.002, .34, .46]), CYAN * .95, A); c = mix(c, GREEN * [.5, 1., 1.15], B * .25); c = mix(c, CORE, np.clip((A - low) * 1.6, 0, .8)); c = mix(c, np.array([.62, 1., 1.]), (A * B) ** 2 * .75) * [.5, .74, .86]; picture(np.clip(c, 0, 1), d + '/core.exr')
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=256, ring_count=128, radius=.972, location=(0, 0, 1)); o = bpy.context.object; o.name = 'core'; o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); m = bpy.data.materials.new('core'); m.use_nodes = True; t = m.node_tree; new, link = t.nodes.new, t.links.new; t.nodes.remove(t.nodes['Principled BSDF'])
     x, i, e, p, s = new('ShaderNodeTexCoord'), new('ShaderNodeTexEnvironment'), new('ShaderNodeEmission'), new('ShaderNodeLightPath'), new('ShaderNodeMapRange'); i.image = bpy.data.images.load(d + '/core.exr'); i.image.colorspace_settings.name = 'Non-Color'; link(x.outputs['Object'], i.inputs[0]); link(i.outputs[0], e.inputs[0]); s.inputs['To Min'].default_value, s.inputs['To Max'].default_value = GLOW, 1.12; link(p.outputs['Is Camera Ray'], s.inputs[0]); link(s.outputs[0], e.inputs[1]); link(e.outputs[0], t.nodes['Material Output'].inputs[0]); o.data.materials.append(m)      # the eye sees its true color, the walls of the cracks get more light
 
 
-GLOW, EYE = 5.5, (0, -3.35, .22)
+GLOW, EYE, CLEAR = 7., (0, -3.35, .22), .075
 if __name__ == '__main__':
     cb.CRACKS = cracks()
     maps = cb.maps()
