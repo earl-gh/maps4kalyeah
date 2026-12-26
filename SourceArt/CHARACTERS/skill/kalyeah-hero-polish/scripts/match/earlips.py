@@ -23,6 +23,8 @@ for k,X_ in(('T',T),('U',U),('B',B)):
 A=np.concatenate(A);d=np.concatenate(B_)-A;d[:,0]=d[:,0].clip(-6,6);d[:,1]=d[:,1].clip(-11,4);ff=RBFInterpolator(A,d,smoothing=60,kernel='thin_plate_spline',degree=1)
 m=hd&(v[:,1]<0)&(p[:,0]>470)&(p[:,0]<980)&(p[:,1]>630)&(p[:,1]<880);i=np.where(m)[0]
 dd=np.maximum(np.abs(p[i,0]-722)-172,0)/65;dv=np.maximum(np.maximum(688-p[i,1],p[i,1]-806),0)/42;w=1-sm(np.hypot(dd,dv));D=ff(p[i])*w[:,None];D=np.clip(D,-12,12);print('mouth points',len(i),'move of the middle',ff(np.array([[722.,743]])).round(1),'largest',np.abs(D).max(0).round(1))
+for (x0,y0,*_),(x1,y1,*_) in zip(HO[1],HO[0]):      # the nostrils with their paint, half a millimetre
+    j=np.where(hd&(v[:,1]<-6)&(np.hypot(p[:,0]-x0,p[:,1]-y0)<70))[0];e_=np.exp(-(np.hypot(p[j,0]-x0,p[j,1]-y0)/26)**4);q_=L['K']*700/(700+v[j,1]+10);o[j,0]+=(x1-x0)*e_/q_;o[j,2]-=(y1-y0)*e_/q_
 kk=L['K']*700/(700+v[i,1]+10);o[i,0]+=D[:,0]/kk;o[i,2]-=D[:,1]/kk
 ch=np.linalg.norm(o-v,axis=1)>1e-6;_,wl=np.unique(v[hd].round(4),axis=0,return_inverse=True);wl=wl.ravel();ix=np.full(len(v),-1);ix[hd]=wl;TH=Tr[hd[Tr].all(1)]
 def nrm(P):
