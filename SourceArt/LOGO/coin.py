@@ -1,5 +1,5 @@
 # The K + Y struck on an old coin, with sharp corners. python coin.py error|round|cut OUT.png SIZE SAMPLES     or: python coin.py flat FOLDER   for pure black and white
-# error: a coin with six corners and the mistakes of a mint machine. It is struck off center, a bite is missing from its edge, and the logo is struck twice.
+# error: a coin with six corners and the mistakes of a mint machine. It is struck off center, so the rim is thick on one side and thin on the other, and a bite is missing from its edge. Nothing is added to it.
 # round: an old round medallion. cut: an uneven coin that is cut by hand with straight edges.
 import sys, os, tempfile, numpy as np
 import outline
@@ -14,19 +14,21 @@ def logo():
     return affinity.scale(affinity.translate(u, -mx, -my), s, s, origin=(0, 0))
 
 
-SIX = np.array([(np.cos(np.radians(a)) * q, np.sin(np.radians(a)) * q) for a, q in ((-4, 1.03), (57, 1.0), (118, 1.02), (177, 1.0), (236, 1.03), (299, 1.0))])      # six corners, not quite even
-BLANK = np.array([(np.cos(np.radians(a)) * q, np.sin(np.radians(a)) * q) for a, q in ((-9, 1.04), (54, 1.0), (113, 1.03), (172, 1.0), (235.5, 1.04), (302, 1.011))])      # the blank metal under the stamp. It is cut a little crooked and stands flat on its lower side
-OFF, TWICE, BITE = (-.070, .055), (.030, -.024), ((.97, -.57), .33)                      # how far the stamp is off, the shift of the second strike, middle and radius of the bite
+SIX = np.array([(np.cos(np.radians(a)) * q, np.sin(np.radians(a)) * q) for a, q in ((-4, 1.03), (57, 1.0), (118, 1.02), (177, 1.0), (236, 1.03), (299, .9765))])      # six corners, not quite even
+OFF, SMALL, SKEW, BITE = (-.040, .030), .87, 1.5, ((.823, -.512), .20)                      # how far the stamp is off, the size of the field inside the rim, its turn in degrees, middle and radius of the bite
 
 
 def stamp(g): return affinity.translate(g, *OFF)
 
 
-def mark(kind): return stamp(affinity.scale(logo(), .90, .90, origin=(0, 0))) if kind == 'error' else logo()
+def field(): return stamp(affinity.rotate(affinity.scale(Polygon(SIX), SMALL, SMALL, origin=(0, 0)), SKEW, origin=(0, 0)))
+
+
+def mark(kind): return stamp(affinity.scale(logo(), .84, .84, origin=(0, 0))) if kind == 'error' else logo()
 
 
 def shape(kind):
-    if kind == 'error': return Polygon(BLANK).difference(Point(*BITE[0]).buffer(BITE[1], 128))
+    if kind == 'error': return Polygon(SIX).difference(Point(*BITE[0]).buffer(BITE[1], 128))
     return Point(0, 0).buffer(1, 256) if kind == 'round' else Polygon(CUT)
 
 
@@ -42,14 +44,14 @@ def relief(kind, n):
         d = np.minimum(cKDTree(np.concatenate(q)).query(xy, distance_upper_bound=.2, workers=-1)[0], .2); return np.where(contains_xy(p, xy[:, 0], xy[:, 1]), d, -d).reshape(n, n)
     def walk(l): c = np.array(l.coords); a = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; t = np.arange(0, a[-1], .0008); return np.c_[np.interp(t, a, c[:, 0]), np.interp(t, a, c[:, 1])]
     st = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-    big, mid = cloud(6, 1), cloud(20, 2); D = dist(shape(kind)) + .003 * big; m = mark(kind); L = dist(m) + .0006 * mid; die = dist(stamp(Polygon(SIX))) if kind == 'error' else D
+    big, mid = cloud(6, 1), cloud(20, 2); D = dist(shape(kind)) + .003 * big; m = mark(kind); L = dist(m) + .0006 * mid
     lift = lambda q, a: a * (.86 * st(-.010, .008, q) + .14 * st(.0, .030, q))                                 # a steep wall, and a shoulder that wear has made round
     top = lift(L, .050); rim = 0 * X
     if kind == 'error':
-        top = np.maximum(top, lift(dist(affinity.translate(m, *TWICE)), .030)); b = np.array(BITE[0]) / np.linalg.norm(BITE[0]); weak = 1 - .75 * st(.55, .95, -(X * b[0] + Y * b[1]) / np.maximum(np.hypot(X, Y), .2))      # opposite the bite the rim is weak, as on real coins with a bite
-        rim = .046 * st(.128, .104, die) * st(-.012, .012, die) * weak
+        b = np.array(BITE[0]) / np.linalg.norm(BITE[0]); weak = 1 - .35 * st(.55, .95, -(X * b[0] + Y * b[1]) / np.maximum(np.hypot(X, Y), .2))      # opposite the bite the rim is a little weak, as on real coins with a bite
+        rim = .046 * st(.012, -.012, dist(field())) * weak
     elif kind == 'round': rim = .042 * st(.112, .090, D)
-    h = np.maximum(top, rim) + .0030 * big; bare = st(.004, -.014, die) if kind == 'error' else 0 * X; h -= .016 * bare                # outside the stamp the metal stays plain and lower
+    h = np.maximum(top, rim) + .0030 * big
     a = np.arctan2(Y, X); flow = np.interp(a, np.linspace(-np.pi, np.pi, 420), blur(r.normal(size=420), .7, mode='wrap')) * st(.25, .9, np.hypot(X, Y)); h += .00007 * flow * (np.maximum(top, rim) < .004)                                  # fine lines where the metal ran outward under the stamp
     for _ in range(26):                                                                                   # few small knocks of long use
         x, y, t, l, w = r.uniform(-.95, .95), r.uniform(-.95, .95), r.uniform(0, np.pi), r.uniform(.006, .035), r.uniform(.0022, .0045); u, v = (X - x) * np.cos(t) + (Y - y) * np.sin(t), -(X - x) * np.sin(t) + (Y - y) * np.cos(t); h -= r.uniform(.0010, .0028) * np.exp(-(u / l) ** 2 - (v / w) ** 2)
@@ -83,11 +85,11 @@ def render(kind, out, size, samples):
 
 
 def flat(d):
-    """Solid coin with the logo cut out. The round one has the line of its rim. The sides of the error coin run parallel to its stamp here, so that no thin splinters are left."""
+    """Solid coin with the logo cut out. The round one has the line of its rim."""
     from PIL import Image, ImageDraw
     os.makedirs(d, exist_ok=True); N = 2048
     for kind in ('error', 'round', 'cut'):
-        c = Polygon(SIX).difference(Point(*BITE[0]).buffer(BITE[1], 128)) if kind == 'error' else shape(kind); g = c.difference(mark(kind)); g = g.difference(stamp(Polygon(SIX).buffer(-.085, join_style='mitre').difference(Polygon(SIX).buffer(-.125, join_style='mitre')))) if kind == 'error' else g.difference(c.buffer(-.055, join_style='mitre').difference(c.buffer(-.088, join_style='mitre')) if kind == 'round' else Polygon()); g = g.buffer(-.006, join_style='mitre').buffer(.006, join_style='mitre'); K = N * .43; p = lambda q: (N / 2 + q[0] * K, N / 2 - q[1] * K); im = Image.new('L', (N * 3, N * 3)); w = ImageDraw.Draw(im); o = []
+        c = shape(kind); g = c.difference(mark(kind)); g = g.difference(field().difference(field().buffer(-.036, join_style='mitre'))) if kind == 'error' else g.difference(c.buffer(-.055, join_style='mitre').difference(c.buffer(-.088, join_style='mitre')) if kind == 'round' else Polygon()); g = g.buffer(-.006, join_style='mitre').buffer(.006, join_style='mitre'); K = N * .43; p = lambda q: (N / 2 + q[0] * K, N / 2 - q[1] * K); im = Image.new('L', (N * 3, N * 3)); w = ImageDraw.Draw(im); o = []
         for G in getattr(g, "geoms", [g]):
             for i, r in enumerate((G.exterior, *G.interiors)): L = [p(q) for q in r.coords]; w.polygon([(x * 3, y * 3) for x, y in L], fill=0 if i else 255); o.append('M' + 'L'.join('%.2f %.2f' % q for q in L[:-1]) + 'Z')
         im = im.resize((N, N), Image.LANCZOS)
