@@ -60,7 +60,7 @@ def core(d):
 
 
 GLOW, EYE, CLEAR = 7., (0, -3.35, .22), .075                                   # EYE is the front view that the cracks are laid out for
-CAMERA, SHIFT, SPIN = EYE, 0., (8, -4, -4)                                       # the camera is in front. SPIN is the turn of the globe in degrees round X, Y and Z
+CAMERA, SHIFT, SPIN = EYE, 0., (8, -8, -8)                                       # the camera is in front. SPIN is the turn of the globe in degrees round X, Y and Z
 if __name__ == '__main__':
     cb.CRACKS = cracks()
     maps = cb.maps()
