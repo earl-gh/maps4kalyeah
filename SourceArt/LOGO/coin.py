@@ -15,7 +15,8 @@ def logo():
 
 
 SIX = np.array([(np.cos(np.radians(a)) * q, np.sin(np.radians(a)) * q) for a, q in ((-4, 1.03), (57, 1.0), (118, 1.02), (177, 1.0), (236, 1.03), (299, 1.0))])      # six corners, not quite even
-OFF, TURN, TWICE, BITE = (-.070, .055), -3.5, (.030, -.024), ((.97, -.57), .33)                      # how far the stamp is off, the turn of the blank coin under it in degrees, so that the logo stays upright, the shift of the second strike, middle and radius of the bite
+BLANK = np.array([(np.cos(np.radians(a)) * q, np.sin(np.radians(a)) * q) for a, q in ((-9, 1.04), (54, 1.0), (113, 1.03), (172, 1.0), (235.5, 1.04), (302, 1.011))])      # the blank metal under the stamp. It is cut a little crooked and stands flat on its lower side
+OFF, TWICE, BITE = (-.070, .055), (.030, -.024), ((.97, -.57), .33)                      # how far the stamp is off, the shift of the second strike, middle and radius of the bite
 
 
 def stamp(g): return affinity.translate(g, *OFF)
@@ -25,44 +26,59 @@ def mark(kind): return stamp(affinity.scale(logo(), .90, .90, origin=(0, 0))) if
 
 
 def shape(kind):
-    if kind == 'error': return affinity.rotate(Polygon(SIX), TURN, origin=(0, 0)).difference(Point(*BITE[0]).buffer(BITE[1], 128))
+    if kind == 'error': return Polygon(BLANK).difference(Point(*BITE[0]).buffer(BITE[1], 128))
     return Point(0, 0).buffer(1, 256) if kind == 'round' else Polygon(CUT)
 
 
 def relief(kind, n):
-    from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as blur, zoom
-    e = 1.12; g = (np.arange(n) + .5) / n * 2 * e - e; X, Y = np.meshgrid(g, g); px = 2 * e / n; r = np.random.default_rng(8)
-    def cloud(k, seed): q = np.random.default_rng(seed).normal(size=(k, k)); z = zoom(q, n / k, order=3)[:n, :n]; return z / z.std()
-    def dist(p): m = contains_xy(p, X.ravel(), Y.ravel()).reshape(n, n); return (edt(m) - edt(~m)) * px
+    """Height of the metal, and three masks: old dirt in the hollows, polish on the high edges, and 1 on the struck high places."""
+    from scipy.ndimage import gaussian_filter as blur, zoom
+    from scipy.spatial import cKDTree
+    e = 1.12; g = (np.arange(n) + .5) / n * 2 * e - e; X, Y = np.meshgrid(g, g); px = 2 * e / n; r = np.random.default_rng(8); xy = np.c_[X.ravel(), Y.ravel()]
+    def cloud(k, seed): z = zoom(np.random.default_rng(seed).normal(size=(k, k)), n / k, order=3)[:n, :n]; return z / z.std()
+    def dist(p):
+        """Exact distance to the edge, more than 0 inside, so that every edge is smooth."""
+        q = [walk(l) for G in getattr(p, 'geoms', [p]) for l in (G.exterior, *G.interiors)]
+        d = np.minimum(cKDTree(np.concatenate(q)).query(xy, distance_upper_bound=.2, workers=-1)[0], .2); return np.where(contains_xy(p, xy[:, 0], xy[:, 1]), d, -d).reshape(n, n)
+    def walk(l): c = np.array(l.coords); a = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; t = np.arange(0, a[-1], .0008); return np.c_[np.interp(t, a, c[:, 0]), np.interp(t, a, c[:, 1])]
     st = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-    big, mid, fine = cloud(7, 1), cloud(28, 2), cloud(110, 3); D = dist(shape(kind)) + (.008 * big + .0015 * mid) * (1 if kind == 'round' else .8); L = dist(mark(kind)); die = dist(stamp(Polygon(SIX))) + .002 * big if kind == 'error' else D
-    top = .046 * st(-.007, .010, L + .0012 * mid) * (1 + .05 * big)                                    # the logo stands up with a steep, crisp edge
-    if kind == 'error': second = .030 * st(-.007, .010, dist(affinity.translate(mark(kind), *TWICE)) + .0012 * mid); top = np.maximum(top, second)
-    rim = .040 * st(.105, .090, D) * st(.0, .022, D) if kind == 'round' else .042 * st(.120, .104, die) * st(-.004, .016, die) if kind == 'error' else 0                          # the cut coin has no rim, because it is cut off by hand
-    h = np.maximum(top, rim) + .0055 * big + .0010 * mid + .00025 * fine
-    if kind == 'error': h -= .020 * st(.004, -.016, die)                                                # the stamp did not reach here, so the metal is plain and lower
-    for _ in range(70):                                                                                   # small knocks and short scratches of long use
-        x, y, a, l, w = r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(0, np.pi), r.uniform(.004, .06), r.uniform(.003, .008); u, v = (X - x) * np.cos(a) + (Y - y) * np.sin(a), -(X - x) * np.sin(a) + (Y - y) * np.cos(a); h -= r.uniform(.002, .007) * np.exp(-(u / l) ** 2 - (v / w) ** 2)
-    low = blur(h, .022 / px) ; worn = h - low; h = np.where(D > 0, h, 0) - .15 * st(.012, -.004, D)
-    return X, Y, h, D, worn, L, mid, fine, big
+    big, mid = cloud(6, 1), cloud(20, 2); D = dist(shape(kind)) + .003 * big; m = mark(kind); L = dist(m) + .0006 * mid; die = dist(stamp(Polygon(SIX))) if kind == 'error' else D
+    lift = lambda q, a: a * (.86 * st(-.010, .008, q) + .14 * st(.0, .030, q))                                 # a steep wall, and a shoulder that wear has made round
+    top = lift(L, .050); rim = 0 * X
+    if kind == 'error':
+        top = np.maximum(top, lift(dist(affinity.translate(m, *TWICE)), .030)); b = np.array(BITE[0]) / np.linalg.norm(BITE[0]); weak = 1 - .75 * st(.55, .95, -(X * b[0] + Y * b[1]) / np.maximum(np.hypot(X, Y), .2))      # opposite the bite the rim is weak, as on real coins with a bite
+        rim = .046 * st(.128, .104, die) * st(-.012, .012, die) * weak
+    elif kind == 'round': rim = .042 * st(.112, .090, D)
+    h = np.maximum(top, rim) + .0030 * big; bare = st(.004, -.014, die) if kind == 'error' else 0 * X; h -= .016 * bare                # outside the stamp the metal stays plain and lower
+    a = np.arctan2(Y, X); flow = np.interp(a, np.linspace(-np.pi, np.pi, 420), blur(r.normal(size=420), .7, mode='wrap')) * st(.25, .9, np.hypot(X, Y)); h += .00007 * flow * (np.maximum(top, rim) < .004)                                  # fine lines where the metal ran outward under the stamp
+    for _ in range(26):                                                                                   # few small knocks of long use
+        x, y, t, l, w = r.uniform(-.95, .95), r.uniform(-.95, .95), r.uniform(0, np.pi), r.uniform(.006, .035), r.uniform(.0022, .0045); u, v = (X - x) * np.cos(t) + (Y - y) * np.sin(t), -(X - x) * np.sin(t) + (Y - y) * np.cos(t); h -= r.uniform(.0010, .0028) * np.exp(-(u / l) ** 2 - (v / w) ** 2)
+    age = (cloud(9, 4) + .6 * cloud(26, 5) + .4 * cloud(70, 6) + .25 * cloud(180, 7)) / 1.3; low = np.maximum(top, rim) < .004; h += blur(np.where(low, .00018, .00005), .01 / px) * (cloud(150, 9) + .7 * cloud(330, 10)); h = .35 * h + .65 * blur(h, .0032 / px)       # a skin that is a little uneven, and edges that hands have made soft
+    soft = lambda k: blur(h, k / px)
+    dirt = np.clip((soft(.020) - h) * 95 + (soft(.007) - h) * 60, 0, 1) * st(.0, .02, D); shine = np.clip((h - soft(.012)) * 70, 0, 1); high = np.clip(np.maximum(top, rim) / .040, 0, 1)
+    edge = np.clip(D / .020, 0, 1); h = h - .012 * (1 - edge) ** 2; h = h - .16 * st(.006, -.010, D); return X, Y, h, D, dirt, shine, high, age
 
 
 def render(kind, out, size, samples):
-    n = 700 if size < 1200 else 1700; X, Y, h, D, worn, L, mid, fine, big = relief(kind, n)
+    n = 900 if size < 1200 else 1900; X, Y, h, D, dirt, shine, high, age = relief(kind, n)
     import bpy; from mathutils import Vector, Matrix; from render import lamp
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; k = s.cycles; k.samples = samples; k.use_denoising = True; k.denoiser = 'OPENIMAGEDENOISE'; k.max_bounces = 5; s.view_settings.view_transform = 'Standard'; s.render.resolution_x = s.render.resolution_y = size
-    keep = D > -.012; I = np.full((n, n), -1); I[keep] = np.arange(keep.sum()); Q = np.stack([I[:-1, :-1], I[:-1, 1:], I[1:, 1:], I[1:, :-1]], -1).reshape(-1, 4); Q = Q[(Q >= 0).all(1)]; V = np.c_[X[keep], Y[keep], h[keep]].astype(np.float32)
+    keep = D > -.014; I = np.full((n, n), -1); I[keep] = np.arange(keep.sum()); Q = np.stack([I[:-1, :-1], I[:-1, 1:], I[1:, 1:], I[1:, :-1]], -1).reshape(-1, 4); Q = Q[(Q >= 0).all(1)]; V = np.c_[X[keep], Y[keep], h[keep]].astype(np.float32)
     me = bpy.data.meshes.new('coin'); me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel()); me.loops.add(Q.size); me.loops.foreach_set('vertex_index', Q.ravel().astype(np.int32)); me.polygons.add(len(Q)); me.polygons.foreach_set('loop_start', np.arange(0, Q.size, 4, dtype=np.int32)); me.polygons.foreach_set('use_smooth', np.ones(len(Q), bool)); me.update(calc_edges=True)
-    w = np.clip(.40 + worn * 24 + .022 * mid + .010 * fine + .06 * big, 0, 1); w = np.where(L > .004, np.maximum(w, .70 + .02 * mid + .03 * big), w); w = np.where(D < .0, .35, w)             # 0 in the hollows with old dirt, 1 on the edges that hands have polished
-    a = me.attributes.new('Worn', 'FLOAT', 'POINT'); a.data.foreach_set('value', w[keep].astype(np.float32)); o = bpy.data.objects.new('coin', me); s.collection.objects.link(o)
-    m = bpy.data.materials.new('metal'); m.use_nodes = True; T = m.node_tree; b = T.nodes['Principled BSDF']; t = T.nodes.new('ShaderNodeAttribute'); t.attribute_name = 'Worn'; c = T.nodes.new('ShaderNodeValToRGB'); c.color_ramp.elements[0].position, c.color_ramp.elements[0].color = .10, (.030, .018, .010, 1); c.color_ramp.elements[1].position, c.color_ramp.elements[1].color = .95, (.95, .66, .30, 1)
-    for p, q in ((.38, (.20, .105, .042, 1)), (.64, (.66, .40, .15, 1))): c.color_ramp.elements.new(p).color = q
-    f = T.nodes.new('ShaderNodeMapRange'); f.inputs['To Min'].default_value, f.inputs['To Max'].default_value = .72, .30; T.links.new(t.outputs['Fac'], c.inputs[0]); T.links.new(c.outputs[0], b.inputs['Base Color']); T.links.new(t.outputs['Fac'], f.inputs[0]); T.links.new(f.outputs[0], b.inputs['Roughness']); b.inputs['Metallic'].default_value = .92; me.materials.append(m)
-    o.matrix_world = Matrix.Rotation(np.radians(24), 4, 'Z') @ Matrix.Rotation(np.radians(76), 4, 'X') @ Matrix.Rotation(np.radians(-4), 4, 'Z'); bpy.context.view_layer.update(); R = np.array(o.matrix_world)[:3, :3]; low = (V @ R.T)[:, 2].min()      # it leans back a little and shows its edge
-    y = np.r_[-8, np.linspace(3, 6, 24), 6.]; z = np.r_[0, 3 - np.sqrt(np.maximum(9 - (np.linspace(3, 6, 24) - 3) ** 2, 0)), 14.]; N = len(y); fl = bpy.data.meshes.new('floor'); fl.from_pydata([(x, p, q + low) for x in (-16, 16) for p, q in zip(y, z)], [], [(i, i + N, i + N + 1, i + 1) for i in range(N - 1)]); fl.polygons.foreach_set('use_smooth', [True] * (N - 1)); g = bpy.data.objects.new('floor', fl); s.collection.objects.link(g); q = bpy.data.materials.new('floor'); q.use_nodes = True; q.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.075, .075, .08, 1); q.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .75; fl.materials.append(q)
-    W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.9, .95, 1, 1); W.node_tree.nodes['Background'].inputs[1].default_value = .28
-    lamp('key', (-3.6, -2.2, 3.6), (0, 0, 0), (1.4, 1.4), 330, (1, .95, .87)); lamp('fill', (3.4, -4.6, 1.0), (0, 0, 0), (3, 4), 95, (.88, .94, 1)); lamp('rim', (2.6, 2.4, 3.0), (0, 0, 0), (1.4, 2.4), 170, (1, .96, .9))
-    e = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(e); s.camera = e; e.location = (0, -7, .35); e.rotation_euler = (Vector((0, 0, 0)) - e.location).to_track_quat('-Z', 'Y').to_euler(); e.data.lens = 36 * 7 / 2.55
+    o = bpy.data.objects.new('coin', me); s.collection.objects.link(o); m = bpy.data.materials.new('metal'); m.use_nodes = True; T = m.node_tree; b = T.nodes['Principled BSDF']; link = T.links.new
+    # tone: brown toned field to bright worn metal. Dirt is a dull layer that is no metal at all, only in the hollows round the letters
+    tone = np.clip(.13 + .50 * high + .50 * shine + .055 * age, 0, 1); rough = np.clip(.50 - .10 * high - .10 * shine - .035 * age, .28, .75); f = lambda c0, c1, t: c0 + (c1 - c0) * t[..., None]
+    c = f(np.array([.120, .058, .024]), np.array([.80, .47, .20]), tone); c = f(c, np.array([.022, .015, .010]), dirt * .92); C = np.concatenate([c, np.ones((n, n, 1))], -1)
+    q = me.attributes.new('Tone', 'FLOAT_COLOR', 'POINT'); q.data.foreach_set('color', C[keep].astype(np.float32).ravel())
+    for name, v in (('Rough', rough + (.85 - rough) * dirt), ('Metal', 1 - .9 * dirt)): q = me.attributes.new(name, 'FLOAT', 'POINT'); q.data.foreach_set('value', v[keep].astype(np.float32))
+    for name, to in (('Tone', 'Base Color'), ('Rough', 'Roughness'), ('Metal', 'Metallic')): t = T.nodes.new('ShaderNodeAttribute'); t.attribute_name = name; link(t.outputs['Color' if name == 'Tone' else 'Fac'], b.inputs[to])
+    me.materials.append(m)
+    o.matrix_world = Matrix.Rotation(np.radians(24), 4, 'Z') @ Matrix.Rotation(np.radians(78), 4, 'X'); bpy.context.view_layer.update(); R = np.array(o.matrix_world)[:3, :3]; low = (V @ R.T)[:, 2].min()      # it leans back a little and shows its edge
+    y = np.r_[-8, np.linspace(3, 6, 24), 6.]; z = np.r_[0, 3 - np.sqrt(np.maximum(9 - (np.linspace(3, 6, 24) - 3) ** 2, 0)), 14.]; N = len(y); fl = bpy.data.meshes.new('floor'); fl.from_pydata([(x, p, q + low) for x in (-16, 16) for p, q in zip(y, z)], [], [(i, i + N, i + N + 1, i + 1) for i in range(N - 1)]); fl.polygons.foreach_set('use_smooth', [True] * (N - 1)); g = bpy.data.objects.new('floor', fl); s.collection.objects.link(g); q = bpy.data.materials.new('floor'); q.use_nodes = True; q.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.050, .050, .054, 1); q.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .7; fl.materials.append(q)
+    W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.9, .95, 1, 1); W.node_tree.nodes['Background'].inputs[1].default_value = .10
+    # light of coin photography: a low light from the side that rakes over the relief, a big soft light where the flat metal mirrors it to the camera, and dark surroundings
+    lamp('key', (-3.6, -2.0, 3.0), (0, 0, 0), (1.2, 1.2), 330, (1, .95, .87)); lamp('mirror', (4.3, -3.0, 3.0), (0, 0, 0), (3.2, 3.2), 125, (1, .97, .93)); lamp('rim', (2.2, 2.6, 2.8), (0, 0, 0), (1.4, 2.4), 130, (.90, .95, 1))
+    e = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(e); s.camera = e; e.location = (0, -7, .35); e.rotation_euler = (Vector((0, 0, 0)) - e.location).to_track_quat('-Z', 'Y').to_euler(); e.data.lens = 36 * 7 / 2.45
     s.render.filepath = os.path.abspath(out); bpy.ops.render.render(write_still=True)
 
 
