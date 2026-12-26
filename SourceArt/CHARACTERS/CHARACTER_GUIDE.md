@@ -1588,6 +1588,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 - A higher score is not always the better face. Stop when the next round only adds noise, and take the clean skin over the last point.
 - The front view hides faults. After the last round look at blink, half blink, wink while aiming, 45 and 90 degrees on both sides, and the light of the game. Found this way: a brow that dents with the lid, a pale spot at the root of the ear, a neck that moved with the jaw.
 - The brow stays when the lid shuts: the movement of the lid fades out over 26 dots under the brow.
+- The sheet has shade of hair and band on the skin above the brows and at their outer ends. On the model it looks as if the face is pasted on the head. `above_brows` in `facepaint.py` clears only that place, with the pale rim on the top edge of the brow. The shade between brow and nose, beside the nose, at the mouth corners and under the lip stays: it is the form of the face, and without it the face looks flat. When the user names one shade, remove that one and keep the others.
 - The iris of the sheet is brown, lighter below, with a small soft pupil. A hard gold ring, a big black pupil or a wide white shine from the light are not on it. Paint one small oval glint and keep the eyeball rough, so the light adds no second one.
 
 ## 19. Open questions and tests to run
@@ -1655,6 +1656,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 22 | 2026-12-26 | 8.6: Jumong's bandana, towel, wristband and bracelets rebuilt; fine cloth hangs on the simulated net |
 | 23 | 2026-12-26 | 18.2: Jumong's face traced again from the sheet on both sides, painted from the sheet, nose from the side, iris, hair roots after a new skin |
 | 24 | 2026-12-26 | 18.2: silhouette matching of every face part with a score, `score.py` and `facematch.sh`; face on the head bone only; brow stays when the lid shuts |
+| 25 | 2026-12-26 | 18.2: no shade of hair and band above the brows, every other shade of the face stays |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 

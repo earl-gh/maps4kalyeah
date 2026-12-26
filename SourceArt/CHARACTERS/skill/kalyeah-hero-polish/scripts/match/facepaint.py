@@ -42,6 +42,17 @@ def healed_j(h):
     for s in(5,12,30,70,150):n=nd.gaussian_filter(w,s);v=nd.gaussian_filter(a*w[...,None],(s,s,0))/np.maximum(n,1e-6)[...,None];k=np.clip(n/.18,0,1)*(1-got);res+=v*k[...,None];got+=k
     res/=np.maximum(got,1e-6)[...,None];e=sm(nd.distance_transform_edt(w>0)/4)[...,None];o=res*(1-e)+a*e      # sharp where something is drawn, even skin everywhere else
     f=np.asarray(im)>0;f=nd.binary_dilation(f|(WBR>0),iterations=16)|((np.abs(X-722)<125)&(Y>470)&(Y<665))|((X>490)&(X<985)&(Y>630)&(Y<835))|((np.abs(X-720)>90)&(np.abs(X-720)<400)&(Y>390)&(Y<440));f=nd.gaussian_filter(f*1.,14)[...,None];n=nd.gaussian_filter(w,9);sf=nd.gaussian_filter(o,(9,9,0));return o*f+sf*(1-f)
+def above_brows(h,rel):
+    """the sheet has shade of the hair and band on the skin above the brows and at their outer ends. Only that goes out; every other shade stays"""
+    Y,X=np.mgrid[0:1080,0:1440].astype(float);M=np.zeros((1080,1440));rim=np.zeros((1080,1440))
+    for q in'lr':
+        s=1 if q=='l' else -1;u=(X-720)*s;t=curve(h.BROW[q][0]);b=curve(h.BROW[q][1]);tu=(t[:,0]-720)*s;o=np.argsort(tu);tu,ty=tu[o],t[o,1];e=tu[-1]
+        im=Image.new('L',(1440,1080),0);ImageDraw.Draw(im).polygon([tuple(p) for p in np.r_[t,b[::-1]]],fill=1);d=nd.distance_transform_edt(~(np.asarray(im)>0))
+        top=np.interp(u,tu,ty);up=sm((top+4-Y)/6)*sm((u-tu[0]+10)/45);end=sm((u-e+16)/14)*sm((ty[-1]+34-Y)/26)      # above the top edge, and past the outer end
+        rim=np.maximum(rim,np.maximum(up,end)*(d<18)*(u>0))
+        M=np.maximum(M,np.maximum(up,end)*sm((d-2)/7)*(u>0))
+    rel=rel*(1-rim[...,None])+np.minimum(rel,1)*rim[...,None]      # no pale rim along the brow
+    return rel*(1-M[...,None])+M[...,None]
 def run(h):
     R=2048;im=np.asarray(Image.open(f'keep_{h.n}/a.png' if h.n!='jum' else '../jum/accepted_face/a.png').convert('RGB')).astype(float);C0=im.copy();I,TV,w=raster(h,['head'],R);print('dots of the head',len(I));at=lambda A:(A[TV]*(w[...,None] if A.ndim>1 else w)).sum(1)
     V=at(h.v2);N=at(h.nn2);N/=np.linalg.norm(N,axis=1)[:,None];loc=np.zeros(h.src.max()+1,int)-1;full=lambda A:np.where(np.isin(np.arange(len(h.v)),h.m),A[np.clip(h.src-h.o,0,len(A)-1)],0)
@@ -63,7 +74,7 @@ def run(h):
         lo=sm((h.v2[h.m][:,2].min()+4.5-V[:,2])/3.5);dn=sm((-N[:,2]-.15)/.5)*sm((3.5-V[:,1])/3);old=np.clip(C.mean(1)/NK.mean(),.72,1.05)
         warm=np.exp(-((np.abs(x-720)-255)/105)**2-((y-520)/85)**2)*fr;ev=TO*(1-.10*dn)[:,None]*(1-warm[:,None]*np.array([-.01,.06,.08]));hairy=sm((C.mean(1)-62)/30);k=((1-lo)*~ball)[:,None];C[:]=C*(1-k)+ev*k
         BW=Image.new('L',(1440,1080),0);dq=ImageDraw.Draw(BW);[dq.polygon([tuple(p_) for p_ in np.r_[curve(h.BROW[q][0]),curve(h.BROW[q][1])[::-1]]],fill=1) for q in'lr'];BW=nd.gaussian_filter(nd.binary_dilation(np.asarray(BW)>0,iterations=10)*1.,3)
-        rel=(SHE/SK).clip(.1,1.35);lr=rel.mean(-1,keepdims=True);rel=rel**(np.array([.76,.74,.72])+(1-np.array([.76,.74,.72]))*sm((.78-lr)/.25));import os;CO=np.load('corr.npy') if os.path.exists('corr.npy') else np.ones((1080,1440));rel=rel*CO[...,None]**np.array([.85,1.,1.1]);cs=np.stack([nd.map_coordinates(rel[...,c],[y,x],order=1,mode='nearest') for c in range(3)],1)*TO;edge=field(np.r_[np.array([(261,40),(261,480)]),curve(h.JAW),np.array([(1178,480),(1178,40)])],1)(P)
+        rel=(SHE/SK).clip(.1,1.35);lr=rel.mean(-1,keepdims=True);rel=rel**(np.array([.76,.74,.72])+(1-np.array([.76,.74,.72]))*sm((.78-lr)/.25));import os;CO=np.load('corr.npy') if os.path.exists('corr.npy') else np.ones((1080,1440));rel=rel*CO[...,None]**np.array([.85,1.,1.1]);rel=above_brows(h,rel);cs=np.stack([nd.map_coordinates(rel[...,c],[y,x],order=1,mode='nearest') for c in range(3)],1)*TO;edge=field(np.r_[np.array([(261,40),(261,480)]),curve(h.JAW),np.array([(1178,480),(1178,40)])],1)(P)
         k=sm((-N[:,1]+.02)/.42)*sm((edge-8)/85)*np.maximum(sm((y-95)/60),nd.map_coordinates(BW,[y.clip(0,1079),x.clip(0,1439)],order=1))*(1-sm((np.abs(x-720)-(330+95*sm((430-y)/60)))/60))*~ball*fr;k=np.maximum(k,(np.abs(x-720)<118)*sm((y-400)/70)*sm((672-y)/24)*fr*~ball*1.)[:,None];C[:]=C*(1-k)+cs*k
         rs=np.asarray(Image.open('ref_jum.png').convert('RGB')).astype(float);YY,XX=np.mgrid[0:1080,0:1440];EARM=np.ones_like(rs)
         for q in'lr':
