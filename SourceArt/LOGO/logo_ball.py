@@ -5,7 +5,8 @@ import outline
 outline.SET.update(outline.EXACT)
 import cardboard_ball as cb
 unit = cb.unit
-MIDDLE, SCALE, DEEP, EDGE = unit((0, -.974, -.226)), .00330, 24., 16.                # the middle of the logo faces the camera, and its top and bottom ends run over the horizon. Size of one logo unit on a ball of radius 1. Depth of the pieces and their round edge
+TILT = np.radians([9.5, -14.])                                                   # measured: with this turn the visible logo is centered in the picture, by its edges and by its weight
+MIDDLE, SCALE, DEEP, EDGE = unit((np.sin(TILT[0]) * np.cos(TILT[1]), -np.cos(TILT[0]) * np.cos(TILT[1]), np.sin(TILT[1]))), .00330, 24., 16.                # the middle of the logo faces the camera, and its top and bottom ends run over the horizon. Size of one logo unit on a ball of radius 1. Depth of the pieces and their round edge
 REACH = np.array([.00285, .00385])                                              # size of one logo unit along the ball, across and up. Longer upright, because the curve shortens the height to the eye
 RIGHT = unit(np.cross((0, 0, 1), MIDDLE)); UP = np.cross(MIDDLE, RIGHT)
 cb.RIPS, cb.WAVES = (), 58                                                       # no torn place, and finer waves, which make the ball look bigger
