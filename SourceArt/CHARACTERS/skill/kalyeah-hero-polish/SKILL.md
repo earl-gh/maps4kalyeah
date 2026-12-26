@@ -73,13 +73,16 @@ The same way of working as `kalyeah-prop-craft`. It saves time: one check pictur
 
 1. **Library first:** `references/hair-cloth-library.md`. Search only for what is missing there, and write it down. Judge VALORANT hair on official pictures of the in-game models, not on the painted portraits.
 2. **Plan in five lines:** where the hair starts (crown, parting, hairline), the 3 to 7 masses and where each ends, the outline, the color, what moves. For cloth: the fabric, what holds it, what pulls it, the edges, the inside.
-3. **Shape in gray**, then color. Hair: one smooth mass, few uneven grooves, split only near the ends, teeth at the hairline, a few strays. Cloth: a fold only with a cause and as wide as the fabric allows.
+3. **Shape in gray**, then color. Hair is one sculpted solid, made like a prop: trace the sheet, sculpt, lay over the sheet, fill every bald place with real hair, net, unwrap, bake, paint, color the skin under it. The nine steps are in part 1b of the library, the kit is `hairsculpt.py`. The strips of `wearkit` are only for quick tests. Cloth: a fold only with a cause and as wide as the fabric allows.
 4. **Look and check.** `look.js` makes one picture with all sides, close views, gray, net and back faces. Numbers come with it. The eye decides: the numbers do not see scales or a pumpkin by themselves.
 5. **On the hero, in motion,** from behind and from the side as well. The player sees the back most.
 6. Write what the user says into the library the same day.
 
 ```
 cd scripts/wear; export THREE=<site of a hero>/three.min.js
+pip install scikit-image trimesh pyfqmr xatlas numba
+export HERO=<hero>.json SKIN=<skin picture>        # hair of a hero, about a minute
+python3 example_sculpt.py /tmp/i && python3 example_sculpt.py /tmp/i paint && node hairshow.js /tmp/i /tmp/i.png
 python3 example_hair.py /tmp/h swept && node look.js /tmp/h /tmp/h.png
 python3 example_cloth.py /tmp/c denim && node look.js /tmp/c /tmp/c.png
 ```

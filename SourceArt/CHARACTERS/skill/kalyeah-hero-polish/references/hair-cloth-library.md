@@ -8,7 +8,7 @@ Marks: **[U]** the user decided it. **[S]** read on the page. **[E]** read only 
 |---|---|---|
 | How VALORANT builds hair | good, from five official in-game models | a style that none of the five has: curls, braids, buns |
 | How hair grows from the head | good for hairline and crown | no page gives angles for the crown and the nape |
-| Thick black straight hair that stands up | weak | the next hero with spikes |
+| Spiky hair | good, built on Inggo, see 1b | never, only the sheet of the hero |
 | Curly and wavy hair | nothing yet | the first hero with it |
 | Folds of jersey and denim | good | plain cotton has no measured stiffness here |
 | Hems, ribs, stitches | good | collars, buttons, zips |
@@ -41,6 +41,24 @@ Marks: **[U]** the user decided it. **[S]** read on the page. **[E]** read only 
 - Ask of the reference: where are the roots, which way does it grow, how does the hairline leave the skin [S] ([Calvin Verhoolen](https://80.lv/articles/techniques-for-game-character-hair-creation)).
 - Fan model of Sova: all strands in the UV the same way, root to end [S] ([80.lv](https://80.lv/articles/creating-sova-from-valorant-with-blender-zbrush-marvelous-designer)).
 
+## 1b. The way that works: one sculpted solid
+
+**The user, 2026-12-26 [U]:** the strip hair is ugly, it did not get the blockout, retopology and texture work of the props. Keep the spikes of Inggo, they are intentional. No bald place anywhere: put real hair there first, then color the skin under it. A thing on the head (goggles, band, cap) never replaces the hair under it. Look at the top of the ears, behind the ears and the end at the nape. The nape ends as the sheet shows it.
+
+VALORANT hair seen close is one solid: grooves flow out of the form, soft at the root and crisp at the end [V]. Strips pushed into each other never look like that. So, with `hairsculpt.py`:
+
+1. **Trace.** Put the dots of every spike, petal and nape clump of the sheet, front and back, into the example. Each one is one `Mass` with ONE point. No ribs on it: they turn it into thorns.
+2. **Sculpt.** All masses melt into each other in a volume and carry shallow grooves. The root is narrow and starts inside the head. All petals of the crown pass through one whorl.
+3. **Lay over the sheet.** Outline front and back. Inggo: 81 and 94 percent, every tip on its place [M].
+4. **Give it depth.** A front row alone looks like a crown of paper from the side. Repeat the big spikes 6 to 8 cm further back, a little shorter (`twin`).
+5. **Fill the edge** with small flat hairs on the real skin (`Skin.lay`), in this order: front layer under the goggles, temple, in front of the ear, over the ear close to the skin, a second row that rests on the top of the ear, right behind the ear down to the lobe, nape.
+6. **Nape** of short hair: a narrow point beside each ear, one flick outward on each side, two or three points on the neck, the widest in the middle, shorter pieces between them. All lie on the neck. A row of equal small teeth looks cut out. A tapered neckline has no hard edge and ends in a soft V [E] ([barber notes](https://open-exam-prep.com/study-guides/ms-barber/ms-barber-ch07/ms-barber-outlining-necklines-consultation)).
+7. **Net** with `reduce` (keeps the points; a quad remesher cut them off), unwrap, bake, `paint`. Inggo: 18,800 triangles, 0.07 cm from the sculpt, 22 dots per cm.
+8. **Skin under the hair** with `scalp`: root color, soft ragged edge. Others do the same to hide the skin [E] ([80.lv](https://80.lv/articles/designing-a-real-time-traditional-chinese-hairstyle-in-blender)). It is a safety net, not hair.
+9. **Look** with `hairshow.js` at six sides, then close at the forehead, both temples, both ears from the side and from behind, and the nape. No skin between hair and ear, no slit.
+
+Proven on one head: short spiky hair. **Not tried yet:** long and wavy, layered with a bandana, tails, braids, curls, under a cap, and movement.
+
 ## 2. How hair grows from the head
 
 - It leaves the skin at a low angle: 10 to 20 degrees at the front hairline, less than 10 at the temples, about 6 to 35 at the back of the head [S] ([Ahmad 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5939005/)). `flow` uses 15 degrees.
@@ -66,6 +84,9 @@ Marks: **[U]** the user decided it. **[S]** read on the page. **[E]** read only 
 
 | Try | How it looked | Why |
 |---|---|---|
+| Overlapping strips with a mesh for each | plates, bricks in curls | the pieces never become one form |
+| Ribs on a spike | thorns | the sheet has one broad claw with one point |
+| Hidden scalp pushed in up to its border | a slit at the temple | keep the join with the head in place |
 | Short pieces placed all over the head | scales, leaves | roots in the middle of the head, pieces 2 to 3 times as long as wide |
 | 30 to 60 round tubes from the crown | pumpkin | equal width, a deep groove at each border, all meet in one point |
 | Shade from the shape at full strength on every piece | black stripes | grooves inside a mass need less than half of it |
