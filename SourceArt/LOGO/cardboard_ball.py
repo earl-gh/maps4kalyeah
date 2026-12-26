@@ -22,7 +22,7 @@ def field(a):
     for c, r, flat in RIPS: v = P - c * (P @ c)[:, None]; along = v @ AXIS; q = np.sqrt(np.maximum((v ** 2).sum(1) + along ** 2 * (1 / flat ** 2 - 1), 0)); e = np.maximum(e, np.where(P @ c > 0, r - q, -9))
     e = e + jag + .03 * (wave - .5); torn = st(-.003, .003, e); up = np.maximum(-e, 0)
     # the upper paper: flat, with a faint print of the wave, pale rubbed spots
-    paper = .0050 * wave + .009 * big + .002 * mid; paper = paper + .007 * np.exp(-(up / .035) ** 2) * (.5 + 1.2 * mid)      # the torn lip curls up
+    paper = .0050 * 31 / WAVES * wave + .009 * big + .002 * mid; paper = paper + .007 * np.exp(-(up / .035) ** 2) * (.5 + 1.2 * mid)      # the torn lip curls up
     q = CARD * (1 + .10 * big + .06 * mid + .05 * fine + .035 * grain + .075 * (wave - .5))[:, None]; q = mix(q, CARD * .78, st(.30, .60, mid * .6 + big * .6) * .30); q = mix(q, PALE, st(.40, .66, fine * .55 + mid * .7) * .35)
     q = mix(q, PALE * 1.06, np.exp(-(up / (.020 + .020 * mid)) ** 2) * np.clip(.85 + .5 * fine, 0, 1))
     # below it the wave, with shreds of the upper paper left on the ridges
