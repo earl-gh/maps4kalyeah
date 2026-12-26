@@ -1589,6 +1589,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 - The front view hides faults. After the last round look at blink, half blink, wink while aiming, 45 and 90 degrees on both sides, and the light of the game. Found this way: a brow that dents with the lid, a pale spot at the root of the ear, a neck that moved with the jaw.
 - The brow stays when the lid shuts: the movement of the lid fades out over 26 dots under the brow.
 - The sheet has shade of hair and band on the skin above the brows and at their outer ends. On the model it looks as if the face is pasted on the head. `above_brows` in `facepaint.py` clears only that place, with the pale rim on the top edge of the brow. The shade between brow and nose, beside the nose, at the mouth corners and under the lip stays: it is the form of the face, and without it the face looks flat. When the user names one shade, remove that one and keep the others.
+- A map without a change: `hcam_bare.js` takes the picture without hair, ribbons and lenses, `rest2.js` the head points, `silmap.py` cuts and compares the parts, `silmap_sheet.py` makes one picture for each hero. Look at both cut pictures before you believe a score: a frame of glasses that joins the eye, or lips that lose their ends, is a fault of the cutter and not of the face. Soft parts (nose, lips, iris) are outlined by eye on both pictures with one ruler. Give two scores, one for the shapes and one for small shades and eye shine, because tiny parts pull one average down. The map shows only the front: look at the side view too.
 - The iris of the sheet is brown, lighter below, with a small soft pupil. A hard gold ring, a big black pupil or a wide white shine from the light are not on it. Paint one small oval glint and keep the eyeball rough, so the light adds no second one.
 
 ## 19. Open questions and tests to run
@@ -1657,6 +1658,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 23 | 2026-12-26 | 18.2: Jumong's face traced again from the sheet on both sides, painted from the sheet, nose from the side, iris, hair roots after a new skin |
 | 24 | 2026-12-26 | 18.2: silhouette matching of every face part with a score, `score.py` and `facematch.sh`; face on the head bone only; brow stays when the lid shuts |
 | 25 | 2026-12-26 | 18.2: no shade of hair and band above the brows, every other shade of the face stays |
+| 26 | 2026-12-26 | 18.2: silhouette map of Narda and Inggo, only measured, two scores |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 
