@@ -23,7 +23,7 @@ def join(L): return unary_union([p.buffer(.6) for p in L]).buffer(-.6)
 
 
 def piece(p):
-    out = []; x0, y0, x1, y1 = p.bounds; s = 6.
+    out = []; x0, y0, x1, y1 = p.bounds; s = 2.5
     for x in np.arange(x0, x1, s):
         for y in np.arange(y0, y1, s):
             c = p.intersection(box(x, y, x + s, y + s))
@@ -31,7 +31,7 @@ def piece(p):
                 if g.geom_type != 'Polygon' or g.area < 1e-6: continue
                 V = np.array(g.exterior.coords)[:-1]; q, ok = see(lb.wrap(np.c_[V, np.full(len(V), lb.DEEP)])[0] - [0, 0, 1])
                 if ok.all(): out.append(Polygon(q).buffer(0))
-    return join(out).simplify(.35)
+    return join(out).buffer(-9, 32).buffer(18, 32).buffer(-9, 32).simplify(.04)                       # small round corners, no hooks where a piece runs over the horizon
 
 
 def crack():
@@ -39,23 +39,23 @@ def crack():
     for I in np.split(np.arange(len(P)), cut):
         q, ok = see(P[I]); h = w[I] * K / 3.3 * WIDE
         out += [unary_union([Point(q[i]).buffer(h[i]), Point(q[i + 1]).buffer(h[i + 1])]).convex_hull for i in range(len(I) - 1) if ok[i] and ok[i + 1]]
-    return unary_union(out).simplify(.4)
+    return unary_union(out).simplify(.1)
 
 
 def lines():
-    A = cb.unit(cb.AXIS); a = cb.unit(np.cross(A, (.3, .5, .8))); b = np.cross(A, a); out = []; g = np.linspace(0, 2 * np.pi, 361); step = np.pi / LINES
+    A = cb.unit(cb.AXIS); a = cb.unit(np.cross(A, (.3, .5, .8))); b = np.cross(A, a); out = []; g = np.linspace(0, 2 * np.pi, 1441); step = np.pi / LINES
     for la in (np.arange(LINES) + .5) * step - np.pi / 2:
         ring = lambda l: see(np.cos(l) * (np.cos(g)[:, None] * a + np.sin(g)[:, None] * b) + np.sin(l) * A); (p, i), (q, j) = ring(la - step * FILL / 2), ring(la + step * FILL / 2)
-        out += [Polygon([p[k], p[k + 1], q[k + 1], q[k]]).buffer(0) for k in range(360) if i[k] and i[k + 1] and j[k] and j[k + 1]]
+        out += [Polygon([p[k], p[k + 1], q[k + 1], q[k]]).buffer(0) for k in range(1440) if i[k] and i[k + 1] and j[k] and j[k + 1]]
     return join(out)
 
 
-def path(g): return ' '.join('M' + 'L'.join('%.1f %.1f' % c for c in r.coords[:-1]) + 'Z' for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 30 for p in [orient(p)] for r in [p.exterior, *p.interiors])
+def path(g): return ' '.join('M' + 'L'.join('%.2f %.2f' % c for c in r.coords[:-1]) + 'Z' for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 30 for p in [orient(p)] for r in [p.exterior, *p.interiors])
 
 
 if __name__ == '__main__':
     from PIL import Image, ImageDraw
-    d = sys.argv[1]; os.makedirs(d, exist_ok=True); logo = unary_union([piece(p) for p in outline.pieces().values()]); globe = lines().difference(logo.buffer(GAP)).difference(crack()); x0, y0, x1, y1 = unary_union([logo, globe]).bounds
+    d = sys.argv[1]; os.makedirs(d, exist_ok=True); logo = unary_union([piece(p) for p in outline.pieces().values()]); globe = lines().difference(logo.buffer(GAP, 32)).difference(crack()).buffer(-1.3).buffer(1.3).simplify(.04); globe = unary_union([p for p in globe.geoms if p.area > 160]); x0, y0, x1, y1 = unary_union([logo, globe]).bounds
     put = lambda g: affinity.translate(g, N / 2 - (x0 + x1) / 2, N / 2 - (y0 + y1) / 2)                       # the whole mark stands in the middle
     logo, globe = put(logo), put(globe); s = 3; m = Image.new('L', (N * s, N * s)); w = ImageDraw.Draw(m)
     for G in (globe, logo):
