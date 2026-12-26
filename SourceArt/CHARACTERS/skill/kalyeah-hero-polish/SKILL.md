@@ -93,6 +93,7 @@ Unity files, lower detail levels and the phone test come after the user approves
 - `scripts/connect`: any hero onto the motion. General, tested on all 12.
 - `scripts/measure`: measuring scripts for all heroes.
 - `scripts/match`: staying 1 to 1 with the original and the sheet. Also Jumong's cloth, bandana, towel and paint code as the second worked example.
+- `scripts/look`: the look of face, skin and light for a finished hero, and the goggles. `go.sh` runs all from the clean source: `profile.py` (depth of the face), `skin.py` (one even skin), `tone.js` (three soft tones of light), `shoulder.py`, `goggles.py` with `goggles.js` (carved wood and tied rubber, the example for every small prop on a hero). Run it after the face lines, then `crunch.py` check, then look at 0, 30, 60 and 90 degrees and in the close cameras of the film. A picture that is fine only in the measuring camera is not fine.
 - `scripts/film`: the page with all heroes in one world and the film of it. It only reads the pages of the heroes.
 - `inggo/work` in the characters folder: the third worked example: one net for the upper body, hair lock by lock with a scalp, goggles, sando, folded denim pants, slippers. `scripts/mesh/meshq.py` is the mesh gate for every hero: run it before the paint. Read guide section 18.2 first.
 - `scripts/motion`: the motion code `core.js`, Narda's live parts `narda.js`, film and all checks.

@@ -1,0 +1,2 @@
+one(){ SA=../before2/$3/a.png;[ $1 = nar ]&&SA=../face/snar/a.png;[ $1 = jum ]&&SA=../face/sjum/a.png; python3 profile.py $1 $2.orig.json t$1/$2.json; cp tone.js t$1/; python3 skin.py $1 t$1/$2.json $SA t$1/a.png ../before2/$3/n.png t$1/n.png; if [ $1 = ing ];then cp ../before2/ing/r.png ting/r.png;python3 shoulder.py ting/inggo.json ting/inggo.json 1.7 1.7;python3 goggles.py ting/inggo.json ting/inggo.json ting;fi; }
+one nar narda nrd & one jum jumong jum & one ing inggo ing & wait

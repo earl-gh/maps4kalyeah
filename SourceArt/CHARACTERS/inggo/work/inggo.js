@@ -6,6 +6,7 @@ const rod=(u,a)=>{const c=Math.cos(a),s=Math.sin(a),k=1-c,[x,y,z]=u;return[c+x*x
 // ribbons: steps, passes, weight, wind of his own speed, share of the bounce, its limit, whirls, brake, bend, distance to the body and to the head
 const RT={n:3,it:5,g:980,wd:.78,in:.34,ic:2600,wh:.30,wb:.42,tw:16,dm:4.6,bd:.05,gap:.95,rb:1.3,lw:1.8,lr:7,ls:.55,lb:1.1,hg:.45};
 const JT={chin:4,bpk:.45,hf:25,hg:.9,hx:11,cg:.7,ug:.35,sf:1.3,wz:8,w0:5,w1:7,wa:52,wb:45,wi:14,cdp:5,cc:-.2,f00:.05,fv:520,fz:420,fw:.56,ff:.95,fa:.00022,fo:9.5,fq:.36,fu:.40,fr0:6,tgap:.75,sgap:.95,tac:.55,tgr:900,tdm:.93,tst:.985,tmx:1.8,sac:.30,sgr:300,sdm:.88,smx:1.6,hw:15,hz:.5,hac:.0032,hgr:3.0,hmx:4.5,bw:10,bz:.32,bac:.010,bgr:4.5,bmx:7,it:7,hr:0,hd:0,hs:14,hm:14,rf:11.9,rb:9.6,rw:11.8,pz:78.5,bn:2.6,fm:2.1,f0:96,f1:.65,pk:6,rgap:1.3,d0:3,d1:5,lr:2,lf:9,rl:15.5,prs:.9,ps:3,pl:8.5,rr:10.5,rs:3,up:120,dw:16,ss:4,sk:.8,hb:0};
+const DELT={a:2.55,e0:52,e1:46,t0:5.5,t1:7.5,t2:.5,t3:17,s0:1.5,s1:5.5};
 class Inggo extends PH{
   constructor(N){super(N);this.V=dec(N.v,Float32Array);this.hair={reset:()=>{this.ho=this.bo=null}};
     const O=[...Array(8).keys()].map(i=>[Math.sin(i*Math.PI/4),-Math.cos(i*Math.PI/4),0]),z4=()=>O.map(()=>[0,0,0,0]);
@@ -14,6 +15,10 @@ class Inggo extends PH{
   hull(dt){const{p,wi,ww}=this.D.hull,H=this.D.H,q=p.map((v,i)=>{let o=[0,0,0];for(let e=0;e<4;e++){const w=ww[i][e];if(!w)continue;const b=wi[i][e];o=add(o,mul(add(this.P[b],mv(this.R[b],sub(v,H[b]))),w))}return o});this.skirt.P=[...Array(8).keys()].map(k=>q.slice(k*5,k*5+5));const c=this.P[this.ix.pelvis];this.skirt.pv=this.pp?[(c[0]-this.pp[0])/dt,(c[1]-this.pp[1])/dt]:[0,0];this.pp=c.slice();
     const X=this.ix,l=nz(sub(this.P[X.calf_r],this.P[X.thigh_r])),v=mv(tr(this.R[X.pelvis]),l),a=Math.atan2(-v[1],-v[2])/D2;this.skirt.a[7][0]=Math.max(0,a-35)*.8}
   run(B,dt,gz){dt=dt||1/60;this.dt=dt;this.sh=B.sh;this.fl=gz?gz(B.P.pelvis[0],B.P.pelvis[1],B.P.pelvis[2]):0;this.bones(B,dt,gz);this.chin(dt);this.hull(dt);this.arms(dt);this.folds(dt);this.skin();this.hems();this.bag(dt,B)}
+  // the shoulder muscle: as the arm rises it swells on the upper side of the joint, so no step opens between strap and arm. Skin and strap move alike
+  delt(){const D=this.D,X=this.ix,{pos,nor}=this,Q=DELT;if(!this.DT){const V=this.V0||this.V;this.DT={l:[],r:[]};D.part.forEach((p,i)=>{if(!/^(head|chest|arm_[lr]|tank)$/.test(p)||V[i*3+2]<92||V[i*3+2]>125)return;const x=V[i*3];if(Math.abs(x)>5)this.DT[x>0?'l':'r'].push(i)})}
+    const c=this.R[X.spine_05],up=[c[2],c[5],c[8]];for(const q of'lr'){const S=this.P[X['upperarm_'+q]],u=nz(sub(this.P[X['lowerarm_'+q]],S)),e=dot(u,up),f=Q.a*sm(cl((Math.asin(cl(e,-1,1))/D2+Q.e0)/Q.e1,0,1));if(f<.01)continue;const n=nz(sub(up,mul(u,e))),h=(t,s)=>f*sm(cl((t+Q.t0)/Q.t1,0,1))*(1-sm(cl((t-Q.t2)/Q.t3,0,1)))*sm(cl((s+Q.s0)/Q.s1,0,1));
+      for(const i of this.DT[q]){const j=i*3,v=[pos[j]-S[0],pos[j+1]-S[1],pos[j+2]-S[2]],t=dot(v,u),s=dot(v,n),d=h(t,s);if(d<.002)continue;const gt=(h(t+.1,s)-h(t-.1,s))/.2,gs=(h(t,s+.1)-h(t,s-.1))/.2,N=[nor[j],nor[j+1],nor[j+2]],k=dot(N,n)/(1+gs),m=nz([0,1,2].map(a=>N[a]-k*(gt*u[a]+gs*n[a])));for(let a=0;a<3;a++){pos[j+a]+=d*n[a];nor[j+a]=m[a]}}}}
   build(){const D=this.D,V0=this.V0||this.V,C=this.CL={},mk=(nm,f)=>{const loc=new Map,of=[],v=[],p0=[];D.part.forEach((p,i)=>{if(p!=nm||f&&!f(i))return;let k=loc.get(this.src[i]);if(k===undefined){k=of.length;loc.set(this.src[i],k);of.push(i);p0.push(V0[i*3],V0[i*3+1],V0[i*3+2])}v.push([i,k])});const map=new Map(v),E=new Map,tri=[],T=this.T;
         for(let t=0;t<T.length;t+=3){const a=map.get(T[t]),b=map.get(T[t+1]),c=map.get(T[t+2]);if(a===undefined||b===undefined||c===undefined)continue;tri.push(a,b,c);for(const[x,y]of[[a,b],[b,c],[c,a]])E.set(x<y?x*65536+y:y*65536+x,1)}
         const n=of.length,ea=[],eb=[],el=[];for(const k of E.keys()){const a=Math.floor(k/65536),b=k%65536;ea.push(a);eb.push(b);el.push(Math.hypot(p0[a*3]-p0[b*3],p0[a*3+1]-p0[b*3+1],p0[a*3+2]-p0[b*3+2]))}const F=()=>new Float64Array(n*3);return{nm,n,of,v,p0,loc,tri,ea,eb,el,d:F(),dp:F(),x:F(),t:F(),tn:F(),tp:F(),va:F(),ac:F(),m:new Float64Array(n),mx:new Float64Array(n),bk:new Float64Array(n),first:1}};
@@ -122,7 +127,7 @@ class Inggo extends PH{
     for(const[i,k,w]of C.rope)for(let c=0;c<3;c++)pos[i*3+c]+=(T.x[k*3+c]-t0[k*3+c])*w;
     // soft floor: feet and sandals press flat, they never sink in
     if(!this.ft){this.ft=[];this.D.part.forEach((p,i)=>{if(/^(leg|sole_|strap)/.test(p))this.ft.push(i*3+2)})}for(const k of this.ft){const h=pos[k]-this.fl-.4;if(h<0)pos[k]=this.fl+.4*Math.exp(h/.4)}
-    this.swing(dt)}
+    this.delt();this.swing(dt)}
   // the ribbons: two chains of nine links from under the strap. They hang by their own weight, come late, feel the air, and lie on shoulder and chest
   // he carries his chin a little high. In aim and reload the head goes where the shared motion puts it
   chin(dt){const S=this.sh,w=S&&(S.wl>.02||S.sq>.02||S.open>.02||S.gw>.02&&S.s)?0:1,h=this.ix.head;this.cu=(this.cu===undefined?w:this.cu+(w-this.cu)*(1-Math.exp(-dt*9)));if(this.cu>.002)this.R[h]=mm(this.R[h],rod([1,0,0],-JT.chin*D2*this.cu))}

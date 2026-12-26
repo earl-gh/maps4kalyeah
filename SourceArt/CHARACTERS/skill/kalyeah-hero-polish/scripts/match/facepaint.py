@@ -57,14 +57,17 @@ def run(h):
         k=(sm((250-y)/40)*sm((np.abs(x-720)-290)/60)*sm((3-V[:,1])/3)*(np.abs(x-720)<560)*~ball)[:,None];C[:]=C*(1-k)+TO*k
     # lips
     LINE=curve(h.LINE,300);ly=np.interp(x,LINE[:,0],LINE[:,1]);inx=(x>LINE[0,0])&(x<LINE[-1,0]);top=field(np.r_[curve(h.LIPT),LINE[::-1]]);bot=field(np.r_[LINE,curve(h.LIPB)[::-1]])
-    cu,cl,cd,am=dict(nar=((160,92,74),(184,106,86),(104,50,38),(.62,.58)),jum=((150,86,54),(176,108,74),(84,42,28),(.70,.45)))[h.n]
+    cu,cl,cd,am=dict(nar=((160,92,74),(184,106,86),(104,50,38),(.62,.58)),jum=((168,103,76),(184,118,90),(104,56,42),(.62,.50)))[h.n]
     lay(top(P),12,cu,am[0],m=face);lay(bot(P),16,cl,am[1],m=face);d=np.abs(y-ly);t=np.clip((x-LINE[0,0])/np.ptp(LINE[:,0]),0,1);k=(np.exp(-(d/(3.2+3.0*np.sin(np.pi*t)))**2)*sm(np.minimum(t,1-t)/.03)*inx*face*.88)[:,None];C[:]=C*(1-k)+np.array(cd,float)*k;k=(sm((rim['mouth']-.3)/.3)*.9)[:,None];C[:]=C*(1-k)+np.array(cd,float)*.9*k
-    for e in(LINE[0],LINE[-1]):k=(np.exp(-((x-e[0])/19)**2-((y-e[1])/12)**2)*face*.50)[:,None];C[:]=C*(1-k)+np.array(cd,float)*k
+    for e in(LINE[0],LINE[-1]):k=(np.exp(-((x-e[0])/19)**2-((y-e[1])/12)**2)*face*(.50 if h.n=='nar' else .22))[:,None];C[:]=C*(1-k)+np.array(cd,float)*k
+    if h.BROW and h.n=='jum':      # the old raised brows go out: even skin from the lash up to the band
+        up=np.r_[curve(h.EYE['r']['up']),curve(h.EYE['l']['up'])];up=up[np.argsort(up[:,0])];lim=np.interp(x,up[:,0],up[:,1]);r_=np.median(C[face&(np.abs(np.abs(x-720)-425)<30)&(y>340)&(y<420)],0)
+        k=(sm((lim-24-y)/(12+45*sm((np.abs(x-720)-370)/30)))*sm((480-np.abs(x-720))/50)*sm((y-20)/30)*(sm((np.abs(x-720)-50)/30))*sm((4-V[:,1])/2)*~ball)[:,None];C[:]=C*(1-k)+r_*k
     if h.BROW:
         for q in'lr':
             f=field(np.r_[curve(h.BROW[q][0]),curve(h.BROW[q][1])[::-1]]);s=1 if q=='l' else -1;u=(x-720)*s;tp=curve(h.BROW[q][0]);bt=curve(h.BROW[q][1]);o1,o2=np.argsort(tp[:,0]),np.argsort(bt[:,0]);yt,yb=np.interp(x,tp[o1,0],tp[o1,1]),np.interp(x,bt[o2,0],bt[o2,1]);rel=np.clip((y-yt)/np.maximum(yb-yt,6),-.4,1.4)
             # hairs rise from the lower edge and lean outward; they lie flat toward the tip
-            lean=u-(1-rel)*(34+60*sm((u-150)/200));z=2.2*np.sin(lean*.043+1)+1.3*np.sin(lean*.117+rel*1.3)+.8*np.sin(y*.09);hair=.5+.20*np.sin(lean*.47+z)+.16*np.sin(lean*.83-z*1.4+rel)+.14*np.sin(lean*.29+2.1*z);inn=sm((u-72)/75);out=1-.35*sm((u-370)/60);dd=f(P);soft=18-7*sm((u-130)/80);k=lay(dd,soft,(54,38,31),1.,off=(hair-.5)*8-2,m=face*(.42+.50*inn)*out*(.84+.16*hair)*(1-.22*sm((rel-.45)/.6)))
+            lean=u-(1-rel)*(34+60*sm((u-150)/200));z=2.2*np.sin(lean*.043+1)+1.3*np.sin(lean*.117+rel*1.3)+.8*np.sin(y*.09);hair=.5+.20*np.sin(lean*.47+z)+.16*np.sin(lean*.83-z*1.4+rel)+.14*np.sin(lean*.29+2.1*z);inn=sm((u-72)/75);out=1-.35*sm((u-370)/60);dd=f(P);soft=18-7*sm((u-130)/80);k=lay(dd,soft,(54,38,31),1.,off=(hair-.5)*2.6-2,m=face*((.42+.50*inn) if h.n=='nar' else (.86+.10*inn))*out*(.95+.05*hair)*(1-.22*sm((rel-.45)/.6)))
     if h.LASH:
         OPN={}
         for q in'lr':
