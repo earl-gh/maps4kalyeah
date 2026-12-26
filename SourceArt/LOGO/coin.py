@@ -1,4 +1,5 @@
-# The K + Y struck on an old coin, with sharp corners. python coin.py round|cut OUT.png SIZE SAMPLES     or: python coin.py flat FOLDER   for pure black and white
+# The K + Y struck on an old coin, with sharp corners. python coin.py error|round|cut OUT.png SIZE SAMPLES     or: python coin.py flat FOLDER   for pure black and white
+# error: a coin with six corners and the mistakes of a mint machine. It is struck off center, a bite is missing from its edge, and the logo is struck twice.
 # round: an old round medallion. cut: an uneven coin that is cut by hand with straight edges.
 import sys, os, tempfile, numpy as np
 import outline
@@ -13,7 +14,19 @@ def logo():
     return affinity.scale(affinity.translate(u, -mx, -my), s, s, origin=(0, 0))
 
 
-def shape(kind): return Point(0, 0).buffer(1, 256) if kind == 'round' else Polygon(CUT)
+SIX = np.array([(np.cos(np.radians(a)) * q, np.sin(np.radians(a)) * q) for a, q in ((-4, 1.03), (57, 1.0), (118, 1.02), (177, 1.0), (236, 1.03), (299, 1.0))])      # six corners, not quite even
+OFF, TURN, TWICE, BITE = (-.070, .055), -3.5, (.030, -.024), ((.97, -.57), .33)                      # how far the stamp is off, the turn of the blank coin under it in degrees, so that the logo stays upright, the shift of the second strike, middle and radius of the bite
+
+
+def stamp(g): return affinity.translate(g, *OFF)
+
+
+def mark(kind): return stamp(affinity.scale(logo(), .90, .90, origin=(0, 0))) if kind == 'error' else logo()
+
+
+def shape(kind):
+    if kind == 'error': return affinity.rotate(Polygon(SIX), TURN, origin=(0, 0)).difference(Point(*BITE[0]).buffer(BITE[1], 128))
+    return Point(0, 0).buffer(1, 256) if kind == 'round' else Polygon(CUT)
 
 
 def relief(kind, n):
@@ -22,10 +35,12 @@ def relief(kind, n):
     def cloud(k, seed): q = np.random.default_rng(seed).normal(size=(k, k)); z = zoom(q, n / k, order=3)[:n, :n]; return z / z.std()
     def dist(p): m = contains_xy(p, X.ravel(), Y.ravel()).reshape(n, n); return (edt(m) - edt(~m)) * px
     st = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-    big, mid, fine = cloud(7, 1), cloud(28, 2), cloud(110, 3); D = dist(shape(kind)) + (.008 * big + .0015 * mid) * (1 if kind == 'round' else .8); L = dist(logo())
+    big, mid, fine = cloud(7, 1), cloud(28, 2), cloud(110, 3); D = dist(shape(kind)) + (.008 * big + .0015 * mid) * (1 if kind == 'round' else .8); L = dist(mark(kind)); die = dist(stamp(Polygon(SIX))) + .002 * big if kind == 'error' else D
     top = .046 * st(-.007, .010, L + .0012 * mid) * (1 + .05 * big)                                    # the logo stands up with a steep, crisp edge
-    rim = .040 * st(.105, .090, D) * st(.0, .022, D) if kind == 'round' else 0                          # the cut coin has no rim, because it is cut off by hand
+    if kind == 'error': second = .030 * st(-.007, .010, dist(affinity.translate(mark(kind), *TWICE)) + .0012 * mid); top = np.maximum(top, second)
+    rim = .040 * st(.105, .090, D) * st(.0, .022, D) if kind == 'round' else .042 * st(.120, .104, die) * st(-.004, .016, die) if kind == 'error' else 0                          # the cut coin has no rim, because it is cut off by hand
     h = np.maximum(top, rim) + .0055 * big + .0010 * mid + .00025 * fine
+    if kind == 'error': h -= .020 * st(.004, -.016, die)                                                # the stamp did not reach here, so the metal is plain and lower
     for _ in range(70):                                                                                   # small knocks and short scratches of long use
         x, y, a, l, w = r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(0, np.pi), r.uniform(.004, .06), r.uniform(.003, .008); u, v = (X - x) * np.cos(a) + (Y - y) * np.sin(a), -(X - x) * np.sin(a) + (Y - y) * np.cos(a); h -= r.uniform(.002, .007) * np.exp(-(u / l) ** 2 - (v / w) ** 2)
     low = blur(h, .022 / px) ; worn = h - low; h = np.where(D > 0, h, 0) - .15 * st(.012, -.004, D)
@@ -55,8 +70,8 @@ def flat(d):
     """Solid coin with the logo cut out. The round one has the line of its rim."""
     from PIL import Image, ImageDraw
     os.makedirs(d, exist_ok=True); N = 2048
-    for kind in ('round', 'cut'):
-        c = shape(kind); g = c.difference(logo()); g = g.difference(c.buffer(-.055, join_style='mitre').difference(c.buffer(-.088, join_style='mitre')) if kind == 'round' else Polygon()); K = N * .43; p = lambda q: (N / 2 + q[0] * K, N / 2 - q[1] * K); im = Image.new('L', (N * 3, N * 3)); w = ImageDraw.Draw(im); o = []
+    for kind in ('error', 'round', 'cut'):
+        c = shape(kind); g = c.difference(mark(kind)); g = g.difference(stamp(Polygon(SIX).buffer(-.085, join_style='mitre').difference(Polygon(SIX).buffer(-.125, join_style='mitre')))) if kind == 'error' else g.difference(c.buffer(-.055, join_style='mitre').difference(c.buffer(-.088, join_style='mitre')) if kind == 'round' else Polygon()); g = g.buffer(-.006, join_style='mitre').buffer(.006, join_style='mitre'); K = N * .43; p = lambda q: (N / 2 + q[0] * K, N / 2 - q[1] * K); im = Image.new('L', (N * 3, N * 3)); w = ImageDraw.Draw(im); o = []
         for G in getattr(g, "geoms", [g]):
             for i, r in enumerate((G.exterior, *G.interiors)): L = [p(q) for q in r.coords]; w.polygon([(x * 3, y * 3) for x, y in L], fill=0 if i else 255); o.append('M' + 'L'.join('%.2f %.2f' % q for q in L[:-1]) + 'Z')
         im = im.resize((N, N), Image.LANCZOS)

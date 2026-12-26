@@ -73,4 +73,4 @@ Needs Python with numpy, scipy, numba, shapely and bpy 5.3. `FOLDER` is any fold
 
 The bpy package has no `oslquery`, so `render.py` writes the values into the shader text and compiles it. Blender prints an error about `oslquery`; the render is correct.
 
-`coin.py` strikes the K + Y on an old coin, with sharp corners in place of round ones: `round` is an old round medallion, `cut` is an uneven coin that is cut by hand with straight edges. Run `python coin.py round OUT.png SIZE SAMPLES`, or `python coin.py flat FOLDER` for pure black and white. **Not approved yet, and not in the game.**
+`coin.py` strikes the K + Y on an old coin, with sharp corners in place of round ones: `error` is a coin with six corners and the mistakes of a mint machine (struck off center, a bite missing from the edge, the logo struck twice), `round` is an old round medallion, `cut` is an uneven coin that is cut by hand with straight edges. Run `python coin.py error OUT.png SIZE SAMPLES`, or `python coin.py flat FOLDER` for pure black and white. **Not approved yet, and not in the game.**
