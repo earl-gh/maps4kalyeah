@@ -1,0 +1,5 @@
+// the small camera at chosen seconds of the gameplay take. node pip.js out seconds,...   writes out_k.jpg
+const C=require('./clips_pov.js')[0],{open}=require('./shot.js'),[,,out,ts]=process.argv,W=ts.split(',').map(t=>Math.round(t*60));
+(async()=>{const{b,pg,s}=await open(1280,720);await pg.addInitScript(()=>{window.film=true});await pg.goto('http://localhost:'+s.address().port+'/film.html');await pg.waitForFunction('window.ready',null,{timeout:60000});await pg.evaluate(a=>setup(a),{t0:0,inset:C.inset,at:C.at});
+for(let f=0;f<=Math.max(...W);f+=12){const inp=[];for(let k=0;k<12;k++)inp.push(Object.assign({mx:0,my:0,yaw:0,pitch:-7},C.fn((f+k)/60+1e-7)));const o=await pg.evaluate(([inp,f,W])=>{const o=[],rr=window.RR0=window.RR0||R_.render.bind(R_);inp.forEach((i,k)=>{K.yaw=i.yaw;R_.render=()=>{};stepGame(1/60,i);upS();R_.render=rr;if(W.includes(f+k)){shoot();o.push([f+k,grab(((f+k)/60).toFixed(1),'')])}});return o},[inp,f,W]);for(const[k,i]of o)require('fs').writeFileSync(`${out}_${String(k).padStart(5,'0')}.jpg`,Buffer.from(i.slice(23),'base64'))}
+await b.close();s.close()})()
