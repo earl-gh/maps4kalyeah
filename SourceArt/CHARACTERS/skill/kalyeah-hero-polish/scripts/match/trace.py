@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd
 from scipy.interpolate import RBFInterpolator,PchipInterpolator
-K=47.6;D=700.;SMILE=1.      # 1 the open smile of the sheet, 0 the same line with closed lips
+K=47.6;D=700.;CHIN=1.25;SMILE=1.      # 1 the open smile of the sheet, 0 the same line with closed lips
 sm=lambda x:(lambda t:t*t*(3-2*t))(np.clip(x,0,1))
 # r his right side (left in the picture), l his left side. up and lo run from the inner to the outer corner
 EYE=dict(r=dict(up=[(568,404),(558,380),(540,346),(515,314),(480,300),(440,296),(400,304),(360,322),(338,336),(322,352)],lo=[(568,404),(540,406),(505,413),(470,419),(435,418),(400,411),(365,397),(340,379),(322,352)]),
@@ -83,23 +83,37 @@ def face(HD,F=None,verbose=0):
         return o
     P=V+soft(P-V,14)
     hold=sm(cKDTree(V[hi]).query(V)[0]/2.2)*sm(cKDTree(V[far]).query(V)[0]/1.8);hold[ball]=0
-    for it in range(30):
-        p=pj(P);mx=[];B=[];S_=[]
-        for L,m_ in((JAW,(~ear)&(V[:,1]<3)&(V[:,2]>121)&~ball),(EAR['r'],ear&(V[:,0]<0)),(EAR['l'],ear&(V[:,0]>0))):
-            C=curve(L,60);tn=np.gradient(C,axis=0);tn/=np.linalg.norm(tn,axis=1)[:,None];nn=np.c_[-tn[:,1],tn[:,0]];mid=C.mean(0);nn*=np.sign(((C-mid)*nn).sum(1).mean());J=np.where(m_)[0]
-            for a,n_,t_ in zip(C[2:-2],nn[2:-2],tn[2:-2]):
-                q=p[J]-a;h=np.abs(q@t_)<24
-                if not h.any():continue
-                e=(q@n_)-1e3*(~h);b=J[np.argmax(e)];g=e.max()
-                if abs(g)>45:continue
-                mx.append(abs(g));s_=K*D/(D+P[b,1]+10);B.append(b);S_.append([-g*n_[0]/s_,0,g*n_[1]/s_])
-        B=np.array(B);S_=np.array(S_);dd=np.linalg.norm(V[:,None]-V[B][None],axis=2);w=np.exp(-(dd/1.3)**2);st=(w@S_)/np.maximum(w.sum(1),1e-9)[:,None]*np.exp(-(dd.min(1)/2.6)**2)[:,None];P+=.6*st*hold[:,None]
-        if it in(8,16,22):P=V+soft(P-V,3)
-        if verbose and it%5==0:print('outline',it,'mean',round(np.mean(mx),1),'largest',round(np.max(mx),1),'dots')
+    def outline(n_it,P):
+      for it in range(n_it):
+          p=pj(P);mx=[];B=[];S_=[]
+          for L,m_ in((JAW,(~ear)&(V[:,1]<3)&(V[:,2]>121)&~ball),(EAR['r'],ear&(V[:,0]<0)),(EAR['l'],ear&(V[:,0]>0))):
+              C=curve(L,60);tn=np.gradient(C,axis=0);tn/=np.linalg.norm(tn,axis=1)[:,None];nn=np.c_[-tn[:,1],tn[:,0]];mid=C.mean(0);nn*=np.sign(((C-mid)*nn).sum(1).mean());J=np.where(m_)[0]
+              for a,n_,t_ in zip(C[2:-2],nn[2:-2],tn[2:-2]):
+                  q=p[J]-a;h=np.abs(q@t_)<24
+                  if not h.any():continue
+                  e=(q@n_)-1e3*(~h);b=J[np.argmax(e)];g=e.max()
+                  if abs(g)>45:continue
+                  mx.append(abs(g));s_=K*D/(D+P[b,1]+10);B.append(b);S_.append([-g*n_[0]/s_,0,g*n_[1]/s_])
+          B=np.array(B);S_=np.array(S_);dd=np.linalg.norm(V[:,None]-V[B][None],axis=2);w=np.exp(-(dd/1.3)**2);st=(w@S_)/np.maximum(w.sum(1),1e-9)[:,None]*np.exp(-(dd.min(1)/2.6)**2)[:,None];P+=.6*st*hold[:,None]
+          if it in(8,16,22):P=V+soft(P-V,3)
+          if verbose and it%5==0:print('outline',it,'mean',round(np.mean(mx),1),'largest',round(np.max(mx),1),'dots')
+      return P
+    P=outline(30,P)
     # the lips from the side: a soft double curve over the line from nose to chin, no beak
     i0=np.where((tg=='mouth')&(R==0))[0];yb=RBFInterpolator(P[i0][:,[0,2]],P[i0,1],kernel='thin_plate_spline',smoothing=.02);xc=(P[i0,0].min()+P[i0,0].max())/2;hw=np.ptp(P[i0,0])/2
     for r,of_ in((1,-.16),(2,-.34),(3,-.10),(4,.50)):
         i=np.where((tg=='mouth')&(R==r))[0];k=np.clip(1-((P[i,0]-xc)/hw)**2,0,1);P[i,1]=yb(P[i][:,[0,2]])+np.where(r==4,of_,of_*k)
+    # one jaw line: a round chin, and one smooth surface from the cheeks over the jaw to the neck. Solved as a bent sheet that keeps its rim
+    zone=(~ring)&(~ball)&(~bd)&(V[:,2]<130.6)&(V[:,2]>117.5)&(V[:,1]<2.5)&(np.abs(V[:,0])<11);ear2=(np.abs(V[:,0])>9.6)&(V[:,1]>-5)&(V[:,2]>127.2);zone&=~ear2;zone[(tg=='mouth')&(R==0)]=True
+    rim=cKDTree(V[~zone&~ball]).query(V)[0];Z=np.where(zone)[0];A2=sp.coo_matrix((np.ones(2*len(I)),(np.r_[I[:,0],I[:,1]],np.r_[I[:,1],I[:,0]])),(len(V),)*2).tocsr()
+    from scipy.sparse.linalg import spsolve
+    for rd in range(2):
+        G=P.copy()
+        if rd==0:G[:,1]-=CHIN*np.exp(-((G[:,2]-125.0)/1.25)**2-(G[:,0]/3.2)**2)*(V[:,1]<-7)
+        ln=np.linalg.norm(P[I[:,0]]-P[I[:,1]],axis=1);w_=1/np.maximum(ln,.25);Wg=sp.coo_matrix((np.r_[w_,w_],(np.r_[I[:,0],I[:,1]],np.r_[I[:,1],I[:,0]])),(len(V),)*2).tocsr();Lp=sp.diags(np.asarray(Wg.sum(1)).ravel())-Wg;Lp=sp.diags(1/np.maximum(np.asarray(Wg.sum(1)).ravel(),1e-9))@Lp
+        chin=np.exp(-((G[:,2]-125.2)/1.6)**2-(G[:,0]/3.4)**2)*(V[:,1]<-7);dw=np.where(zone,.05+.15*chin+.9*sm((123.2-V[:,2])/1.8)+.5*sm((V[:,1]+4)/3),1e4)      # the neck keeps its width
+        M_=Lp.T@Lp+sp.diags(dw);P=np.stack([spsolve(M_.tocsc(),dw*G[:,k]) for k in range(3)],1)
+        P[~zone]=G[~zone];P=outline(5,P)
     # the wings of the nose end on the traced width, no point sticks out
     p=pj(P);m=(V[:,1]<-13)&(np.abs(V[:,0])<3.3)&(p[:,1]>505)&(p[:,1]<590)&(np.abs(p[:,0]-719)>112)&(np.abs(p[:,0]-719)<128);P[m,0]-=np.sign(P[m,0])*(np.abs(p[m,0]-719)-112)*.75/K
     # no skin inside the eyeball: points and the middles of the faces stay in front of it

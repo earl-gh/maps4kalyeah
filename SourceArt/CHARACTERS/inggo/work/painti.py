@@ -72,6 +72,8 @@ for sx,q in((1,'l'),(-1,'r')):
     C[e]=ec;RO[e]=.25;ao[e]=1
 for (x_,y_,a_,b_,g_,c_) in((516,720,9,6,.95,(70,36,25)),(956,688,9,6,.95,(70,36,25)),(866,405,13,6,.9,(112,62,44)),(570,405,13,6,.9,(112,62,44)),(1122,352,8,7,.8,(84,46,32)),(317,352,8,7,.8,(84,46,32))):k=(sm(1.5-np.sqrt(((p_[:,0]-x_)/a_)**2+((p_[:,1]-y_)/b_)**2))*g_*(at(np.char.startswith(tag,'ball')*1.)[fc]<.5))[:,None];C[fc]=C[fc]*(1-k)+np.array(c_,float)*k
 te=np.where(is_('teeth'))[0];p3=PX[te];xx=(p3[:,0]-725)/205;u3,l3=np.interp(p3[:,0],lx,lu),np.interp(p3[:,0],lx,ll);k=np.clip(1-np.abs(xx*1.08)**1.8,0,1)*sm((p3[:,1]-u3+2)/26);C[te]=np.array([104,58,46.])+(np.array([190,160,144.])-np.array([104,58,46.]))*k[:,None];RO[te]=.35;ao[te]=1
+# the underside of the jaw lies in shadow, as on the sheet, so there is one jaw line and no second one
+k=hm*sm((-nr[:,2]-.22)/.55)*sm((127.6-V[:,2])/2.)*sm((V[:,2]-119.5)/2.5)*sm((11-np.abs(V[:,0]))/2)*.30;C*=1-k[:,None]*np.array([.85,1.,1.05])
 # ---- cloth
 A=np.arctan2(V[:,0],-(V[:,1]-.4));TRIM=np.array([222,196,200.])
 def SUPER():

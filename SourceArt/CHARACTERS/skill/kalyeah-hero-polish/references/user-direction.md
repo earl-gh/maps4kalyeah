@@ -100,3 +100,5 @@ All of this was said by the user while Narda was made. The newest decision stand
 - Ribbons never clip into face or ear. They flap little, look slightly thick, and never stiff.
 - Inggo looks proud and sure of himself, a little boastful, cool.
 - The face matches the character sheet. Lay sheet and model on top of each other, trace, mark and repeat. Pictures next to each other are not enough.
+- No double chin and no double jaw: one clean jaw line from every side.
+- Ribbons never clip into strap, shirt, shoulder, arm or slingshot.
