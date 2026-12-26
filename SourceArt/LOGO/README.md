@@ -92,3 +92,7 @@ The bpy package has no `oslquery`, so `render.py` writes the values into the sha
 ## Lettering
 
 `lettering.py` replaces the block letters. No font: each stroke is one drawn curve with its own swelling width. Heavy strokes share one waist width, the ends flare, the two A letters differ, and all letters sit the same distance apart. Y is the whole slingshot and its handle ends in a tail. Run `python lettering.py FOLDER`. **Not chosen or approved yet, and not in the game.**
+
+## The set of four
+
+`logo_set.py` is the current logo. The mark is the K + Y: stem and leg of a K, with half of a slingshot between them. It is also the K of the word, and the Y of the word is the same half with its mirror. All letters stand on one flat line and end at one height. The script writes four versions: primary (coin and word), secondary (word), simplified (no mark at the end, wider cuts), submark (K + Y alone). Run `python logo_set.py FOLDER`. **Not chosen or approved yet, and not in the game.**
