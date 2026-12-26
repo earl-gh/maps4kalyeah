@@ -30,6 +30,7 @@ Numbers come from measuring the files in characters4kalyeah, commit 6d77c2c, and
 
 ## Jopay, first look on 2026-12-26
 
+- **Decided by the user on 2026-12-26 [U]:** NEVER GIVE UP stays on the shirt. The fluffy creature bag with the wide mouth keeps its design, only the red horns become carabao horns. The collar hangs off the left shoulder, like the portrait on the sheet and the 3D file.
 - **Two bags [M].** The 3D file holds two creatures, one at the front left hip and one behind it, each with its own face. The sheet shows one bag at the left hip. Keep one of each item.
 - The collar of the 3D file hangs off the left shoulder, like the portrait on the sheet. The full figure on the sheet, front and back, shows a normal round collar.
 - The motion code draws the hero 185 cm tall, `K.size` 1.239. The check reports a joint step of 22.4 cm, which is 18.1 cm at the size of Narda. The other fault is the toe in the knee slide, 8 cm, as on all old feet.
@@ -40,8 +41,7 @@ Numbers come from measuring the files in characters4kalyeah, commit 6d77c2c, and
 
 ## Ask the user, do not decide
 - Manoy's Coldwheels shirt.
-- Jopay's fluffy horned bag looks close to a creature from League of Legends [seen in a picture, not confirmed].
-- Printed words on shirts: SUPER (Inggo), NEVER GIVE UP (Jopay), PALAWAN (Jumong). They are readable and part of the look today. Narda's print was removed on request, that says nothing about these.
+- Printed words on shirts: SUPER (Inggo), PALAWAN (Jumong). They are readable and part of the look today. Narda's print was removed on request, that says nothing about these.
 - One personality line for each hero: idle pose, head and spine in the run, hand shape.
 
 ## Protect
