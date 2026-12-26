@@ -1,0 +1,15 @@
+// the towel a player sees hangs on the simulated net: every point keeps its place (across, down, off the net) and its normal in the small frame of the net there
+(G=>{const H=G.JumongHero,r0=H.prototype.run;H.prototype.run=function(...a){const o=r0.apply(this,a);this.towelLie();return o};
+H.prototype.towelLie=function(){const D=this.D,{pos,nor}=this,W=this.CL.towel,o=D.tow.o,w=D.tow.w,h=D.tow.h;let Q=this.TS;
+ if(!Q){const B=new Float32Array(Uint8Array.from(atob(D.towb.b),c=>c.charCodeAt(0)).buffer),n=D.towb.n,at=new Map(),S=[],own=new Int32Array(n);
+  const cr=(x,m)=>{const i=Math.min(Math.max(Math.floor(x),0),m-2),t=x-i,c=[(-t+2*t*t-t*t*t)/2,(2-5*t*t+3*t*t*t)/2,(t+4*t*t-3*t*t*t)/2,(-t*t+t*t*t)/2],d=[(-1+4*t-3*t*t)/2,(-10*t+9*t*t)/2,(1+8*t-9*t*t)/2,(-2*t+3*t*t)/2],k=[0,0,0,0].map((_,e)=>i-1+e);
+   // past the rim the net goes on straight
+   if(k[0]<0){k[0]=0;c[1]+=2*c[0];c[2]-=c[0];c[0]=0;d[1]+=2*d[0];d[2]-=d[0];d[0]=0}if(k[3]>m-1){k[3]=m-1;c[2]+=2*c[3];c[1]-=c[3];c[3]=0;d[2]+=2*d[3];d[1]-=d[3];d[3]=0}return[k,c,d]};
+  for(let i=0;i<n;i++){const fr=i>=D.towb.f,u=B[i*4],r=fr?h-1:B[i*4+1],key=u.toFixed(4)+'_'+r.toFixed(4);if(!at.has(key)){at.set(key,S.length);const[a,c,d]=cr(u,w),[b,e,f]=cr(r,h),I=[],P=[],U=[],R=[];for(let y=0;y<4;y++)for(let x=0;x<4;x++){I.push(W.loc.get(o+b[y]*w+a[x])*3);P.push(e[y]*c[x]);U.push(e[y]*d[x]);R.push(f[y]*c[x])}S.push([I,P,U,R])}own[i]=at.get(key)}
+  Q=this.TS={B,S,own,n,F:new Float64Array(S.length*12)};}
+ const{B,S,own,n,F}=Q,x=W.x;const fr=(X,k)=>{const[I,p,u,r]=S[k],j=k*12;let a=0,b=0,c=0,d=0,e=0,f=0,g=0,l=0,m=0;for(let q=0;q<16;q++){const i=I[q],X0=X[i],Y=X[i+1],Z=X[i+2];a+=p[q]*X0;b+=p[q]*Y;c+=p[q]*Z;d+=u[q]*X0;e+=u[q]*Y;f+=u[q]*Z;g+=r[q]*X0;l+=r[q]*Y;m+=r[q]*Z}
+  let s=Math.hypot(d,e,f)||1;d/=s;e/=s;f/=s;s=d*g+e*l+f*m;g-=s*d;l-=s*e;m-=s*f;s=Math.hypot(g,l,m)||1;g/=s;l/=s;m/=s;F[j]=a;F[j+1]=b;F[j+2]=c;F[j+3]=d;F[j+4]=e;F[j+5]=f;F[j+6]=g;F[j+7]=l;F[j+8]=m;F[j+9]=l*f-m*e;F[j+10]=m*d-g*f;F[j+11]=g*e-l*d};
+ if(!Q.N){for(let k=0;k<S.length;k++)fr(W.p0,k);Q.N=new Float32Array(n*3);const V=this.V0||this.V,N0=this.N0;let s=0;for(let i=0;i<n;i++){const v=(D.towb.o+i)*3,j=own[i]*12;for(let q=0;q<3;q++)Q.N[i*3+q]=N0[v]*F[j+3+q*3]+N0[v+1]*F[j+4+q*3]+N0[v+2]*F[j+5+q*3];if(i<D.towb.f)s+=B[i*4+2]*((V[v]-F[j])*F[j+9]+(V[v+1]-F[j+1])*F[j+10]+(V[v+2]-F[j+2])*F[j+11])}Q.s=s<0?-1:1;let e=0;for(let i=0;i<D.towb.f;i++){const v=(D.towb.o+i)*3,j=own[i]*12,z=B[i*4+2]*Q.s;e=Math.max(e,Math.hypot(V[v]-F[j]-z*F[j+9],V[v+1]-F[j+1]-z*F[j+10],V[v+2]-F[j+2]-z*F[j+11]))}Q.err=e}
+ for(let k=0;k<S.length;k++)fr(x,k);
+ for(let i=0;i<n;i++){const v=(D.towb.o+i)*3,j=own[i]*12,f=i>=D.towb.f,z=B[i*4+2]*Q.s,s=f?B[i*4+1]:0,l=f?B[i*4+3]:0;let gx=F[j+6],gy=F[j+7],gz=F[j+8];if(f&&l>0){gz-=.45*Math.min(l,1.5);const m=Math.hypot(gx,gy,gz)||1;gx/=m;gy/=m;gz/=m}
+  pos[v]=F[j]+z*F[j+9]+s*F[j+3]+l*gx;pos[v+1]=F[j+1]+z*F[j+10]+s*F[j+4]+l*gy;pos[v+2]=F[j+2]+z*F[j+11]+s*F[j+5]+l*gz;const a=Q.N[i*3],b=Q.N[i*3+1],c=Q.N[i*3+2];nor[v]=a*F[j+3]+b*F[j+6]+c*F[j+9];nor[v+1]=a*F[j+4]+b*F[j+7]+c*F[j+10];nor[v+2]=a*F[j+5]+b*F[j+8]+c*F[j+11]}}})(typeof window!='undefined'?window:globalThis);

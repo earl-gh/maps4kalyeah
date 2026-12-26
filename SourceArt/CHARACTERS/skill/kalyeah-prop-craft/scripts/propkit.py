@@ -84,7 +84,27 @@ def river(t,base=(126,134,146),light=(176,184,194),dark=(84,91,103)):
     q=t.X@V(.62,.25,.74)+.16*w;vein=np.zeros(t.shape)
     for z,k in((.35,1.),(1.55,.6)):d=np.abs((q-q.mean())-z+.45);vein=np.maximum(vein,k*np.exp(-(d/(.035+.02*sm(b)))**2))
     c=lay(c,(206,210,212),.75*vein);return c,.006*b+.003*g-.004*vein,168-22*sm((-a)/1.)+8*np.clip(g,-1,1)
-MAT=dict(wood=wood,rubber=rubber,leather=leather,cloth=cloth,cord=cord,cotton=cotton,silver=silver,pearl=pearl,river=river)
+def terry(t,base=(33,34,36),light=(56,58,62),loop=.16,spots=1.):
+    """terry toweling: rows of small soft loops, a paler bloom where the cloth bulges, a flat dark line where it is sewn. t.fold: -1 stitched in, 1 puffed. t.flat: 1 where the weave has no loops"""
+    f=getattr(t,'fold',None);f=np.zeros(t.shape) if f is None else f;k=getattr(t,'flat',None);k=np.zeros(t.shape) if k is None else k;r=t.al/loop;w=np.abs(np.sin(np.pi*(t.ac/loop+.5*(np.floor(r)%2))))*np.abs(np.sin(np.pi*r));a=field(t.X,.9,t.seed);b=field(t.X,.28,t.seed+1);c=np.zeros(t.shape+(3,))+np.array(base,float)
+    c=lay(c,light,.42*sm((f+.1)/1.1)+.16*spots*sm((a-.2)/.7));c=lay(c,np.array(base)*.72,.75*sm((-f-.1)/.7));c*=(1+(1-k)*(.10*(w-.4)+(.018*spots)*b))[...,None];return c,(1-k)*.012*w+.004*b,232+0*a
+def silicone(t,base=(66,122,190)):
+    """soft rubber ring: one even color, a paler top, a hair thin line where the two halves of the mould met"""
+    a=field(t.X,1.4,t.seed);c=np.zeros(t.shape+(3,))+np.array(base,float);c*=(1+.035*np.clip(a,-1.5,1.5))[...,None];m=np.minimum(np.abs(t.cc-.25),np.abs(t.cc-.75))*t.ac.max();c=lay(c,np.minimum(np.array(base)*1.18+14,255),.22*np.exp(-(m/.03)**2));return c,.002*np.exp(-(m/.03)**2),118+0*a
+def drop(x,y,s):
+    """our own printed motif: a fat drop with a bent tip. gives the distance to its outline, below zero inside"""
+    y=y/s;x=x/s+.42*np.clip(y,0,2)**2;r=np.where(y<0,.62,.62*np.clip(1-y/1.45,0,1)**.8);q=np.where(y<0,np.hypot(x,y),np.abs(x));return (q-r)*s
+def bandana(t,base=(37,39,44),deep=(20,21,24),light=(58,61,68),ink=(172,175,181)):
+    """printed cotton, folded on the slant: large drops far apart, small dots, one border with a double line (t.edge_: cm to the rim of the cloth; t.bord_: cm to the middle of a border that crosses the strip). every layer (t.lay, 0 1 2 ..) shows another place of the cloth at another slant. t.fold: -1 under the next layer, 1 on the lip"""
+    L=np.round(getattr(t,'lay',np.zeros(t.shape))).astype(int);f=getattr(t,'fold',np.zeros(t.shape));u,v=t.al,t.ac;c=np.zeros(t.shape+(3,))+np.array(base,float);p=np.zeros(t.shape);an=np.array([.72,.98,.60,.86,.75,1.05])[L%6];ox=np.array([.4,1.7,2.9,.9,2.2,3.3])[L%6];x=u*np.cos(an)-v*np.sin(an)+ox;y=u*np.sin(an)+v*np.cos(an)+ox*1.7;P=2.35;i,j=np.floor(x/P),np.floor(y/P);qx,qy=(x/P-i-.5)*P,(y/P-j-.5)*P;e=((i+j)%2)
+    fl=np.where(i%2>0,-1,1);d=drop(qx*fl,(qy+.12)*np.where(j%2>0,-1,1),.62);on=(e<1)&(np.abs(qx)<P/2);ln=lambda d,w:sm((w-np.abs(d))/.028+.5);A=np.maximum(ln(d,.045),sm((-(d+.20))/.03+.5)*.0+ln(d+.17,.024));A=np.maximum(A,sm((.075-np.hypot(qx*fl,(qy+.12)*np.where(j%2>0,-1,1)))/.02+.5));p=np.where(on,A,p)
+    th=np.arctan2(qy,qx);r=np.hypot(qx,qy);B=np.maximum(ln(r-.21-.05*np.cos(4*th),.026),sm((.07-r)/.02+.5));B=np.maximum(B,sm((.045-np.hypot(np.abs(qx)-.62,np.abs(qy)-.62))/.02+.5));p=np.where(e>0,B,p)
+    b=getattr(t,'edge_',None)
+    if b is not None:q=np.minimum(ln(b-.22,.035)+ln(b-.36,.02),1);p=np.where(b<.55,q,p)
+    b=getattr(t,'bord_',None)
+    if b is not None:along=u*np.sin(.9)+v*np.cos(.9);q=np.maximum(ln(np.abs(b)-.85,.035),ln(np.abs(b)-.68,.02));q=np.maximum(q,sm((.13-np.hypot((along/.62)%1*.62-.31,b))/.025+.5)-sm((.07-np.hypot((along/.62)%1*.62-.31,b))/.025+.5));p=np.where(np.abs(b)<1.05,q,p)
+    a=field(t.X,1.2,t.seed);c=lay(c,deep,.85*sm((-f-.05)/.8));c=lay(c,light,.55*sm((f-.25)/.7));c*=(1+.03*np.clip(a,-1.5,1.5))[...,None];wear=.62+.25*sm((field(t.X,.6,t.seed+3)+.5)/1.2);c=lay(c,np.array(ink,float)*(1-.45*sm((-f)/.8))[...,None],p*wear);w=np.sin(u*13*2*np.pi)*np.sin(v*13*2*np.pi);return c,.002*w+.002*p,222-14*p
+MAT=dict(wood=wood,rubber=rubber,leather=leather,cloth=cloth,cord=cord,cotton=cotton,silver=silver,pearl=pearl,river=river,terry=terry,silicone=silicone,bandana=bandana)
 # ---------------------------------------------------------------- the prop
 class Tile:pass
 class Prop:
@@ -94,7 +114,7 @@ class Prop:
         """mirror: a twin on the other side shares the paint. density: more dots for what the player sees from near. maps: numbers for every point of the grid that the paint can use (folds, steps). paint: own function(tile,c,h,r)"""
         g=np.array(grid,float)
         if np.allclose(g[:,0],g[:,-1],atol=1e-6):g[:,-1]=g[:,0]
-        s.G.append(dict(name=name,g=g,mat=mat,mirror=mirror,density=density,paint=paint,tint=tint,maps=maps or {},kw=kw));return s
+        s.G.append(dict(name=name,g=g,mat=mat,mirror=mirror,density=density,paint=paint,tint=tint,maps=maps or {},ao=kw.pop('ao',1.),kw=kw));return s
     def pack(s):
         PX=s.size*s.over;gap=8*s.over;B=[];tot=sum(np.linalg.norm(np.diff(q['g'],axis=0),axis=2).mean(1).sum()*np.linalg.norm(np.diff(q['g'],axis=1),axis=2).sum(1).max() for q in s.G);s.long_=.62*np.sqrt(tot)
         for q in s.G:

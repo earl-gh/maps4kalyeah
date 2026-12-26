@@ -79,14 +79,14 @@ def trim(G_):
     b=(abs(G_[...,0])>9)&(G_[...,1]>EAR[0]-1)&(G_[...,1]<EAR[1]+1)&(G_[...,2]>EAR[2]-1)&(G_[...,2]<EAR[3]+.2);e=np.full(G_.shape[:3],-9.,np.float32);e[b]=.26-E_.query(G_[b],workers=-1)[0];return e
 ALL=EDGE+NECK+SIDE+BACK+TOP
 LOOK=[[i%3*600,i//3*600,600,600,a,7,210,140] for i,a in enumerate((0,40,90,140,180,300))]+[[0,1200,600,600,12,6,95,146],[600,1200,600,600,72,4,100,143],[1200,1200,600,600,180,4,105,138]]
-INK2=((13,14,17),(24,27,33),(50,56,66),(32,40,53),(7,8,10),(9,10,12))      # the sheet: black with a little blue in the light
+INK2=INK      # all heroes have the same black hair. The light of the game adds the blue, the paint must not
 if __name__=='__main__':
     import trimesh;O=sys.argv[1]
     if len(sys.argv)<3:
         S=Sculpt(s,ALL,trim=trim,step=float(os.environ.get('STEP',.2)),line=line,base=.45);t=S.high();l=reduce(t,int(os.environ.get('TRIS',17000)),s);S.G=None;S.s=None
         for n,x in(('hi',(np.array(t.vertices),np.array(t.faces))),('lo',(np.array(l.vertices),np.array(l.faces))),('S',S)):pickle.dump(x,open(f'{O}_{n}.pkl','wb'))
     else:
-        S=pickle.load(open(O+'_S.pkl','rb'));v,f=pickle.load(open(O+'_lo.pkl','rb'));SZ=int(os.environ.get('SIZE',2048));v,n,u,i=unwrap(trimesh.Trimesh(v,f,process=False),SZ);b=bake(S,v,n,u,i,SZ);paint(S,b,O,INK2,.3,(96,108,128),hairs=.06)
+        S=pickle.load(open(O+'_S.pkl','rb'));v,f=pickle.load(open(O+'_lo.pkl','rb'));SZ=int(os.environ.get('SIZE',2048));v,n,u,i=unwrap(trimesh.Trimesh(v,f,process=False),SZ);b=bake(S,v,n,u,i,SZ);paint(S,b,O,INK2,.3,(104,112,126),hairs=.06)
         uv=fl('uv',np.float32).reshape(-1,2);ear=lambda X:(X[:,1]>EAR[0])&(X[:,1]<EAR[1])&(X[:,2]>EAR[2])&(X[:,2]<EAR[3])&(abs(X[:,0])>11.4);scalp(Image.open(os.environ['SKIN']),v_,uv,T_[(q_=='head')[T_].all(1)],EDGE,(20,21,25),ear,rag=.06,soft=.5,above=lambda X,g:(X[:,1]>-6.5)*sm((X[:,2]-np.interp(X[:,1],[-6.5,-4,-2,3,6],[143.5,140.6,140.3,140.,134.])-.1*g)/.6)).save(O+'_skin.png')
         gr=np.full(len(T_),'',object)
         for a,m,nme in D['grp']:gr[a//3:(a+m)//3]=nme

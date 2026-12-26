@@ -88,6 +88,9 @@ class Hero:
         if not L['EARS']:w=(sm((np.abs(V[:,0])-10.2)/1.6)*sm((V[:,1]+6.5)/2)*~ball)[:,None];P=V+(P-V)*(1-w)      # these ears are right already
         # the eyeball grows behind the same front
         for q,s in(('l',1),('r',-1)):m=tg=='ball'+q;P[m]=(V[m]-h.c*[s,1,1])*RJ/h.R0+cN*[s,1,1]
+        if L.get('TIP'):      # the nose seen from the side: a short tip that points a little up, the lips come out to the line of a child
+            T_=L['TIP'];p=cam.pj(P);mid=~ball&(np.abs(P[:,0])<4)&(P[:,1]<h.c[1]+1);e_=np.where(mid&(p[:,1]>440)&(p[:,1]<660))[0];tip=P[e_[np.argmin(P[e_,1])]];b0=np.percentile(P[mid&(np.abs(P[:,0])>2.4)&(p[:,1]>480)&(p[:,1]<640),1],50);out=np.clip((b0-P[:,1])/(b0-tip[1]),0,1);g=np.exp(-(P[:,0]/1.9)**2)*sm((p[:,1]-400)/110)*sm((668-p[:,1])/50)*mid;w=sm(out)*g;P[:,1]+=T_['back']*w;P[:,2]+=T_['up']*w*sm((out-.35)/.5);print('tip of the nose',tip.round(2),'cheek line',b0.round(2))
+            w=np.exp(-(P[:,0]/3.6)**2)*np.exp(-((p[:,1]-728)/62)**2)*mid;P[:,1]-=T_['lip']*w
         # no skin inside the ball
         Q4=[np.array([a for a in f if a>=0]) for f in h.F];in4=np.isin(tg,('eyel','eyer'))&(R>=4);Q4=[q for q in Q4 if not ball[q].any() and not in4[q].any()]
         for s in(1,-1):
@@ -121,7 +124,9 @@ class Hero:
         i=np.where(np.abs(h.BL).max(1)>.004)[0];J['blink']=dict(i=(i+h.o).tolist(),d=np.round(h.BL[i],4).ravel().tolist())
         for q,s in(('l',1),('r',-1)):J['eyes'][q]['c']=(h.cN*[s,1,1]).tolist()
         k=h.R0/h.RJ
-        if abs(k-1)>.01:num=J['K']['sl'].setdefault('num',{});num['eye']=[round(x*k,1) for x in num.get('eye',[-12,-3,14])]
+        if abs(k-1)>.01:num=J['K']['sl'].setdefault('num',{});num['eye']=num.get('eye') or [round(x*k,1) for x in(-12,-3,14)]
+        if h.n=='jum':      # only head, blink and eyes go into the hero as he is now
+            Q=json.load(open('../jum/site/jumong.json'));qs=dec(Q['src'],np.int32);qp=np.array(Q['part'],object);a=np.where(qp=='head')[0];assert (qs[a]==h.src[h.m]).all();qv=dec(Q['v'],np.float32).reshape(-1,3);qn=dec(Q['nn'],np.float32).reshape(-1,3);qv[a]=v[h.m];qn[a]=nn[h.m];Q['v']=enc(qv);Q['nn']=enc(qn);Q['blink']=J['blink'];Q['eyes']=J['eyes'];J=Q
         json.dump(J,open(f's{h.n}/{h.f}.json','w'))
 def tag_(t):return t
 if __name__=='__main__':

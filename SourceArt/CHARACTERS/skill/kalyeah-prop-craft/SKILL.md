@@ -94,4 +94,6 @@ Mirror twins with `mirror=True`: they share the paint. `density=1.5` gives more 
 
 ## Worked examples
 
+`worked/jumong_items` (bandana, wristband, bracelets, towel on a moving net) and `worked/narda_items` (hairband, glasses, necklace) are short and use the toolkit: start from them for worn items.
+
 `worked/slingshot`, `worked/berry`, `worked/berry_pouch`, `worked/goggles`: the full scripts of the approved props with their studies. Read the README of the one nearest to the new thing. They are older and longer than the toolkit. Take their ideas, start new work from `propkit.py`.

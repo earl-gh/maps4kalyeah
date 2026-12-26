@@ -1,0 +1,1 @@
+S=__WORK__; . $S/sculpt/bin/activate; cd $S/hs; for h in ${1:-nar:nrd jum:jum ing:ing}; do (python3 putwear.py ${h%:*} $S/w/${h#*:}/site $S/w/new_${h#*:}/site $S/hs/${h%:*} $S/hs/$([ ${h%:*} = jum ] && echo jit || echo it2) 2>&1 | tail -2) & done; wait; cd $S/w/ing; python3 trio_new.py

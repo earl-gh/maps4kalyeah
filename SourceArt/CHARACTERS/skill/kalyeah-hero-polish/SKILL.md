@@ -86,6 +86,9 @@ python3 example_sculpt.py /tmp/i && python3 example_sculpt.py /tmp/i paint && no
 ITEMS=<items> PROPS=<items>/cloth,<items>/metal=1            # long wavy hair under a band: example_long.py, items first with the prop skill
 python3 example_layered.py /tmp/j && python3 example_layered.py /tmp/j paint && node hairshow.js /tmp/j /tmp/j.png        # layers over and under a bandana
 python3 headtrace.py /tmp/i_hi.pkl /tmp/head.png 123.3        # normal head over the hair, cm too much; last number: height of the chin
+python3 putwear.py jum SITE_IN SITE_OUT /tmp/j                 # new hair, items (last argument for nar) and head skin on the moving hero
+SITE=<three hero page> node wdump.js DUMP 0 4 8 && python3 wcheck.py DUMP jumong        # every eighth picture, four parts at once; FR=392,672 ONLY=1 for single pictures
+SITE=<three hero page> node wclose.js out.jpg 1 392,672 130,180 -2 80                   # hero, pictures, angles, height, distance; both need shot.js and clips_pov.js (SHOT, CL)
 python3 example_hair.py /tmp/h swept && node look.js /tmp/h /tmp/h.png
 python3 example_cloth.py /tmp/c denim && node look.js /tmp/c /tmp/c.png
 ```
@@ -142,6 +145,7 @@ Hair that the user accepted is not rebuilt unless the user asks.
 - `scripts/measure/slingshot_gap.js`: the slingshot against the head in idle, moves and reload. About 3 cm or more on every hero, a big head needs `K.sl.num.il`.
 - `scripts/match/crop.py`, `grid.py` and `hcam.js`: sheet and model at the same ruler, for any hero. Start with these on the first day, before any work on the face. `trace.py` holds the traced numbers of Inggo: keep the method, trace new numbers for each hero.
 - `scripts/match/faceall.sh` with `lines.py`, `facefit.py`, `facepaint.py` and `look.sh`: a new face for a hero that is already finished, only from his page data. `lines.py` holds the traced numbers of Narda and Jumong. For a new hero: crop the sheet, trace the lines with `grid.py`, add an entry in `lines.py`, run, look at 0, 45 and 90 degrees, then half shut and shut (`LID=.5`, `LID=1`), then the full pull (`AIM=20`).
+- `scripts/match/facejum.sh` with `roots.py` and `see.sh`: the same for a hero whose body and clothes changed since. Only head, blink, eyes and paint go into the page data of today. Keep the accepted face in an own folder first. `see.sh` puts sheet, model, both on top of each other and two side views in one picture.
 - `scripts/match/trace.py` with `hcam.js` and `hcmp.sh`: the sheet traced in dots, the face moved and painted onto the lines, and the picture of both on top of each other. Do this for every hero before the user sees the face.
 - `scripts/measure/rib.js`: how far a ribbon goes into the head, and how much it swings. `ribx.js` and `ribs.js`: real cuts of a ribbon through clothes, body, slingshot and hand. `ribj.js`: stretch and jumps of the ribbon. `scripts/match/jaw.py` and `gray.sh`: jaw line in cuts and without paint. `facesl.js`: slingshot against the face.
 - `scripts/mesh/hips.py` and `scripts/mesh/pocket.py`: the closed body inside the clothes, and pockets as their own cloth.

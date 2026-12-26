@@ -64,7 +64,7 @@ Proven on three heads: short spiky, long wavy, layered. **Not tried yet:** tails
 
 ## 1c. Long hair, layers, and things worn in the hair
 
-**The hair of Narda, Inggo and Jumong is black [U].** Never pure black: body 24 to 37, light 50 to 72, a little cool, small crisp shine. Jumong has slightly more blue, as on his sheet. More blue than that reads as dyed hair [M].
+**The hair of Narda, Inggo and Jumong is black [U].** Never pure black: body 24 to 37, light 50 to 72, a little cool, small crisp shine. All three share one paint (`INK`). A little extra blue looked right on a still picture of Jumong and navy beside the other two in the film: the light already adds the blue [M].
 
 **Long and wavy** (`example_long.py`):
 - Hair lies flat at the root. The wave starts under the ear and grows to the ends [E] ([hair.com](https://www.hair.com/type-2-hair.html), [Davines](https://us.davines.com/blogs/news/2b-hair)). Wave length 12 cm on Narda [M].
@@ -79,6 +79,16 @@ Proven on three heads: short spiky, long wavy, layered. **Not tried yet:** tails
 - The hair at the neck starts inside the cloth, comes out under it, and closes in to the nape.
 - **Move the cloth as well.** The bandana of Jumong sat on hair that was too deep. Its back half came in by up to 1.5 cm, the knot with it. The hair at the back went from about 8 cm off a normal head to 3 to 4 cm [M].
 - `headtrace.py` needs the right chin height as its last number. A wrong chin of 2 cm makes false faults of 3 cm [M].
+
+**On the moving hero** (`putwear.py`, `cordlie.js`, about 5 seconds for each hero):
+- The points of the hero keep their order. Only the old hair and items go out, the new ones come in at the end, and the ranges of slingshot, pouch and shade are counted again. So blink, shot and folds go on without a change.
+- New hair takes its bones from the nearest 14 old hair points, mixed by distance, then six soft passes over its own net.
+- Hair at the nape goes three quarters with the neck at its lower end. A head that tips back no longer presses it into a towel or collar.
+- The push of the shoulder must begin above the shoulder (126 cm on Narda). At 121 cm dark spots of hair came through the sleeve seam.
+- A cord round the neck lies on skin and on cloth, and these two move apart by more than 1 cm in a shot. No choice of bones fits both: with one the cord sinks in, with the other it kinks. `cordlie.js` feels both near each ring of the cord and lifts it out, with its neighbours.
+- The stone and its tie are one hard thing: one set of bones for all their points.
+- Pictures of hair and items have their first line above (`flipY=false`), the pictures of the body do not.
+- Check with numbers first: `wdump.js` writes the places of all points over the take, `wcheck.py` says how deep each thing goes into its neighbours, more than at rest, and in which picture. Then look at these pictures with `wclose.js`. A number alone is not a fault: hair tips that lie in a soft towel are fine.
 
 **Faults that came back:** a tuft on the crown that stands up looks like a pineapple from the side: keep it low. The box of the ear must be the real ear, measured; a box that is too high leaves a bare place above it. A dark ring at the collar was a missing inner shirt in the picture, not a fault of the hero: show every part that closes an opening.
 

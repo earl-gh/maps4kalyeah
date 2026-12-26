@@ -14,6 +14,7 @@ Marks: **[U]** the user decided it. **[S]** read on the page. **[E]** read only 
 | Thin glass, light inside, cracks | good | open flames, water |
 | Thin metal wire, glasses | good | thick metal, rust, blades |
 | Plaited rope, river stone, cotton band | good | other plaits, beads, shells |
+| Printed bandana, toweling, thin towel, rubber bracelets | good | wool, lace, leather bands, beads |
 | Plastic, clay, paper, bamboo, woven leaves | nothing yet | the first prop with it |
 | VALORANT habits for weapons and props | good | a new kind of prop |
 
@@ -37,11 +38,21 @@ Marks: **[U]** the user decided it. **[S]** read on the page. **[E]** read only 
 
 **White cotton band.** Wide on top, gathered narrow behind the ears. Four long soft rolls, each with one sharp valley. Cloth 203,203,210, valleys lavender gray 138,136,158. Pure white loses all folds in the hero light. [M]
 
-**Plaited rope.** Three strands that really pass over each other: side to side once and in and out twice in each turn (`plait` in `worked/narda_items`). A printed plait on a flat tube looks cheap. Bind two rope ends with three turns. [M]
+**Plaited rope.** Three strands that really pass over each other: side to side once and in and out twice in each turn (`plait` in `worked/narda_items`). A printed plait on a flat tube looks cheap. Bind two rope ends with three turns. Five sides for each strand and a ring every 0.36 cm are enough at game distance, half the triangles of the first version. [M]
 
 **River stone.** A flat egg with a few flats worn into it, soft patches of two close grays, one or two pale veins. Base 126,134,146. A tie goes all the way round as a closed loop and stands on the stone. [M]
 
 **The user on the necklace [U]:** the stone of the sheet was not wanted, the necklace the hero already had was better. Before a new design, ask what the user likes about the old one. "Improve" means shape, blockout and texture, the design stays.
+
+**Folded bandana.** A square, folded on the slant to a triangle, then in steps of 4 to 5 cm to a strip, tied with a double knot behind the hairline ([headcovers](https://www.headcovers.com/resources/hats-scarves/how-to-tie-a-bandana/)). Build: three layers of uneven width, one wide lip in front, they run together at the knot. Four even layers with a line on each look like corrugated board. Each layer shows another place of the print at another slant (`bandana`, map `lay`). Print: few large drops, small dots, one border that crosses the strip once. Knot: two gathered rolls that come in, one roll over them, two ends of double cloth with a center crease. Take the outer size from the old band, because the hair lies on it.
+
+**Toweling wristband.** A knitted tube with loops, cut twice as wide and turned over itself, so both ends are fat rolls ([US5377360](https://patents.google.com/patent/US5377360A/en)). Build: roll, flat stitched line, soft middle, stitched line, roll; one seam along the arm. Material `terry`. Black toweling is dark gray (33,34,36), never pure black.
+
+**Thin towel.** Real one: cotton, red greeting, worn by drivers, vendors and playing children ([Manila Bulletin](https://mb.com.ph/2024/12/2/good-morning-working-class)). Only the English words, no Chinese text, no number. Build: rolled side hems, a flat woven end without loops for the print, long soft folds that begin at the neck, loose short threads of uneven length (66, not 40: few thick ones look like teeth or rope). No soft dark paint on it and nearly no spots, both read as dirt. Paint it about 15 percent darker than the sheet, the hero light washes white cloth out.
+
+**Rubber bracelets.** Round, one even color, tilted, resting on the low side of the wrist. Real thin ones are 2 to 3 mm; at the game distance 6 mm reads right. At least 10 sides, with 8 the shine breaks into flats.
+
+**Cloth that a simulation moves.** Keep the old coarse net, hide it, and hang the fine cloth on it: `bind.npz` holds for each point the place across, down and off the net. `towelskin.js` puts the points back each frame (0.4 ms for 7,000 points). The motion stays as approved and the cloth gets real thickness, hems and folds.
 
 ## How VALORANT builds things (habits, never shapes)
 
