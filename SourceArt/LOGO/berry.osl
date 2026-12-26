@@ -1,7 +1,7 @@
 // The look of berry.frag for the logo pieces: a clear thin film with no cracks, glowing liquid in two layers right behind it, a bright heart deeper in.
 // Opaque. render.py hides the pieces from all rays but those of the camera, so nothing shines on the wood or outside the outline.
 #include "stdosl.h"
-color tap(string f, float x, float y, vector page) { return texture(f, (x - page[0]) / page[1], (y - page[0]) / page[2], "wrap", "clamp", "interp", "cubic"); }
+color tap(string f, float x, float y, vector page) { return texture(f, clamp((x - page[0]) / page[1], .003, .997), clamp((y - page[0]) / page[2], .003, .997), "wrap", "clamp", "interp", "cubic"); }
 shader berry(string Liquid = "", string Tint = "", string Data = "", vector Page = vector(-40, 520, 800), point Heart = point(0), vector Long = vector(0, 1, 0), vector ToLight = vector(-.5, .6, .6), point Shine = point(0), vector Edge = vector(-1, 0, 0), float Unit = 100, float Thick = 0, float Wrap = 0, point Flat = point(0), vector Facing = vector(0, 0, 1), vector Across = vector(1, 0, 0), vector Upward = vector(0, 1, 0), normal Bump = N, float Glow = 1, output closure color Look = 0) {
   // in Cycles I points from the surface to the eye
   point p = transform("object", P) * Unit; vector V = normalize(transform("object", I)); normal n = normalize(transform("object", N)); float ndv = clamp(dot(normalize(transform("object", Bump)), V), 0, 1); vector r = normalize(refract(-V, n, .80));
