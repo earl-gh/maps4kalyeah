@@ -48,7 +48,8 @@ Each step ends with a look at pictures and a check with numbers. Go on only when
 8. **Clothes and hair** with one general rule each, never fixed case by case. Short hair is kept: clean the original hair to quads, no rebuild, no motion. Only long hair gets Narda's kind of motion. Reuse the live cloth and the hair from `scripts/motion/narda.js`.
 9. **UV and texture** in the order of guide 13.9.
 10. **Motion and shooting:** the shared moves stay the same. Give the hero a personality in the idle, in head and spine, and in the hand shape. Set the shooting numbers for this body, then check every move with a shot in it.
-11. **Film** one short video with labels, look at its frames, send it, ask one question.
+   **Same real speed for every hero [the user decided this].** Every hero is 1.30 m tall in the game, but the motion code draws each one larger, and each one by a different amount. So a hero gets `K.speed` and `K.tempo`, both the root of S / 130: half of the correction is longer steps, half is quicker steps. `make_hero.py` and `asm.py` set them. This is a correction of size, never a bonus for one hero. Prove it with `node scripts/measure/real_speed.js core.js HERO.json`: jog 3.80 m/s, run 6.25 m/s, shot gap 0.9 s, reload 3.5 s. Run the cloth and hand checks after it, because quicker steps move the cloth more.
+11. **Film** one short video with labels: all finished heroes side by side at 1.30 m in the same moves, and one column of close cameras on the right, head to chest, one for each hero (`inggo/work/trio_page.py`, `film3.js`), look at its frames, send it, ask one question.
 12. **Write the lessons** into the repo guide the same day, and tell the user when this skill should be updated.
 
 Unity files, lower detail levels and the phone test come after the user approves the look.

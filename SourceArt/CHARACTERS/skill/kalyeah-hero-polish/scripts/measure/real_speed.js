@@ -1,0 +1,9 @@
+// every hero covers the same ground in the game. node real_speed.js core.js hero.json [hero.json ...]
+// Real speed at 1.30 m, jump, shot gap and reload time. Ends with an error when jog or run is more than 1 percent away from 3.80 and 6.25 m/s, or when shooting changed
+const fs=require('fs'),path=require('path'),[,,core,...F]=process.argv;require(path.resolve(core));let bad=0;const q0={mx:0,my:0,yaw:0,pitch:-7};
+for(const f of F){const N=JSON.parse(fs.readFileSync(f)),z=130/N.S,mk=()=>{const P=new KidPlayer(N.K,[]);go(P,{},120);return P},go=(P,q,n)=>{let d=0,h=0;for(let i=0;i<n;i++){const a=P.p.slice();P.update(Object.assign({},q0,q),1/60);d+=Math.hypot(P.p[0]-a[0],P.p[1]-a[1]);h=Math.max(h,P.p[2])}return[d*z/100,h*z]};
+ let P=mk();go(P,{my:.75},120);const jog=go(P,{my:.75},60)[0];go(P,{my:1},180);const run=go(P,{my:1},60)[0];const a=P.p.slice();let t=0,h=0;P.update(Object.assign({},q0,{my:1,jump:1}),1/60);do{P.update(Object.assign({},q0,{my:1}),1/60);t++;h=Math.max(h,P.p[2])}while(!P.ground&&t<120||t<4);const jd=Math.hypot(P.p[0]-a[0],P.p[1]-a[1])*z/100;
+ P=mk();P.update(Object.assign({},q0,{jump:1}),1/60);const ih=go(P,{},70)[1];P=mk();P.events=[];const s=[];let r0=0,r1=0;for(let i=0;i<1200;i++){P.update(Object.assign({},q0,{fire:i>60?1:0}),1/60);for(const e of P.events)if(e.k=='shoot')s.push(i/60);P.events=[];if(P.sh&&P.sh.s==5){r0=r0||i/60;r1=i/60}else if(r0)break}
+ const gap=(s[5]-s[1])/4,ok=Math.abs(jog/3.8-1)<.01&&Math.abs(run/6.25-1)<.01&&(!N.K.sl||Math.abs(gap-.9)<.02&&Math.abs(r1-r0-3.5)<.05);if(!ok)bad=1;
+ console.log(path.basename(f).padEnd(14),ok?'ok ':'BAD','jog',jog.toFixed(2),'run',run.toFixed(2),'m/s | running jump',jd.toFixed(2),'m',(h*z).toFixed(0),'cm',(t/60).toFixed(2),'s | idle jump',ih.toFixed(0),'cm | shot gap',gap.toFixed(2),'reload',(r1-r0).toFixed(2),'s | speed',N.K.speed||1,'tempo',N.K.tempo||1)}
+process.exit(bad)

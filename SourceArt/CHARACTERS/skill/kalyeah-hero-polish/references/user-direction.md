@@ -102,5 +102,6 @@ All of this was said by the user while Narda was made. The newest decision stand
 - The face matches the character sheet. Lay sheet and model on top of each other, trace, mark and repeat. Pictures next to each other are not enough.
 - No double chin and no double jaw: one clean jaw line from every side.
 - Ribbons never clip into strap, shirt, shoulder, arm or slingshot.
-- Glass on every hero looks like the glass of Narda's glasses: clear, with sliding window lights.
-- One output only: the gameplay film. Its small view at the bottom right shows head to chest, close. No separate zoom film.
+- Glass has no color tint. It is clear, looks thick like real glass, and never like plastic.
+- One output only: Narda, Jumong and Inggo run side by side, and one column of small screens on the right shows each one close, head to chest. No separate zoom film.
+- Every hero has the same real speed at 1.30 m. A correction that one hero needs goes to all heroes, and the user hears about it before it goes in, with the reason. Never give one hero a different speed, jump or timing in silence.
