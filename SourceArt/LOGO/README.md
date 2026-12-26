@@ -86,3 +86,5 @@ The bpy package has no `oslquery`, so `render.py` writes the values into the sha
 ## Flat wordmark
 
 `wordmark_flat.py` draws KALYEAH! as one ink with no depth: a rising arc, letters locked with one narrow gap, every stem the same width, and A and H on one shared stem. `clean` has straight cuts, `cut` has a few nicks and small holes. Run `python wordmark_flat.py FOLDER` for SVG and PNG. **Not chosen or approved yet, and not in the game.**
+
+`lockup.py` draws the flat logo with no arc: the word on a straight line, the mark, and both together. The K has half of a slingshot inside and the Y is the whole one, with the same curve and a handle that drops below the line. The mark is the old coin with that K cut out, and the coin ends every stroke. Run `python lockup.py FOLDER`. **Not chosen or approved yet, and not in the game.**

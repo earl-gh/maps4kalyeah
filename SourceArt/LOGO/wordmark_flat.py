@@ -45,7 +45,7 @@ def picture(G, width, ink=((255, 255, 255),), ground=(0, 0, 0), pad=.05):
 
 
 def svg(G, f):
-    x0, y0, x1, y1 = unary_union(G).bounds; s = ''.join('M' + 'L'.join('%.1f %.1f' % ((x - x0) * 400, (y1 - y) * 400) for x, y in l.simplify(.0008).coords[:-1]) + 'Z' for g in G for p in M.polys(g) for l in (p.exterior, *p.interiors)); open(f, 'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.0f %.0f"><path fill-rule="evenodd" d="%s"/></svg>' % ((x1 - x0) * 400, (y1 - y0) * 400, s))
+    x0, y0, x1, y1 = unary_union(G).bounds; s = ''.join('M' + 'L'.join('%.2f %.2f' % ((x - x0) * 400, (y1 - y) * 400) for x, y in l.simplify(.00005).coords[:-1]) + 'Z' for g in G for p in M.polys(g) for l in (p.exterior, *p.interiors)); open(f, 'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.0f %.0f"><path fill-rule="evenodd" d="%s"/></svg>' % ((x1 - x0) * 400, (y1 - y0) * 400, s))
 
 
 if __name__ == '__main__':
