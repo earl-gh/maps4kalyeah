@@ -4,7 +4,7 @@ import sys, os, numpy as np
 import wordmark_styles as S
 from shapely import LineString, MultiPolygon, Polygon, affinity, unary_union, box
 from shapely.ops import transform
-N = {**S.NEON, 'night': (24, 20, 44), 'wine': (150, 16, 84), 'forest': (12, 118, 48), 'brick': (196, 62, 14), 'navy': (16, 30, 96), 'gold': (255, 184, 26), 'steel': None, 'berry': (20, 190, 232)}
+N = {**S.NEON, 'night': (24, 20, 44), 'wine': (150, 16, 84), 'forest': (12, 118, 48), 'brick': (196, 62, 14), 'navy': (16, 30, 96), 'gold': (255, 184, 26), 'steel': None, 'berry': (20, 190, 232), 'stone': (243, 238, 229), 'sun': (255, 194, 12)}
 # arc: how far the ends of the word drop, and how much the uprights lean inward there, both as a part of half the width. grow: how much taller the word is at its ends than in the middle.
 # The height changes in one smooth curve through every letter, so the lower edge is one clean arch. sizes: width of every letter. card: the board is corrugated cardboard
 # bend: radius of the curve of the word, 0 is straight. deep: depth of the letters. art: painted bands on the board
@@ -16,7 +16,7 @@ LOOK = dict(
     playbill=dict(bend=7, deep=.26, ink=['red'], side='blue', board=['cream', 'yellow'], art=('line', ['red', 'blue'])),
     slant=dict(bend=0, deep=.30, ink=['yellow', 'orange'], side='red', board=['sky', 'blue'], art=('speed', ['white', 'yellow']), plate='night'),
     split=dict(bend=6.5, deep=.32, ink=['white', 'yellow'], hard=True, side=None, board=['pink', 'purple'], art=('rays', ['pink']), plate='night'),
-    arch=dict(bend=0, arc=(0, 0), grow=.46, sizes=(1.16, 1.06, .98, .95, .97, 1.03, 1.10, 1.12), camera=(4.2, 6.6), wide=1.47, round=.040, deep=.36, ink=['white', 'yellow'], side='berry', card=True))
+    arch=dict(bend=0, arc=(0, 0), grow=.46, sizes=(1.16, 1.06, .98, .95, .97, 1.03, 1.10, 1.12), camera=(4.2, 6.6), wide=1.47, round=.040, deep=.36, inks=['stone'] * 3 + ['sun'] * 5, ink=['stone'], side='berry', card=True))
 
 
 # camera: how far it is under the middle of the word, and in front of the board
@@ -33,7 +33,7 @@ def shout():
 
 def render(name, out, width, samples, threads=0):
     import bpy; from mathutils import Vector
-    L = LOOK[name]; R = L['bend']; flat = S.setting([affinity.scale(g, L['wide'] * a, 1, origin=(0, 0)) for g, a in zip(S.gothic(.232, .05, .8) + [shout()], L['sizes'])], .070) if 'sizes' in L else S.STYLES[name]['g'](); DROP, DIST = L.get('camera', (2.75, 4.35)); r = np.random.default_rng(3)
+    L = LOOK[name]; R = L['bend']; flat = S.setting([affinity.scale(g, L['wide'] * a, 1, origin=(0, 0)) for g, a in zip(S.gothic(.232, .05, .8) + [shout()], L['sizes'])], .038) if 'sizes' in L else S.STYLES[name]['g'](); DROP, DIST = L.get('camera', (2.75, 4.35)); r = np.random.default_rng(3)
     low, half, high = [unary_union(flat).bounds[i] for i in (1, 2, 3)]; drop, inward = L.get('arc', (0, 0)); grow = L.get('grow', 0)
     k_ = half / 2.75 if L.get('card') else 1.; DROP, DIST = DROP * k_, DIST * k_; mid = flat[3].centroid.x                      # Y is the smallest letter, the size grows from there to both ends
     def top(x): return high - drop * half * (x / half) ** 2 + (tall(x) - 1) * (high - low) / 2 + .30      # the letters share one middle line and grow up and down from it
@@ -66,16 +66,24 @@ def render(name, out, width, samples, threads=0):
         ramp.color_ramp.interpolation = 'CONSTANT' if hard else 'EASE'; link(t, ramp.inputs[0]); col = ramp.outputs[0]; geo = new('ShaderNodeNewGeometry'); z = new('ShaderNodeSeparateXYZ'); link(geo.outputs['Normal'], z.inputs[0]); face = math('MULTIPLY', math('SUBTRACT', z.outputs['Z'], .35), 4., True)
         bv = new('ShaderNodeBevel'); bv.samples = 4; bv.inputs['Radius'].default_value = .030; d = new('ShaderNodeVectorMath'); d.operation = 'DOT_PRODUCT'; link(bv.outputs[0], d.inputs[0]); link(geo.outputs['Normal'], d.inputs[1]); turn = math('MULTIPLY', math('MULTIPLY', z.outputs['Z'], math('SUBTRACT', 1.0, z.outputs['Z'])), 3.4, True)
         step = new('ShaderNodeValToRGB'); step.color_ramp.interpolation = 'LINEAR'; q = step.color_ramp.elements; q[0].position, q[1].position = .40, .60; q[0].color = (.95, .95, .955, 1); q[1].color = (1.02, 1.02, 1.01, 1); link(noise(3.1, (.7, 1.6, 1.)), step.inputs[0])
-        under = mix(1., col, (.62, .42, .30, 1), 'MULTIPLY') if side is None else lin(N[side]) if N[side] else (.62, .66, .72, 1); body = mix(face, under, col); body = mix(1., body, step.outputs[0], 'MULTIPLY'); body = mix(math('MULTIPLY', turn, .42), body, (1, .97, .88, 1))
-        if wear: spot = math('MULTIPLY', math('SUBTRACT', math('ADD', noise(5.5, (1, 1, 1), 5.), math('MULTIPLY', turn, .20)), .69 if L.get('card') else .675), 40., True); body = mix(math('MULTIPLY', math('MULTIPLY', spot, wear), face if side == 'berry' else 1.), body, (.60, .55, .48, 1))
+        if front[0] in ('stone', 'sun'):      # painted stone: one color, a few broad worn patches, soft uneven surface
+            white = front[0] == 'stone'; patch = new('ShaderNodeMapRange'); patch.interpolation_type = 'SMOOTHSTEP'; link(noise(1.9, (1, 1.2, 1), 3.), patch.inputs[0]); patch.inputs[1].default_value = .52; patch.inputs[2].default_value = .70; col = mix(math('MULTIPLY', patch.outputs[0], .55), col, lin((226, 216, 200) if white else (246, 172, 6)))
+            rub = math('MULTIPLY', math('SUBTRACT', math('MULTIPLY', noise(1.3, (1, 1, 1), 2.), noise(9., (1, 1.3, 1), 4.)), .372), 14., True); col = mix(math('MULTIPLY', rub, .50), col, lin((204, 190, 168) if white else (255, 222, 120)))
+            bump = new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .22; bump.inputs['Distance'].default_value = .03; link(noise(5., (1, 1, 1), 3.), bump.inputs['Height']); link(bump.outputs[0], b.inputs['Normal'])
+        under = mix(1., col, (.62, .42, .30, 1), 'MULTIPLY') if side is None else lin(N[side]) if N[side] else (.62, .66, .72, 1); body = mix(face, under, col); body = mix(1., body, step.outputs[0], 'MULTIPLY'); body = mix(math('MULTIPLY', turn, .42), body, (1, .80, .28, 1) if front[0] == 'sun' else (1, .97, .88, 1))
+        if wear: spot = math('MULTIPLY', math('SUBTRACT', math('ADD', noise(5.5, (1, 1, 1), 5.), math('MULTIPLY', turn, .20)), .69 if L.get('card') else .675), 40., True); body = mix(math('MULTIPLY', math('MULTIPLY', spot, wear), face if side == 'berry' else 1.), body, (.88, .76, .52, 1) if front[0] == 'sun' else (.60, .55, .48, 1))
         link(body, b.inputs['Base Color']); b.inputs['Roughness'].default_value = rough
         if side == 'berry':      # the sides are the rift berry: clear cyan liquid with soft silk folds and pale glowing hearts. The eye sees its true color, the cardboard gets more light from it
             def blur(scale, stretch, bend_): n = new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = 1.; n.inputs['Distortion'].default_value = bend_; p = new('ShaderNodeMapping'); p.inputs['Scale'].default_value = stretch; link(tc.outputs['Object'], p.inputs[0]); link(p.outputs[0], n.inputs['Vector']); return n.outputs['Fac']
             def soft(v, a, c): n = new('ShaderNodeMapRange'); n.interpolation_type = 'SMOOTHSTEP'; link(v, n.inputs[0]); n.inputs[1].default_value = a; n.inputs[2].default_value = c; return n.outputs[0]
             xyz = new('ShaderNodeSeparateXYZ'); link(tc.outputs['Object'], xyz.inputs[0])
-            down = math('SUBTRACT', .5, math('DIVIDE', xyz.outputs['Z'], L['deep'])); glow = soft(down, .28, .76)             # 0 at the face, 1 at the cardboard: the side starts in a slightly darker color of the text and turns into the glowing berry as it goes deeper
-            silk = soft(blur(1.9, (.8, 1.5, 2.6), 1.6), .36, .66); lit = mix(silk, lin((10, 176, 210)), lin((96, 236, 250))); shade = mix(1., col, (.92, .74, .56, 1), 'MULTIPLY'); pale = lin((176, 234, 222)); calm = mix(soft(down, .20, .56), shade, pale); calm = mix(soft(down, .42, .74), calm, lin((14, 150, 184)))      # over a pale tone, so yellow and cyan do not mix to green
-            path = new('ShaderNodeLightPath'); power = math('ADD', math('MULTIPLY', path.outputs['Is Camera Ray'], .20), .60); off = math('SUBTRACT', 1., face); link(mix(glow, calm, lit), b.inputs['Emission Color']); link(math('MULTIPLY', off, math('ADD', .34, math('MULTIPLY', glow, math('SUBTRACT', power, .34)))), b.inputs['Emission Strength']); body = mix(off, body, calm); link(body, b.inputs['Base Color'])
+            silk = soft(blur(1.9, (.8, 1.5, 2.6), 1.6), .30, .70); down = math('SUBTRACT', .5, math('DIVIDE', xyz.outputs['Z'], L['deep']))              # 0 at the face, 1 at the cardboard
+            down = math('ADD', down, math('MULTIPLY', math('MULTIPLY', math('SUBTRACT', silk, .5), .34), soft(down, .05, .5)))                          # the folds of the berry reach up into the color of the text, so there is no straight line between them
+            blend = new('ShaderNodeValToRGB'); blend.color_ramp.interpolation = 'B_SPLINE'; q = blend.color_ramp.elements; stops = [(0, (176, 166, 154)), (.18, (190, 184, 174)), (.36, (178, 208, 208)), (.54, (130, 218, 228)), (.74, (44, 200, 230)), (1, (16, 184, 222))] if front[0] == 'stone' else [(0, (196, 118, 0)), (.18, (216, 142, 10)), (.36, (232, 190, 96)), (.54, (166, 226, 212)), (.74, (48, 204, 230)), (1, (16, 184, 222))]
+            while len(q) < len(stops): q.new(.5)
+            for e_, (p, c) in zip(q, stops): e_.position = p; e_.color = lin(c)
+            link(down, blend.inputs[0]); deep_ = soft(down, .30, .95); lit = mix(math('MULTIPLY', math('MULTIPLY', silk, deep_), .60), blend.outputs[0], lin((150, 246, 252)))
+            path = new('ShaderNodeLightPath'); power = math('ADD', math('MULTIPLY', path.outputs['Is Camera Ray'], .20), .60); off = math('SUBTRACT', 1., face); link(lit, b.inputs['Emission Color']); link(math('MULTIPLY', off, math('ADD', .26, math('MULTIPLY', deep_, math('SUBTRACT', power, .26)))), b.inputs['Emission Strength']); body = mix(off, body, lit); link(body, b.inputs['Base Color'])
         if side and N[side] is None: g = math('SUBTRACT', 1., face); link(g, b.inputs['Metallic']); link(math('SUBTRACT', rough, math('MULTIPLY', g, .18)), b.inputs['Roughness'])
         return m
     def card(inside=False, pale=False):
@@ -99,7 +107,7 @@ def render(name, out, width, samples, threads=0):
 
     word = unary_union(flat); x0, y0, x1, y1 = word.bounds; edge = .075 if L.get('plate') else 0; pad = (.30 if name == 'rekta' else .22) + edge * .6; up = .26 if name == 'arch' else .17; side = pad + (.17 if name == 'arch' else 0); B = box(x0 - side, y0 - pad, x1 + side, y1 + pad + up)      # seen from below, the thick letters rise on the board, so it is taller at the top
     if L.get('card'):
-        lift, deep = -.01, L['deep']; a, b, c, d = x0 - .34, y0 - .27, x1 + .34, y1 + .52                                  # cut by hand from one thick sheet, with a few steps in the outline
+        lift, deep = -.01, L['deep']; a, b, c, d = x0 - .28, y0 - .27, x1 + .28, y1 + .52                                  # cut by hand from one thick sheet, with a few steps in the outline
         B = Polygon([(a + .02, b + .20), (a + .17, b), (-1.55 * k_, b + .03), (-1.52 * k_, b - .055), (.55 * k_, b - .05), (.60 * k_, b + .02), (c - .30, b), (c, b + .17), (c - .03, .10), (c + .05, .13), (c + .02, d - .16), (c - .20, d - .02), (1.62 * k_, d + .01), (1.58 * k_, d - .07), (-.35 * k_, d - .05), (-.40 * k_, d + .05), (-1.95 * k_, d + .04), (-2.0 * k_, d - .04), (a + .12, d - .02), (a - .02, d - .20), (a + .02, -.05), (a - .05, -.08)])
         def tear(P, seed): q = np.random.default_rng(seed); l = Polygon(P).exterior.segmentize(.045); return Polygon(np.array(l.coords)[:-1] + q.normal(0, .010, (len(l.coords) - 1, 2))).buffer(0)
         paper, inside, torn = card(), card(True), card(pale=True); T = .018                                                 # one paper
@@ -148,7 +156,8 @@ def render(name, out, width, samples, threads=0):
         lift = .02; deep = L['deep']
         if L.get('plate'): seen = box(x0 - .01, y0, x1 + .01, y1 + .20) if name == 'arch' else word; solid = seen.buffer(edge, join_style='mitre', mitre_limit=1.8).buffer(.13, join_style='mitre', mitre_limit=1.5).buffer(-.13, join_style='mitre', mitre_limit=1.5); slab(bend(unary_union([Polygon(p.exterior) for p in polys(solid)]).buffer(-.03).buffer(.03)), .0, .085, .018, coat([L['plate']], wear=0, rough=.65), 'plate'); lift = .07
     m = coat(L['ink'], L['side'], L.get('hard', False), y0, y1, rough=.62 if L['ink'] == ['night'] else .42)
-    for g in flat: slab(bend(g.buffer(-.012).buffer(.020).buffer(-.008)), lift, lift + deep, L.get('round', .024), m, 'letter')
+    paints = {c: coat([c], L['side'], False, y0, y1, rough=.58) for c in dict.fromkeys(L.get('inks', []))}
+    for g, m in zip(flat, [paints[c] for c in L['inks']] if paints else [m] * len(flat)): slab(bend(g.buffer(-.012).buffer(.020).buffer(-.008)), lift, lift + deep, L.get('round', .024), m, 'letter')
 
     W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; T = W.node_tree; bg = T.nodes['Background']; c = T.nodes.new('ShaderNodeTexCoord'); z = T.nodes.new('ShaderNodeSeparateXYZ'); ramp = T.nodes.new('ShaderNodeValToRGB'); T.links.new(c.outputs['Generated'], z.inputs[0]); a = T.nodes.new('ShaderNodeMapRange'); a.inputs[1].default_value = -1; T.links.new(z.outputs['Y'], a.inputs[0]); T.links.new(a.outputs[0], ramp.inputs[0]); T.links.new(ramp.outputs[0], bg.inputs[0]); e = ramp.color_ramp.elements; e[0].color = (.10, .08, .10, 1); e[1].color = (.85, .95, 1, 1); q = e.new(.47); q.color = (.22, .20, .26, 1); q = e.new(.53); q.color = (.80, .72, .62, 1); bg.inputs[1].default_value = .62
     from render import lamp
