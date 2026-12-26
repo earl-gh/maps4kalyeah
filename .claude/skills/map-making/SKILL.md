@@ -78,6 +78,8 @@ Repeat phase 3 lane by lane, then phase 4 for the whole map. Test on the user's 
 | A shop, door or window cut off by the house next door | Bays were laid along the whole wall, also where a neighbour stands against it | `parts()` in `corner/surroundings.py` gives the free stretches, lay out on those only. `check_footprint` looks at each board and stops the gate if a neighbour crops it |
 | One strip of a surface is missing | The clean-up of buried faces looked in too few directions | `buried()` in `corner/smart.py` looks again before it deletes |
 | Large faces are black in a picture of `build/export.blend` | That file also holds the unsplit originals | Keep only the names in `V10_Visibility.json` before a render |
+| A thing hangs in the air: a tank, a lantern, slats without a box | The clean-up dropped the hidden half of it, or a lathe was drawn from the top down and looked inward | Build it inside `K.whole()`. `check_floating.py` (needs scipy) stops the gate when a part does not reach the ground |
+| Black spikes on a rounded shape | An outline was shrunk by more than its corner radius and folded | Shrink the plain outline first, then round it |
 | Dark patches on simplified ground | A lighter level took its baked light from another stone | Name parts without baked light in `Scenery` or `Carved`; the rest must follow the light map |
 | Flicker | Two faces in one place | `check_double` |
 | Props sunk in walls or steps | Placed by number, never looked at | `check_clip`, `check_footprint` |

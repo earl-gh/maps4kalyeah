@@ -359,9 +359,10 @@ def shop(bid, spec):
             v.bar("steel", (u, first, 0.07), (u, top, 0.07), 0.045, 6)  # rain pipe
     cx, cz = sum(p[0] for p in poly) / n, sum(p[1] for p in poly) / n
     if top > 6 and any(flags):
-        K.turned("steel", (cx + 1, cz), [(0.8, top + 0.5), (0.84, top + 1.1), (0.8, top + 1.2), (0.84, top + 1.8), (0.8, top + 2.2), (0.25, top + 2.5)], 14)
-        for s in ((-0.6, -0.6), (0.6, -0.6), (0.6, 0.6), (-0.6, 0.6)):
-            K.tube("steel", (cx + 1 + s[0], cz + s[1], top), (cx + 1 + s[0], cz + s[1], top + 0.55), 0.05, 4)
+        with K.whole():
+            K.turned("steel", (cx + 1, cz), [(0.8, top + 0.5), (0.84, top + 1.1), (0.8, top + 1.2), (0.84, top + 1.8), (0.8, top + 2.2), (0.25, top + 2.5)], 14)
+            for s in ((-0.6, -0.6), (0.6, -0.6), (0.6, 0.6), (-0.6, 0.6)):
+                K.tube("steel", (cx + 1 + s[0], cz + s[1], top), (cx + 1 + s[0], cz + s[1], top + 0.55), 0.05, 4)
         sx = cx - 1.8   # the stair hut stays clear of posts and their arms
         while any(c["kind"] == "pole" and math.dist(c["center"], (sx, cz + 0.6)) < 3.4 for c in G.COVERS):
             sx -= 0.5

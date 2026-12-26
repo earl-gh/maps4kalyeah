@@ -1005,6 +1005,9 @@ def cables():
     piece("pole")
     for name, (x, z, h) in FAR_POSTS.items():
         pole({"id": name, "center": (x, z), "top": h}, turn=0.0)
+        K.zone = name
+        K.turned("concrete", (x, z), [(0.22, -2.45), (0.18, 0.1)], 12)   # the ground beyond the yard lies lower
+        K.zone = ""
     piece("pole")
     K.zone = "cables"
     pairs = [("Post_Lotto_W", "Post_Lotto_E"), ("Post_Lotto_E", "Post_Tip"), ("Post_Hardware", "Post_Lotto_W"),
@@ -1194,8 +1197,10 @@ def dress():
     for x, z, h, r, s, kind in ((-45.4, 26, 10, 3.8, 1, "rain"), (-46, 12, 11, 4.6, 3, "rain"), (47, 20, 12, 3.8, 4, "narra"), (-35.6, 42.5, 9.5, 3.8, 2, "flame"),
                              (46, -26, 11, 3.6, 6, "talisay"), (14, 49.4, 11.5, 3.5, 7, "narra"), (-8, -46, 10, 4.2, 8, "rain")):
         tree(x, z, h, r, s, kind, thick=0.32)
+        K.turned(KINDS[kind]["bark"], (x, z), [(0.55, -2.45), (0.50, -0.6), (0.42, 0.12)], 12)   # the ground out there lies 2.3 m lower
     for x, z, h, s in ((-35.6, 37.4, 8, 1), (-33.8, 36.4, 9.5, 2), (-18.4, 36.6, 10.4, 3), (47, -8, 13, 5)):
         S.palm(x, z, h, s)
+        K.turned("hardwood", (x, z), [(0.34, -2.45), (0.24, -0.6)], 12)
     for n, c in enumerate(CLIMBERS):
         climber(*c, n + 1)
     growth()
@@ -1376,16 +1381,19 @@ def pylon(c):
     p = C.round_poly(base, 0.12, 4)
     n = len(p)
     yes = [True] * n
-    K.prism("concrete", G.offset(p, [-0.14] * n), 0, 3.9)
-    K.band("concrete", p, yes, [(-0.14, 0), (0.03, 0), (0.03, 0.10), (0.0, 0.14), (-0.14, 0.15)])
-    K.band("tile", p, yes, [(-0.14, 0.14), (0.0, 0.14), (0.0, 0.92), (-0.14, 0.92)])
-    K.band("steel", p, yes, [(-0.14, 0.90), (0.035, 0.90), (0.06, 0.93), (0.06, 0.97), (0.035, 1.0), (-0.14, 1.02)])
-    K.band("lrtblue", p, yes, [(-0.14, 1.0), (-0.06, 1.02), (-0.06, 3.66), (-0.14, 3.68)])
+    K.prism("concrete", G.offset(p, [-0.10] * n), 0, 3.9)
+    K.band("concrete", p, yes, [(-0.10, 0), (0.03, 0), (0.03, 0.10), (0.0, 0.14), (-0.10, 0.15)])
+    K.band("tile", p, yes, [(-0.10, 0.14), (0.0, 0.14), (0.0, 0.92), (-0.10, 0.92)])
+    K.band("steel", p, yes, [(-0.10, 0.90), (0.035, 0.90), (0.06, 0.93), (0.06, 0.97), (0.035, 1.0), (-0.10, 1.02)])
+    K.band("lrtblue", p, yes, [(-0.10, 1.0), (-0.06, 1.02), (-0.06, 3.66), (-0.10, 3.68)])
     K.band("lrtyellow", p, yes, [(-0.07, 3.28), (-0.045, 3.29), (-0.045, 3.41), (-0.07, 3.42)])
-    K.band("steel", p, yes, [(-0.14, 3.64), (0.02, 3.66), (0.06, 3.72), (0.06, 3.84), (0.0, 3.92), (-0.16, 3.94)])
-    q = G.offset(p, [-0.10] * n)
+    K.band("steel", p, yes, [(-0.10, 3.64), (0.02, 3.66), (0.06, 3.72), (0.06, 3.84), (0.0, 3.92), (-0.10, 3.94)])
+    q = C.round_poly(G.offset(base, [-0.10] * len(base)), 0.08, 4)   # rounded anew: shrinking the round corners would fold them
     K.band("steel", q, yes, [(-0.02, 3.9), (0.0, 3.92), (0.0, 4.06), (-0.02, 4.08)])
-    C.skin("lrtblue", [[(x, z, y) for x, z in G.offset(q, [o] * n)] for o, y in ((-0.05, 4.04), (0.02, 4.06), (0.045, 4.12), (0.045, top - 0.20), (0.02, top - 0.06), (-0.06, top), (-0.30, top + 0.0))])
+    head = [[(x, z, y) for x, z in G.offset(q, [o] * n)] for o, y in ((-0.05, 4.04), (0.02, 4.06), (0.045, 4.12), (0.045, top - 0.20), (0.02, top - 0.06), (-0.06, top))]
+    mx, mz = sum(x for x, _ in q) / n, sum(z for _, z in q) / n
+    head.append([(mx + (x - mx) * 0.7, mz + (z - mz) * 0.7, top) for x, z, _ in head[-1]])   # towards the middle: an offset this deep folds the round corners into spikes
+    C.skin("lrtblue", head)
     K.band("lrtyellow", q, yes, [(0.045, 4.24), (0.06, 4.25), (0.06, 4.36), (0.045, 4.37)])
     for i in range(len(base)):
         w = Wall(base[i], base[(i + 1) % len(base)])

@@ -81,9 +81,37 @@ def cull(objects):
 
     count = lambda: sum(len(p.vertices) - 2 for ob in objects for p in ob.data.polygons)
     before = count()
-    for ob, gone in zip(objects, spread(unseen, range(len(objects)))):
+    for ob, gone in zip(objects, together(objects, spread(unseen, range(len(objects))))):
         drop(ob, gone)
     print(f"CULL {len(see)} eyes, {before} triangles before, {count()} after, {time.time() - t0:.0f} s")
+
+
+def together(objects, gone):
+    """A piece that touches a small piece in view stays with it: slats without their box, or a tile without the next, would hang in the air."""
+    seen, hidden = [], []
+    for k, ob in enumerate(objects):
+        if ob.name.startswith("V10_vista") or not gone[k] and not len(ob.data.polygons):
+            continue
+        me, off, parts = ob.data, set(gone[k]), {}
+        for i, d in enumerate(me.attributes["stone"].data):
+            parts.setdefault(d.value, []).append(i)
+        for ids in parts.values():
+            q = np.array([me.vertices[j].co for i in ids for j in me.polygons[i].vertices])
+            box = (*(q.min(0) - 0.005), *(q.max(0) + 0.005))
+            if ids[0] in off:
+                hidden.append((box, k, ids))
+            elif np.linalg.norm(q.max(0) - q.min(0)) <= SMALL:
+                seen.append(box)
+    if not seen or not hidden:
+        return gone
+    seen, keep = np.array(seen), [set() for _ in objects]
+    seen = seen[np.argsort(seen[:, 0])]
+    for box, k, ids in hidden:
+        near = seen[np.searchsorted(seen[:, 0], box[0] - SMALL):np.searchsorted(seen[:, 0], box[3])]
+        if ((near[:, 3:] > box[:3]) & (near[:, :3] < box[3:])).all(1).any():
+            keep[k].update(ids)
+    print("CULL", sum(len(q) for q in keep), "hidden faces stay beside a piece in view")
+    return [[i for i in g if i not in q] for g, q in zip(gone, keep)]
 
 
 def favourites(found, most=40):

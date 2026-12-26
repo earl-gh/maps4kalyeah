@@ -2,6 +2,7 @@
 
 Everything is built from the approved footprint. Detail may lean over a lane only above HEAD height.
 """
+import contextlib
 import json
 import math
 import random
@@ -39,7 +40,22 @@ def piece(name):
 def stone():
     """Start a new stone, board or tile: it gets its own tone and its own place on the texture."""
     global _stone
-    _stone += 1
+    _stone += not _whole
+
+
+_whole = False
+
+
+@contextlib.contextmanager
+def whole():
+    """Everything made inside is one piece: the clean-up keeps or drops it together, so nothing is left hanging without its legs."""
+    global _whole
+    stone()
+    _whole = True
+    try:
+        yield
+    finally:
+        _whole = False
 
 
 def put(material, verts, faces):
@@ -181,6 +197,8 @@ def turned(m, ctr, profile, n=8, shape=None, cap=True):
     f = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(profile) - 1) for i in range(n)]
     if cap:
         f.append(tuple(range((len(profile) - 1) * n, len(profile) * n)))
+    if profile[-1][1] < profile[0][1]:   # drawn from the top down: its faces would look inward and the clean-up would take them for buried
+        f = [q[::-1] for q in f]
     put(m, v, f)
 
 

@@ -333,7 +333,7 @@ def lot():
     heap("earth", (*front.at(L * 0.20, -1.35), 0.0), 1.75, 1.20, 1.02, rng)
     heap("earth", (*front.at(L * 0.80, -1.45), 0.0), 1.55, 1.15, 0.92, rng)
     tone = ("bd_black", "bd_black", "bd_white", "bd_black", "plastic", "bd_green", "bd_black", "bd_cyan")
-    crest = lambda u, d: max(1.02 * (1 - (((u - L * 0.20) / 1.75) ** 2 + ((d + 1.35) / 1.20) ** 2)), 0.92 * (1 - (((u - L * 0.80) / 1.55) ** 2 + ((d + 1.45) / 1.15) ** 2)), 0.0)
+    crest = lambda u, d: max(1.02 * (1 - (((u - L * 0.20) / 1.75) ** 2 + ((d + 1.35) / 1.20) ** 2) ** 0.75), 0.92 * (1 - (((u - L * 0.80) / 1.55) ** 2 + ((d + 1.45) / 1.15) ** 2) ** 0.75), 0.0)   # the same curve as heap(), or things hover over the slope
     for k in range(46):
         side = L * (0.20 if k % 2 else 0.80)
         u, d = side + rng.gauss(0, 0.66), -1.20 + rng.gauss(0, 0.50)
