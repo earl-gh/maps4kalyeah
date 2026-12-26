@@ -6,7 +6,7 @@ from shapely import LineString, MultiPolygon, Polygon, affinity, unary_union, bo
 from shapely.ops import transform
 N = {**S.NEON, 'night': (24, 20, 44), 'wine': (150, 16, 84), 'forest': (12, 118, 48), 'brick': (196, 62, 14), 'navy': (16, 30, 96), 'gold': (255, 184, 26), 'steel': None, 'berry': (20, 190, 232), 'stone': (243, 238, 229), 'sun': (255, 194, 12)}
 # arc: how far the ends of the word drop, and how much the uprights lean inward there, both as a part of half the width. grow: how much taller the word is at its ends than in the middle.
-# The height changes in one smooth curve through every letter, so the lower edge is one clean arch. sizes: width of every letter. card: the board is corrugated cardboard
+# The height changes in one smooth curve through every letter, so the lower edge is one clean arch. even: the stroke of every letter, the same for small and big ones. card: the board is corrugated cardboard
 # bend: radius of the curve of the word, 0 is straight. deep: depth of the letters. art: painted bands on the board
 LOOK = dict(
     rekta=dict(bend=0, deep=.25, ink=['night'], side='yellow', board=['lime', 'green'], art=('bands', ['yellow', 'forest'])),
@@ -16,7 +16,8 @@ LOOK = dict(
     playbill=dict(bend=7, deep=.26, ink=['red'], side='blue', board=['cream', 'yellow'], art=('line', ['red', 'blue'])),
     slant=dict(bend=0, deep=.30, ink=['yellow', 'orange'], side='red', board=['sky', 'blue'], art=('speed', ['white', 'yellow']), plate='night'),
     split=dict(bend=6.5, deep=.32, ink=['white', 'yellow'], hard=True, side=None, board=['pink', 'purple'], art=('rays', ['pink']), plate='night'),
-    arch=dict(bend=0, arc=(0, 0), grow=.46, sizes=(1.16, 1.06, .98, .95, .97, 1.03, 1.10, 1.12), camera=(4.2, 6.6), wide=1.47, round=.040, deep=.36, inks=['stone'] * 3 + ['sun'] * 5, ink=['stone'], side='berry', card=True))
+    arch=dict(bend=0, arc=(0, 0), grow=.46, even=.40, camera=(4.2, 6.6), round=.040, deep=.38, inks=['stone'] * 3 + ['sun'] * 5, ink=['stone'], side='berry', card=True))
+LOOK['arch_up'] = {**LOOK['arch'], 'arc': (.088, .055), 'grow': .30, 'rise': 0}      # the same word on one arc that rises in the middle, both edges curve the same way
 
 
 # camera: how far it is under the middle of the word, and in front of the board
@@ -26,17 +27,30 @@ def lin(c): c = np.array(c, float) / 255; return (*np.where(c < .04045, c / 12.9
 def polys(g): return [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 1e-4]
 
 
-def shout():
-    """The exclamation mark in the style of the letters: a tapered bar with a slight waist, over a block."""
-    t = np.linspace(0, 1, 60); w = .150 - .050 * t - .008 * np.sin(np.pi * t); y = 1 - .665 * t; bar = Polygon(np.r_[np.c_[-w, y], np.c_[w, y][::-1]]); return MultiPolygon([bar, Polygon([(-.118, .245), (.118, .245), (.128, 0), (-.128, 0)])])
+def even(T):
+    """KALYEAH! with one stroke for all. T is the width of every stem, whatever the size of the letter. The level bars get thinner numbers in tall letters, because the height is stretched later."""
+    import wordmark as W
+    from functools import partial
+    brush, join, bar = partial(W.brush, slim=.05), W.join, W.bar
+    def A(w, y, b): legs = [brush((q, 0), (v, 1), T, T * .88, flare=(.012, .006)) for q, v in ((T * .54, w / 2 - .045), (w - T * .54, w / 2 + .045))]; return join(unary_union([*legs, Polygon([(w * .28, y), (w * .72, y + .006), (w * .66, y + b), (w * .34, y + b - .006)])]), .010)
+    def stem(x): return brush((x + T / 2, 0), (x + T / 2, 1), T, flare=(.010, .010))
+    L = join(unary_union([stem(0), bar(.2, .74, 0, .265, low=False)])); c = .545
+    Y = join(unary_union([brush((c, 0), (c, .44), T, flare=(.012, 0), slim=.02), *[brush((c, .30), (v, 1), T * 1.04, T, flare=(0, .010), slim=.03) for v in (T * .5, 2 * c - T * .5)]]), .016)
+    E = join(unary_union([stem(0), bar(.2, .75, .765, 1, up=False), bar(.2, .70, .392, .608), bar(.2, .77, 0, .235, low=False)]), .010)
+    H = join(unary_union([stem(0), stem(T + .20), box(.2, .40, T + .3, .605)]), .012)
+    old, S0, st0 = W.brush, W.S, W.stem; W.S = T * 1.03 / 1.58; W.stem = lambda x: W.brush((x + W.S / 2, 0), (x + W.S / 2, 1), W.S); W.brush = lambda p, q, w0, w1=None, slim=.05, flare=(.010, .010): old(p, q, w0, w1, slim, flare)
+    try: K = affinity.scale(W.K(), 1.58, 1, origin=(0, 0))
+    finally: W.S, W.brush, W.stem = S0, old, st0
+    t = np.linspace(0, 1, 60); w = T * (.60 - .16 * t) - .012 * np.sin(np.pi * t); y = 1 - .665 * t; mark = MultiPolygon([Polygon(np.r_[np.c_[-w, y], np.c_[w, y][::-1]]), Polygon([(-T * .49, .245), (T * .49, .245), (T * .52, 0), (-T * .52, 0)])])
+    return [K, A(1.07, .155, .195), L, Y, E, A(1.07, .155, .195), H, mark]
 
 
 def render(name, out, width, samples, threads=0):
     import bpy; from mathutils import Vector
-    L = LOOK[name]; R = L['bend']; flat = S.setting([affinity.scale(g, L['wide'] * a, 1, origin=(0, 0)) for g, a in zip(S.gothic(.232, .05, .8) + [shout()], L['sizes'])], .038) if 'sizes' in L else S.STYLES[name]['g'](); DROP, DIST = L.get('camera', (2.75, 4.35)); r = np.random.default_rng(3)
+    L = LOOK[name]; R = L['bend']; flat = S.setting(even(L['even']), .038) if 'even' in L else S.STYLES[name]['g'](); DROP, DIST = L.get('camera', (2.75, 4.35)); r = np.random.default_rng(3)
     low, half, high = [unary_union(flat).bounds[i] for i in (1, 2, 3)]; drop, inward = L.get('arc', (0, 0)); grow = L.get('grow', 0)
     k_ = half / 2.75 if L.get('card') else 1.; DROP, DIST = DROP * k_, DIST * k_; mid = flat[3].centroid.x                      # Y is the smallest letter, the size grows from there to both ends
-    def top(x): return high - drop * half * (x / half) ** 2 + (tall(x) - 1) * (high - low) / 2 + .30      # the letters share one middle line and grow up and down from it
+    def top(x): return high - drop * half * (x / half) ** 2 + (tall(x) - 1) * (high - low) * L.get('rise', .5) + .30      # the letters share one middle line and grow up and down from it
     def tall(x): return 1 + grow * np.abs(np.where(x < mid, (mid - x) / (mid + half), (x - mid) / (half - mid))) ** 1.8
     def bend(g):
         if grow: return transform(lambda x, y: (np.asarray(x) * (1 - inward / half * np.asarray(y)), top(np.asarray(x)) - (high - np.asarray(y)) * np.where(np.asarray(y) > high, 1, tall(np.asarray(x)))), g.segmentize(.03))
@@ -105,7 +119,7 @@ def render(name, out, width, samples, threads=0):
         link(col, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .75; b.inputs['Specular IOR Level'].default_value = .2; return m
     def steel(): m = bpy.data.materials.new('steel'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.78, .81, .86, 1); b.inputs['Metallic'].default_value = 1.; b.inputs['Roughness'].default_value = .20; return m
 
-    word = unary_union(flat); x0, y0, x1, y1 = word.bounds; edge = .075 if L.get('plate') else 0; pad = (.30 if name == 'rekta' else .22) + edge * .6; up = .26 if name == 'arch' else .17; side = pad + (.17 if name == 'arch' else 0); B = box(x0 - side, y0 - pad, x1 + side, y1 + pad + up)      # seen from below, the thick letters rise on the board, so it is taller at the top
+    word = unary_union(flat); x0, y0, x1, y1 = word.bounds; edge = .075 if L.get('plate') else 0; pad = (.30 if name == 'rekta' else .22) + edge * .6; up = .26 if L.get('card') else .17; side = pad + (.17 if L.get('card') else 0); B = box(x0 - side, y0 - pad, x1 + side, y1 + pad + up)      # seen from below, the thick letters rise on the board, so it is taller at the top
     if L.get('card'):
         lift, deep = -.01, L['deep']; a, b, c, d = x0 - .28, y0 - .27, x1 + .28, y1 + .52                                  # cut by hand from one thick sheet, with a few steps in the outline
         B = Polygon([(a + .02, b + .20), (a + .17, b), (-1.55 * k_, b + .03), (-1.52 * k_, b - .055), (.55 * k_, b - .05), (.60 * k_, b + .02), (c - .30, b), (c, b + .17), (c - .03, .10), (c + .05, .13), (c + .02, d - .16), (c - .20, d - .02), (1.62 * k_, d + .01), (1.58 * k_, d - .07), (-.35 * k_, d - .05), (-.40 * k_, d + .05), (-1.95 * k_, d + .04), (-2.0 * k_, d - .04), (a + .12, d - .02), (a - .02, d - .20), (a + .02, -.05), (a - .05, -.08)])
@@ -154,14 +168,14 @@ def render(name, out, width, samples, threads=0):
         for i in range(n):
             p = ring.interpolate((i + .5) / n, normalized=True); p = bend(p.buffer(.017)).centroid; bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=.019, location=(p.x, p.y, .050)); q = bpy.context.object; q.scale.z = .6; q.data.materials.append(metal); bpy.ops.object.shade_smooth()
         lift = .02; deep = L['deep']
-        if L.get('plate'): seen = box(x0 - .01, y0, x1 + .01, y1 + .20) if name == 'arch' else word; solid = seen.buffer(edge, join_style='mitre', mitre_limit=1.8).buffer(.13, join_style='mitre', mitre_limit=1.5).buffer(-.13, join_style='mitre', mitre_limit=1.5); slab(bend(unary_union([Polygon(p.exterior) for p in polys(solid)]).buffer(-.03).buffer(.03)), .0, .085, .018, coat([L['plate']], wear=0, rough=.65), 'plate'); lift = .07
+        if L.get('plate'): seen = box(x0 - .01, y0, x1 + .01, y1 + .20) if L.get('card') else word; solid = seen.buffer(edge, join_style='mitre', mitre_limit=1.8).buffer(.13, join_style='mitre', mitre_limit=1.5).buffer(-.13, join_style='mitre', mitre_limit=1.5); slab(bend(unary_union([Polygon(p.exterior) for p in polys(solid)]).buffer(-.03).buffer(.03)), .0, .085, .018, coat([L['plate']], wear=0, rough=.65), 'plate'); lift = .07
     m = coat(L['ink'], L['side'], L.get('hard', False), y0, y1, rough=.62 if L['ink'] == ['night'] else .42)
     paints = {c: coat([c], L['side'], False, y0, y1, rough=.58) for c in dict.fromkeys(L.get('inks', []))}
     for g, m in zip(flat, [paints[c] for c in L['inks']] if paints else [m] * len(flat)): slab(bend(g.buffer(-.012).buffer(.020).buffer(-.008)), lift, lift + deep, L.get('round', .024), m, 'letter')
 
     W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; T = W.node_tree; bg = T.nodes['Background']; c = T.nodes.new('ShaderNodeTexCoord'); z = T.nodes.new('ShaderNodeSeparateXYZ'); ramp = T.nodes.new('ShaderNodeValToRGB'); T.links.new(c.outputs['Generated'], z.inputs[0]); a = T.nodes.new('ShaderNodeMapRange'); a.inputs[1].default_value = -1; T.links.new(z.outputs['Y'], a.inputs[0]); T.links.new(a.outputs[0], ramp.inputs[0]); T.links.new(ramp.outputs[0], bg.inputs[0]); e = ramp.color_ramp.elements; e[0].color = (.10, .08, .10, 1); e[1].color = (.85, .95, 1, 1); q = e.new(.47); q.color = (.22, .20, .26, 1); q = e.new(.53); q.color = (.80, .72, .62, 1); bg.inputs[1].default_value = .62
     from render import lamp
-    far = 1.7 * k_ if name == 'arch' else 1.; lamp('key', (-3.2 * far, 4.4 * far, 5.2 * far), (0, 0, 0), (1.3 * far, 1.3 * far), 400 * far ** 2 * (.74 if far > 1 else 1), (1, .95, .86)); lamp('front', (2.5, 1.0, 8.0), (0, 0, 0), (5, 3), 125, (1, .98, .95)); lamp('low', (3.5, -4.5, 2.2), (0, 0, 0), (4, 2.4), 170, (1, .93, .88))
+    far = 1.7 * k_ if L.get('card') else 1.; lamp('key', (-3.2 * far, 4.4 * far, 5.2 * far), (0, 0, 0), (1.3 * far, 1.3 * far), 400 * far ** 2 * (.74 if far > 1 else 1), (1, .95, .86)); lamp('front', (2.5, 1.0, 8.0), (0, 0, 0), (5, 3), 125, (1, .98, .95)); lamp('low', (3.5, -4.5, 2.2), (0, 0, 0), (4, 2.4), 170, (1, .93, .88))
     # one point perspective: the camera looks straight at the wall from under the word and only the lens is shifted up. So the faces stay true, every letter shows its underside,
     # letters on the left show their right side and letters on the right their left side
     e = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(e); s.camera = e; e.location = (0, -DROP, DIST); see = []
