@@ -131,7 +131,7 @@ def bands():
 BUV={};B_ARM={}
 def strap_path(TV,TF_):
     """middle line of the bag strap: from the bag in front over the right shoulder to the bag behind, lying on the shirt"""
-    P=np.array([(5.6,-15.6,83.5),(2.2,-15.2,89.5),(-1.6,-13.8,97.),(-5.2,-11.6,105.),(-8.6,-8.0,113.),(-10.4,-3.2,119.5),(-11.2,1.5,122.6),(-10.8,6.,123.),(-8.6,11.,119.),(-4.4,13.4,111.5),(.6,14.,103.),(5.6,14.2,95.),(10.4,13.9,89.),(15.2,12.,86.),(19.2,8.2,85.),(21.4,3.6,84.4),(21.6,-.5,84.)])
+    P=np.array([(21.,-4.,80.),(18.6,-8.4,80.6),(14.6,-11.8,82.4),(9.4,-14.2,85.6),(4.,-15.,90.6),(-1.6,-13.8,97.),(-5.2,-11.6,105.),(-8.6,-8.0,113.),(-10.4,-3.2,119.5),(-11.2,1.5,122.6),(-10.8,6.,123.),(-8.6,11.,119.),(-4.4,13.4,111.5),(.6,14.,103.),(5.6,14.4,94.4),(10.4,13.9,87.),(15.2,12.,82.6),(18.8,9.6,80.8),(21.,7.,80.)])
     q=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];n=61;s=np.linspace(0,q[-1],n);C=CubicSpline(q,P)(s);A=C.copy()
     # the way over the cloth is the shortest one: a pulled band
     for it in range(60):
@@ -201,7 +201,7 @@ def build():
     from upper import upper
     from teep import tee
     B_=body();S0=O['skin'];A=list(B_['leg']);z=A[0][:,2];A[0]=stick(A[0],A[1],OV_,S0,sm((z-6.5)/3)*sm((64-z)/3),rounds=6)
-    kf_=(np.where(A[1]>=0,A[0][A[1]][...,2],0)<67).all(1);F=A[1][kf_];FI['leg']=FI['leg'][kf_];u_=np.unique(F[F>=0]);m_=np.full(len(A[0])+1,-1);m_[u_]=np.arange(len(u_));B_['leg']=(A[0][u_],np.where(F>=0,m_[F],-1),A[2][u_],A[3][u_]);LMAP['leg']=(LMAP['leg'][0],m_[LMAP['leg'][1]])
+    kf_=(np.where(A[1]>=0,A[0][A[1]][...,2],0)<69).all(1);F=A[1][kf_];FI['leg']=FI['leg'][kf_];u_=np.unique(F[F>=0]);m_=np.full(len(A[0])+1,-1);m_[u_]=np.arange(len(u_));B_['leg']=(A[0][u_],np.where(F>=0,m_[F],-1),A[2][u_],A[3][u_]);LMAP['leg']=(LMAP['leg'][0],m_[LMAP['leg'][1]])
     for q in 'lr':
         A=list(B_['arm_'+q]);E_,W_=H['lowerarm_'+q],H['hand_'+q];d=nz(W_-E_);t=(A[0]-E_)@d;A[0]=stick(A[0],A[1],OV_,S0,sm((np.linalg.norm(W_-E_)*1.06-t)/9),rounds=6);B_['arm_'+q]=tuple(A)
     V,F,lab,ne,arm=upper(HD['V'],HD['F'],{q:B_['arm_'+q][:2] for q in 'lr'});wi,ww=bodyW(V,F,lab,ne,arm,B_,(HD['wi'],HD['ww']))

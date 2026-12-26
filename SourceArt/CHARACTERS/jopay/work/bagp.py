@@ -3,7 +3,8 @@ import pickle,sys,numpy as np
 from fit import *
 from pv import tri
 from scipy.interpolate import CubicSpline,PchipInterpolator
-C0=np.array([16.6,-11.2,77.2]);R0=np.array([13.6,10.6,11.4]);YAW=np.radians(27.)
+C0=np.array([25.5,1.5,71.5]);R0=np.array([13.6,10.6,11.4]);YAW=np.radians(66.)      # at the left side of the hip, the face looks out to the side and a little to the front
+
 fw=np.array([np.sin(YAW),-np.cos(YAW),0]);rt=np.array([np.cos(YAW),np.sin(YAW),0]);up=np.array([0,0,1.])      # rt: to the left hand of the hero
 loc=lambda P:np.asarray(P)[...,:1]*rt+np.asarray(P)[...,1:2]*fw+np.asarray(P)[...,2:3]*up+C0      # side, forward, up
 VV=[];FF=[];UU=[];PP=[];TF=[];_o=0
@@ -113,7 +114,7 @@ def fit_body(V,part,tid):
     """behind, the bag lies flat against shirt and shorts: nothing goes into the hero"""
     P=pickle.load(open('parts.pkl','rb'))['P'];A=P['tee'],P['shorts'];SV=np.concatenate([a[0] for a in A]);ST_=np.concatenate([tri(A[0][1]),tri(A[1][1])+len(A[0][0])]);tn=nz(np.cross(SV[ST_[:,1]]-SV[ST_[:,0]],SV[ST_[:,2]]-SV[ST_[:,0]]));tr=cKDTree(SV[ST_].mean(1));q=closest(SV,ST_,V,30)
     # the outline of the hero along the push direction, smooth
-    ph=nz(np.array([.62,-.78,0]));o=V-ph*40;h=ray(SV,ST_,o,np.tile(ph,(len(V),1)),'far');dep=np.where(np.isfinite(h),h-40,-99)+.45;inn=dep>0;dd=np.where(inn,dep,0);return dd,ph
+    ph=nz(np.array([1.,-.12,0]));o=V-ph*40;h=ray(SV,ST_,o,np.tile(ph,(len(V),1)),'far');dep=np.where(np.isfinite(h),h-40,-99)+.45;inn=dep>0;dd=np.where(inn,dep,0);return dd,ph
 if __name__=='__main__':
     build();V=np.concatenate(VV);F=np.concatenate(FF);U=np.concatenate(UU);part=np.array(PP);tid=np.array(TF)
     dd,ph=fit_body(V,part,tid);y=(V-C0)@ph;lo=y.min();print('deepest in the hero',dd.max().round(1),'cm')
