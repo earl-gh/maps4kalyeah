@@ -83,6 +83,7 @@ cd scripts/wear; export THREE=<site of a hero>/three.min.js
 pip install scikit-image trimesh pyfqmr xatlas numba
 export HERO=<hero>.json SKIN=<skin picture>        # hair of a hero, about a minute
 python3 example_sculpt.py /tmp/i && python3 example_sculpt.py /tmp/i paint && node hairshow.js /tmp/i /tmp/i.png
+python3 headtrace.py /tmp/i_hi.pkl /tmp/head.png 123.3        # normal head over the hair, cm too much; last number: height of the chin
 python3 example_hair.py /tmp/h swept && node look.js /tmp/h /tmp/h.png
 python3 example_cloth.py /tmp/c denim && node look.js /tmp/c /tmp/c.png
 ```

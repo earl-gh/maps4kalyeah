@@ -590,6 +590,7 @@ The V rows and the extra outer rows are from Arc System Works [A6]. The fact tha
 
 - **Corrected 2026-12-26 [U]:** single locks all over the head read as big scales. Hair is a closed cap plus 3 to 7 big smooth masses. Each mass is made of streams that start at the crown, the parting or the hairline and run without a break to the end. It splits only near the ends. A few thin strays break the outline. How, why and sources: `references/hair-cloth-library.md` in the skill, kit in `scripts/wear`.
 - **Made like a prop [U]:** trace the sheet, sculpt all masses into one solid, lay it over the sheet, net, bake, paint. Every spike of the sheet keeps its place, direction and size.
+- **The hair must not change the shape of the head [U].** Trace the head of a normal person behind the face (`headtrace.py`) and measure the hair from it. On the back the hair stays 2 to 3.5 cm off the head and closes in at the base of the skull. Too much at the upper back together with a hollow above the nape makes the head look long. Spikes of the sheet may stand out, the mass between them may not.
 - **No bald place [U].** Real hair goes to the hairline everywhere: under goggles, bands and caps, at the temples, on the top of the ears, right behind them and down to the nape. After that the skin under it takes the root color. The nape ends in uneven clumps that lie on the neck, as on the sheet.
 - No see-through sheets. They cost much on phones and sort wrongly.
 - A lock starts inside the cap by 1 cm. No floating locks.
@@ -1625,6 +1626,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 16 | 2026-12-26 | 18.2: armpit between two folds, no doll joints, plan and research first, an accepted face stays (Jumong keeps the face that lies on his sheet), the lid shuts without the brow. New scripts `net.py`, `seam.py`, `seamfix.py`, `under.py`, `lidkeep.py`, `clean.py`, `armpit.js`. New skill for props: `kalyeah-prop-craft` |
 | 17 | 2026-12-26 | 8.5 and 8.6: hair and cloth get a library, a kit and checks like the props. Hair is big smooth masses that grow from crown, parting and hairline, no longer single locks |
 | 18 | 2026-12-26 | 8.6: hair is one sculpted solid traced from the sheet, no bald place, skin under the hair colored |
+| 19 | 2026-12-26 | 8.6: the hair is measured from the head of a normal person, new script `headtrace.py` |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 

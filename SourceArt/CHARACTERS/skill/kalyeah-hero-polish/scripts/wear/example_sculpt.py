@@ -1,16 +1,16 @@
 """Inggo: every spike of the sheet is one mass. F: points in the front picture, B: in the back picture (dots of the crops), so the outline stays his"""
 from hairsculpt import *
+from headtrace import Head
 D=json.load(open(os.environ['HERO']));v_=np.frombuffer(base64.b64decode(D['v']),np.float32).reshape(-1,3).astype(float);q_=np.array(D['part']);C0=V(0,1.2,143.)
-def round_(P):
-    """the back of the head from the side: round and short, fullest a little under the crown. A straight slope to a far point looks like the headdress of a pharaoh and makes the head long"""
-    d=nz(P-C0);e=np.degrees(np.arcsin(np.clip(d[...,2],-1,1)));return np.interp(e,[-25,-15,-5,8,20,33,46,60,75,90],[0,-.5,-1.6,-2.7,-2.5,-1.3,.4,1.7,1.0,.2])*sm((d[...,1]+.05)/.6)
-_c=q_=='scalp';v_[_c]+=nz(v_[_c]-C0)*(round_(v_[_c])*sm((cKDTree(v_[q_=='head']).query(v_[_c])[0]-.05)/2.))[:,None]
 s=Skull.of(v_[((q_=='head')&(v_[:,2]>137)&(abs(v_[:,0])<12.5))|(q_=='scalp')],C0)
-_f=s.f
-def low(d):e=np.degrees(np.arcsin(np.clip(d[...,2]/np.linalg.norm(d,axis=-1),-1,1)));return _f(d)-2.0*sm((e-22)/38)      # the hidden scalp sits lower, so the valleys between the spikes are as deep as on the sheet
-s.f=low
 EYE=float(np.mean([v_[D['eyes'][k]['i']][:,2].mean() for k in 'lr']))
-def line(az):a=np.abs((np.asarray(az,float)+180)%360-180);return np.interp(a,[0,35,55,75,100,125,150,180],[22,20,12,0,-10,-20,-28,-31])
+HEAD=Head(123.3,EYE,-15.3)      # the head of a normal person behind his face: see headtrace.py
+_f=s.f
+def low(d):
+    """what the hair stands on. Front and top: as high as the sheet needs. Back: the skull of a normal person and a little more, so the hair does not make the head look long or tall"""
+    d=nz(np.asarray(d,float));e=np.degrees(np.arcsin(np.clip(d[...,2],-1,1)));front=_f(d)-2.0*sm((e-22)/38);back=HEAD.ray(C0,d,np.interp(e,[-40,-22,-8,8,30,45,60,75,90],[-2.2,-1.1,-.2,.1,.4,1.7,2.7,3.9,5.2]));w=sm(d[...,1]/.5);return front*(1-w)+back*w
+s.f=low
+def line(az):a=np.abs((np.asarray(az,float)+180)%360-180);return np.interp(a,[0,35,55,75,100,125,150,180],[22,20,12,0,-12,-33,-42,-42])
 def skin_y(x,z,h,side=1):
     y=np.linspace(0,24,121)*side;p=np.stack([np.full(121,x),y+1.2*(side<0),np.full(121,z)],1);k=np.where(s.height(p)>=h)[0];return p[k[0],1] if len(k) else p[-1,1]
 def F(pts,hs,w,h=None,**k):
@@ -20,7 +20,7 @@ def F(pts,hs,w,h=None,**k):
         X,Z=(x-440)/18.,EYE+(508-z)/18.;yy=np.linspace(0,-22,111);g=s.height(np.stack([np.full(111,X),yy+0.,np.full(111,Z)],1));a=np.where(g>=q)[0]
         y=yy[a[0]] if len(a) and a[0]>0 else (min((y if y is not None else -4)+2.0,1.5));P.append(V(X,y,Z))
     return Mass(P,w,h or w*.6,**{'out':(0,-1,.25),'root':.34,**k})
-def B(pts,w,hs=(0,1.,1.6,2.9),h=None,**k):
+def B(pts,w,hs=(0,.9,1.4,2.2),h=None,**k):
     """a petal of the star at the back: it lies on the head, hs is the height over the skin"""
     P=[];n=len(pts)
     for i,(x,z) in enumerate(pts):X,Z=(1347-x)/16.4,EYE+(505-z)/16.4;P.append(V(X,skin_y(X,Z,np.interp(i/(n-1),np.linspace(0,1,len(hs)),hs)),Z))
@@ -49,14 +49,21 @@ BANG=[F([(440,268),(445,350),(428,425),(388,497)],(.0,1.,1.2,1.),1.5,.8,seed=20)
  F([(480,275),(530,380),(590,425),(640,470)],(.0,1.,1.2,1.),1.2,.7,seed=23)]
 K=(1362,272)
 # the long petals of the crown lift at their own ends, so the outline from the side is hair and not a smooth hat. Short extra spikes there look like leaves
-STAR=[B([K,(1345,350),(1350,440),(1366,532)],2.5,(0,1.1,2.,4.1),seed=30),B([(1375,275),(1430,335),(1480,410),(1502,494)],2.3,(0,1.1,2.,4.1),seed=31),B([(1352,275),(1300,335),(1250,415),(1232,505)],2.3,(0,1.1,2.,4.1),seed=32),
+STAR=[B([K,(1345,350),(1350,440),(1366,532)],2.5,(0,1.,1.7,3.3),seed=30),B([(1375,275),(1430,335),(1480,410),(1502,494)],2.3,(0,1.,1.7,3.3),seed=31),B([(1352,275),(1300,335),(1250,415),(1232,505)],2.3,(0,1.,1.7,3.3),seed=32),
  B([(1350,268),(1280,290),(1210,300),(1155,322)],2.0,seed=33),B([(1378,268),(1430,262),(1490,275),(1532,338)],2.0,seed=34),
- B([(1355,262),(1310,235),(1260,215),(1212,192)],2.2,(0,1.1,2.,3.7),seed=35),B([(1370,262),(1385,230),(1410,200),(1437,172)],1.9,(0,1.1,2.,4.1),seed=36),B([(1345,280),(1270,335),(1190,380),(1120,440)],2.4,(0,1.2,2.4,3.6),seed=37),B([(1385,280),(1460,320),(1540,360),(1600,430)],2.4,(0,1.2,2.4,3.6),seed=38)]
+ B([(1355,262),(1310,235),(1260,215),(1212,192)],2.2,(0,1.,1.6,2.7),seed=35),B([(1370,262),(1385,230),(1410,200),(1437,172)],1.9,(0,1.,1.7,3.3),seed=36),B([(1345,280),(1270,335),(1190,380),(1120,440)],2.4,(0,1.2,2.4,3.6),seed=37),B([(1385,280),(1460,320),(1540,360),(1600,430)],2.4,(0,1.2,2.4,3.6),seed=38)]
 # --- the edge of the hair: small flat hairs that grow out of the real skin, so no bare place stays and no end hangs in the air
-skin=Skin(v_[np.isin(q_,['head','scalp'])&(v_[:,2]>123)&(v_[:,2]<148)]);AX=skin.ax;hug=skin.at;lay_=skin.lay
+skin=Skin(v_[np.isin(q_,['head','scalp'])&(v_[:,2]>123)&(v_[:,2]<148)]);AX=skin.ax
+_R=skin.R
+class _Round:
+    # the real mesh is hollow above the nape. The hair fills it up to the skull of a normal person
+    def __call__(o,q):
+        r=_R(q);z=q[:,2]*9.;d=np.stack([q[:,1],-q[:,0],0*z],-1);n=np.array([HEAD.ray(V(0,AX,zz),dd[None])[0] for zz,dd in zip(z,d)]);w=sm((d[:,1]-.35)/.35)*sm((z-129.5)/8.);return r+np.maximum(n-.2-r,0)*w
+skin.R=_Round();hug=skin.at;lay_=skin.lay
 _e=np.random.default_rng(12)
 EDGE=[]
 for g in(1,-1):
+    for i,q in enumerate((((118,145.,.1),(123,141.,.8),(127,137.,.8),(129,133.4,.3)),((128,146.,.1),(133,141.5,.8),(137,137.,.8),(139,133.,.3)),((119,137.,.0),(122,133.6,.45),(125,130.9,.4),(129,128.2,-.1)))):EDGE.append(lay_([(g*a,z,h) for a,z,h in q],(2.3,2.3,1.9)[i],(1.35,1.35,.95)[i],seed=390+i))      # fills the turn from the side to the back
     J=lambda s:_e.uniform(-s,s)
     for i,a in enumerate((4,13,22,31,40,49,58,67,75)):                                 # the front layer: it grows from the hairline and falls close to the forehead, also under the goggles. A thing on the head never replaces hair
         e_=143.4-.0011*max(a-30,0)**2+J(.55);EDGE.append(lay_([(g*(a-3),152.5,-.5),(g*(a-1),149.6,.75),(g*(a+3),146.6,.85),(g*(a+8+J(2)),e_,.12)],1.5+J(.15),.62,seed=300+i))
@@ -80,14 +87,14 @@ NAPE=[N([(560,120),(470,200),(425,330),(462,452)],1.7,(.3,.9,.8,.5),seed=400),N(
  N([(520,220),(500,370),(520,520)],1.6,(.1,.6,.05),.7,seed=411),N([(1100,220),(1115,370),(1090,520)],1.6,(.1,.6,.05),.7,seed=412)]
 UNDER=[B([(1290,400),(1250,470),(1236,520),(1222,596)],2.3,(-.3,.9,1.2,.7),seed=50),B([(1320,430),(1296,500),(1294,520),(1290,556)],2.4,(-.3,.9,1.2,.7),seed=51),B([(1355,440),(1362,510),(1360,570),(1346,640)],2.4,(-.3,1.,1.3,.8),seed=52),B([(1400,430),(1420,500),(1424,525),(1430,566)],2.4,(-.3,.9,1.2,.7),seed=53),B([(1440,400),(1470,460),(1480,520),(1492,602)],2.3,(-.3,.9,1.2,.7),seed=54),
  B([(1250,350),(1190,420),(1172,465),(1170,512)],2.4,(-.3,.9,1.3,1.1),seed=55),B([(1470,350),(1520,420),(1528,465),(1526,508)],2.4,(-.3,.9,1.3,1.1),seed=56)]
-CROWN=[B([K,(1378,320),(1396,372),(1402,424)],2.1,(0,1.2,2.3,4.3),seed=95),B([K,(1335,305),(1312,344),(1300,384)],2.1,(0,1.2,2.3,4.2),seed=96),B([K,(1300,205),(1235,140),(1180,95)],3.0,(-.2,1.2,1.7,2.6),seed=90),B([(1364,268),(1352,180),(1335,125),(1306,92)],2.7,(-.2,1.2,1.6,2.5),seed=91),B([(1368,268),(1425,190),(1456,145),(1472,114)],2.6,(-.2,1.2,1.6,2.5),seed=92),
+CROWN=[B([K,(1378,320),(1396,372),(1402,424)],2.1,(0,1.1,1.9,3.4),seed=95),B([K,(1335,305),(1312,344),(1300,384)],2.1,(0,1.1,1.8,2.9),seed=96),B([K,(1300,205),(1235,140),(1180,95)],3.0,(-.2,1.2,1.7,2.6),seed=90),B([(1364,268),(1352,180),(1335,125),(1306,92)],2.7,(-.2,1.2,1.6,2.5),seed=91),B([(1368,268),(1425,190),(1456,145),(1472,114)],2.6,(-.2,1.2,1.6,2.5),seed=92),
  B([(1358,272),(1270,238),(1170,232),(1062,252)],3.0,(-.2,1.3,1.9,2.9),seed=93),B([(1370,272),(1460,238),(1560,252),(1645,300)],3.0,(-.2,1.3,1.9,2.9),seed=94)]
 # the sides grow out of the crown as well, so nothing runs against the star
 SIDE=[Mass([s.at(way(a*g,e),h) for a,e,h in q],w,w*.58,root=.45,seed=60+i+4*(g<0)) for g in(1,-1) for i,(q,w) in enumerate(((((172,64,-.6),(128,55,1.1),(104,38,1.7),(90,16,2.1)),3.0),(((172,56,-.3),(142,40,1.1),(120,16,1.7),(108,-10,1.9)),2.9),(((174,50,-.3),(152,26,1.1),(134,0,1.5),(127,-25,1.7)),2.7),(((165,68,-.3),(104,70,.9),(76,54,1.5),(62,36,1.8)),2.8),(((68,12,-.3),(82,2,.8),(91,-6,1.0),(97,-12,.7)),1.7)))]
 def twin(m,dy,k=.93,w=1.):
     """the same spike again further back and a little inside, so the crown of spikes has depth from the side and no bare head behind it"""
     P=np.array(m.P,float);c=s.c;t=np.linspace(0,1,len(P));P=c+(P-c)*np.linspace(1,k,len(P))[:,None];P[:,1]+=dy*(1-.25*t);u=nz(P[0]-c);P[0]=s.at(u,-.6);u=nz(P[1]-c);g=np.linalg.norm(P[1]-c)-s.f(u);P[1]=s.at(u,max(g,.5) if g<2 else g);return Mass(list(P),m.w*w,m.w*w*.62,out=tuple(nz(u*V(.6,1,1)+V(0,0,.4))),root=.42,seed=m.seed+200)
-by={m.seed:m for m in OUT};BACK=[twin(by[k],d,q) for k,d,q in((1,7,.86),(2,6.5,.88),(3,6,.9),(6,6.5,.9),(5,8,.92),(7,6,.88),(8,6.5,.88),(9,7,.92),(12,6.,.88),(17,6.5,.93),(11,8,.95))]
+by={m.seed:m for m in OUT};BACK=[twin(by[k],d,q) for k,d,q in((1,3.8,.78),(2,3.5,.80),(3,2.2,.80),(6,6.5,.9),(5,8,.92),(7,6,.88),(8,6.5,.88),(9,7,.92),(12,6.,.88),(17,3.,.80),(11,8,.95))]
 ALL=EDGE+NAPE+BACK+OUT+BANG+STAR+UNDER+SIDE+CROWN
 if __name__=='__main__':
     # python3 example_sculpt.py OUT   writes OUT_hi, OUT_lo, OUT_S (pickle); then: python3 example_sculpt.py OUT paint
