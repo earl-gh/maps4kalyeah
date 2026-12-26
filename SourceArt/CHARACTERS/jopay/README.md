@@ -6,6 +6,7 @@ State: started. The clean mesh is not built yet.
 - `work/over.py`: the sheet over the original face, straight from the front, at one scale.
 - `__WORK__` stands for the work folder, `__HEROES__` for the folder of characters4kalyeah.
 - Decided by the user: the print NEVER GIVE UP stays, the collar hangs off the left shoulder, the bag keeps its design and gets carabao horns.
+- The finished model may go to characters4kalyeah, branch `character-polish`, `characters/C04_Jopay/polish` (yes of the user, 2026-12-26).
 - Not here: the sheet, its crops, textures and meshes.
 
 ## Measured
