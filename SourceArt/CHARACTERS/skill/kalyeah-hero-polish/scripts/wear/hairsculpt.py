@@ -11,12 +11,12 @@ def carry(P,N):
     return np.array(o)
 def curve(P,n):return line_(np.array(P,float),n)
 class Mass:
-    """P: points of the middle line, root to tip. w: half width, h: half thickness, n: strands. fan: how far the ends part, split: where they begin to part (0..1), curl: turn of the ends sideways"""
-    def __init__(m,P,w,h=None,n=0,fan=1.,split=.58,groove=1.,seed=0,out=None,twist=0.,short=(.62,.93),flat=.55,root=.70):m.__dict__.update(locals())
-def strands(m,s,N0=44):
+    """P: points of the middle line, root to tip. w: half width, h: half thickness, n: strands. fan: how far the ends part, split: where they begin to part (0..1), N0: points along it (90 for long hair), prof: width along it as two lists (long hair stays wide until the last quarter)"""
+    def __init__(m,P,w,h=None,n=0,fan=1.,split=.58,groove=1.,seed=0,out=None,twist=0.,short=(.62,.93),flat=.55,root=.70,N0=44,prof=None,soft=3):m.__dict__.update(locals())
+def strands(m,s):
     """one strong flame shaped body and a few ribs melted into it. A rib leaves the body late, the body itself makes the longest point"""
-    r=np.random.default_rng(m.seed);C=curve(m.P,N0);C=np.stack([nd.gaussian_filter1d(C[:,k],3,mode='nearest') for k in range(3)],1);C[-1]=m.P[-1];C=curve(C[::5].tolist()+[C[-1]],N0);u=np.linspace(0,1,N0);O=carry(C,s.out(C[:1])[0] if m.out is None else nz(V(*m.out)));T,B,N=frames(C,O);a=m.twist*u;B,N=B*np.cos(a)[:,None]+N*np.sin(a)[:,None],N*np.cos(a)[:,None]-B*np.sin(a)[:,None];h=m.h or m.w*.6;I=lambda A,v:np.stack([np.interp(v,u,A[:,j]) for j in range(3)],1)
-    pr=lambda v:nd.gaussian_filter1d(np.interp(v,[0,.10,.30,.50,.70,.86,1],[m.root,.5*m.root+.53,1.,.90,.60,.27,.0]),2,mode='nearest');K=lambda a,b:np.interp(u,[0,m.split,1],[a,(a+b)/2,b])
+    N0=m.N0;r=np.random.default_rng(m.seed);C=curve(m.P,N0);C=np.stack([nd.gaussian_filter1d(C[:,k],m.soft,mode='nearest') for k in range(3)],1);C[-1]=m.P[-1];C=curve(C[::5].tolist()+[C[-1]],N0);u=np.linspace(0,1,N0);O=carry(C,s.out(C[:1])[0] if m.out is None else nz(V(*m.out)));T,B,N=frames(C,O);a=m.twist*u;B,N=B*np.cos(a)[:,None]+N*np.sin(a)[:,None],N*np.cos(a)[:,None]-B*np.sin(a)[:,None];h=m.h or m.w*.6;I=lambda A,v:np.stack([np.interp(v,u,A[:,j]) for j in range(3)],1)
+    pr=lambda v:nd.gaussian_filter1d(np.interp(v,*(m.prof or ([0,.10,.30,.50,.70,.86,1],[m.root,.5*m.root+.53,1.,.90,.60,.27,.0]))),2,mode='nearest');K=lambda a,b:np.interp(u,[0,m.split,1],[a,(a+b)/2,b])
     out=[(C,B,N,np.maximum(m.w*pr(u),.045),np.maximum(h*pr(u)**.85,.045),K(.9,.16))];side=r.choice([-1,1])
     for k in range(m.n):
         sg=side*(-1)**k;q=[.62,.50,.18,.34,.8][k%5]*r.uniform(.85,1.15);l=r.uniform(*m.short);v=u*l;b,n_=I(B,v),I(N,v);p=pr(v);part=sm((u-m.split)/(1-m.split));off=sg*m.w*(q*p*1.0+m.fan*(.42+.60*q)*part**1.15);up=h*(.62*np.sqrt(max(1-q*q,0))*p+r.uniform(-.1,.35)*part)
@@ -38,17 +38,19 @@ def dist(X,P,B,N,W,H,K,pw):
     return D,U,A,KK
 def smin(a,b,k):h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*h*k/6
 class Sculpt:
-    def __init__(o,s,masses,step=.17,pw=1.75,base=.55,line=hairline,seam=.35):
+    def __init__(o,s,masses,step=.17,pw=1.75,base=.55,line=hairline,seam=.35,trim=None):
         o.s=s;o.M=masses;o.step=step;o.t0=time.time();o.St=[strands(m,s) for m in masses];A=np.concatenate([p[0] for S in o.St for p in S]);lo=np.minimum(A.min(0),s.at(way(np.linspace(0,360,30),-20)).min(0))-3;hi=np.maximum(A.max(0),s.at(way(0,90))+1)+3;o.lo=lo;o.sh=np.ceil((hi-lo)/step).astype(int);ax=[lo[k]+np.arange(o.sh[k])*step for k in range(3)];G=np.stack(np.meshgrid(*ax,indexing='ij'),-1).astype(np.float32)
         # the closed base on the head: ends at the hairline
         d=G-s.c.astype(np.float32);r=np.linalg.norm(d,axis=-1);u=d/np.maximum(r,1e-6)[...,None];q=way(np.arange(0,361,3)[:,None],np.arange(-90,91,3)[None]);tab=s.f(q);az=np.degrees(np.arctan2(u[...,0],-u[...,1]))%360;el=np.degrees(np.arcsin(np.clip(u[...,2],-1,1)));f=nd.map_coordinates(tab,[az/3,(el+90)/3],order=1);skin=r-f;edge=(line(az)-el)*np.pi/180*9;F=np.maximum(skin-base*sm((-edge+.2)/2.),edge*.8);o.skin=skin.astype(np.float32);F=np.maximum(F,-(skin+1.6));o.F=F.astype(np.float32);o.pw=pw;o.G=G
         for m,S in zip(o.M,o.St):
-            X=np.concatenate([p[0] for p in S]);pad=m.w+1.2;a=np.maximum(np.floor((X.min(0)-pad-lo)/step).astype(int),0);b=np.minimum(np.ceil((X.max(0)+pad-lo)/step).astype(int),o.sh);sl=tuple(slice(i,j) for i,j in zip(a,b));g=G[sl].reshape(-1,3).astype(np.float64);Z=0;ks=0;D_=[]
+            X=np.concatenate([p[0] for p in S]);pad=m.w+1.2;a=np.maximum(np.floor((X.min(0)-pad-lo)/step).astype(int),0);b=np.minimum(np.ceil((X.max(0)+pad-lo)/step).astype(int),o.sh);sl=tuple(slice(i,j) for i,j in zip(a,b));q=[np.arange(i,j) for i,j in zip(a,b)];B5=np.stack(np.meshgrid(*[lo[k]+(q[k][::5]+2)*step for k in range(3)],indexing='ij'),-1);nr=cKDTree(X).query(B5.reshape(-1,3),workers=-1,distance_upper_bound=pad+4.4*step)[0].reshape(B5.shape[:3])<1e8;nr=nr.repeat(5,0).repeat(5,1).repeat(5,2)[tuple(slice(0,n) for n in b-a)];g=G[sl][nr].astype(np.float64);      # only the places near the lock: a long one runs through a big box
+            Z=0;ks=0;D_=[]
             E=[dist(g,*[np.ascontiguousarray(z,np.float64) for z in p],pw) for p in S];mn=np.min([e[0] for e in E],0);kk=np.array([e[3] for e in E]);i=np.argmin([e[0] for e in E],0);k=np.maximum(kk[i,np.arange(len(g))],.05);acc=np.zeros(len(g))
             for e in E:acc+=np.exp(-np.minimum((e[0]-mn)/k*3.2,40))
             gr=np.random.default_rng(m.seed+900);u0,a0=E[0][1],E[0][2];top=sm((np.abs(E[0][0])-0)*0+1);cut=0
             for _ in range(gr.integers(3,5)):c_=gr.uniform(-.75,.75);wd=gr.uniform(.08,.17);cut=cut+m.groove*gr.uniform(.05,.14)*np.exp(-((a0-c_*(1-.25*u0)-.10*np.sin(u0*5+c_*9))/wd)**2)*sm((u0-gr.uniform(.02,.2))/.2)*(1-sm((u0-.86)/.12))
-            dm=(mn-k/3.2*np.log(acc)+cut*min(m.w/2.6,1)).reshape(b-a);o.F[sl]=smin(o.F[sl],dm.astype(np.float32),seam)
+            dm=mn-k/3.2*np.log(acc)+cut*min(m.w/2.6,1);z=o.F[sl];z[nr]=smin(z[nr],dm.astype(np.float32),seam)
+        if trim is not None:o.F=np.maximum(o.F,trim(G).astype(np.float32))      # a band or a strap presses the hair: nothing comes through it
     def high(o):
         """the sculpt as a fine net"""
         o.F=np.maximum(o.F,-(o.skin+.9));v,f,_,_=measure.marching_cubes(nd.gaussian_filter(o.F,.8),0.,spacing=(o.step,)*3);v=v+o.lo;l=measure.label(o.F<0);import trimesh;t=trimesh.Trimesh(v,f[:,::-1],process=True);c=t.split(only_watertight=False);t=max(c,key=lambda q:len(q.faces));trimesh.smoothing.filter_taubin(t,lamb=.5,nu=.52,iterations=10);t.fix_normals();o.hi=t;print('sculpt',len(o.M),'masses',sum(map(len,o.St)),'strands |',len(t.faces),'fine triangles |',len(c),'pieces |',round(time.time()-o.t0,1),'s');return t
@@ -84,9 +86,11 @@ def bake(o,V_,N_,U,I,size=2048):
     # along and across, from the fine net, for the mass that owns the place
     P=np.asarray(H.vertices);best=np.full(len(P),1e9);own=np.zeros(len(P),int);al=np.zeros(len(P));ac=np.zeros(len(P));u_=np.zeros(len(P));bs=S(np.zeros((2,2,2)),P[:1])
     for k,(M_,St) in enumerate(zip(o.M,o.St)):
-        L=np.linalg.norm(np.diff(St[0][0],axis=0),axis=1).sum();c0=dist(P,*[np.ascontiguousarray(z,np.float64) for z in St[0]],o.pw);dm=c0[0].astype(float)
-        for p in St[1:]:dm=np.minimum(dm,dist(P,*[np.ascontiguousarray(z,np.float64) for z in p],o.pw)[0])
-        z=dm<best;best[z]=dm[z];own[z]=k;al[z]=c0[1][z]*L;u_[z]=c0[1][z];ac[z]=c0[2][z]*np.interp(c0[1][z],np.linspace(0,1,len(St[0][3])),St[0][3])
+        L=np.linalg.norm(np.diff(St[0][0],axis=0),axis=1).sum();e=np.where(cKDTree(np.concatenate([p[0] for p in St])).query(P,workers=-1,distance_upper_bound=M_.w+1.6)[0]<1e8)[0]
+        if not len(e):continue
+        Q=P[e];c0=dist(Q,*[np.ascontiguousarray(z,np.float64) for z in St[0]],o.pw);dm=c0[0].astype(float)
+        for p in St[1:]:dm=np.minimum(dm,dist(Q,*[np.ascontiguousarray(z,np.float64) for z in p],o.pw)[0])
+        z=dm<best[e];y=e[z];best[y]=dm[z];own[y]=k;al[y]=c0[1][z]*L;u_[y]=c0[1][z];ac[y]=c0[2][z]*np.interp(c0[1][z],np.linspace(0,1,len(St[0][3])),St[0][3])
     j=i[:,0];same=own[i]==own[j][:,None];g2=np.exp(-(d/.15)**2)*same+1e-9;g2/=g2.sum(1,keepdims=True);mix=lambda q:(q[i]*g2).sum(1);return dict(m=m,X=X,n=nh,nt=nt,occ=occ,r1=cav[0],r2=cav[1],own=own[j],al=mix(al),ac=mix(ac),u=mix(u_),far=best[j],size=size)
 
 class Skin:
@@ -98,17 +102,18 @@ class Skin:
     def lay(o,path,w,h=None,**k):
         """a small flat hair. path: (way around in degrees, height z, height over the skin), root to tip. A root at -.3 starts inside the skin"""
         a=np.radians(path[len(path)//2][0]);return Mass([o.at(*p) for p in path],w,h or w*.42,**{'out':(np.sin(a),-np.cos(a),.05),'root':.5,'groove':.6,**k})
-def scalp(pic,v,uv,T,roots,color,keep=None,flip=True,above=None):
+def scalp(pic,v,uv,T,roots,color,keep=None,flip=True,above=None,rag=.10,soft=.55):
     """the skin under the hair takes the color of the root, with a soft ragged edge. A safety net for thin places, never in place of hair. keep: function of the points, True where the skin stays (ears)"""
     a=np.asarray(pic.convert('RGB')).astype(float).copy();S=len(a);U=uv.astype(float).copy()
     if flip:U[:,1]=1-U[:,1]
     F_,W_=raster(U,T.astype(np.int64),S);m=F_>=0;t=T[F_[m]].astype(np.int64);X=(v[t]*W_[m][...,None]).sum(1);C=[curve(q.P,24)[2:17] for q in roots];P=np.concatenate(C);R=np.concatenate([np.full(15,q.w) for q in roots]);d,i=cKDTree(P).query(X,8);e=(d/R[i]).min(1)
-    r=np.random.default_rng(3);n=nd.gaussian_filter(r.standard_normal((400,400)),(1.2,6));n/=n.std();g=nd.map_coordinates(n,[np.degrees(np.arctan2(X[:,0],-(X[:,1]+3)))*2.2%400,X[:,2]*6%400],order=1,mode='grid-wrap');k=1-sm((e-.75-.10*g)/.55)
-    if above:k=np.maximum(k,sm(X[:,2]-above))
+    r=np.random.default_rng(3);n=nd.gaussian_filter(r.standard_normal((400,400)),(1.2,6));n/=n.std();g=nd.map_coordinates(n,[np.degrees(np.arctan2(X[:,0],-(X[:,1]+3)))*2.2%400,X[:,2]*6%400],order=1,mode='grid-wrap');k=1-sm((e-.75-rag*g)/soft)
+    if above is not None:k=np.maximum(k,above(X,g) if callable(above) else sm(X[:,2]-above))      # a number: all above it. a function of points and noise: a drawn hairline
     if keep is not None:k=k*(~keep(X))
     a[m]+=(np.array(color,float)-a[m])*(.92*k)[:,None];return Image.fromarray(a.clip(0,255).astype(np.uint8))
 INGGO=((41,21,14),(70,39,24),(110,65,38),(138,56,25),(26,13,10))      # root, body, light end, warm stroke, deepest groove
-def paint(S_,b,out,pal=INGGO,warm=.42,shine=(150,104,80)):
+INK=BLACK=((19,19,20),(36,37,38),(66,69,72),(48,53,62),(9,9,10),(11,11,12))
+def paint(S_,b,out,pal=INGGO,warm=.42,shine=(150,104,80),at=.36,wide=.085,hairs=.035):
     """color, fine normals and roughness from the bake: out_c.png, out_n.png, out_r.png. Colors come from the sheet of the hero"""
     own,u,al,ac=b['own'],b['u'],b['al'],b['ac'];n=len(own);r=np.random.default_rng(4);W=np.array([q.w for q in S_.M]);L=al/np.maximum(u,1e-3);free=sm((b['far']+.02)/.35)      # 1: the base, no mass near
     # strokes that follow the hair: noise long along the mass, thin across
@@ -116,15 +121,15 @@ def paint(S_,b,out,pal=INGGO,warm=.42,shine=(150,104,80)):
         R=np.random.default_rng(seed);z=nd.gaussian_filter(R.standard_normal((900,900)),(along*20,across*20),mode='wrap');z/=z.std();o=R.uniform(0,900,(len(S_.M),2));return nd.map_coordinates(z,[(al*20+o[own,0])%900,(ac*20*(1+.8*u)+o[own,1])%900],order=1,mode='grid-wrap')
     big,mid,fine=strokes(5.,.42,1),strokes(3.,.17,2),strokes(2.2,.06,3)
     m=b['m'];SZ=len(m);C=lambda *a:np.array(a,float);lay=lambda c,k,a:c+(k-c)*a[:,None]
-    DARK,BASE,LIGHT,WARM,DEEP=(C(*q) for q in pal)
+    DARK,BASE,LIGHT,WARM,DEEP=(C(*q) for q in pal[:5]);HOLE=C(*(pal[5] if len(pal)>5 else (33,15,10)))
     g=sm((u-.05)/.9);c=DARK+(BASE-DARK)*sm(g*1.7)[:,None];c=lay(c,LIGHT,.42*sm((u-.45)/.5))
-    c=lay(c,BASE*1.12,.45*sm((big-.1)/1.2));c=lay(c,DARK*.92,.50*sm((-big-.2)/1.2));c=lay(c,LIGHT,.30*sm((mid-.6)/1.));c=lay(c,DARK*.85,.28*sm((-mid-.7)/1.));c*=(1+.035*np.clip(fine,-2,2))[:,None]
+    c=lay(c,BASE*1.12,.45*sm((big-.1)/1.2));c=lay(c,DARK*.92,.50*sm((-big-.2)/1.2));c=lay(c,LIGHT,.30*sm((mid-.6)/1.));c=lay(c,DARK*.85,.28*sm((-mid-.7)/1.));c*=(1+hairs*np.clip(fine,-2,2)+.8*(hairs-.035)*np.clip(mid,-2,2))[:,None]
     hot=r.random(len(S_.M))<warm;c=lay(c,WARM,.55*hot[own]*np.exp(-((ac/W[own]-.12)/.26)**2)*sm((u-.18)/.2)*(1-sm((u-.72)/.2))*sm((big+.9)/1.2))                       # the red strokes of the sheet, one on some of the spikes
     rg,rv=np.clip(b['r2']/.30,0,1.4),np.clip(-b['r2']/.28,0,1.4);fg,fv=np.clip(b['r1']/.09,0,1.3),np.clip(-b['r1']/.08,0,1.3)
     c=lay(c,LIGHT*1.08,.34*rg*(1-.5*b['occ'].clip(0,1)));c=lay(c,LIGHT*1.18,.26*fg);c=lay(c,DEEP,.50*np.minimum(rv,1));c=lay(c,DEEP,.40*np.minimum(fv,1))
-    o=sm(b['occ']/1.7);c=lay(c,C(33,15,10),.74*o);up=b['n'][:,2];c*=(1+.07*np.clip(up,-1,1))[:,None]
+    o=sm(b['occ']/1.7);c=lay(c,HOLE,.74*o);up=b['n'][:,2];c*=(1+.07*np.clip(up,-1,1))[:,None]
     # one soft band of shine per mass with a ragged edge, only on what looks up and out
-    band=np.exp(-((u-.36-.05*np.clip(mid,-2,2)-.03*big)/.085)**2)*sm((up+.25)/.7)*(1-o)*sm((b['r2']+.1)/.2);c=lay(c,C(*shine),.42*band*sm((mid+1.2)/1.6))
+    band=np.exp(-((u-at-.05*np.clip(mid,-2,2)*wide/.085-.03*big)/wide)**2)*sm((up+.25)/.7)*(1-o)*sm((b['r2']+.1)/.2);c=lay(c,C(*shine),.42*band*sm((mid+1.2)/1.6))
     c=lay(c*.78,DARK*1.05,.6*(1-sm(u/.16)));rough=190+45*(1-sm(u/.2))-62*band-14*rg+26*o+5*np.clip(fine,-2,2);c=c.clip(8,235)
     pic=np.zeros((SZ,SZ,3))+DARK;nor=np.zeros((SZ,SZ,3))+C(127.5,127.5,255);rou=np.full((SZ,SZ),170.);pic[m]=c;hh=.010*fine+.018*mid;nt=b['nt'].copy();nor[m]=nt*127.5+127.5;rou[m]=rough
     O_=np.full((SZ,SZ),-1);O_[m]=own;bd=np.zeros((SZ,SZ),bool)

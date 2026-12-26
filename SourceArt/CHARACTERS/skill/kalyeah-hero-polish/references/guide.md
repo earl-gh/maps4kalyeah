@@ -592,6 +592,8 @@ The V rows and the extra outer rows are from Arc System Works [A6]. The fact tha
 - **Made like a prop [U]:** trace the sheet, sculpt all masses into one solid, lay it over the sheet, net, bake, paint. Every spike of the sheet keeps its place, direction and size.
 - **The hair must not change the shape of the head [U].** Trace the head of a normal person behind the face (`headtrace.py`) and measure the hair from it. On the back the hair stays 2 to 3.5 cm off the head and closes in at the base of the skull. Too much at the upper back together with a hollow above the nape makes the head look long. Spikes of the sheet may stand out, the mass between them may not.
 - **No bald place [U].** Real hair goes to the hairline everywhere: under goggles, bands and caps, at the temples, on the top of the ears, right behind them and down to the nape. After that the skin under it takes the root color. The nape ends in uneven clumps that lie on the neck, as on the sheet.
+- **Long hair and layers:** hair is flat at the root and waves grow to the ends. Hair over a band and hair under it stand on two different surfaces. A band or bandana that sat on hair that was too deep moves in with it. Recipes: `references/hair-cloth-library.md` part 1c.
+- **Narda, Inggo and Jumong have black hair [U].** Never pure black.
 - No see-through sheets. They cost much on phones and sort wrongly.
 - A lock starts inside the cap by 1 cm. No floating locks.
 - Hair stands off the neck and collar by at least 1 cm in the rest pose, so it can move [U].
@@ -1627,6 +1629,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 17 | 2026-12-26 | 8.5 and 8.6: hair and cloth get a library, a kit and checks like the props. Hair is big smooth masses that grow from crown, parting and hairline, no longer single locks |
 | 18 | 2026-12-26 | 8.6: hair is one sculpted solid traced from the sheet, no bald place, skin under the hair colored |
 | 19 | 2026-12-26 | 8.6: the hair is measured from the head of a normal person, new script `headtrace.py` |
+| 20 | 2026-12-26 | 8.6: black hair for the first three heroes, long wavy and layered hair, cloth in the hair moves in with it |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 

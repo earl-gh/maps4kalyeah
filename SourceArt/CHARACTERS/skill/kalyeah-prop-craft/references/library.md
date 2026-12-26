@@ -12,7 +12,9 @@ Marks: **[U]** the user decided it. **[S]** read on the page. **[E]** read only 
 | Shoe leather patch | good enough | belts, bags, sewn leather |
 | Sack cloth, bags, cords | good | woven baskets, printed cloth |
 | Thin glass, light inside, cracks | good | open flames, water |
-| Metal, plastic, clay, paper, bamboo, woven leaves | nothing yet | the first prop with it |
+| Thin metal wire, glasses | good | thick metal, rust, blades |
+| Plaited rope, river stone, cotton band | good | other plaits, beads, shells |
+| Plastic, clay, paper, bamboo, woven leaves | nothing yet | the first prop with it |
 | VALORANT habits for weapons and props | good | a new kind of prop |
 
 ## Materials
@@ -30,6 +32,16 @@ Marks: **[U]** the user decided it. **[S]** read on the page. **[E]** read only 
 **Thin glass skin with light inside.** Thickness comes from the edge: a groove with a dark band beside it reads as a thick wall, a shallow crack without a dark line reads as film. Light sits inside, two layers shift against each other. No glow outside the outline. [M, approved] The idea of depth by parallax: [Riot on orbs](https://playvalorant.com/en-us/news/dev/artists-engineers-and-the-tech-behind-spline/) [S]. Cracks: a star from a heart, legs bend left and right, uneven width, forks at 0.55 of the width, thin ends. Cherries split at the stem bowl, the flower end and the cheek [E] ([Frontiers](https://www.frontiersin.org/articles/10.3389/fsufs.2025.1534778/full)).
 
 **Thick clear glass.** Two surfaces with a real wall, a bright inner edge, no tint. `glass.js`. [U] [M]
+
+**Glasses of silver wire.** Parts: rim, bridge, pad arms, pads, end piece, hinge, temple, bent tip [S] ([Warby Parker](https://www.warbyparker.com/learn/different-parts-of-glasses)). Wire about 0.18 cm. The paint is plain gray 188,192,198. A light room on a metal material does the work. The glass is an own closed body, clear, about 0.15 cm thick. [M]
+
+**White cotton band.** Wide on top, gathered narrow behind the ears. Four long soft rolls, each with one sharp valley. Cloth 203,203,210, valleys lavender gray 138,136,158. Pure white loses all folds in the hero light. [M]
+
+**Plaited rope.** Three strands that really pass over each other: side to side once and in and out twice in each turn (`plait` in `worked/narda_items`). A printed plait on a flat tube looks cheap. Bind two rope ends with three turns. [M]
+
+**River stone.** A flat egg with a few flats worn into it, soft patches of two close grays, one or two pale veins. Base 126,134,146. A tie goes all the way round as a closed loop and stands on the stone. [M]
+
+**The user on the necklace [U]:** the stone of the sheet was not wanted, the necklace the hero already had was better. Before a new design, ask what the user likes about the old one. "Improve" means shape, blockout and texture, the design stays.
 
 ## How VALORANT builds things (habits, never shapes)
 

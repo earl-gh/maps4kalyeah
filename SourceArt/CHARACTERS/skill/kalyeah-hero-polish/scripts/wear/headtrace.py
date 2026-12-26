@@ -23,7 +23,7 @@ def reach(P,H,view,t):
     """how far the outline of the hair goes in the way t"""
     q=P-H.c;a,b=(q[:,1],q[:,2]) if view=='side' else (q[:,0],q[:,2]);an=np.degrees(np.arctan2(b,a));r=np.hypot(a,b);return np.array([r[np.abs((an-x+180)%360-180)<1.].max(initial=0) for x in t])
 if __name__=='__main__':
-    import trimesh;D=json.load(open(os.environ['HERO']));v=np.frombuffer(base64.b64decode(D['v']),np.float32).reshape(-1,3).astype(float);part=np.array(D['part']);T=np.frombuffer(base64.b64decode(D['T']),np.uint16).reshape(-1,3);eye=float(np.mean([v[D['eyes'][k]['i']][:,2].mean() for k in 'lr']))
+    import trimesh;D=json.load(open(os.environ['HERO']));v=np.frombuffer(base64.b64decode(D['v']),np.float32).reshape(-1,3).astype(float);part=np.array(D['part']);T=np.frombuffer(base64.b64decode(D['T']),np.uint16).reshape(-1,3);eye=float(np.mean([D['eyes'][k]['c'][2] if 'c' in D['eyes'][k] else v[D['eyes'][k]['i']][:,2].mean() for k in 'lr']))
     f=v[(part=='head')&(abs(v[:,0])<1.5)];chin=float(sys.argv[3]) if len(sys.argv)>3 else 123.3;H=Head(chin,eye,float(f[(abs(f[:,2]-eye-4)<2)][:,1].min()));print(f'head of a normal person: {H.w:.1f} wide, {H.h:.1f} high, {H.l:.1f} deep, top at {H.top:.1f}, back at {H.back:.1f}')
     a,b=pickle.load(open(sys.argv[1],'rb'));hair=trimesh.Trimesh(a,b,process=False);hd=trimesh.Trimesh(v,T[np.isin(part,['head'])[T].all(1)],process=False);SC=15.5;W=700;im=Image.new('RGB',(3*W,760));font=lambda s:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
     for n,view in enumerate(('side','front','back')):

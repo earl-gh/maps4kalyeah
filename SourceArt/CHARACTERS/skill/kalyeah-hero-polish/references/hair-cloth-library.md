@@ -9,7 +9,8 @@ Marks: **[U]** the user decided it. **[S]** read on the page. **[E]** read only 
 | How VALORANT builds hair | good, from five official in-game models | a style that none of the five has: curls, braids, buns |
 | How hair grows from the head | good for hairline and crown | no page gives angles for the crown and the nape |
 | Spiky hair | good, built on Inggo, see 1b | never, only the sheet of the hero |
-| Curly and wavy hair | nothing yet | the first hero with it |
+| Long wavy hair | good, built on Narda, see 1c | tight curls, braids, buns |
+| Layered hair with a bandana | good, built on Jumong, see 1c | a full cap or hood |
 | Folds of jersey and denim | good | plain cotton has no measured stiffness here |
 | Hems, ribs, stitches | good | collars, buttons, zips |
 | Room between body and cloth | from our own heroes only | a new kind of clothes |
@@ -59,7 +60,27 @@ VALORANT hair seen close is one solid: grooves flow out of the form, soft at the
 8. **Skin under the hair** with `scalp`: root color, soft ragged edge. Others do the same to hide the skin [E] ([80.lv](https://80.lv/articles/designing-a-real-time-traditional-chinese-hairstyle-in-blender)). It is a safety net, not hair.
 9. **Look** with `hairshow.js` at six sides, then close at the forehead, both temples, both ears from the side and from behind, and the nape. No skin between hair and ear, no slit.
 
-Proven on one head: short spiky hair. **Not tried yet:** long and wavy, layered with a bandana, tails, braids, curls, under a cap, and movement.
+Proven on three heads: short spiky, long wavy, layered. **Not tried yet:** tails, braids, tight curls, under a full cap, and movement.
+
+## 1c. Long hair, layers, and things worn in the hair
+
+**The hair of Narda, Inggo and Jumong is black [U].** Never pure black: body 24 to 37, light 50 to 72, a little cool, small crisp shine. Jumong has slightly more blue, as on his sheet. More blue than that reads as dyed hair [M].
+
+**Long and wavy** (`example_long.py`):
+- Hair lies flat at the root. The wave starts under the ear and grows to the ends [E] ([hair.com](https://www.hair.com/type-2-hair.html), [Davines](https://us.davines.com/blogs/news/2b-hair)). Wave length 12 cm on Narda [M].
+- Neighbour locks swing nearly together. A few on top swing out of step, otherwise the back looks combed.
+- One lock runs from the part over the head to the end. Its width stays even until the last quarter. Two layers: the lower one is even and closes every gap.
+- Push the line of each lock off the shirt with the nearest skin and cloth points. Hair never goes into cloth.
+- Hair at the front hangs from the part to the ear. Two thin strands frame the face.
+
+**Layers over and under a bandana** (`example_layered.py`):
+- Two surfaces: one that the hair stands on, pressed in under the cloth, and one over the cloth for the top layer. No lock ever cuts through the cloth by chance.
+- Between two top locks a second flat layer lies on the cloth, so no bare base shows.
+- The hair at the neck starts inside the cloth, comes out under it, and closes in to the nape.
+- **Move the cloth as well.** The bandana of Jumong sat on hair that was too deep. Its back half came in by up to 1.5 cm, the knot with it. The hair at the back went from about 8 cm off a normal head to 3 to 4 cm [M].
+- `headtrace.py` needs the right chin height as its last number. A wrong chin of 2 cm makes false faults of 3 cm [M].
+
+**Faults that came back:** a tuft on the crown that stands up looks like a pineapple from the side: keep it low. The box of the ear must be the real ear, measured; a box that is too high leaves a bare place above it. A dark ring at the collar was a missing inner shirt in the picture, not a fault of the hero: show every part that closes an opening.
 
 ## 2. How hair grows from the head
 

@@ -83,6 +83,8 @@ cd scripts/wear; export THREE=<site of a hero>/three.min.js
 pip install scikit-image trimesh pyfqmr xatlas numba
 export HERO=<hero>.json SKIN=<skin picture>        # hair of a hero, about a minute
 python3 example_sculpt.py /tmp/i && python3 example_sculpt.py /tmp/i paint && node hairshow.js /tmp/i /tmp/i.png
+ITEMS=<items> PROPS=<items>/cloth,<items>/metal=1            # long wavy hair under a band: example_long.py, items first with the prop skill
+python3 example_layered.py /tmp/j && python3 example_layered.py /tmp/j paint && node hairshow.js /tmp/j /tmp/j.png        # layers over and under a bandana
 python3 headtrace.py /tmp/i_hi.pkl /tmp/head.png 123.3        # normal head over the hair, cm too much; last number: height of the chin
 python3 example_hair.py /tmp/h swept && node look.js /tmp/h /tmp/h.png
 python3 example_cloth.py /tmp/c denim && node look.js /tmp/c /tmp/c.png
