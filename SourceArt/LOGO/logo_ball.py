@@ -60,18 +60,18 @@ def core(d):
 
 
 GLOW, EYE, CLEAR = 7., (0, -3.35, .22), .075                                   # EYE is the front view that the cracks are laid out for
-CAMERA, ROLL = (-.72, -3.26, .06), np.radians(-8)                              # the camera stands low on the left and looks up. The globe is turned by -8 degrees round the front axis, so counterclockwise
+CAMERA, SHIFT, SPIN = EYE, 0., (0, 0, 0)                                         # everything at zero: camera in front, globe not turned. SPIN is the turn of the globe in degrees round X, Y and Z
 if __name__ == '__main__':
     cb.CRACKS = cracks()
     maps = cb.maps()
     import bpy, cardboard
-    from mathutils import Matrix, Vector
+    from mathutils import Euler, Matrix, Vector
     d = os.path.abspath(sys.argv[1]); os.makedirs(d, exist_ok=True); s = cb.studio(*maps, int(sys.argv[3]), int(sys.argv[4])); s.cycles.shading_system = True; cardboard.DEEP, cardboard.BEVEL = DEEP, EDGE; cardboard.blocks(d, wrap); core(d)
-    turn = Matrix.Rotation(ROLL, 3, 'Y'); T = np.array(turn); low = min((((np.array([v.co for v in o.data.vertices]) - [0, 0, 1]) @ T.T)[:, 2].min() + 1 for o in bpy.data.objects if o.name[:2] in ('A_', 'B_', 'C_') and o.type == 'MESH')); bpy.data.objects['studio'].location.z = min(low, 0)      # the globe stands on the lower ends of the logo
+    turn = Euler(np.radians(SPIN)).to_matrix(); T = np.array(turn); low = min((((np.array([v.co for v in o.data.vertices]) - [0, 0, 1]) @ T.T)[:, 2].min() + 1 for o in bpy.data.objects if o.name[:2] in ('A_', 'B_', 'C_') and o.type == 'MESH')); bpy.data.objects['studio'].location.z = min(low, 0)      # the globe stands on the lower ends of the logo
     look = lambda o, at, to: (setattr(o, 'location', at), setattr(o, 'rotation_euler', (Vector(to) - Vector(at)).to_track_quat('-Z', 'Y').to_euler()))
     k = bpy.data.objects['key']; look(k, (-4.4, -4.6, 5.4), (0, 0, 1)); k.data.size = k.data.size_y = .8; k.data.energy = 560; bpy.data.objects['fill'].data.energy = 45; bpy.data.objects['rim'].data.energy = 45
     s.world.node_tree.nodes['Background'].inputs[1].default_value = .20
-    look(s.camera, CAMERA, (0, 0, 1.0)); s.camera.data.lens = 48; s.camera.data.shift_x = .024                                     # close and low, so the ball looks huge
+    look(s.camera, CAMERA, (0, 0, 1.0)); s.camera.data.lens = 48; s.camera.data.shift_x = SHIFT                                     # close and low, so the ball looks huge
     bpy.context.view_layer.update(); at = Matrix.Translation((0, 0, 1)); room = at @ turn.inverted().to_4x4() @ at.inverted()
     for o in [bpy.data.objects[n] for n in ('studio', 'key', 'fill', 'rim')] + [s.camera]: o.matrix_world = room @ o.matrix_world      # the room turns the other way round the globe, because the berry shader works in the directions of the unturned globe
     s.render.filepath = os.path.abspath(sys.argv[2]); bpy.ops.render.render(write_still=True)
