@@ -74,3 +74,9 @@ Needs Python with numpy, scipy, numba, shapely and bpy 5.3. `FOLDER` is any fold
 The bpy package has no `oslquery`, so `render.py` writes the values into the shader text and compiles it. Blender prints an error about `oslquery`; the render is correct.
 
 `coin.py` strikes the K + Y on an old coin, with sharp corners in place of round ones: `error` is an even coin with fourteen corners and a rim of one width (the name is from an earlier version that had the mistakes of a mint machine), `round` is an old round medallion, `cut` is an uneven coin that is cut by hand with straight edges. The sides of the coin cut the ends of the K + Y, so that letters and coin belong together, and the half slingshot stands a little higher than the two parts of the K, all in the same color. The style is painted and graphic, not a photo of old metal: low relief with the letters under the height of the rim, round shoulders, large clean planes, three clear values (light gold field, deep gold letters and rim, bright edge), no noise. Nothing is added to the coin. Run `python coin.py error OUT.png SIZE SAMPLES`, or `python coin.py flat FOLDER` for pure black and white. **Not approved yet, and not in the game.**
+
+## Wordmark
+
+`wordmark.py` draws KALYEAH in the manner of a hand painted jeepney route board. The letters are drawn in the script, not taken from a font: strokes slim in the middle and flare at the ends, letters fill the board, and the K has the half slingshot of the coin. `python wordmark.py flat FOLDER` writes pure black and white, `python wordmark.py board OUT.png WIDTH SAMPLES` renders a first test in Blender.
+
+`wordmark_styles.py` paints eight manners with their own letters and colors: rekta, cut_in, boxy, squeezed, playbill, slant, split and arch. Run `python wordmark_styles.py FOLDER WIDTH`. **None is chosen or approved yet, and none is in the game.**
