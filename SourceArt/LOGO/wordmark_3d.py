@@ -16,7 +16,7 @@ LOOK = dict(
     playbill=dict(bend=7, deep=.26, ink=['red'], side='blue', board=['cream', 'yellow'], art=('line', ['red', 'blue'])),
     slant=dict(bend=0, deep=.30, ink=['yellow', 'orange'], side='red', board=['sky', 'blue'], art=('speed', ['white', 'yellow']), plate='night'),
     split=dict(bend=6.5, deep=.32, ink=['white', 'yellow'], hard=True, side=None, board=['pink', 'purple'], art=('rays', ['pink']), plate='night'),
-    arch=dict(bend=0, arc=(0, 0), grow=.46, sizes=(1.16, 1.06, .98, .95, .97, 1.03, 1.10, 1.12), camera=(4.2, 6.6), wide=1.36, round=.040, deep=.36, ink=['white', 'yellow'], side='berry', card=True))
+    arch=dict(bend=0, arc=(0, 0), grow=.46, sizes=(1.16, 1.06, .98, .95, .97, 1.03, 1.10, 1.12), camera=(4.2, 6.6), wide=1.47, round=.040, deep=.36, ink=['white', 'yellow'], side='berry', card=True))
 
 
 # camera: how far it is under the middle of the word, and in front of the board
@@ -73,9 +73,9 @@ def render(name, out, width, samples, threads=0):
             def blur(scale, stretch, bend_): n = new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = 1.; n.inputs['Distortion'].default_value = bend_; p = new('ShaderNodeMapping'); p.inputs['Scale'].default_value = stretch; link(tc.outputs['Object'], p.inputs[0]); link(p.outputs[0], n.inputs['Vector']); return n.outputs['Fac']
             def soft(v, a, c): n = new('ShaderNodeMapRange'); n.interpolation_type = 'SMOOTHSTEP'; link(v, n.inputs[0]); n.inputs[1].default_value = a; n.inputs[2].default_value = c; return n.outputs[0]
             xyz = new('ShaderNodeSeparateXYZ'); link(tc.outputs['Object'], xyz.inputs[0])
-            down = math('SUBTRACT', .5, math('DIVIDE', xyz.outputs['Z'], L['deep'])); glow = math('POWER', soft(down, .22, 1.05), 1.5)             # 0 at the face, 1 at the cardboard: calm teal paint in front, the light only lives deep down
-            silk = soft(blur(1.9, (.8, 1.5, 2.6), 1.6), .36, .66); lit = mix(silk, lin((10, 176, 210)), lin((96, 236, 250))); calm = mix(silk, lin((8, 112, 142)), lin((12, 132, 160)))
-            path = new('ShaderNodeLightPath'); power = math('ADD', math('MULTIPLY', path.outputs['Is Camera Ray'], .20), .60); off = math('SUBTRACT', 1., face); link(lit, b.inputs['Emission Color']); link(math('MULTIPLY', math('MULTIPLY', off, glow), power), b.inputs['Emission Strength']); body = mix(off, body, calm); link(body, b.inputs['Base Color'])
+            down = math('SUBTRACT', .5, math('DIVIDE', xyz.outputs['Z'], L['deep'])); glow = soft(down, .28, .76)             # 0 at the face, 1 at the cardboard: the side starts in a slightly darker color of the text and turns into the glowing berry as it goes deeper
+            silk = soft(blur(1.9, (.8, 1.5, 2.6), 1.6), .36, .66); lit = mix(silk, lin((10, 176, 210)), lin((96, 236, 250))); shade = mix(1., col, (.92, .74, .56, 1), 'MULTIPLY'); pale = lin((176, 234, 222)); calm = mix(soft(down, .20, .56), shade, pale); calm = mix(soft(down, .42, .74), calm, lin((14, 150, 184)))      # over a pale tone, so yellow and cyan do not mix to green
+            path = new('ShaderNodeLightPath'); power = math('ADD', math('MULTIPLY', path.outputs['Is Camera Ray'], .20), .60); off = math('SUBTRACT', 1., face); link(mix(glow, calm, lit), b.inputs['Emission Color']); link(math('MULTIPLY', off, math('ADD', .34, math('MULTIPLY', glow, math('SUBTRACT', power, .34)))), b.inputs['Emission Strength']); body = mix(off, body, calm); link(body, b.inputs['Base Color'])
         if side and N[side] is None: g = math('SUBTRACT', 1., face); link(g, b.inputs['Metallic']); link(math('SUBTRACT', rough, math('MULTIPLY', g, .18)), b.inputs['Roughness'])
         return m
     def card(inside=False, pale=False):
