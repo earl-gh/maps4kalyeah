@@ -69,6 +69,7 @@ Marks: **[U]** the user decided it. **[S]** read on the page. **[E]** read only 
 | Short pieces placed all over the head | scales, leaves | roots in the middle of the head, pieces 2 to 3 times as long as wide |
 | 30 to 60 round tubes from the crown | pumpkin | equal width, a deep groove at each border, all meet in one point |
 | Shade from the shape at full strength on every piece | black stripes | grooves inside a mass need less than half of it |
+| Top layer that ends halfway down the head | leaves | a piece laid over the mass runs to the ends like the rest |
 | Rows of spikes behind the hairline | hedgehog | one long row that goes back over the top reads better |
 | Pull of gravity on the skull | bare temples | see part 2 |
 

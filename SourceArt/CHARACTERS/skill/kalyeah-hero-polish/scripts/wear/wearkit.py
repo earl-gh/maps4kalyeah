@@ -102,13 +102,13 @@ def hair(p,s,style='crop',whorl=(20,62),part=None,turn=1.,line=hairline,color=(6
             for k,sg in((i-1,-1),(i+1,1)):
                 if not closed and not 0<=k<n:wd.append(np.full(len(C),1.));continue
                 Q=F[k%n];dv=Q[None]-C[:,None];dist=np.linalg.norm(dv-T[:,None]*(dv*T[:,None]).sum(-1,keepdims=True)*0,axis=2).min(1);wd.append(np.clip(dist/2,.10,4.6))
-            sd=np.sign(((F[(i+1)%n][len(F[(i+1)%n])//2]-C[len(C)//2])@B[len(C)//2]));L_,R_=(wd if sd>0 else wd[::-1]);sp=min(r.uniform(*o['split']),Lc*.62);q=np.clip((Lc-x)/sp,0,1);tp=np.where(q<1,q**.8*(1.12-.12*q),1.);tp[-1]=.015;mid=np.where(gr==gr[i])[0].mean()-i;hook=(mid*sd*.95+r.normal(0,.3))*(1-q)**1.4;bend=r.normal(0,.28)*np.sin(np.pi*x/Lc*r.uniform(1,1.8));C=C+B*(hook*np.minimum((L_+R_)/2,1.5)+bend*(1-q)**.5)[:,None]
+            sd=np.sign(((F[(i+1)%n][len(F[(i+1)%n])//2]-C[len(C)//2])@B[len(C)//2]));L_,R_=(wd if sd>0 else wd[::-1]);sp=min(r.uniform(*o['split']),Lc*.36);q=np.clip((Lc-x)/sp,0,1);tp=np.where(q<1,q**.8*(1.12-.12*q),1.);tp[-1]=.015;mid=np.where(gr==gr[i])[0].mean()-i;hook=(mid*sd*.95+r.normal(0,.3))*(1-q)**1.4;bend=r.normal(0,.28)*np.sin(np.pi*x/Lc*r.uniform(1,1.8));C=C+B*(hook*np.minimum((L_+R_)/2,1.5)+bend*(1-q)**.5)[:,None]
             L_,R_=(np.minimum(nd.gaussian_filter1d(a,1.),4.4)*slim*tp for a in(L_,R_));w=(L_+R_)/2;fr=np.clip(1-q,0,1)**.7;put(C,L_,R_,np.clip(np.where(fr>0,np.minimum(w*.6,.75),.75)*(.35+.65*sm(x/5)),.02,.9),r.uniform(-.3,.3),kind,free=fr,g=(gd[i-1],gd[i]) if sd>0 else (gd[i],gd[i-1]))
             if Lc>7 and w.max()>.95 and r.random()<.4:                                    # the end splits: a slimmer point leaves the stream and goes its own way
-                a=int(len(C)*.45);D=C[a:]+B[a:]*(np.linspace(0,1,len(C)-a)**1.3*r.choice([-1,1])*w.max()*1.0)[:,None]-N[a:]*.12;D=even(D,8)[0];u=np.linspace(0,1,8);k_=np.interp(u,[0,.3,.6,1],[.5,.62,.45,.015])*w.max();put(D,k_,k_,k_*.6,r.uniform(-.3,.3),'point')
+                a=min(int(len(C)*.74),len(C)-4);D=C[a:]+B[a:]*(np.linspace(0,1,len(C)-a)**1.3*r.choice([-1,1])*w.max()*1.0)[:,None]-N[a:]*.12;D=even(D,8)[0];u=np.linspace(0,1,8);k_=np.interp(u,[0,.3,.6,1],[.5,.62,.45,.015])*w.max();put(D,k_,k_,k_*.6,r.uniform(-.3,.3),'point')
     if style!='spiky':
         bundle(around(A,W,o['n'][0],r,wide=1.2),o['near'],'stream')
-        if o['n'][1]:St=around(A,W,20,r,wide=.7);k=int(r.integers(0,20));bundle([St[(k+i)%20] for i in range(o['n'][1])],o['near']+.55,'upper',cut=(.62,.95),closed=False)
+        if o['n'][1]:St=around(A,W,20,r,wide=.7);k=int(r.integers(0,20));bundle([St[(k+i)%20] for i in range(o['n'][1])],o['near']+.55,'upper',closed=False)
     else:
         for k,(up_,m,L) in enumerate(((0,12,s.at(V(0,0,1),0)[2]*0+1.9*np.linalg.norm(s.at(V(0,0,1),0)-s.c)),)):                 # one row of long streams from the hairline up and back over the top; the ends are not equal and rise
             wd_=80-22*k;az=np.linspace(-wd_,wd_,m)+r.normal(0,wd_/m*.35,m);St=[]
