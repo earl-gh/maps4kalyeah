@@ -95,4 +95,8 @@ The bpy package has no `oslquery`, so `render.py` writes the values into the sha
 
 ## The set of four
 
-`logo_set.py` is the current logo. The mark is the K + Y: stem and leg of a K, with half of a slingshot between them. It is also the K of the word, and the Y of the word is the same half with its mirror. All letters stand on one flat line and end at one height. Strokes are thick and thin on purpose: a stem is three times a bar. The script writes four versions: primary (coin and word), secondary (word), simplified (no mark at the end, wider cuts), submark (K + Y alone). Run `python logo_set.py FOLDER`. **Not chosen or approved yet, and not in the game.**
+`logo_set.py` is the earlier set. It looked too close to other games, so `tirador.py` replaces it. The mark is the K + Y: stem and leg of a K, with half of a slingshot between them. It is also the K of the word, and the Y of the word is the same half with its mirror. All letters stand on one flat line and end at one height. Strokes are thick and thin on purpose: a stem is three times a bar. The script writes four versions: primary (coin and word), secondary (word), simplified (no mark at the end, wider cuts), submark (K + Y alone). Run `python logo_set.py FOLDER`. **Not chosen or approved yet, and not in the game.**
+
+## Slingshot letters
+
+`tirador.py` is the current logo. Thick strokes are wood with soft carved corners. Thin strokes are rubber: tied around the fork in K and Y, strung between the legs of A and H. K holds half of a slingshot, Y is the whole one. All letters stand on one flat line. The painted version adds the block shade of a jeepney sign. Run `python tirador.py FOLDER` for the one ink files. **Not chosen or approved yet, and not in the game.**
