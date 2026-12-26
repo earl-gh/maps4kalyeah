@@ -1592,6 +1592,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 - A map without a change: `hcam_bare.js` takes the picture without hair, ribbons and lenses, `rest2.js` the head points, `silmap.py` cuts and compares the parts, `silmap_sheet.py` makes one picture for each hero. Look at both cut pictures before you believe a score: a frame of glasses that joins the eye, or lips that lose their ends, is a fault of the cutter and not of the face. Soft parts (nose, lips, iris) are outlined by eye on both pictures with one ruler. Give two scores, one for the shapes and one for small shades and eye shine, because tiny parts pull one average down. The map shows only the front: look at the side view too.
 - Small shape faults on a finished head need no new paint: `earlips.py` moves ears and lips smoothly to the lines of the sheet, and the paint rides along. Fit the ear to the filled outline row by row, not to single points, or it gets a corner. Always start from the finished head and its first outlines: a second run that starts from moved outlines moves nothing and still reports a high score. Draw the outline on the new picture and look before you believe the number.
 - `shadefix.py` paints what is left: iris, eye shine, brow edges and small shades. Take the light of sheet and model broad and smooth (5 dots) before you divide them, leave the lips out, and hardly lighten (at most 6 percent). A sharp correction scores higher but gives blotches on the nose, pale spots at the mouth and boxes around the brows. The look wins over the score. The inner end of a brow thins out in single hairs.
+- Shape and shade scores do not see the color of the skin. Measure forehead, cheek and chin on the sheet and on the model too, and put the heroes side by side. `skintone.py` warms face, neck, arms and legs in one step, so no edge shows. Narda stays lighter than the boys, but light tan and never white: about 214 179 147 on the forehead in the picture. Look at the blush from the side: what is soft from the front is a red patch there.
 - The iris of the sheet is brown, lighter below, with a small soft pupil. A hard gold ring, a big black pupil or a wide white shine from the light are not on it. Paint one small oval glint and keep the eyeball rough, so the light adds no second one.
 
 ## 19. Open questions and tests to run
@@ -1663,6 +1664,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 26 | 2026-12-26 | 18.2: silhouette map of Narda and Inggo, only measured, two scores |
 | 27 | 2026-12-26 | 18.2: ears and lips of Narda moved to the sheet, paint kept |
 | 28 | 2026-12-26 | 18.2: last paint of the face of Narda, smooth shades, the look wins over the score |
+| 29 | 2026-12-26 | 18.2: skin tone is measured too, warmer skin for Narda |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 
