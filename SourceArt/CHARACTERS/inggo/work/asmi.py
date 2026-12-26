@@ -15,7 +15,8 @@ one=lambda n:(np.tile([IX['head'],0,0,0],(n,1)),np.tile([1.,0,0,0],(n,1)))
 for k_ in('upper','tank'):
     v_,f_,i_,w_=P[k_];w_=w_.copy();ar_=np.isin(i_,[names.index('upperarm_l'),names.index('upperarm_r')]);fa=(.14+.86*sm((v_[:,2]-94)/11))[:,None];w_=np.where(ar_,w_*fa,w_);sb=np.isin(i_,[j for j,n_ in enumerate(names) if n_.startswith('spine')]);has=(w_*sb).sum(1)[:,None];rest_=1-w_.sum(1)[:,None];w_=np.where(sb&(has>0),w_*(1+rest_/np.maximum(has,1e-9)),w_);w_/=w_.sum(1)[:,None];P[k_]=(v_,f_,i_,w_)
 for k_ in('gasket','frame','lens','bridge','strap_g','ribbon'):v_,f_=GR[k_];P[k_]=(v_,f_,*one(len(v_)))
-P['chest']=P.pop('upper')
+import hips;P['hips']=hips.hips(P,SHN);P['leg_cap']=hips.caps(P);P['chest']=P.pop('upper')      # the body is closed inside the clothes
+import pocket;pv_,pf_,pu_=pocket.pockets(P,SHN);P['pocket']=(pv_,pf_,np.tile([names.index('pelvis'),0,0,0],(len(pv_),1)),np.tile([1.,0,0,0],(len(pv_),1)))
 import slip;SL_=slip.build(P)
 for k_ in SL_:P[k_]=SL_[k_][:4]
 from scalp import scalp;xs=scalp(np.load('head.npz',allow_pickle=True),P['head'][2],P['head'][3]);P['scalp']=xs[:4];SCU=xs[4]
@@ -63,15 +64,15 @@ for s in range(2):
         for j in range(m_):
             i=SHN['waist']+(s*nr_+r_)*m_+j;f=F[i];rev=(f[0]-base)//m_==r_ and f[0]>=base and (f[1]-base)//m_==r_ and f[1]>=base;v0=0 if r_==0 else st[r_-1];q=np.array([[j,v0],[j+1,v0],[j+1,st[r_]],[j,st[r_]]],float)*[[1.95,-1.]];U[i]=(q[::-1] if rev else q)+[200+s*100,0]
 UV['shorts']=U
-import time;kc=pickle.dumps((P['chest'][0].round(4),P['chest'][1],[(P[k][0].round(4),P[k][1]) for k in GR]))
+import time;kc=pickle.dumps((P['chest'][0].round(4),P['chest'][1],[(P[k][0].round(4),P[k][1]) for k in [*GR,'hips','leg_cap']]))
 if os.path.exists('uvc.pkl') and pickle.load(open('uvc.pkl','rb'))[0]==kc:UV.update(pickle.load(open('uvc.pkl','rb'))[1])
 else:
     ne_={}
-    for k in('chest','gasket','frame','lens','bridge','strap_g','ribbon'):
+    for k in('chest','gasket','frame','lens','bridge','strap_g','ribbon','hips','leg_cap'):
         U,nc,d_,_=huv.unwrap(P[k][0],P[k][1]);ne_[k]=U*1024/d_ if d_ else U;V_,F_=P[k][:2];q4=F_[:,3]>=0;ar_=lambda a,b_,c:np.abs((b_[:,0]-a[:,0])*(c[:,1]-a[:,1])-(c[:,0]-a[:,0])*(b_[:,1]-a[:,1])).sum()/2;u=U;ta=ar_(u[:,0],u[:,1],u[:,2])+ar_(u[q4,0],u[q4,2],u[q4,3]);ne_[k]=U*np.sqrt(A3(V_,F_)/ta);print(k,'charts',nc)
     UV.update(ne_);pickle.dump((kc,ne_),open('uvc.pkl','wb'))
-UV['scalp']=SCU;UV.update({k_:SL_[k_][4] for k_ in SL_});BODY=['head','scalp','arm_l','arm_r','leg','chest','tank','shorts','gasket','frame','lens','bridge','strap_g','ribbon','sole_l','sole_r','strap']
-DENS=dict(head=2.0,scalp=.8,arm_l=1.15,arm_r=1.15,leg=1.0,tank=1.05,shorts=.92,chest=.85,strap=1.3,frame=1.2,lens=1.2,gasket=.9,bridge=.9,strap_g=.9,ribbon=.9)
+UV['scalp']=SCU;UV['pocket']=pu_;UV.update({k_:SL_[k_][4] for k_ in SL_});BODY=['head','scalp','arm_l','arm_r','leg','chest','hips','leg_cap','tank','shorts','pocket','gasket','frame','lens','bridge','strap_g','ribbon','sole_l','sole_r','strap']
+DENS=dict(head=2.0,scalp=.8,arm_l=1.15,arm_r=1.15,leg=1.0,tank=1.05,shorts=.92,pocket=1.15,chest=.85,strap=1.3,frame=1.2,lens=1.2,gasket=.9,bridge=.9,strap_g=.9,ribbon=.9,hips=.45,leg_cap=.4)
 # ---- packing: boxes on shelves, tallest first
 boxes=[]
 for k in BODY:
@@ -109,6 +110,16 @@ of={};o=0;VA=[];FA=[];UA=[];FPa=[];WI=[];WW=[]
 for i,k in enumerate(BODY):v,f,wi,ww=P[k][:4];of[k]=o;VA.append(v);FA.append(np.where(f>=0,f+o,-1));UA.append(UV[k]);FPa.append(np.full(len(f),i));WI.append(wi);WW.append(ww);o+=len(v)
 NB=o
 VB,FB,UB,PB,WIb,WWb=map(np.concatenate,(VA,FA,UA,FPa,WI,WW));VPb=np.concatenate([np.full(len(P[k][0]),i) for i,k in enumerate(BODY)])
+# both sides of the pants are cut into triangles the same way, as in a mirror. Else a line that is straight on the left bends on the right
+from scipy.spatial import cKDTree as KT_
+fs_=np.where((PB==BODY.index('shorts'))&(FB[:,3]>=0))[0];ce_=VB[FB[fs_]].mean(1);tk_=KT_(ce_);nr_=0
+for k_,f_ in enumerate(fs_):
+    if ce_[k_,0]>=-.02:continue
+    d_,j_=tk_.query(ce_[k_]*[-1,1,1])
+    if d_>.3:continue
+    g_=VB[FB[fs_[j_]]]*[-1,1,1];h_=VB[FB[f_]];same=min(np.abs(h_[0]-g_[0]).sum()+np.abs(h_[2]-g_[2]).sum(),np.abs(h_[0]-g_[2]).sum()+np.abs(h_[2]-g_[0]).sum());other=min(np.abs(h_[1]-g_[0]).sum()+np.abs(h_[3]-g_[2]).sum(),np.abs(h_[1]-g_[2]).sum()+np.abs(h_[3]-g_[0]).sum())
+    if other<same:FB[f_]=np.roll(FB[f_],1);UB[f_]=np.roll(UB[f_],1,0);nr_+=1
+print('pants: quads turned',nr_)
 np.savez('body.npz',V=VB,F=FB,UV=UB,FP=PB,VP=VPb,parts=np.array(BODY),of=np.array([of[k] for k in BODY]))
 # ---- data
 v_=GR['ribbon'][0];v_=v_[:len(v_)//2];zz_=np.linspace(v_[:,2].max()-.01,v_[:,2].min()+.01,10);rib_mid=np.array([v_[np.abs(v_[:,2]-a)<=max(1.0,np.sort(np.abs(v_[:,2]-a))[5])].mean(0) for a in zz_]);rib_mid[:,2]=zz_

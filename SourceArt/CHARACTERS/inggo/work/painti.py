@@ -9,7 +9,7 @@ D=json.load(open('site/inggo.json'));H=dict(zip(D['names'],np.array(D['H'],float
 T=Z['T'][Z['t']];w=Z['w'].astype(float);bas=np.c_[w];pv=lambda A:(A[T]*w).sum(1)
 C=np.zeros((n,3));hh=np.zeros(n);RO=np.full(n,.85);SK=np.array([168,114,72.])
 # ---- skin: one warm brown, redder where blood is near, calm noise. Nothing of the painted light of the old picture
-sk=is_('head','arm_l','arm_r','leg','chest');v=V[sk];C[sk]=SK*(1+.020*noi(6,v)+.006*noi(1.6,v))[:,None];RO[sk]=.60
+sk=is_('head','arm_l','arm_r','leg','chest','hips','leg_cap');v=V[sk];C[sk]=SK*(1+.020*noi(6,v)+.006*noi(1.6,v))[:,None];RO[sk]=.60
 cb=is_('chest','head');q_=V[cb];X_=np.abs(q_[:,0]);zc_=np.interp(X_,[1.2,3,5.5,8,11],[114.4,114.8,116.,117.6,118.6]);m_=sm((X_-1.0)/1.2)*sm((11.5-X_)/3)*sm((-q_[:,1]-1.0)/2.);d_=q_[:,2]-zc_
 C[cb]*=1+(-.11*np.exp(-((d_+.95)/.62)**2)*m_+.05*np.exp(-((d_-.15)/.5)**2)*m_)[:,None]*np.array([.8,1.,1.1]);hh[cb]+=.12*np.exp(-(d_/.75)**2)*m_
 red=np.zeros(n)
@@ -78,6 +78,8 @@ def SUPER():
     let(382,[(10,0,43,140),(0,0,100,29),(0,111,100,140),(70,0,100,45),(70,95,100,140),(10,56,76,84)],[])
     let(508,[(10,0,43,140),(0,0,100,29),(10,57,100,86),(67,0,100,86),(0,116,52,140),(62,80,95,140),(58,116,110,140)],[TRc,[(102,87.5),(100-k*.6,87.5),(102,86-k*.6)]])
     M=np.asarray(im)>127;o=nd.binary_dilation(M,iterations=int(4.5*Q))&~nd.binary_erosion(M,iterations=int(.5*Q));return nd.gaussian_filter(o.astype(float),Q*.5),Q
+# plain undershorts on the body inside the pants: dark cotton with a band at the waist and a hem on the thigh
+m=is_('hips','leg');v=V[m];z=v[:,2];k=(sm((z-55.0)/.25)*sm((86.5-z)/.25))[:,None];rib=1-.10*np.exp(-((z-83.6)/.12)**2)-.10*np.exp(-((z-55.9)/.10)**2);u_=np.array([44,47,56.])*((1+.03*noi(3,v))*rib)[:,None];C[m]=C[m]*(1-k)+u_*k;RO[m]=np.where(k[:,0]>.5,.92,RO[m])
 m=is_('tank');v=V[m];c=np.array([116,25,27.])*(1+.020*noi(5,v)+.012*noi(.5,v))[:,None];LT,LQ=SUPER();xs=v[:,0]/10.4;ho=6.0+.8*xs**2;bz=98.9-2.3*xs**2;lx=(xs+1)/2*640+10;ly=150-(v[:,2]-bz)/ho*140;pr_=nd.map_coordinates(LT,[ly*LQ,lx*LQ],order=1,mode='constant')*(np.abs(xs)<1.05)*(v[:,1]<0)*(nr[m,1]<-.05);c=c*(1-.93*pr_[:,None])+np.array([232,224,222.])*.93*pr_[:,None];C[m]=c;RO[m]=np.where(pr_>.5,.75,.93);hh[m]+=.02*pr_
 # denim: twill with small light and dark threads; the rolled cuff shows the pale inside
 m=np.where(is_('shorts'))[0];v=V[m];z=v[:,2];s=np.sign(v[:,0]);al=np.arctan2((v[:,0]-11.8*s)*s,-(v[:,1]+1.2));import pickle;SHN=pickle.load(open('parts.pkl','rb'))['SHN'];mm_=SHN['cols'];fo=SHN['first']+of['shorts'];NRv=(B['F'][B['FP']==nm.index('shorts')].max()+1-fo)//2;rg_=np.where(T[m].min(1)>=fo,((T[m]-fo)%NRv//mm_).min(1),-1)
@@ -100,11 +102,31 @@ seam(np.where(bk_&(z>60),X,9),1.);line(np.where(bk_&(z>60),X-.42,9),z)
 seam(np.where(ft_&(z>61),X,9),1.);fx=np.interp(z,[64.8,65.6,67.2,69],[.2,1.35,2.0,2.1]);line(np.where(ft_&(z>64.8),X-fx,9),z,.08);line(np.where(ft_&(z>64.8),X-fx+.38,9),z,.08)
 # front pockets: a slanted opening; back pockets: five corners, two rows of thread
 pk_=np.abs(X)-np.interp(z,[66.5,69,72,75],[15.2,13.4,11.6,10.4]);seam(np.where(ft_&(z>66.5),pk_,9),1.);line(np.where(ft_&(z>66.5),pk_+.45,9),z)
-PO=np.array([(3.4,71.6),(12.2,71.6),(12.0,64.8),(7.8,62.4),(3.7,64.8)]);p=np.c_[np.abs(X),z];D1=np.full(len(m),1e9);T1=np.zeros(len(m));ins=np.ones(len(m),bool)
-for a_,b_ in zip(PO,np.roll(PO,-1,0)):
-    d_=b_-a_;L=np.linalg.norm(d_);d_/=L;t_=np.clip((p-a_)@d_,0,L);dd=np.linalg.norm(p-a_-t_[:,None]*d_,axis=1);b2=dd<D1;D1=np.where(b2,dd,D1);T1=np.where(b2,t_,T1);ins&=((p-a_)[:,0]*d_[1]-(p-a_)[:,1]*d_[0])>0
-sg=np.where(ins,D1,-D1);sg=np.where(bk_,sg,-9);hh[m]+=.05*sm((sg+.05)/.14);seam(np.where(bk_,sg+.02,9),1.,.08);line(sg-.30,T1);line(sg-.72,T1);line(np.where(sg>.7,z-70.2,9),X)
+# the yoke above the back pockets, measured along the round of the seat. The pockets are their own piece of cloth (pocket.py): on the pants there is only their shade
+PK=np.load('pocket.npz');s_=np.interp(np.abs(X),PK["g"],PK["s"]);yk=73.4+s_*.16;yo=np.where(bk_&(~cu),z-yk,9);hh[m]+=.05*sm((yo+.05)/.12)*(yo<8);seam(yo,1.,.08);line(yo-.28,s_,.06,.62);line(yo-.62,s_,.06,.62)
+PO=np.array([(-4.6,0),(4.6,0),(4.2,7.6),(0,9.6),(-4.2,7.6)])
+def inside(p):      # way to the edge of a pocket, plus inside; way along the edge; which side
+    D1=np.full(len(p),1e9);T1=np.zeros(len(p));E1=np.zeros(len(p),int);ins=np.ones(len(p),bool)
+    for ei,(a_,b_) in enumerate(zip(PO,np.roll(PO,-1,0))):
+        d_=b_-a_;Ln=np.linalg.norm(d_);d_=d_/Ln;t_=np.clip((p-a_)@d_,0,Ln);dd=np.linalg.norm(p-a_-t_[:,None]*d_,axis=1);b2=dd<D1;D1=np.where(b2,dd,D1);T1=np.where(b2,t_,T1);E1=np.where(b2,ei,E1);ins&=((p-a_)[:,0]*d_[1]-(p-a_)[:,1]*d_[0])<0
+    return np.where(ins,D1,-D1),T1,E1
+ta=np.radians(5.);du,dz=s_-8.0,z-71.7;sg,_,_=inside(np.c_[du*np.cos(ta)+dz*np.sin(ta),du*np.sin(ta)-dz*np.cos(ta)]);on_=bk_&(~cu)
+c=c*(1-.34*np.exp(-np.maximum(-sg-.05,0)/.30)*(sg>-2)*on_)[:,None]
 ch=np.where((rg_>=11)&(rg_<=15))[0];zt_=47.7+(np.abs(X)-3.7)/16.2*3.5
+C[m]=c;RO[m]=.92
+# the back pockets
+m=np.where(is_('pocket'))[0];v=V[m];z=v[:,2];ti=T[m]-of['pocket'];X=v[:,0];tx=(PK['tex'][ti]*w[m][...,None]).sum(1);pu,pw=tx.T;inn=(ti>=PK['outer']).any(1)&(ti.min(1)%PK['one']<PK['one'])&((ti%PK['one'])>=PK['outer']).any(1)
+tw=np.sin((pu+pw)*2*np.pi/.16)*.5;c=np.array([43,62,90.])*(1.035+.035*noi(4,v)+.04*noi(2.2,v)+.025*noi(.35,v)+.035*tw)[:,None];hh[m]=0
+sg,T1,E1=inside(np.c_[pu,pw]);side=(E1>0)&~inn
+fa=np.exp(-((pu/2.9)**2+((pw-4.8)/3.0)**2));c=c+(np.array([86,107,136.])-c)*(.26*fa*(1+.35*noi(1.2,v)).clip(0,2))[:,None]      # the middle rubs pale
+wr=np.exp(-((sg+.02)/.10)**2)*(.6+.5*noi(.5,v).clip(-1,1));c=c+(np.array([120,140,168.])-c)*(.42*wr.clip(0,1))[:,None]      # the edges are worn pale
+pk2=np.sin(T1*2*np.pi/.95+1.3*np.sin(T1*1.7))*np.exp(-((sg-.42)/.30)**2)*side;hh[m]+=.024*pk2;c=c*(1+.05*pk2)[:,None]      # the seam pulls small waves into the cloth
+line(np.where(side,sg-.24,9),T1,.06,.68);line(np.where(side,sg-.64,9),T1,.06,.68)                   # two rows of thread on sides and bottom
+hq=np.where((sg>.1)&~inn,pw,9.);line(hq-1.08,pu,.06,.68);c=c*(1-.22*np.exp(-((hq-1.32)/.10)**2))[:,None]      # the folded hem of the opening
+for q_ in(-1,1):      # a short dense row of thread holds each corner of the opening
+    k=(sm((.60-np.abs(pw-.68))/.08)*sm((.12-np.abs(pu-q_*4.10))/.06)*~inn)[:,None];c=c*(1-.85*k)+ST*(.88+.12*np.sin(pw*2*np.pi/.16))[:,None]*.85*k;hh[m]+=.05*k[:,0]
+c=np.where(inn[:,None],np.array([101,121,148.])*np.clip(.62+pw*.10+.4,.28,.8)[:,None]*(1+.04*noi(.4,v))[:,None],c)      # inside: the pale back of the denim, dark toward the depth
+c=c*(1-.30*sm((-sg-.12)/.25)*side)[:,None]
 C[m]=c;RO[m]=.92
 # goggles, strap and ribbons
 m=is_('gasket','bridge','strap_g');C[m]=np.array([60,48,60.])*(1+.03*noi(1.5,V[m]))[:,None];RO[m]=.62

@@ -90,3 +90,10 @@ All of this was said by the user while Narda was made. The newest decision stand
 - Openings of clothes are real openings. A lid in the sleeve looks "like a meat cut". The arm, the thigh and the chest inside are whole, never hollow.
 - No seam line between shoulder and sleeve: unnecessary, removed.
 - A fault found on one hero is checked at once on all heroes that are already done.
+
+## Added 2026-12-26 (Inggo)
+
+- The body inside the clothes is complete: neck, arms, hands, fingers, torso, pelvis, thighs, legs and feet hang together. Players who peek into the clothes see no floating parts.
+- The top of the shoulder must not look pressed down, and no extra skin bulges below the armpit in any move.
+- The film of a hero: the game camera as the big picture, and at the bottom right a camera on face and upper body.
+- Pockets and other sewn parts that a player sees are modeled with thickness and a real opening, not only painted.

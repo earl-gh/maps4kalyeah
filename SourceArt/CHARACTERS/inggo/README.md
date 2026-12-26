@@ -8,3 +8,5 @@
 - `__WORK__` in a script stands for the work folder of the machine that runs it.
 - Decided by the user: SUPER and the goggles stay. The pants are long denim pants, folded up to above the knee.
 - Long clip: `python3 pagej.py; python3 pov_page.py`, then `SEG=4 CL=./clips_pov.js node film.js out 1280 720 60 part 4` for the parts 0 to 3 at the same time. Big picture: the game camera. Small picture: his face and upper body from the front, on his right side in aim and reload, so the arm never covers the mouth.
+- `hips.py` closes the body inside the clothes, `open.js` proves it. `shoulder.js` measures the shoulder in every move. `ab2.sh` runs the checks for body and cloth.
+- `pocket.py` builds the two back pockets, `cover.js` looks for places where the hips lie open under the cloth.
