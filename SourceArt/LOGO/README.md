@@ -103,4 +103,8 @@ The bpy package has no `oslquery`, so `render.py` writes the values into the sha
 
 ## Built from the K + Y
 
-`system.py` is the current logo. The word uses only what the K + Y mark has: one stem, one curve, one cut, and the angles of 10 and 68 degrees. K holds half of a slingshot, Y is the whole one, H and the last mark repeat the cut. No shade, no texture, no extra parts. Files: word, stacked, simple, mark. Run `python system.py FOLDER`. **Not chosen or approved yet, and not in the game.**
+`system.py` is the lighter version, and `block.py` builds on it. The word uses only what the K + Y mark has: one stem, one curve, one cut, and the angles of 10 and 68 degrees. K holds half of a slingshot, Y is the whole one, H and the last mark repeat the cut. No shade, no texture, no extra parts. Files: word, stacked, simple, mark. Run `python system.py FOLDER`. **Not chosen or approved yet, and not in the game.**
+
+## The heavy block
+
+`block.py` is the current logo. The word is one heavy mass, and the cut of the K + Y draws every letter. L, Y and E lock together: one cut runs round both arms of the slingshot. Files: word, stacked, small with wider cuts, mark. Run `python block.py FOLDER`. **Not chosen or approved yet, and not in the game.**
