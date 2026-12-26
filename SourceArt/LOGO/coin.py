@@ -49,7 +49,7 @@ def shape(kind):
     return Point(0, 0).buffer(1, 256) if kind == 'round' else Polygon(CUT)
 
 
-RIM, LOW, HIGH = .046, .027, .033                                              # low relief, as on a real coin: height of the rim, of the K parts and of the half slingshot. The rim stands above the letters and takes the wear
+RIM, LOW, HIGH = .026, .020, .023                                              # low relief, as on a real coin: height of the rim, of the K parts and of the half slingshot. The rim stands above the letters and takes the wear
 
 
 def relief(kind, n):
@@ -72,16 +72,16 @@ def relief(kind, n):
     D = dist(shape(kind)); m = mark(kind); L = dist(m.buffer(-.022).buffer(.036).buffer(-.014))                                    # hands have made the corners of the letters round
     top = HIGH * dome(L, .034); rim = 0 * X
     if kind == 'error':
-        F = -dist(field()); rim = RIM * dome(F, .030)
+        F = -dist(field().buffer(-.20).buffer(.20)); t = np.clip((F + .050) / .115, 0, 1); rim = RIM * t * t * (3 - 2 * t)      # the inside of the rim is a wide soft slope with round corners, no line
     elif kind == 'round': rim = RIM * dome(.112 - D, .030)
     if kind == 'error': star = contains_xy(order(m)[1].buffer(.012), xy[:, 0], xy[:, 1]).reshape(n, n); top = top * np.where(star, 1., LOW / HIGH)      # the half slingshot is the hero: it stands a little higher than the two parts of the K, in the same color
-    up = np.maximum(top, rim); high = np.clip(up / .012, 0, 1); h = up + planes(4, 46, .0050) * (1 - high) + planes(9, 150, .0030) * high
-    h = soft(h, .0040) - .034 * np.clip(1 - D / (.030 * wide), 0, 1)
-    edge = np.clip((h - soft(h, .012)) * 170, 0, 1); hollow = np.clip((soft(up, .030) - up) * 62, 0, 1) * (1 - high); hollow = soft(hollow, .004)      # painted light on the edges, painted shade in the hollows
+    up = np.maximum(top, rim); high = np.maximum(np.clip(top / .012, 0, 1), rim / RIM); h = up + planes(4, 46, .0050) * (1 - high) + planes(9, 150, .0030) * high
+    h = soft(h, .0040) - .024 * np.clip(1 - D / .045, 0, 1) ** 1.6
+    edge = np.clip((h - soft(h, .012)) * 170, 0, 1); hollow = np.clip((soft(top, .030) - top) * 62, 0, 1) * (1 - high); hollow = soft(hollow, .004)      # painted light on the edges, painted shade in the hollows
     # three clear values: light gold field, deep gold letters and rim, bright edge. Every one goes from warm light at the upper left to cooler shade at the lower right
     f = lambda a, b, t: np.array(a) + (np.array(b) - np.array(a)) * np.clip(t, 0, 1)[..., None]; fall = .5 + .5 * np.clip((X * .55 - Y * .83) / .95, -1, 1); stroke = planes(21, 130, .5)
     dark = f((1., .680, .190), (.900, .490, .100), fall + .40 * stroke); warm = f((.640, .330, .038), (.380, .165, .018), fall + .46 * stroke)
-    c = dark + (warm - dark) * high[..., None]; c = c + (np.array((.330, .140, .025)) - c) * (.80 * hollow)[..., None]; c = c + (np.array((1., .80, .36)) - c) * (.75 * edge * high)[..., None]
+    c = dark + (warm - dark) * high[..., None]; c = c + (np.array((.330, .140, .025)) - c) * (.80 * hollow)[..., None]; c = c + (np.array((1., .80, .36)) - c) * (.75 * edge * np.where(rim > .001, .25, 1) * high)[..., None]
     return X, Y, h, D, c, high
 
 
