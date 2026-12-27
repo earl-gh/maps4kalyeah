@@ -1595,6 +1595,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 - Shape and shade scores do not see the color of the skin. Measure forehead, cheek and chin on the sheet and on the model too, and put the heroes side by side. `skintone.py` warms face, neck, arms and legs in one step, so no edge shows. Narda stays lighter than the boys, but light tan and never white: about 214 179 147 on the forehead in the picture. Look at the blush from the side: what is soft from the front is a red patch there.
 - When the skin of one hero changes, look at all of them side by side, in the gray world and in game light, and keep the order of the sheets: Narda lightest, Inggo golden tan, Jumong warm tan. `skintone_boys.py` does it for the boys. Go only a part of the way to the sheet: game light makes skin deeper once more. On the chin in the picture: Narda 213 177 147, Inggo 204 156 107, Jumong 200 155 108. Take the scalp part along, or a pale wedge stays at the hairline.
 - The same light does not make the same shading: most of it is painted in the skin. Measure it for all heroes: how much darker than the chin are the eye socket, the place under the eye, the side of the nose, under the nose, under the lip and the edge of the jaw, on the sheet and on the model. `formshade.py` brings the soft shades of the sheet to a face that looks flat. Every border of the shade fades out, upward, sideways and onto the neck, or the face looks pasted on. Where hair throws a shadow on the sheet, take the shade from the clean side of the face. Nothing goes above the brows.
+- `facefix_inggo.py` moves nose, nostrils and lips to the sheet with one smooth field, and paints iris, pupil and eye shine at the place of the sheet. A second big shine on the eye that nobody painted is the light on a glossy eyeball: set its roughness to 232 of 255. Move a nostril whole and press it only a little, a hard press smears the paint. After you paint a part at a set place, measure it again from the picture: a score from the set numbers always says 100.
 - The iris of the sheet is brown, lighter below, with a small soft pupil. A hard gold ring, a big black pupil or a wide white shine from the light are not on it. Paint one small oval glint and keep the eyeball rough, so the light adds no second one.
 
 ## 19. Open questions and tests to run
@@ -1669,6 +1670,7 @@ IDOLY PRIDE does this with heads: same layout, order and UV for all (source in `
 | 29 | 2026-12-26 | 18.2: skin tone is measured too, warmer skin for Narda |
 | 30 | 2026-12-26 | 18.2: skin of the three heroes in one order, boys a step deeper than Narda |
 | 31 | 2026-12-27 | 18.2: painted shading is measured and brought to one level for all heroes |
+| 32 | 2026-12-27 | 18.2: silhouette match of Inggo, glossy eyeball, honest measuring |
 
 **How to change this page:** write the new rule, the reason, the evidence mark and the date. When a [G] is tested, change the mark. When the user corrects something, it becomes [U] the same day.
 

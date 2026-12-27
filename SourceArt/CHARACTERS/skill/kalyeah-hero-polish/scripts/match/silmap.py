@@ -41,13 +41,15 @@ if n=='nar':
     HO=[[(669,599,14,7,15),(777,596,14,7,-15)],[(669,599,14,7,22),(777,596,14,7,-22)]]
     MM=dict(T=[(555,707),(590,710),(625,692),(665,684),(700,684),(727,694),(755,687),(800,684),(840,699),(875,710),(890,710)],U=[(555,707),(590,727),(640,738),(700,743),(740,743),(790,738),(840,730),(890,710)],B=[(555,707),(592,747),(610,770),(635,790),(665,802),(730,810),(790,800),(830,780),(860,747),(877,730),(890,710)]);MM['D']=MM['U']
 else:
-    IR=[dict(r=(464.5,346,72.7),l=(973,343,73.3)),dict(r=(462,350,68.7),l=(977.7,348,68.3))];PU=[dict(r=(464,349,36),l=(974.7,348,34.7)),dict(r=(461.5,351,39),l=(978,350.5,39.5))]
-    GL=[dict(r=[(422,334,11.5,9.5)],l=[(939.3,338,9.5,8.5)]),dict(r=[(433,332,9,9),(450,310,17,15)],l=[(948.3,332,9,9),(962.7,310,17,15)])]
+    IR=[dict(r=(464.5,346,72.7),l=(973,343,73.3)),dict(r=(464.5,346,72.7),l=(973,343,73.3))];PU=[dict(r=(464,349,36),l=(974.7,348,34.7)),dict(r=(464,349,36),l=(974.7,348,34.7))]
+    GL=[dict(r=[(422,334,11.5,9.5)],l=[(939.3,338,9.5,8.5)]),dict(r=[(422,334,11.5,9.5)],l=[(939.3,338,9.5,8.5)])]
     NO=[[(611,540),(605,562),(609,582),(622,600),(655,619),(690,630),(720,632),(755,627),(790,615),(817,597),(830,577),(834,560),(827,537)],[(607,540),(604,560),(609,582),(622,597),(655,612),(690,617),(720,620),(750,617),(785,613),(817,600),(832,580),(836,560),(830,537)]]
     HO=[[(662,596,22,6,25),(777,596,23,7,-25)],[(667,600,24,10,22),(770,600,24,10,-22)]]
     MM=dict(T=[(510,715),(540,712),(575,710),(605,704),(655,695),(715,689),(790,684),(865,681),(930,680),(955,686)],U=[(515,717),(532,728),(550,732),(605,731),(690,726),(790,718),(850,710),(900,702),(955,689)],D=[(515,717),(532,728),(565,747),(605,760),(650,769),(700,772),(745,770),(785,765),(840,750),(900,722),(955,689)],B=[(512,717),(520,727),(555,755),(590,770),(630,780),(700,786),(780,784),(840,772),(890,750),(935,715),(957,690)])
 MM={k:c_(v,300) for k,v in MM.items()}
 import os
+N2=json.load(open('map/ing_mm.json')) if n=='ing' and os.path.exists('map/ing_mm.json') else None
+if N2:MM={k:np.array(v) for k,v in N2['MM'].items()};NO[1]=N2['NO']
 if n=='nar' and os.path.exists('map/nar_mm.json'):MM={k:np.array(v) for k,v in json.load(open('map/nar_mm.json')).items()}
 def parts(f,S):
     a=np.asarray(Image.open(f).convert('RGB')).astype(float);a=nd.gaussian_filter(a,(1.6,1.6,0) if S else (2.0,2.0,0));lum=a@[.3,.6,.1];jw=poly(np.r_[c_(L['JAW'],200),[[L['JAW'][-1][0],150],[L['JAW'][0][0],150]]]);no=(np.abs(X-mx)<130)&(Y>NY[0])&(Y<NY[1]+25)
@@ -63,7 +65,12 @@ def parts(f,S):
         op=OP[q] if S else O['eye '+s]&(grow(OP[q],1));z=0 if S else 1;x0,y0,R=IR[z][q];O['iris '+s]=ell(x0,y0,R,R)&op
         if PU:x1,y1,R1=PU[z][q];O['pupil '+s]=ell(x1,y1,R1,R1)&op
         O['glint '+s]=np.any([ell(*e) for e in GL[z][q]],0)&op
-    z=0 if S else 1;C=c_(NO[z],200);no_=poly(C)&(Y>540);O['nose']=no_;O['nostrils']=ell(*HO[z][0])|ell(*HO[z][1]);O['shade under nose']=big((np.abs(X-mx)<95)&(Y>598)&(Y<672)&~grow(no_,1)&(r<.90))
+        if n=='ing' and not S:      # read from the picture itself
+            O['glint '+s]=big((lum>lum[op&(np.hypot(X-x0,Y-y0)<R*.9)].max()*.80)&(np.hypot(X-x0,Y-y0)<R*.9));O['pupil '+s]=nd.binary_opening(nd.binary_fill_holes(big((lum<np.median(lum[np.hypot(X-x1-8,Y-y1)<14])*1.22)&(np.hypot(X-x0,Y-y0)<R*.72)&op|O['glint '+s])),iterations=6)
+            pk=np.argwhere(O['pupil '+s]);print('measured',s,'pupil',pk.mean(0)[::-1].round(1),len(pk),'glint',np.argwhere(O['glint '+s]).mean(0)[::-1].round(1),O['glint '+s].sum())
+    z=0 if S else 1;C=c_(NO[z],200);no_=poly(C)&(Y>540);O['nose']=no_;O['nostrils']=(poly(c_(N2['HO'][0]+[N2['HO'][0][0]],60))|poly(c_(N2['HO'][1]+[N2['HO'][1][0]],60))) if N2 and not S else ell(*HO[z][0])|ell(*HO[z][1]);O['shade under nose']=big((np.abs(X-mx)<95)&(Y>598)&(Y<672)&~grow(no_,1)&(r<.90))
+    if n=='ing' and not S:
+        nw=(np.abs(X-mx)<92)&(Y>578)&(Y<616);t_=(lum[nw].min()+np.median(lum[nw]))/2;O['nostrils']=big(nw&(lum<t_),2);print('measured nostrils',np.argwhere(O['nostrils']&(X<mx)).mean(0)[::-1].round(1),np.argwhere(O['nostrils']&(X>mx)).mean(0)[::-1].round(1),O['nostrils'].sum())
     sh_=(np.abs(X-mx)<170)&(Y>UL[0])&(Y<UL[1])&~grow(MO,3);O['shade under lip']=big(sh_&(r<.90))
     Q=dict(T=T,U=U,D=D,B=B) if S else MM;O['upper lip']=poly(np.r_[Q['T'],Q['U'][::-1]]);O['lower lip']=poly(np.r_[Q['D'],Q['B'][::-1]])
     if n=='nar':
