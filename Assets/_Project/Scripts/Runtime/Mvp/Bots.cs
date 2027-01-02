@@ -468,7 +468,7 @@ namespace Kalyeah.Mvp
                 if (m_See[i, j] && Alive(j) && (F(j).Pos - f.Pos).sqrMagnitude < near) { near = (F(j).Pos - f.Pos).sqrMagnitude; foe = j; }
             if (foe != m.Foe)
             {
-                if (foe >= 0) m.React = Rnd(ReactLow, ReactHigh) * (m_Clock - m.Seen < 1.5f ? .6f : 1) * (m.Arrived ? .45f : 1.25f); // who waits with the band drawn is ready sooner
+                if (foe >= 0) m.React = Rnd(ReactLow, ReactHigh) * (m_Clock - m.Seen < 1.5f ? .6f : 1) * .8f; // waiting or walking: quicker waiting bots win too many rounds for the Breakers after the plant
                 m.Foe = foe;
             }
             if (foe >= 0) { m.LastSeen = F(foe).Pos; m.Seen = m_Clock; }
