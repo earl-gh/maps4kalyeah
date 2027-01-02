@@ -24,7 +24,7 @@ namespace Kalyeah.Mvp
     /// The HUD, traced from SourceArt/HUD/hud_reference.png. All places are pixels of that picture (2400 x 1080, from the top left).
     /// What stands left, in the middle or right in the picture keeps its distance to that side on every screen.
     /// </summary>
-    [DisallowMultipleComponent]
+    [DisallowMultipleComponent, DefaultExecutionOrder(150)] // names over heads are placed after the camera has moved
     public sealed class MvpHud : MonoBehaviour
     {
         [Serializable] class Rects { public Cut[] rects; }
@@ -557,8 +557,9 @@ namespace Kalyeah.Mvp
             if (m_Aim.color != aim) m_Aim.color = aim;
 
             ShowMap(f);
-            ShowNames(m);
         }
+
+        void LateUpdate() { if (game.Running) ShowNames(game.Match); }
 
         static void Dim(Image i, bool on) { Color c = on ? Color.white : Off; if (i.color != c) i.color = c; }
 
@@ -586,7 +587,7 @@ namespace Kalyeah.Mvp
             if (zone != m_LastZone && !string.IsNullOrEmpty(zone)) m_Zone.text = m_LastZone = zone;
         }
 
-        void ShowNames(KalyeahMatch m)
+        public void ShowNames(KalyeahMatch m)
         {
             Camera cam = Camera.main;
             float scale = m_Root.GetComponent<Canvas>().scaleFactor;

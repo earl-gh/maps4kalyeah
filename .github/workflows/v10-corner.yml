@@ -142,6 +142,7 @@ jobs:
           name: corner-scene
           run-id: ${{ needs.assemble.result == 'success' && github.run_id || env.BAKED_RUN }}
           github-token: ${{ github.token }}
+      - run: git checkout -- Assets/_Project/Maps/BRANCH_V10/Mvp && git lfs checkout Assets/_Project/Maps/BRANCH_V10/Mvp # the baked run may hold an older one
       - name: Put the game in, play it, take pictures
         env: *secrets
         run: |
@@ -181,6 +182,7 @@ jobs:
           name: corner-scene
           run-id: ${{ needs.assemble.result == 'success' && github.run_id || env.BAKED_RUN }}
           github-token: ${{ github.token }}
+      - run: git checkout -- Assets/_Project/Maps/BRANCH_V10/Mvp && git lfs checkout Assets/_Project/Maps/BRANCH_V10/Mvp # the baked run may hold an older one
       - name: Build
         env: *secrets
         run: |
