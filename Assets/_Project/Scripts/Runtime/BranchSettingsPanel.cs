@@ -16,6 +16,8 @@ namespace Branch.Gameplay
         private static readonly Color Ivory = new Color(0.96f, 0.94f, 0.88f, 1f);
 
         public Font font;
+        [Tooltip("Off where the HUD has its own button for this window.")]
+        public bool ownButton = true;
 
         private GameObject m_Window;
         private Image m_Left, m_Right, m_Motion;
@@ -70,13 +72,8 @@ namespace Branch.Gameplay
             scaler.matchWidthOrHeight = 0.5f;
             root.AddComponent<GraphicRaycaster>();
 
-            // Menu button: three bars, 80 units wide so a thumb can hit it, inside the notch-safe area.
-            Rect safe = Screen.safeArea;
-            float inset = Screen.width > 0 ? (Screen.width - safe.xMax) / Screen.width * 1920f : 0f;
-            Image menu = Box("Btn_Settings", root.transform, new Vector2(1f, 1f), new Vector2(-60f - inset, -56f), new Vector2(80f, 80f), new Color(0.07f, 0.09f, 0.13f, 0.55f));
-            for (int i = -1; i <= 1; i++)
-                Box("Bar", menu.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, i * 13f), new Vector2(38f, 5f), Ivory).raycastTarget = false;
-            Click(menu, () => Show(!IsOpen));
+            if (ownButton)
+                MenuButton(root.transform);
 
             Image window = Box("Window", root.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 470f), Panel);
             m_Window = window.gameObject;
@@ -89,6 +86,17 @@ namespace Branch.Gameplay
             m_MotionLabel = m_Motion.GetComponentInChildren<Text>();
             m_Speed = Label(window.transform, string.Empty, 20, new Vector2(0f, 146f));
             Choice(window.transform, "Close", new Vector2(0f, -178f), 300f, () => Show(false));
+        }
+
+        private void MenuButton(Transform root)
+        {
+            // Menu button: three bars, 80 units wide so a thumb can hit it, inside the notch-safe area.
+            Rect safe = Screen.safeArea;
+            float inset = Screen.width > 0 ? (Screen.width - safe.xMax) / Screen.width * 1920f : 0f;
+            Image menu = Box("Btn_Settings", root, new Vector2(1f, 1f), new Vector2(-60f - inset, -56f), new Vector2(80f, 80f), new Color(0.07f, 0.09f, 0.13f, 0.55f));
+            for (int i = -1; i <= 1; i++)
+                Box("Bar", menu.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, i * 13f), new Vector2(38f, 5f), Ivory).raycastTarget = false;
+            Click(menu, () => Show(!IsOpen));
         }
 
         private Image Choice(Transform parent, string text, Vector2 at, float width, UnityEngine.Events.UnityAction action)

@@ -7,7 +7,7 @@ const list=(await p.evaluate(()=>HEROCLIPS.map(c=>c.n))).filter((_,i)=>i%n==k&&(
 for(const c of list){const t0=Date.now();const r=await p.evaluate(([c,keep])=>{
  const C=HEROCLIPS.find(x=>x.n==c),b64=a=>{const u=new Uint8Array(a.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
  const gz=(x,y,z)=>P.gz(x,y,z),pos=[],bone=[],info=[],nb=Sk.D.names.length;let t=0;
- const sim=skin=>{for(let q=0;q<2;q++){P.update(Object.assign({mx:0,my:0,yaw:0,pitch:0},C.i(t+1e-6)),1/60);t+=1/60}if(C.plant)PLANT(P,C.lift||0);if(skin)Sk.run(P.B,1/30,gz)};
+ const sim=skin=>{for(let q=0;q<2;q++){P.update(Object.assign({mx:0,my:0,yaw:0,pitch:0},C.i(t+1e-6)),1/60);t+=1/60;if(C.plant)PLANT(P,C.lift===undefined?14:C.lift);if(skin)Sk.run(P.B,1/60,gz)}}; // body and cloth take turns at 60 a second as on the film page: they push each other, and any other rhythm makes the arms shake
  const snap=()=>{const o=P.p,q=new Float32Array(keep.length*3),b=new Float32Array(nb*12);for(let i=0;i<keep.length;i++){const j=keep[i]*3;q[i*3]=Sk.pos[j]-o[0];q[i*3+1]=Sk.pos[j+1]-o[1];q[i*3+2]=Sk.pos[j+2]-o[2]}
   for(let i=0;i<nb;i++){b.set(Sk.R[i],i*12);const e=Sk.P[i];b[i*12+9]=e[0]-o[0];b[i*12+10]=e[1]-o[1];b[i*12+11]=e[2]-o[2]}pos.push(q);bone.push(b);
   const S=P.sh;info.push({ph:P.ph,z:o[2],g:P.ground,v:Math.hypot(P.v[0],P.v[1]),s:S?S.s:0,pl:C.plant?PLANTAT:null,y:Sk.berry?Sk.berry.p.map((v,a)=>v-o[a]):null})};

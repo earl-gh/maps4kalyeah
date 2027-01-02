@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- needs UNITY_MANAGED: the folder Editor/Data/Managed/UnityEngine of any Unity 6 -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>9</LangVersion><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup><Compile Include="Program.cs" /><Compile Include="../../Assets/_Project/Scripts/Runtime/Mvp/HeroData.cs" /><Compile Include="../../Assets/_Project/Scripts/Runtime/Mvp/HeroPose.cs" />
+  <Reference Include="UnityEngine.CoreModule"><HintPath>$(UNITY_MANAGED)/UnityEngine.CoreModule.dll</HintPath></Reference></ItemGroup>
+</Project>

@@ -180,6 +180,8 @@ namespace Branch.Editor
             int targetMax = DefaultAndroidMaxSize;
             if (isSignage && fileNameNoExt.StartsWith("T_V10_Signage", StringComparison.Ordinal) && !isNormal && !isLinearMask)
                 targetMax = 2048; // the V10 shop signs share two sheets, and small lettering must stay readable
+            else if (path.IndexOf("/Characters/Mvp/", StringComparison.Ordinal) >= 0 && !isNormal)
+                targetMax = 2048; // face, clothes and hair of a hero share one sheet
             else if (isFoliage)
                 targetMax = 512;
             else if (isPiedraHeightBC)

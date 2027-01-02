@@ -4,7 +4,7 @@ const {open}=require('./page.js'),fs=require('fs');
 (async()=>{const [,,h,out]=process.argv,{p,done}=await open(h,64,64);
 const r=await p.evaluate(()=>{const b64=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
  setup({});for(let i=0;i<60;i++)stepGame(1/60,{mx:0,my:0,yaw:0,pitch:0});
- const geo=window.nm.geometry,g=geo.attributes,D=Sk.D||Sk.N,o={n:Sk.n,names:D.names,pa:D.pa,H:D.H,scale:D.scale,grp:Sk.DP.grp||D.grp,mats:null,a:{}};
+ const geo=window.nm.geometry,g=geo.attributes,D=Sk.D||Sk.N,o={n:Sk.n,names:D.names,pa:D.pa,H:D.H,scale:D.scale,grp:Sk.rounded?geo.groups.map(q=>[q.start,q.count,Sk.DP.grp[q.materialIndex][2]]):Sk.DP.grp||D.grp,mats:null,a:{}};
  for(const k in g)o.a[k]=[g[k].itemSize,b64(Float32Array.from(g[k].array))];
  o.T=b64(Uint32Array.from(geo.index.array));
  const names=[...new Set(D.part)];o.parts=names;o.part=b64(Uint8Array.from({length:Sk.n},(_,i)=>{const q=names.indexOf(D.part[i]);return q<0?255:q}));

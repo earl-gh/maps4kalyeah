@@ -5,6 +5,7 @@ need="Assets/_Project/Maps/BRANCH_V10/**,Assets/_Project/Characters/Models/C06_P
 need="$need,Assets/_Project/UI/Textures/T_UI_BRANCH_MobileHUD_Atlas.png,Assets/_Project/UI/Textures/T_BRANCH_V2_Minimap_2D.png"
 old=Assets/_Project/Maps/BRANCH/Textures_V3
 need="$need,$old/T_Sky_ManilaDusk_Painted.png,$old/T_Cubemap_ManilaSunset_HDR.exr,$old/T_BRANCH_MacroPainterlyWash_V4.png"
+need="$need,Assets/_Project/Characters/Mvp/**,Assets/_Project/UI/Mvp/**,Assets/_Project/Props/Splitter/**"
 git lfs install --local --skip-smudge
 git lfs pull --include "$need" --exclude ""
 git lfs ls-files | awk '$2 == "-"' | cut -d' ' -f3- | grep '^Assets/' | while read -r file; do rm -f "$file" "$file.meta"; done

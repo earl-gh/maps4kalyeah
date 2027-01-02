@@ -31,6 +31,10 @@ namespace Branch.Gameplay
         public BranchRoundManager roundManager;
         public Transform visualRoot;
         public GameObject[] heroVisualInstances;
+        [Tooltip("The five against five: another script draws the hero and its slingshot and runs the round.")]
+        public bool movesOnly = false;
+        [Tooltip("Off for a hero that a bot moves.")]
+        public bool readsKeys = true;
 
         [Header("Hero Capsule & Gravity (1.30m Stand / 0.85m Crouch & Slide / r = 0.30m)")]
         public float standingHeight = 1.30f;
@@ -43,6 +47,8 @@ namespace Branch.Gameplay
         [Header("V6 Tactical Locomotion Speeds")]
         [Tooltip("Primary sprint speed with Dried Guava Slingshot equipped.")]
         public float rifleRunSpeed = 5.2f;
+        [Tooltip("Most speed for running backwards. 0: as fast as forwards.")]
+        public float backRunSpeed = 0f;
         public float meleeRunSpeed = 6.4f;
         public float silentWalkSpeed = 3.0f;
         public float crouchSpeed = 2.4f;
@@ -280,15 +286,18 @@ namespace Branch.Gameplay
             if (cameraRig == null)
                 cameraRig = GetComponent<DeadlockCameraRig>();
 
-            if (roundManager == null)
-                roundManager = FindAnyObjectByType<BranchRoundManager>();
+            if (!movesOnly)
+            {
+                if (roundManager == null)
+                    roundManager = FindAnyObjectByType<BranchRoundManager>();
 
-            if (m_WeaponConvergence == null)
-                m_WeaponConvergence = GetComponent<BranchWeaponConvergence>();
+                if (m_WeaponConvergence == null)
+                    m_WeaponConvergence = GetComponent<BranchWeaponConvergence>();
 
-            m_SlingshotAttachment = GetComponent<BranchSlingshotAttachment>();
-            if (m_SlingshotAttachment == null)
-                m_SlingshotAttachment = gameObject.AddComponent<BranchSlingshotAttachment>();
+                m_SlingshotAttachment = GetComponent<BranchSlingshotAttachment>();
+                if (m_SlingshotAttachment == null)
+                    m_SlingshotAttachment = gameObject.AddComponent<BranchSlingshotAttachment>();
+            }
 
             if (visualRoot == null)
                 visualRoot = transform.Find("VisualRoot");
@@ -363,9 +372,8 @@ namespace Branch.Gameplay
                     TryUseSignatureAbility();
             }
 
-            if (roundManager == null)
+            if (roundManager == null && !movesOnly)
                 roundManager = FindAnyObjectByType<BranchRoundManager>();
-
 
             // V7 CODM-Style Buy-Phase Freeze: LOCK all translation, KEEP 360-deg camera look & Slingshot <-> Splitter switching UNLOCKED!
             if (IsBuyPhaseMovementLocked)
@@ -480,6 +488,8 @@ namespace Branch.Gameplay
 
         public void EnsureSlingshotEquipped()
         {
+            if (movesOnly)
+                return;
             if (m_SlingshotAttachment == null)
             {
                 m_SlingshotAttachment = GetComponent<BranchSlingshotAttachment>();
@@ -494,6 +504,8 @@ namespace Branch.Gameplay
 
         public void SyncEquippedWeaponVisuals()
         {
+            if (movesOnly)
+                return;
             if (m_SlingshotAttachment == null)
                 EnsureSlingshotEquipped();
 
@@ -827,7 +839,7 @@ namespace Branch.Gameplay
         private void BindInputs()
         {
             InputActionAsset actions = InputSystem.actions;
-            if (actions == null)
+            if (actions == null || !readsKeys)
                 return;
 
             m_MoveAction = EnableAction(actions, "Player/Move");
@@ -1023,6 +1035,8 @@ namespace Branch.Gameplay
                     : (m_IsSilentWalking ? silentWalkSpeed : baseMaxSpeed);
                 if (m_UseExternalMove && hasInput)
                     targetSpeed = StickSpeed(moveInput.magnitude, targetSpeed);
+                if (backRunSpeed > 0f && moveInput.y < -0.35f * moveInput.magnitude)
+                    targetSpeed = Mathf.Min(targetSpeed, backRunSpeed);
 
                 Vector3 currentHoriz = new Vector3(m_Velocity.x, 0f, m_Velocity.z);
                 Vector3 nextHoriz;
@@ -1356,9 +1370,13 @@ namespace Branch.Gameplay
             return Vector3.Angle(normal, Vector3.up) <= m_Controller.slopeLimit + 2f;
         }
 
+        private int m_EnvironmentMask;
+
         private int BuildEnvironmentMask()
         {
             // 100% synced with DynamicsManager.asset Player ignore matrix + INCLUDES Layer 16 PlayerClip!
+            if (m_EnvironmentMask != 0)
+                return m_EnvironmentMask; // asked many times a frame, and looking up names is slow
             int mask = ~0;
             mask &= ~(1 << gameObject.layer);
             string[] ignored = { "Ignore Raycast", "UI", "SmallProps", "Decals", "Foliage", "CameraCollision", "EnemyHitbox", "TacticalSmoke" };
@@ -1368,6 +1386,7 @@ namespace Branch.Gameplay
                 if (idx >= 0)
                     mask &= ~(1 << idx);
             }
+            m_EnvironmentMask = mask;
             return mask;
         }
 
@@ -1445,6 +1464,8 @@ namespace Branch.Gameplay
 
         private void UpdateContactShadowProjection()
         {
+            if (movesOnly)
+                return;
             if (m_ActiveContactShadow == null)
             {
                 GameObject activeGo = GetActiveHeroVisual();
