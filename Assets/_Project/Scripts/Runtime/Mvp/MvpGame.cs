@@ -14,7 +14,8 @@ namespace Kalyeah.Mvp
     {
         [Serializable] public class HeroArt { public string name; public TextAsset data; public Texture2D colour, relief; }
 
-        const float RunSpeed = 6.1f, BackSpeed = 3.73f, CreepSpeed = 1.33f, KneelAway = 0.29f;
+        const float RunSpeed = 6.1f, BackSpeed = 3.73f, CreepSpeed = 1.33f;
+        static readonly Quaternion Held = new Quaternion(.1378f, -.5995f, -.1057f, .7813f); // turn of the Splitter in the hand of who kneels (PLANTAT in plant.js)
 
         public TextAsset nav;
         public HeroArt[] heroes;
@@ -54,6 +55,8 @@ namespace Kalyeah.Mvp
         NavMap m_Nav;
         Camera m_Camera;
         Transform m_Splitter;
+        Vector3 m_StuckAt;
+        Quaternion m_StuckTurn = Held;
         Material m_SplitterLook;
         ParticleSystem m_Puff;
         int m_Mask;
@@ -370,7 +373,13 @@ namespace Kalyeah.Mvp
                     {
                         Vector3 to = Battle.SplitterPos - at;
                         to.y = 0;
-                        if (to.sqrMagnitude > .01f) { turn = Quaternion.LookRotation(to); at += to - to.normalized * KneelAway; }
+                        if (to.sqrMagnitude > .01f)
+                        {
+                            float y = at.y;
+                            turn = Quaternion.LookRotation(to);
+                            at = m_StuckAt - turn * v.Splitter;
+                            at.y = y;
+                        }
                     }
                     float s = 1 - Mathf.Exp(-(works ? 10 : 24) * dt);
                     v.Root.position = (v.Root.position - at).sqrMagnitude > 1.6f ? at : works || (v.Root.position - at).sqrMagnitude > .0025f && Match.Phase == MatchPhase.Planted && !c.IsSliding && f.Vel.sqrMagnitude < .1f ? Vector3.Lerp(v.Root.position, at, s) : at;
@@ -430,8 +439,14 @@ namespace Kalyeah.Mvp
             else
             {
                 float lift = planting ? .14f * (1 - Match.Work / KalyeahMatch.PlantTime) : pulling ? .14f * Match.Work / KalyeahMatch.PullTime : s == SplitterState.Pulled ? .14f : 0;
-                if (planting) at = m_Views[Match.Worker].Root.position + m_Views[Match.Worker].Root.forward * KneelAway;
-                m_Splitter.SetPositionAndRotation(at + Vector3.up * lift, Quaternion.Euler(0, 0, 4));
+                if (planting || pulling)
+                {
+                    HeroView v = m_Views[Match.Worker];
+                    if (planting) m_StuckAt = v.Root.TransformPoint(v.Splitter);
+                    // the handle turns into the hand that takes it
+                    m_StuckTurn = planting ? v.Root.rotation * Held : Quaternion.Slerp(m_StuckTurn, v.Root.rotation * Held, 1 - Mathf.Exp(-10 * Time.deltaTime));
+                }
+                m_Splitter.SetPositionAndRotation(m_StuckAt + Vector3.up * lift, m_StuckTurn);
                 if (s == SplitterState.Planted)
                 {
                     float left = Mathf.Max(0, Match.TimeLeft);

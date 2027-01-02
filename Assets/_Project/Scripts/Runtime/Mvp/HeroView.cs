@@ -48,6 +48,7 @@ namespace Kalyeah.Mvp
         public Vector3 Head { get; private set; }
         public Vector3 Chest => Root.TransformPoint(Pose.place[m_Chest]);
         public Vector3 Hand => Root.TransformPoint(Pose.At(m_HandR, m_Data.stone));
+        public Vector3 Splitter => m_Data.splitter;
         public bool StoneShown { get; private set; }
         public Transform Back { get; } // the Splitter hangs here while it is carried
         public bool Gone => m_Gone >= 1f;

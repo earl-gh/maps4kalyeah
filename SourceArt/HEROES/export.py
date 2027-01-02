@@ -171,6 +171,7 @@ with open(f'{OUT}/{h}.bytes','wb') as o:
     s=lambda t:o.write(struct.pack('<B',len(t))+t.encode());o.write(b'KHR1');o.write(struct.pack('<iii',nb,len(free),len(clips)))
     for i in range(nb):s(names[body[bl[i]]] if i<len(bl) else 'free');o.write(struct.pack('<hBfff',parent[i],up[i],*restU[i]))
     o.write(struct.pack('<fff',*stone))
+    gx,gy,_=info['plant'][0]['pl']['p'];o.write(struct.pack('<ff',-gx*S,-gy*S))   # where the Splitter stands for the kneeling hero: to the right, ahead
     for c,fps,loop,q,p in clips:
         s(c);lo,hi=p.min((0,1)),p.max((0,1));ext=max(float(np.abs(p).max()),1e-6);o.write(struct.pack('<fBif',fps,loop,len(q),ext));o.write((q*32767).round().astype('<i2').tobytes());o.write((p/ext*32767).round().astype('<i2').tobytes())
     o.write(struct.pack('<i',len(meshes)))

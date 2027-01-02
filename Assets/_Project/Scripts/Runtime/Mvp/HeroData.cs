@@ -33,6 +33,7 @@ namespace Kalyeah
         public readonly Vector3[] rest;
         public readonly int bones, free;
         public readonly Vector3 stone; // between the fingers, from the right hand, in the rest turn
+        public readonly Vector3 splitter; // where it stands for the kneeling hero whose hand holds it
         public readonly Dictionary<string, Clip> clips = new Dictionary<string, Clip>();
         public readonly Lod[] lods;
 
@@ -72,6 +73,7 @@ namespace Kalyeah
                 rest[i] = Vec();
             }
             stone = Vec();
+            splitter = new Vector3(Float(), 0, Float());
             for (int i = 0; i < clipCount; i++)
             {
                 var c = new Clip { name = Text(), fps = Float(), loop = file[at++] != 0, frames = Int() };
