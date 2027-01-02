@@ -63,6 +63,7 @@ namespace Branch.Editor
             GameObject systems = GameObject.Find("Branch_GameSystems");
             foreach (Component c in new Component[] { systems.GetComponent<BranchSkillCast>(), systems.GetComponent<BranchMobileHudOverlay>(), systems.GetComponent<BranchRoundManager>() })
                 if (c != null) Object.DestroyImmediate(c);
+            GameObjectUtility.RemoveMonoBehavioursWithMissingScript(systems); // the skills of the map test, whose script has no fixed id
 
             // the body that the camera follows
             var player = new GameObject("Player") { tag = "Player", layer = Mathf.Max(0, LayerMask.NameToLayer("Player")) };
