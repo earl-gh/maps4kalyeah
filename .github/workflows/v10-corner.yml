@@ -20,7 +20,7 @@ concurrency:
 env:
   GIT_LFS_SKIP_SMUDGE: 1
   # The run whose baked map the five against five uses. Bake again with [bake] after the map changed, then put that run here.
-  BAKED_RUN: '51632759086'
+  BAKED_RUN: '53268719888'
   V10_QUICK: ${{ contains(github.event.head_commit.message, '[quick]') && '1' || '' }}
 
 jobs:

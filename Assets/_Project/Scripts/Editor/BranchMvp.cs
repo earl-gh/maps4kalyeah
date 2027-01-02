@@ -361,7 +361,7 @@ namespace Branch.Editor
                     c.scaleFactor = high / 1080f;
                     moved.Add(c);
                 }
-            foreach (MvpHud h in Object.FindObjectsByType<MvpHud>(FindObjectsInactive.Exclude)) h.ShowNames(h.game.Match); // at the size of this picture
+            foreach (MvpHud h in Object.FindObjectsByType<MvpHud>(FindObjectsInactive.Exclude)) if (h.game.Running) h.ShowNames(h.game.Match); // at the size of this picture
             Canvas.ForceUpdateCanvases();
             var request = new RenderPipeline.StandardRequest { destination = target };
             if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
