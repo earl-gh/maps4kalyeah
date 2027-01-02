@@ -18,7 +18,7 @@ namespace Branch.Editor
     /// </summary>
     public sealed class ModelImportRules : AssetPostprocessor
     {
-        public override uint GetVersion() => 6; // raise it when the rules change, or old imports stay
+        public override uint GetVersion() => 7; // raise it when the rules change, or old imports stay
 
         public const string SharedHeroAvatarSourcePath = "Assets/_Project/Characters/Models/C01_Narda.fbx";
 
@@ -272,6 +272,55 @@ namespace Branch.Editor
             return (string[])DefaultUe5SocketPaths.Clone();
         }
 
+        /// <summary>
+        /// A wall whose faces point inwards lets a hero sink in and holds him there. Pieces that are joined by edges of exactly two faces
+        /// and have a negative volume are turned. The shape stays as it is.
+        /// </summary>
+        private static void TurnOutward(Mesh mesh)
+        {
+            Vector3[] v = mesh.vertices;
+            int[] t = mesh.triangles;
+            int faces = t.Length / 3;
+            var ids = new Dictionary<Vector3Int, int>();
+            var id = new int[v.Length];
+            for (int i = 0; i < v.Length; i++) // points at the same place are one point
+            {
+                Vector3Int k = Vector3Int.RoundToInt(v[i] * 10000f);
+                if (!ids.TryGetValue(k, out id[i]))
+                    ids[k] = id[i] = ids.Count;
+            }
+            var edges = new Dictionary<long, (int a, int b, int count)>();
+            for (int i = 0; i < t.Length; i++)
+            {
+                int a = id[t[i]], b = id[t[i % 3 == 2 ? i - 2 : i + 1]];
+                long k = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+                edges[k] = edges.TryGetValue(k, out var e) ? (e.a, i / 3, e.count + 1) : (i / 3, -1, 1);
+            }
+            var piece = new int[faces];
+            for (int i = 0; i < faces; i++) piece[i] = i;
+            int Top(int i) { while (piece[i] != i) i = piece[i] = piece[piece[i]]; return i; }
+            foreach (var e in edges.Values)
+                if (e.count == 2)
+                    piece[Top(e.a)] = Top(e.b);
+            var first = new Dictionary<int, Vector3>();
+            var volume = new Dictionary<int, double>();
+            for (int i = 0; i < faces; i++)
+            {
+                int p = Top(i);
+                if (!first.TryGetValue(p, out Vector3 o)) { first[p] = o = v[t[i * 3]]; volume[p] = 0; }
+                volume[p] += Vector3.Dot(v[t[i * 3]] - o, Vector3.Cross(v[t[i * 3 + 1]] - o, v[t[i * 3 + 2]] - o)) / 6.0;
+            }
+            int turned = 0;
+            for (int i = 0; i < faces; i++)
+            {
+                if (volume[Top(i)] >= -1e-5) continue;
+                (t[i * 3 + 1], t[i * 3 + 2]) = (t[i * 3 + 2], t[i * 3 + 1]);
+                turned++;
+            }
+            mesh.triangles = t;
+            Debug.Log($"[V10] {mesh.name}: {turned} of {faces} collision faces pointed inwards and were turned");
+        }
+
         private static void PostprocessStaticEnvHierarchy(GameObject root, string normalizedPath)
         {
             bool isDistantBg =
@@ -304,6 +353,8 @@ namespace Branch.Editor
                         if (mc == null)
                             mc = go.AddComponent<MeshCollider>();
 
+                        if (isConcaveCollider)
+                            TurnOutward(colMesh);
                         mc.sharedMesh = colMesh;
                         mc.convex = isConvexCollider;
                     }

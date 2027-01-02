@@ -379,7 +379,7 @@ namespace Kalyeah.Mvp
                 m_CalledAt = m_Clock + (planted ? .2f : .8f);
                 if (want != m_Called) m_Gathered = false;
                 m_Called = want;
-                int need = Mathf.Min(many >= 3 ? 5 : many + 1, Match.AliveIn(team)) - (!planted && many < 4 ? 1 : 0), have = 0;
+                int need = Mathf.Min(many >= 3 ? 5 : many + 1, Match.AliveIn(team)), have = 0;
                 for (int i = first; i < first + 5; i++) if (Alive(i) && m_M[i].Job >= 0 && (m_M[i].Job == want || m_M[i].Job >= 3 && m_M[i].To == want)) have++;
                 if (have < Mathf.Max(need, many))
                 {
@@ -569,7 +569,7 @@ namespace Kalyeah.Mvp
             // cut corners that can be walked straight
             Vector3 to = Nav.At[m.Path[m.Step]] - f.Pos;
             to.y = 0;
-            while (m.Step < m.Path.Count - 1 && to.sqrMagnitude < 2.2f || m.Step == m.Path.Count - 1 && to.sqrMagnitude < .12f)
+            while (m.Step < m.Path.Count - 1 && (to.sqrMagnitude < .2f || to.sqrMagnitude < 2.2f && Nav.Straight(f.Pos, Nav.At[m.Path[m.Step + 1]])) || m.Step == m.Path.Count - 1 && to.sqrMagnitude < .12f)
             {
                 m.Step++;
                 if (m.Arrived) return Vector3.zero;

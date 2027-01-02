@@ -48,7 +48,6 @@ namespace Kalyeah.Mvp
             for (int i = 0; i < n; i++)
             {
                 At[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
-                m_Cell[At[i].y > 2f ? 1 : 0][Cell(At[i].x, At[i].z)] = i; // two levels at most: the street and the bridge over it
             }
             m_Zone = r.ReadBytes(n);
             for (int i = 0; i <= n; i++) m_Start[i] = r.ReadInt32();
@@ -56,6 +55,9 @@ namespace Kalyeah.Mvp
             for (int i = 0; i < n; i++)
                 for (int k = m_Start[i]; k < m_Start[i + 1]; k++)
                     m_Long[k] = Vector3.Distance(At[i], At[m_To[k]]);
+            for (int i = 0; i < n; i++)
+                if (Links(i) > 0) // a place without steps is inside a wall
+                    m_Cell[At[i].y > 2f ? 1 : 0][Cell(At[i].x, At[i].z)] = i; // two levels at most: the street and the bridge over it
             m_See = r.ReadBytes(m_Row * n);
             Names = new string[r.ReadByte()];
             for (int i = 0; i < Names.Length; i++) Names[i] = r.ReadString();
@@ -110,12 +112,16 @@ namespace Kalyeah.Mvp
         public bool Straight(Vector3 a, Vector3 b)
         {
             float d = Vector3.Distance(a, b);
+            int last = Nearest(a);
             for (float s = 0.5f; s < d; s += 0.5f)
             {
                 Vector3 p = Vector3.Lerp(a, b, s / d);
                 int i = Nearest(p);
                 if (i < 0 || Mathf.Abs(At[i].y - p.y) > 0.7f || (At[i].x - p.x) * (At[i].x - p.x) + (At[i].z - p.z) * (At[i].z - p.z) > 0.56f)
                     return false;
+                if (i != last && last >= 0 && !Linked(last, i))
+                    return false; // a thin wall stands between the two
+                last = i;
             }
             return true;
         }
@@ -171,6 +177,13 @@ namespace Kalyeah.Mvp
         }
 
         public int Links(int a) => m_Start[a + 1] - m_Start[a];
+        bool Linked(int a, int b)
+        {
+            for (int k = m_Start[a]; k < m_Start[a + 1]; k++)
+                if (m_To[k] == b) return true;
+            return false;
+        }
+
         public int Link(int a, int k) => m_To[m_Start[a] + k];
 
         void Push(int v, float key)
