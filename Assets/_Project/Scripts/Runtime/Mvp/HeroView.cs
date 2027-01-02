@@ -63,7 +63,7 @@ namespace Kalyeah.Mvp
         readonly int m_HandR, m_HeadBone, m_Chest, m_FootL, m_FootR, m_Row;
         readonly float[] m_Dir = new float[8];
         float m_Time, m_Phase, m_Low, m_Move, m_Fast, m_Air, m_Land = 1, m_Arms, m_Slides, m_SlideTime, m_Kneel, m_Gone, m_Flash, m_Pitch, m_AirTime, m_LeapShare, m_ReloadShare, m_Near = 1;
-        bool m_WasGrounded = true;
+        bool m_OnScreen, m_WasGrounded = true;
         int m_Detail = -1, m_Skip;
         static readonly int RowId = Shader.PropertyToID("_Row"), FadeId = Shader.PropertyToID("_Fade"), FlashId = Shader.PropertyToID("_Flash"),
             LeftId = Shader.PropertyToID("_FootL"), RightId = Shader.PropertyToID("_FootR"), BodyId = Shader.PropertyToID("_Body");
@@ -241,6 +241,8 @@ namespace Kalyeah.Mvp
             // ---- far heroes move in fewer pictures, hidden ones only keep their place
             float away = (camera - Root.position).sqrMagnitude;
             int every = !onScreen ? 6 : away > 900 ? 3 : away > 300 ? 2 : 1;
+            if (onScreen && !m_OnScreen) m_Skip = 0; // comes into view: no old pose
+            m_OnScreen = onScreen;
             if (m_Skip-- > 0 && m_Detail >= 0) { Head = Root.TransformPoint(Pose.place[m_HeadBone]) + Vector3.up * .05f; return; }
             m_Skip = every - 1;
 

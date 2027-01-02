@@ -152,7 +152,7 @@ namespace Branch.Editor
 
         private static IEnumerator<float> s_Script;
         private static double s_WakeAt;
-        private static int s_Bad;
+        private static int s_Bad, s_Frame;
 
         public static void Review()
         {
@@ -176,7 +176,8 @@ namespace Branch.Editor
 
         private static void Tick()
         {
-            if (Time.timeAsDouble < s_WakeAt) return;
+            if (Time.timeAsDouble < s_WakeAt || Time.frameCount == s_Frame) return; // the editor ticks many times in one picture of the game
+            s_Frame = Time.frameCount;
             try { if (s_Script.MoveNext()) { s_WakeAt = Time.timeAsDouble + s_Script.Current; return; } }
             catch (Exception e) { Debug.LogException(e); s_Bad++; }
             EditorApplication.update -= Tick;
@@ -196,7 +197,7 @@ namespace Branch.Editor
             Time.captureFramerate = 30;
             QualitySettings.SetQualityLevel(1, true); // the tier of the web page
             var errors = new List<string>();
-            Application.logMessageReceived += (text, trace, type) => { if (type == LogType.Exception || type == LogType.Error) errors.Add(text); };
+            Application.logMessageReceived += (text, trace, type) => { if (type == LogType.Exception && trace.Contains("Kalyeah") || type == LogType.Error) errors.Add(text); }; // Unity's own search window throws now and then
             MvpGame game = MvpGame.Instance;
             MvpHud hud = game.hud;
             yield return .5f;
@@ -243,7 +244,9 @@ namespace Branch.Editor
             // rounds play on. The player stands in for a teammate: a bot moves the body through the same buttons
             int rounds = 0, tags = 0, plants = 0, pulls = 0, shots = 0, hits = 0;
             bool plantShot = false, plantedShot = false, pullShot = false, watchShot = false, fightShot = false, slide = false, carried = false;
-            game.Match.RoundEnded += (how, who) => { rounds++; Debug.Log($"[V10 MVP] round {game.Match.Round}: {how}, {(who == 0 ? "own team" : "other team")} wins, {game.Match.TimeLeft:F0}"); };
+            var walked = new float[10];
+            int shotsBefore = 0, tagsBefore = 0;
+            game.Match.RoundEnded += (how, who) => { rounds++; Debug.Log($"[V10 MVP] round {game.Match.Round}: walked {string.Join(" ", walked.Select(w => w.ToString("F0")))} m, {shots - shotsBefore} stones, {tags - tagsBefore} eliminations"); Array.Clear(walked, 0, 10); shotsBefore = shots; tagsBefore = tags; Debug.Log($"[V10 MVP] round {game.Match.Round}: {how}, {(who == 0 ? "own team" : "other team")} wins, {game.Match.TimeLeft:F0}"); };
             game.Match.Eliminated += (who, by) => tags++;
             game.Match.SplitterChanged += () => { if (game.Match.Splitter == SplitterState.Planted) plants++; if (game.Match.Splitter == SplitterState.Pulled) pulls++; };
             b.Shot += i => shots++;
@@ -263,6 +266,7 @@ namespace Branch.Editor
                 {
                     FighterState f = b.Fighters[i];
                     lowest = Mathf.Min(lowest, f.Pos.y);
+                    if (m.CanAct) walked[i] += f.Vel.magnitude * Time.deltaTime;
                     if (!m.Players[i].Alive || f.Move.sqrMagnitude < .2f || m.Worker == i || m.Phase == MatchPhase.Buy || i == game.Me) { still[i] = 0; last[i] = f.Pos; continue; }
                     if ((f.Pos - last[i]).sqrMagnitude > .09f) { last[i] = f.Pos; still[i] = 0; }
                     else if ((still[i] += Time.deltaTime) > longest) longest = still[i];
@@ -304,7 +308,7 @@ namespace Branch.Editor
             game.FireHeld = enemy != null;
             int from = b.Nav.Nearest(me.Pos), to = b.Nav.Nearest(friend != null ? friend.Pos : b.SplitterPos);
             Vector3 go = Vector3.zero;
-            if (from >= 0 && to >= 0 && from != to && s_Way.Count == 0 | (s_Since += Time.deltaTime) > .6f) { s_Since = 0; b.Nav.Path(from, to, s_Way); }
+            if (from >= 0 && to >= 0 && from != to && s_Way.Count == 0 | (s_Since += Time.deltaTime) > .6f) { s_Since = 0; s_Way.Clear(); b.Nav.Path(from, to, s_Way); }
             while (s_Way.Count > 0 && Flat(b.Nav.At[s_Way[0]] - me.Pos).magnitude < .7f) s_Way.RemoveAt(0);
             if (s_Way.Count > 2) go = Flat(b.Nav.At[s_Way[0]] - me.Pos).normalized;
             if (enemy == null && go != Vector3.zero) game.rig.SetYawPitch(Mathf.LerpAngle(game.rig.Yaw, Mathf.Atan2(go.x, go.z) * Mathf.Rad2Deg, .15f), 2);

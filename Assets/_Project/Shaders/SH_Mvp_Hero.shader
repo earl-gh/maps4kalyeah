@@ -32,6 +32,7 @@ Shader "Kalyeah/Hero"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
             #include "Includes/BranchCommon.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Includes/BranchCommon.hlsl" // again: the part for baked light needs the line above
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
