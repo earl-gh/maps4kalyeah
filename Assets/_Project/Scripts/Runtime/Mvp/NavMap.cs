@@ -16,7 +16,6 @@ namespace Kalyeah.Mvp
         public readonly int[][] Holds = new int[3][]; // site A, site B, middle
         public readonly Site[] Sites = new Site[2];
         public readonly Vector2[][] Spawns = new Vector2[2][]; // Breakers, Keepers
-        public readonly Vector2[][] Barriers;
         /// <summary>Walking distance from the place of the last Flood.</summary>
         public readonly float[] Far;
 
@@ -69,8 +68,6 @@ namespace Kalyeah.Mvp
                 s.Poly = Points(r, r.ReadByte());
             }
             for (int i = 0; i < 2; i++) Spawns[i] = Points(r, KalyeahMatch.TeamSize);
-            Barriers = new Vector2[r.ReadByte()][];
-            for (int i = 0; i < Barriers.Length; i++) Barriers[i] = Points(r, 2);
         }
 
         static int[] Places(BinaryReader r)

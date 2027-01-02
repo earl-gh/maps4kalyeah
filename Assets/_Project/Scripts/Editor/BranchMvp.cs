@@ -105,7 +105,6 @@ namespace Branch.Editor
             game.blobLook = Look("M_Mvp_Blob", "Kalyeah/Blob");
             game.puffLook = Look("M_Mvp_Dust", "Kalyeah/Soft");
             game.trailLook = Look("M_Mvp_Trail", "Kalyeah/Soft", m => m.SetFloat("_Kind", 1));
-            game.barrierLook = Look("M_Mvp_Barrier", "Kalyeah/Soft", m => { m.SetFloat("_Kind", 2); m.SetColor("_Color", new Color(.96f, .93f, .86f, .42f)); });
             game.stoneLook = Look("M_Mvp_Stone", "Universal Render Pipeline/Lit", m => { m.SetColor("_BaseColor", new Color(.62f, .58f, .53f)); m.SetFloat("_Smoothness", .15f); });
             game.splitterLook = Look("M_Mvp_Splitter", "Universal Render Pipeline/Lit", m =>
             {
@@ -220,6 +219,12 @@ namespace Branch.Editor
                 Check("the map turns, ahead is up " + yaw, Mathf.Abs(ahead.x) < 1 && ahead.y > 20, ahead.ToString());
             }
             Battle b = game.Battle;
+            Vector3[] stood = b.Fighters.Select(f => f.Pos).ToArray();
+            game.touch.SetVirtualStickMove(Vector2.up);
+            game.touch.OnJumpPressed();
+            yield return 1.5f;
+            game.touch.ReleaseVirtualStick();
+            Check("nobody moves in the Buy Phase", game.Match.Phase == MatchPhase.Buy && Enumerable.Range(0, 10).All(i => (b.Fighters[i].Pos - stood[i]).magnitude < .05f), string.Join(" ", b.Fighters.Select((f, i) => (f.Pos - stood[i]).magnitude.ToString("F2"))));
             for (int i = 0; i < 10; i++)
                 Check($"{game.NameOf(i)} {i} stands on the floor", Mathf.Abs(b.Fighters[i].Pos.y) < .4f && Mathf.Abs(b.Fighters[i].Head.y - b.Fighters[i].Pos.y - 1.1f) < .25f, $"at {b.Fighters[i].Pos}, head {b.Fighters[i].Head.y:F2}");
 
@@ -239,15 +244,6 @@ namespace Branch.Editor
                 cam.transform.LookAt(f.Pos + Vector3.up * .68f);
                 yield return .1f;
                 Shoot(cam, $"03_{game.NameOf(i)}{i}_back", false, 900, 1000);
-            }
-            foreach (Vector2[] w in b.Nav.Barriers.Take(3))
-            {
-                Vector3 mid = new Vector3(w[0].x + w[1].x, 0, w[0].y + w[1].y) / 2;
-                Vector3 from = mid + (new Vector3(0, 0, -5) - mid).normalized * 5;
-                cam.transform.position = from + Vector3.up * 1.6f;
-                cam.transform.LookAt(mid + Vector3.up);
-                yield return .1f;
-                Shoot(cam, $"04_barrier_{mid.x:F0}_{mid.z:F0}", false);
             }
             brain.enabled = true;
 

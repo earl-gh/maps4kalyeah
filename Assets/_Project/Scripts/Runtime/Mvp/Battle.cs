@@ -33,7 +33,6 @@ namespace Kalyeah.Mvp
         readonly IGround m_Ground;
         readonly System.Random m_Random;
         int m_Dropper = -1;
-        bool m_Open;
 
         public float Random => (float)m_Random.NextDouble();
 
@@ -46,13 +45,12 @@ namespace Kalyeah.Mvp
             Match = new KalyeahMatch(firstBreakers);
             Bots = new Bots(this);
             Match.RoundStarted += StartRound;
-            Match.PhaseChanged += () => { if (Match.Phase == MatchPhase.Action) { m_Open = true; Bots.Open(); } };
+            Match.PhaseChanged += () => { if (Match.Phase == MatchPhase.Action) Bots.Open(); };
         }
 
         /// <summary>Call once when the scene is ready. Later rounds start by themselves.</summary>
         public void StartRound()
         {
-            m_Open = false;
             m_Dropper = -1;
             Array.Clear(Stones, 0, Stones.Length);
             for (int side = 0; side < 2; side++)
@@ -85,7 +83,8 @@ namespace Kalyeah.Mvp
 
         /// <summary>The way out of the spawn is quicker at the start of each round.</summary>
         public float SpeedOf(int i) => Match.Phase == MatchPhase.Action && Match.TimeLeft > KalyeahMatch.ActionTime - BoostTime ? Boost : 1;
-        public bool BarriersUp => !m_Open;
+        /// <summary>In the Buy Phase everybody stands still. Looking round and buying go on.</summary>
+        public bool Frozen => Match.Phase == MatchPhase.Buy;
 
         public bool CanPlant(int i) => Match.Phase == MatchPhase.Action && Match.Carrier == i && Nav.SiteAt(Fighters[i].Pos) >= 0;
         public bool CanPull(int i) => Match.Phase == MatchPhase.Planted && !Match.IsBreaker(i) && Match.Players[i].Alive && (Fighters[i].Pos - SplitterPos).sqrMagnitude < PullRange * PullRange;

@@ -1,5 +1,5 @@
 """Write what the bots and the HUD know about the map: places to stand, steps between them, who sees whom, zone names, holds, doors, plants,
-spawns and the barriers of the Buy Phase. Run again after a change of the layout: python export_nav.py"""
+and spawns. Run again after a change of the layout: python export_nav.py"""
 import struct
 from pathlib import Path
 
@@ -11,8 +11,6 @@ import simulate_bots as sb
 from nav_solid import Solid
 
 OUT = lc.HERE.parents[1] / "Assets/_Project/Maps/BRANCH_V10/Mvp/Branch.nav.bytes"
-# the closed ends of both spawn areas: a line from wall to wall, metres
-BARRIERS = [[(-11.7, -25.3), (-6.4, -25.3)], [(4.9, -26.2), (10.6, -26.2)], [(-3.4, 20.2), (1.9, 20.2)], [(-9.2, 26.6), (-9.2, 32.5)], [(8.3, 26.6), (8.3, 32.1)]]
 NAMES = {"A Site": "Bridge A", "B Site": "Bridge B", "A Hell": "Under Azotea", "B Hell": "Under Concourse", "Attacker Spawn": "Breaker Spawn", "Defender Spawn": "Keeper Spawn"}
 
 
@@ -70,18 +68,8 @@ def main():
         b += struct.pack("<B", len(poly)) + np.array(poly, "<f4").tobytes()
     for side in ("attackers", "defenders"):
         b += np.array([p[:2] for p in spec["spawns"][side]], "<f4").tobytes()
-    b += struct.pack("<B", len(BARRIERS)) + np.array(BARRIERS, "<f4").tobytes()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_bytes(b)
-    # the barriers must close: nobody walks from a spawn out of its area
-    for side, goal in (("attackers", (-14, -15)), ("defenders", (-22, 29.5)), ("defenders", (-1.5, 15)), ("defenders", (20, 29.5))):
-        block = np.zeros(w.graph.shape[0], bool)
-        for p, q in np.array(BARRIERS, float):
-            u = (q - p) / np.hypot(*(q - p))
-            r = w.nav_xz - p
-            block |= (np.abs(r[:, 0] * u[1] - r[:, 1] * u[0]) < .45) & (r @ u > 0) & (r @ u < np.hypot(*(q - p)))
-        d = w.distances(spec["spawns"][side], block)[w.node(goal)]
-        print(side, "to", goal, "closed" if not np.isfinite(d) else f"OPEN {d:.0f} m")
     print(n, "places", len(to), "steps", OUT.stat().st_size // 1024, "KB")
 
 

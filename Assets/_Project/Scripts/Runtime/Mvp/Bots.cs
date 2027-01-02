@@ -110,7 +110,7 @@ namespace Kalyeah.Mvp
             }
         }
 
-        /// <summary>The barriers open: Breakers take their ways in, Keepers their places.</summary>
+        /// <summary>The Buy Phase is over: Breakers take their ways in, Keepers their places.</summary>
         public void Open()
         {
             int first = Match.Breakers * 5, other = first == 0 ? 5 : 0;

@@ -19,7 +19,7 @@ namespace Kalyeah.Mvp
 
         public TextAsset nav;
         public HeroArt[] heroes;
-        public Material heroLook, blobLook, stoneLook, barrierLook, puffLook, trailLook, splitterLook;
+        public Material heroLook, blobLook, stoneLook, puffLook, trailLook, splitterLook;
         public Mesh ball;
         public Mesh[] splitterMeshes;
         public DeadlockHeroController player;
@@ -49,7 +49,6 @@ namespace Kalyeah.Mvp
         readonly HeroView[] m_Views = new HeroView[10];
         readonly Transform[] m_Stones = new Transform[24];
         readonly TrailRenderer[] m_Trails = new TrailRenderer[24];
-        readonly List<GameObject> m_Barriers = new List<GameObject>();
         HeroData[] m_Data;
         Mesh[][] m_Meshes;
         NavMap m_Nav;
@@ -138,21 +137,6 @@ namespace Kalyeah.Mvp
             g2.SetKeys(new[] { new GradientColorKey(Color.white, 0) }, new[] { new GradientAlphaKey(0.7f, 0), new GradientAlphaKey(0, 1) });
             fade.color = g2;
             m_Puff.GetComponent<ParticleSystemRenderer>().sharedMaterial = puffLook;
-
-            int layer = LayerMask.NameToLayer("BuyBarrier");
-            foreach (Vector2[] b in m_Nav.Barriers)
-            {
-                var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                g.name = "Buy_Barrier";
-                g.layer = Mathf.Max(0, layer);
-                Vector3 a = new Vector3(b[0].x, 0, b[0].y), c = new Vector3(b[1].x, 0, b[1].y);
-                g.transform.SetParent(transform, false);
-                g.transform.SetPositionAndRotation((a + c) / 2 + Vector3.up * 1.6f, Quaternion.LookRotation(Vector3.Cross(c - a, Vector3.up)));
-                g.transform.localScale = new Vector3((c - a).magnitude, 3.2f, 0.12f);
-                g.GetComponent<MeshRenderer>().sharedMaterial = barrierLook;
-                g.SetActive(false);
-                m_Barriers.Add(g);
-            }
         }
 
         void Puff(Vector3 at, int count, float size, Color color)
@@ -218,7 +202,6 @@ namespace Kalyeah.Mvp
             Watched = Me;
             m_OutFor = 0;
             foreach (HeroView v in m_Views) v.Reset();
-            foreach (GameObject b in m_Barriers) b.SetActive(true);
         }
 
         // ---- what Battle asks of the scene
@@ -263,8 +246,6 @@ namespace Kalyeah.Mvp
         {
             if (!Running) return;
             float dt = Mathf.Min(Time.deltaTime, .1f);
-            if (Match.Phase != MatchPhase.Buy && m_Barriers.Count > 0 && m_Barriers[0].activeSelf)
-                foreach (GameObject b in m_Barriers) b.SetActive(false);
             for (int i = 0; i < 10; i++)
             {
                 FighterState f = Battle.Fighters[i];
@@ -284,7 +265,7 @@ namespace Kalyeah.Mvp
                 FighterState f = Battle.Fighters[i];
                 if (!Match.Players[i].Alive) continue;
                 bool works = Match.Worker == i || i == Me && WorkHeld && (Battle.CanPlant(i) || Battle.CanPull(i));
-                c.SetMovementLocked(works, works);
+                c.SetMovementLocked(works || Battle.Frozen, works);
                 c.rifleRunSpeed = RunSpeed * Battle.SpeedOf(i);
                 if (i == Me) continue;
                 c.transform.rotation = Quaternion.Euler(0, f.Yaw, 0);

@@ -27,7 +27,7 @@ class Plan : IGround
         for (int i = 0; i < 10; i++)
         {
             FighterState f = B.Fighters[i];
-            if (!B.Match.Players[i].Alive || B.BarriersUp) { f.Vel = Vector3.zero; continue; }
+            if (!B.Match.Players[i].Alive || B.Frozen) { f.Vel = Vector3.zero; continue; }
             Vector3 v = f.Move * (f.Crouch ? 1.3f : 6.1f * B.SpeedOf(i));
             f.Vel = Vector3.Lerp(f.Vel, v, 1 - Mathf.Exp(-14 * dt));
             foreach (Vector3 t in new[] { f.Vel, new Vector3(f.Vel.x, 0, 0), new Vector3(0, 0, f.Vel.z) })
