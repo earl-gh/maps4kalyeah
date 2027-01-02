@@ -1,6 +1,6 @@
 """Turn a Unity web build into a page that plays on a phone, in pieces of 16 MB.
 
-Run: python phone/pack.py <folder of test-build-webgl> <new folder>
+Run: python phone/pack.py <folder of test-build-webgl or mvp-webgl> <new folder> [mvp]
 """
 import gzip
 import hashlib
@@ -24,5 +24,12 @@ sizes["total"] = sum(q["size"] for kind in ("data", "wasm") for q in sizes[kind]
 (build / "framework.js").write_bytes(gzip.decompress((src / "Web.framework.js.unityweb").read_bytes()))
 shutil.copy(src / "Web.loader.js", build / "loader.js")
 (build / "list.json").write_text(json.dumps(sizes))
-shutil.copy(Path(__file__).with_name("index.html"), out / "index.html")
+page = Path(__file__).with_name("index.html").read_text()
+if sys.argv[3:] == ["mvp"]:
+    for old, new in (("Branch V10 phone test", "Kalyeah 5 against 5"), ("<h1>Branch V10</h1>", "<h1>Kalyeah</h1>"), ("'branch-v10', 1", "'kalyeah-mvp', 1"),
+                     ("Playable touch test of the Branch V10 map from the game Kalyeah: a stone plaza of 1896 beside a modern train station. Tap Start, then walk, look, aim and jump with on-screen buttons.",
+                      "Playable test of the game Kalyeah: two teams of five street children with slingshots fight over two sites. Pick a hero, then play with on-screen buttons against bots.")):
+        assert old in page, old
+        page = page.replace(old, new)
+(out / "index.html").write_text(page)
 print("packed", round(sizes["total"] / 1e6), "MB in", len(sizes["data"]) + len(sizes["wasm"]), "pieces")
