@@ -26,7 +26,7 @@ shutil.copy(src / "Web.loader.js", build / "loader.js")
 (build / "list.json").write_text(json.dumps(sizes))
 page = Path(__file__).with_name("index.html").read_text()
 if sys.argv[3:] == ["mvp"]:
-    for old, new in (("Branch V10 phone test", "Kalyeah 5 against 5"), ("<h1>Branch V10</h1>", "<h1>Kalyeah</h1>"), ("'branch-v10', 1", "'kalyeah-mvp', 1"),
+    for old, new in (("Branch V10 phone test", "Kalyeah 5 against 5"), ("<h1>Branch V10</h1>", "<h1>Kalyeah</h1>"), ("'branch-v10', 1", "'kalyeah-mvp', 1"), ("about 100 MB", f"about {round(sizes['total'] / 1e7) * 10} MB"),
                      ("Playable touch test of the Branch V10 map from the game Kalyeah: a stone plaza of 1896 beside a modern train station. Tap Start, then walk, look, aim and jump with on-screen buttons.",
                       "Playable test of the game Kalyeah: two teams of five kids with slingshots fight over two sites. Pick a hero, then play with on-screen buttons against bots.")):
         assert old in page, old
