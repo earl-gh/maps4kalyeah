@@ -81,6 +81,21 @@ A=lambda s:np.frombuffer(base64.b64decode(s[1]),np.float32).reshape(-1,s[0]);a={
 W=2048;C=Image.new('RGB',(W,W),(128,110,95));NM=Image.new('RGB',(W,W),(128,128,255))
 SLOT={'body':(0,0,1024,1024),'wear':(1024,0,1024,1024),'cbag':(1024,0,1024,1024),'hair':(0,1024,1024,1024)};rest_=[(1024,1024,512,512),(1536,1024,512,512),(1024,1536,512,512)];SMALL=[(1536,1536,256,256),(1792,1536,256,256)];ROPE=(1536,1792,512,128)
 if h=='jumong':rest_.insert(0,(1536,1536,512,256));SMALL=[(1536,1920,512,128)]        # he has a towel more and no glasses
+# Inggo's goggles are a model of their own on the head bone (goggles.mjs); the old flat lenses under them go
+if os.path.exists(f'{D}/{h}.goggles.json'):
+    pn=np.frombuffer(base64.b64decode(d['part']),np.uint8);old=np.isin(np.pad(pn,(0,max(0,keep.max()+1-len(pn))),constant_values=255)[keep],[d['parts'].index(q) for q in ('lens',)])
+    for l in lod['lods']:
+        for x in l:t=np.array(x['ix']).reshape(-1,3);x['ix']=t[~old[t].any(1)].ravel()
+    v,u=np.mgrid[1:0:-128j,0:1:128j];q=((u*.75+v*.28)*1.05+.18)%1;st=lambda a,b,x:np.clip((x-a)/(b-a),0,1);w=st(.10,.12,q)*(1-st(.27,.29,q))+.55*st(.345,.355,q)*(1-st(.40,.41,q))  # the streaks of glass.js over the dark behind it
+    Image.fromarray((np.array([44,41,40])*(1-.1*v[...,None])+np.array([165,168,168])*(w*(.6+.5*v))[...,None]).clip(0,255).astype(np.uint8)).save(f'{D}/glass_c.png')
+    hb=[i for i,b in enumerate(body) if names[b]=='head'][0]
+    for m in json.load(open(f'{D}/{h}.goggles.json')):
+        n0=len(X);V=np.array(m['P']).reshape(-1,3);n=len(V);X=np.concatenate([X,V]);bone=np.concatenate([bone,np.full((n,bone.shape[1]),hb)]);wt=np.concatenate([wt,np.eye(wt.shape[1])[[0]*n]]);keep=np.concatenate([keep,np.full(n,10**6)])
+        for k in at:
+            z_={'position':V,'normal':np.array(m['N']).reshape(-1,3),'uv':np.array(m['U']).reshape(-1,2)}.get(k);at[k]=np.concatenate([at[k],z_ if z_ is not None else np.full((n,at[k].shape[1]),0. if k in('mk','pit') else 1.)])
+        gi=len(d['grp']) if not m['glass'] or d['grp'][-1][2]!='glassy' else len(d['grp'])-1
+        if gi==len(d['grp']):d['grp'].append([0,0,'glassy' if m['glass'] else 'goggles']);d['flip'].append([os.path.abspath(f'{D}/glass_c.png'),True,None,None,.12,0,1] if m['glass'] else ['gog_c.png',False,'gog_n.png','gog_r.png',1,0,1])
+        for l,ix in zip(lod['lods'],m['lods']):l.append({'gi':gi,'nm':d['grp'][gi][2],'ix':np.array(ix)+n0})
 tile={};gr=[]
 for g in range(len(d['grp'])):
     nm=d['grp'][g][2];f=d['flip'][g];
@@ -89,12 +104,12 @@ for g in range(len(d['grp'])):
     if key not in tile:
         if nm=='rope':r=ROPE
         elif nm in SLOT and SLOT[nm] not in [t[0] for t in tile.values()]:r=SLOT[nm]
-        elif nm in('pouch','glass') :r=SMALL.pop(0)
+        elif nm in('pouch','glass','glassy') :r=SMALL.pop(0)
         else:r=rest_.pop(0)
         uv=at['uv'][np.unique(np.concatenate([x['ix'] for l in lod['lods'] for x in l if x['gi']==g]))];lo=np.clip(uv.min(0)-.004,0,1);hi=np.clip(uv.max(0)+.004,0,1)
         if nm=='rope':lo,hi=np.zeros(2),np.array([4.,1.])
         tile[key]=(r,lo,hi)
-        im=Image.open(f'{POL}/{f[0]}').convert('RGB');nn=Image.open(f'{POL}/{f[2]}').convert('RGB') if f[2] else None;pad=4
+        im=Image.open(os.path.join(POL,f[0])).convert('RGB');nn=Image.open(f'{POL}/{f[2]}').convert('RGB') if f[2] else None;pad=4
         def put(im,dst,nrm):
             if not f[1]:im=im.transpose(Image.FLIP_TOP_BOTTOM) if 0 else im
             w_,h_=im.size
@@ -118,8 +133,9 @@ def place(key,uv,flip):
     return np.stack([(r[0]+4+u[:,0]*(r[2]-8))/W,1-(r[1]+r[3]-4-v*(r[3]-8))/W],1)
 os.makedirs(OUT,exist_ok=True);C.save(f'{OUT}/T_{h}_C.png',optimize=True);NM.save(f'{OUT}/T_{h}_N.png',optimize=True)
 from cover import cover
-out_,push,ns,nu=cover(d,keep,lod['lods'][0],at['mk'][:,0],at['normal'],X,bone,wt,Q,T,clip);print('   skin points',ns,'always under cloth',nu,'left out',int(out_.sum()))
-XU=(X-at['normal']*push[:,None])@CV.T*S;NU=at['normal']@CV.T;meshes=[]
+rp=np.concatenate([np.fromfile(f'{D}/rec/{h}.{c}.pos',np.float32).reshape(int((clip==c).sum()),-1,3) for c in z['order']]);rp=np.pad(rp,((0,0),(0,len(X)-rp.shape[1]),(0,0)))
+out_,move,ns,nu=cover(d,keep,lod['lods'][0],at['mk'][:,0],at['normal'],X,bone,wt,Q,T,clip,rp);print('   skin points',ns,'always under cloth',nu,'left out',int(out_.sum()))
+XU=(X+move)@CV.T*S;NU=at['normal']@CV.T;meshes=[]
 rough={}
 for g in gr:
     f=d['flip'][g];m=1. if f[4] is None else f[4]
