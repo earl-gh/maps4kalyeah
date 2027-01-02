@@ -44,12 +44,14 @@ class Plan : IGround
     }
 }
 
-class Program
+class Program // third word "idle": player 0 is a person who does nothing
 {
+    static int Idler = -1;
     static void Main(string[] args)
     {
         byte[] data = File.ReadAllBytes(args[0]);
         int matches = int.Parse(args[1]);
+        if (args.Length > 2 && args[2] == "idle") Idler = 0;
         var ends = new Dictionary<RoundEnd, int>();
         var lengths = new List<float>();
         int rounds = 0, breakers = 0, plants = 0, shots = 0, hits = 0, heads = 0, pulls = 0, stuck = 0, over = 0, outB = 0, outK = 0;
@@ -59,7 +61,7 @@ class Program
         Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = 3 }, seed =>
         {
             var g = new Plan(new NavMap(data));
-            var b = g.B = new Battle(g, g.Nav, seed % 2, -1, seed);
+            var b = g.B = new Battle(g, g.Nav, seed % 2, Idler, seed);
             float live = 0;
             bool blood = false;
             var at = new Vector3[10];
@@ -87,7 +89,7 @@ class Program
                     {
                         FighterState f = b.Fighters[i];
                         if ((f.Pos - at[i]).sqrMagnitude > .3f || f.Move.sqrMagnitude < .1f || !b.Match.Players[i].Alive) { at[i] = f.Pos; still[i] = 0; }
-                        else if ((still[i] += 1 / 40f) > 3) { myStuck++; still[i] = 0; if (args.Length > 2) Console.WriteLine($"stuck {i} at {f.Pos} move {f.Move} foe"); }
+                        else if ((still[i] += 1 / 40f) > 3) { myStuck++; still[i] = 0; if (args.Length > 2 && args[2] == "say") Console.WriteLine($"stuck {i} at {f.Pos} move {f.Move} foe"); }
                     }
             }
             lock (gate) { if (b.Match.Phase == MatchPhase.Over) over++; stuck += myStuck; }

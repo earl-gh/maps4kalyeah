@@ -87,6 +87,9 @@ namespace Kalyeah
             {
                 int points = Int(), corners = Int();
                 lods[i] = new Lod { count = points, points = Block<byte>(points * PointSize), triangles = Block<ushort>(corners) };
+                // the file keeps the order of the hero pages; in Unity's mirrored axes that order shows the back
+                ushort[] t = lods[i].triangles;
+                for (int k = 0; k < corners; k += 3) (t[k + 1], t[k + 2]) = (t[k + 2], t[k + 1]);
             }
         }
     }

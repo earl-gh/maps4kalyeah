@@ -269,7 +269,13 @@ namespace Branch.Editor
                     if (m.CanAct) walked[i] += f.Vel.magnitude * Time.deltaTime;
                     if (!m.Players[i].Alive || f.Move.sqrMagnitude < .2f || m.Worker == i || m.Phase == MatchPhase.Buy || i == game.Me) { still[i] = 0; last[i] = f.Pos; continue; }
                     if ((f.Pos - last[i]).sqrMagnitude > .09f) { last[i] = f.Pos; still[i] = 0; }
-                    else if ((still[i] += Time.deltaTime) > longest) longest = still[i];
+                    else
+                    {
+                        float was = still[i];
+                        if ((still[i] += Time.deltaTime) > longest) longest = still[i];
+                        if (was < 3 && still[i] >= 3) // what is in the way?
+                            Debug.Log($"[V10 MVP] stuck in round {m.Round}: {i} at {f.Pos} wants {f.Move} has {f.Vel}, near: {string.Join(", ", Physics.OverlapSphere(f.Pos + Vector3.up * .65f, .75f).Where(c => c.transform.root.name != "Bot_" + i).Select(c => $"{c.name} ({LayerMask.LayerToName(c.gameObject.layer)})").Distinct().Take(6))}");
+                    }
                 }
                 // the own hero walks with the nearest teammate and shoots at what that one sees
                 if (m.Players[game.Me].Alive && m.CanAct) Follow(game);
