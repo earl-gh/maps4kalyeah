@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Branch.Gameplay;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -30,7 +31,8 @@ namespace Kalyeah.Mvp
         [Serializable] class Rects { public Cut[] rects; }
         [Serializable] class Cut { public string name; public int x, y, w, h; public float cx, cy; }
 
-        const float Wide = 2400, High = 1080, LeastWide = 1900, MapScale = 3.36f, MapX = 178.3f, MapY = 167.7f, FeedTime = 8;
+        const float Wide = 2400, High = 1080, LeastWide = 1900, MapScale = 3.14f, MapX = 185.5f, MapY = 168f, FeedTime = 8;
+        static readonly Vector2 MapMiddle = new Vector2(-.47f, 5.74f); // metres; round this place the drawing needs the least room when it turns
         static readonly Color Gray = new Color(1, 1, 1, .28f), Off = new Color(1, 1, 1, .38f), Ally = new Color(.45f, .84f, 1f), Enemy = new Color(1f, .42f, .36f), Own = new Color(1f, .84f, .55f),
             Panel = new Color(.07f, .08f, .11f, .93f), Idle = new Color(.20f, .22f, .27f, 1), Chosen = new Color(.13f, .50f, .55f, 1);
         static readonly string[] Words = { "TAGGED", "TAGGED", "DOUBLE", "TRIPLE", "FOUR", "ALL FIVE" };
@@ -54,13 +56,13 @@ namespace Kalyeah.Mvp
         readonly Text[] m_Armor = new Text[2];
         readonly Image[] m_ArmorBox = new Image[2], m_Pick = new Image[5];
         readonly bool[] m_Was = new bool[4];
-        RectTransform m_Root, m_Knob, m_Me, m_View, m_MapSplitter, m_Reticle, m_Beat;
+        RectTransform m_Root, m_Map, m_Knob, m_Me, m_View, m_MapSplitter, m_Reticle, m_Beat;
         Text m_Timer, m_ScoreL, m_ScoreR, m_Health, m_Shield, m_Ammo, m_Zone, m_Banner, m_Small, m_Money, m_EndText;
         Image m_ArcL, m_ArcR, m_ReticleImage, m_Hand, m_Drop, m_Aim, m_BeatImage;
         GameObject m_Live, m_Buy, m_Start, m_End;
         int m_Picked, m_LastTime = -1, m_LastAmmo = -1, m_LastHealth = -1, m_LastArmor = -1, m_LastMoney = -1, m_LastScore = -1;
         string m_LastZone;
-        float m_Hit, m_Hurt, m_BannerFor, m_ZoneTick;
+        float m_Hit, m_Hurt, m_BannerFor, m_ZoneTick, m_Turn;
         Color m_HitColor;
         Vector2 m_Size;
         Rect m_Safe;
@@ -130,8 +132,7 @@ namespace Kalyeah.Mvp
         {
             if (m_Sprites.TryGetValue(name, out Sprite s)) return s;
             Cut c = m_Cuts[name];
-            float edge = name == "soft" ? 31 : 0;
-            return m_Sprites[name] = Sprite.Create(atlas, new Rect(c.x, atlas.height - c.y - c.h, c.w, c.h), Vector2.one / 2, 100, 0, SpriteMeshType.FullRect, Vector4.one * edge);
+            return m_Sprites[name] = Sprite.Create(atlas, new Rect(c.x, atlas.height - c.y - c.h, c.w, c.h), Vector2.one / 2, 100, 0, SpriteMeshType.FullRect);
         }
 
         RectTransform Side(int layer, float x) => m_Sides[layer * 3 + (x < 800 ? 0 : x > 1600 ? 2 : 1)];
@@ -151,21 +152,12 @@ namespace Kalyeah.Mvp
             i.sprite = Get(sprite);
             i.color = color;
             i.raycastTarget = false;
-            if (sprite == "soft") i.type = Image.Type.Sliced;
             Put(i.rectTransform, x, y, w, h);
             return i;
         }
 
         /// <summary>A piece of the picture at its own place.</summary>
         Image Own_(int layer, string name) { Cut c = m_Cuts[name]; return Pic(Side(layer, c.cx), name, c.cx, c.cy, c.w, c.h, Color.white); }
-
-        void Shade(float x0, float y0, float x1, float y1, float strength = .34f)
-        {
-            Image i = Pic(Side(0, (x0 + x1) / 2), "soft", (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, new Color(0, 0, 0, strength));
-            if (x1 - x0 == y1 - y0) i.type = Image.Type.Simple; // round
-        }
-
-        void Line(float x, float y, float w, float h) => Pic(m_Sides[1], "white", x, y, w, h, new Color(1, 1, 1, .19f));
 
         /// <summary>Text with its baseline at y. Barlow stands 1.0 of its size over the line box top.</summary>
         static Text Say(Transform parent, Font font, int size, float x, float y, TextAnchor side, Color color, string words = "")
@@ -203,33 +195,9 @@ namespace Kalyeah.Mvp
 
         void BuildStill()
         {
-            // not in the picture: soft dark behind the white lines, because the map is bright and the picture is not
-            foreach (string n in new[] { "crouch", "jump", "aim", "hand", "ult", "skill1", "skill2", "fire", "drop", "reload" })
-            {
-                Cut c = m_Cuts[n];
-                float r = c.w * .62f, y = n.StartsWith("skill") ? c.cy - 8 : c.cy;
-                Shade(c.cx - r, y - r, c.cx + r, y + r, .42f);
-            }
-            Shade(110, 680, 394, 964, .30f);
-            Shade(40, 22, 332, 346);
-            Shade(1030, 24, 1370, 124, .5f);
-            Shade(1030, 940, 1370, 1040, .5f);
-            Shade(2054, 16, 2376, 88);
-            foreach (float y in new[] { 127.5f, 181.5f, 235.5f, 289.5f }) Shade(2064, y - 30, 2364, y + 30, .42f);
-
             foreach (string n in new[] { "crouch", "jump", "fire", "reload", "stick", "top", "bottom", "settings", "sound", "mic", "chat", "plus", "shield" }) Own_(0, n);
             foreach (string n in new[] { "ult", "skill1", "skill2" }) Own_(0, n).color = Off; // in their place, but there are no skills yet
-            var m = new GameObject("Map").AddComponent<RawImage>();
-            m.transform.SetParent(m_Sides[0], false);
-            m.texture = map;
-            m.raycastTarget = false;
-            Put(m.rectTransform, MapX, MapY, 81.92f * MapScale, 81.92f * MapScale);
             for (int i = 0; i < 4; i++) { Cut c = m_Cuts["row"]; Pic(m_Sides[2], "row", c.cx, c.cy + 54 * i, c.w, c.h, Color.white); }
-            Line(1200, 312, 2, 384);
-            Line(1200, 781, 2, 310);
-            float side = Wide; // the long lines reach the edge of any screen
-            Line(1164 - side / 2, 540, side, 2);
-            Line(1236 + side / 2, 540, side, 2);
         }
 
         void BuildChanging()
@@ -253,7 +221,6 @@ namespace Kalyeah.Mvp
                 var row = new GameObject("Feed").AddComponent<RectTransform>();
                 row.SetParent(l, false);
                 Put(row, Wide / 2, High / 2, Wide, High);
-                Pic(row, "soft", 185.5f, y, 276, 62, new Color(0, 0, 0, .42f));
                 Pic(row, "feed", 185.5f, y, 255, 47, Color.white);
                 m_Feed[i] = new Feed
                 {
@@ -269,8 +236,7 @@ namespace Kalyeah.Mvp
             }
             m_Banner = Say(c, bold, 58, 1200, 236, TextAnchor.UpperCenter, Color.white);
             m_Small = Say(c, middle, 32, 1200, 282, TextAnchor.UpperCenter, new Color(1, 1, 1, .92f));
-            Dark(m_Banner);
-            Dark(m_Small);
+            foreach (Text t in new[] { m_Banner, m_Small, m_Timer, m_ScoreL, m_ScoreR, m_Health, m_Shield, m_Zone }.Concat(m_Names).Concat(m_Feed.Select(f => f.Word))) Dark(t); // white words over a bright wall
         }
 
         void BuildMoving()
@@ -289,6 +255,13 @@ namespace Kalyeah.Mvp
             m_BeatImage = Pic(c, "splitter", 1200, 66, s.w, s.h, Color.white);
             m_Beat = m_BeatImage.rectTransform;
             m_Knob = Own_(2, "knob").rectTransform;
+            var m = new GameObject("Map").AddComponent<RawImage>();
+            m.transform.SetParent(l, false);
+            m.texture = map;
+            m.raycastTarget = false;
+            m_Map = m.rectTransform;
+            Put(m_Map, MapX, MapY, 81.92f * MapScale, 81.92f * MapScale);
+            m_Map.pivot = Vector2.one / 2 + MapMiddle / 81.92f;
             m_View = Pic(l, "view", 0, 0, 124, 124, Color.white).rectTransform;
             for (int i = 0; i < 4; i++) m_Dots[i] = Pic(l, "knob", 0, 0, 12, 12, Ally);
             m_MapSplitter = Pic(l, "splitter", 0, 0, 20, 21, Own).rectTransform;
@@ -563,12 +536,14 @@ namespace Kalyeah.Mvp
 
         static void Dim(Image i, bool on) { Color c = on ? Color.white : Off; if (i.color != c) i.color = c; }
 
-        static Vector2 OnMap(Vector3 p) => new Vector2(MapX + p.x * MapScale, -(MapY - p.z * MapScale));
+        /// <summary>Where a place of the world is on the minimap, which is turned so that the way the player looks is up.</summary>
+        public Vector2 OnMap(Vector3 p) => new Vector2(MapX, -MapY) + (Vector2)(Quaternion.Euler(0, 0, m_Turn) * new Vector3(p.x - MapMiddle.x, p.z - MapMiddle.y) * MapScale);
 
         void ShowMap(FighterState f)
         {
-            m_Me.anchoredPosition = m_View.anchoredPosition = OnMap(f.Pos);
-            m_View.localRotation = Quaternion.Euler(0, 0, -(game.Watched == game.Me ? game.rig.Yaw : f.Yaw));
+            m_Turn = game.Watched == game.Me ? game.rig.Yaw : f.Yaw;
+            m_Map.localRotation = Quaternion.Euler(0, 0, m_Turn);
+            m_Me.anchoredPosition = m_View.anchoredPosition = OnMap(f.Pos); // the view always points up
             KalyeahMatch m = game.Match;
             for (int n = 0, i = 0; i < 5; i++)
             {

@@ -209,6 +209,15 @@ namespace Branch.Editor
             hud.ShowBuy(false);
             yield return 6f;
             Shoot(cam, "02_hud", true);
+            foreach (float yaw in new[] { 90f, 205f })
+            {
+                game.rig.SetYawPitch(yaw, 2);
+                yield return .3f;
+                Shoot(cam, "02_hud_" + yaw, true);
+                Vector3 at = game.Mine.Pos;
+                Vector2 ahead = hud.OnMap(at + Quaternion.Euler(0, game.rig.Yaw, 0) * Vector3.forward * 10) - hud.OnMap(at);
+                Check("the map turns, ahead is up " + yaw, Mathf.Abs(ahead.x) < 1 && ahead.y > 20, ahead.ToString());
+            }
             Battle b = game.Battle;
             for (int i = 0; i < 10; i++)
                 Check($"{game.NameOf(i)} {i} stands on the floor", Mathf.Abs(b.Fighters[i].Pos.y) < .4f && Mathf.Abs(b.Fighters[i].Head.y - b.Fighters[i].Pos.y - 1.1f) < .25f, $"at {b.Fighters[i].Pos}, head {b.Fighters[i].Head.y:F2}");
